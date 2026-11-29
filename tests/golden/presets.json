@@ -1,0 +1,91 @@
+{
+  "versaoGolden": 1,
+  "origem": "original do nos (prototipos/fps/v3)",
+  "chromium": "158.0.8127.36",
+  "taxas": {
+    "padrao": {
+      "sampleRate": 44100
+    },
+    "sr48k": {
+      "sampleRate": 48000
+    },
+    "semente": {
+      "sampleRate": 44100,
+      "semente": 4242
+    }
+  },
+  "presets": {
+    "_agua": {
+      "duracao": 0.35,
+      "canonSha": "bffcf1b904f96491313a393f64d1cca164dabbb173267b84a31e540c5c4e6015",
+      "amostras": {
+        "padrao": {
+          "n": 16758,
+          "sha": "25c6136bc42a219799ef49b09e3cc42d9770710151c493eda2de9f2cb7b12eaf"
+        },
+        "sr48k": {
+          "n": 18240,
+          "sha": "bb029e6740aa55a700d517f0430bff614ea83a36a16b852825458cfe0d1c2806"
+        },
+        "semente": {
+          "n": 16758,
+          "sha": "bcb79289b3d4ac652ddba0782f557f9afd47ce0675ea1a0ba6cffa7888111f56"
+        }
+      }
+    },
+    "_bolha": {
+      "duracao": 0.3,
+      "canonSha": "93b5a28f0e2bfd81de040eb794e38a2239b4bab8ae2174d08500d57ecbcaee11",
+      "amostras": {
+        "padrao": {
+          "n": 14553,
+          "sha": "ee299f79f20d5d7f9100629c392722cdfe5a950bba6164c587efb004526135fc"
+        },
+        "sr48k": {
+          "n": 15840,
+          "sha": "da492b31a59de56af319cf15fa8972b15d699c8c50de7dbfcbd5b178d6382c1d"
+        },
+        "semente": {
+          "n": 14553,
+          "sha": "ee299f79f20d5d7f9100629c392722cdfe5a950bba6164c587efb004526135fc"
+        }
+      }
+    },
+    "_passo": {
+      "duracao": 0.3,
+      "canonSha": "afb5539fe63e0c727dfb0a37b8e71cad7a4ac8bd304afc744eb4e57ad3f919fa",
+      "amostras": {
+        "padrao": {
+          "n": 14553,
+          "sha": "da2ae3814526211b97c679265680d727fcc19d9ec354665b214c4358a95bc4b8"
+        },
+        "sr48k": {
+          "n": 15840,
+          "sha": "e5a1053146787639bd05ca625ddffe3054189abac335fdefc3d929c131528747"
+        },
+        "semente": {
+          "n": 14553,
+          "sha": "6323a8d69c8ca29836b6fae182f9da10ae174498e65c7d847f000720dcb4a1a9"
+        }
+      }
+    },
+    "_vento": {
+      "duracao": 4.5,
+      "canonSha": "bdaef735004b49b82d6ae05210760dc2c710612dbcbbe0c7a03f93d683d58745",
+      "amostras": {
+        "padrao": {
+          "n": 199773,
+          "sha": "13bc5b6fedb36faa51345c5cbde2ff8f88bb6f84dd319826347440abfb21a753"
+        },
+        "sr48k": {
+          "n": 217440,
+          "sha": "2d67ffda2d0987113f55c6e5c407568865e4534ce6759664605da4314845694d"
+        },
+        "semente": {
+          "n": 199773,
+          "sha": "13bc5b6fedb36faa51345c5cbde2ff8f88bb6f84dd319826347440abfb21a753"
+        }
+      }
+    }
+  }
+}

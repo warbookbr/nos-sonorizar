@@ -1,0 +1,10 @@
+{
+  "formato": {
+    "v": 1,
+    "tipo": "som"
+  },
+  "arquivos": {
+    "motor/somnucleo.js": "1426006925121de5fc9a08e8f47194deda0db89ab7caa1568f578559708acf7f",
+    "motor/somweb.js": "e4fc2c3565d4dfc66731d498d5203c913d47cf28f5af7b199fc4f43a1af31bd9"
+  }
+}
