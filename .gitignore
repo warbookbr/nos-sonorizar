@@ -1,0 +1,8 @@
+node_modules
+coverage/
+*.tsbuildinfo
+.DS_Store
+debug.log
+# saída das bancadas (screenshots, exports temporários): regenerável, nunca versionada
+scratchpad/
+tmp/

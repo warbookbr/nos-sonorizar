@@ -1,0 +1,36 @@
+{
+  "name": "sonorizar",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Sonorizar - criação de sons do NÓS: receitas de som determinísticas (passos + parâmetros + semente), aba de autoria e bancadas de medição.",
+  "engines": {
+    "node": "^20.19.0 || ^22.12.0"
+  },
+  "scripts": {
+    "servir": "node tools/servir.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "sintetizar": "node tools/bancadas/sintetizar.mjs",
+    "analisar": "node tools/bancadas/analisar.mjs",
+    "somtela": "node tools/bancadas/somtela.mjs",
+    "somexportar": "node tools/bancadas/somexportar.mjs",
+    "somab": "node tools/bancadas/somab.mjs",
+    "receitas:gerar": "node tools/receitas.mjs --gerar",
+    "receitas:check": "node tools/receitas.mjs",
+    "golden": "node tools/golden.mjs",
+    "golden:gerar": "node tools/golden.mjs --gerar",
+    "equivalencia": "node tools/equivalencia.mjs",
+    "runtime:check": "node tools/runtime.mjs --check",
+    "runtime:gerar": "node tools/runtime.mjs --gerar",
+    "gates": "node tools/gates.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.1",
+    "playwright": "1.56.0",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.10"
+  }
+}
