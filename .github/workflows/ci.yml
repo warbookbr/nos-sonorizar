@@ -1,0 +1,44 @@
+name: CI
+
+# Uma máquina só: o repositório é pequeno (testes em milissegundos, bancadas em segundos). `npm run gates`
+# roda tudo sem parar na primeira falha e devolve o quadro completo. A bancada somab (A/B contra o jogo)
+# não entra: precisa do repositório do engine e roda à mão com NOS_V3.
+#
+# O golden compara o áudio renderizado num Chromium com o hash gravado. O hash vem de um Chromium
+# específico (anotado em tests/golden/presets.json); o Chromium que o Playwright baixa aqui pode diferir
+# e mudar bits sem que a receita tenha mudado. Se isso acontecer, o relatório do golden mostra as duas
+# versões, e a decisão é regravar o golden a partir do original (`npm run golden:gerar -- <raiz>`).
+on:
+  push:
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    name: Gates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Dependências
+        run: npm ci
+
+      - name: Navegador das bancadas
+        run: npx playwright install --with-deps chromium
+
+      - name: Gates
+        run: npm run gates
