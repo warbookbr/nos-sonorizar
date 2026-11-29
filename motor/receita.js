@@ -1,0 +1,93 @@
+/* receita.js — a RECEITA de som como DADO (o formato que o ecossistema NÓS troca). Uma receita é
+   { FORMATO:{v:1,tipo:'som'}, meta:{nome,desc}, PARAMS, PASSOS, semente }: a lista de passos É o som,
+   determinístico por `semente`. Este módulo é puro e headless (só importa o núcleo, nada de Web Audio):
+     - receitaDe(mod)        módulo de peça-som (`pecas-som/*.js`) -> objeto de receita, JSON-seguro
+     - validarReceita(r)     confere formato, versão, tipos e uma execução a seco do núcleo
+     - receitaParaJSON(r)    string JSON canônica (chaves em ordem fixa) — o arquivo `receitas/*.json`
+     - receitaDeJSON(texto)  o caminho inverso, validando
+   Versão: só `v:1` existe. Receita sem `FORMATO` (peça antiga) é aceita como v1 com um aviso; `v` maior
+   que 1 é recusada (o engine não pode tocar o que não entende). Ver docs/CONTRATO.md. */
+import { FORMATO, somNucleo, duracaoDoGrafo } from './somnucleo.js';
+
+export { FORMATO };
+export const VERSAO = FORMATO.v;
+
+const ehObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x);
+
+/* valida uma receita (objeto). Devolve { ok, erros:[], avisos:[], grafo? }; `grafo` é o resultado da
+   execução a seco (somNucleo) quando chegou a rodar. Órfãos do núcleo (referência pendurada, ciclo,
+   sem saída) contam como ERRO: uma receita publicada não pode depender da tolerância do núcleo. */
+export function validarReceita(r) {
+  const erros = [], avisos = [];
+  if (!ehObj(r)) return { ok: false, erros: ['receita não é um objeto'], avisos };
+
+  if (r.FORMATO === undefined) avisos.push('sem FORMATO: tratada como v1 (receita anterior ao cabeçalho)');
+  else if (!ehObj(r.FORMATO)) erros.push('FORMATO não é um objeto {v, tipo}');
+  else {
+    if (r.FORMATO.tipo !== 'som') erros.push(`FORMATO.tipo '${r.FORMATO.tipo}' não é 'som'`);
+    if (!Number.isInteger(r.FORMATO.v) || r.FORMATO.v < 1) erros.push(`FORMATO.v '${r.FORMATO.v}' inválido`);
+    else if (r.FORMATO.v > VERSAO) erros.push(`FORMATO.v ${r.FORMATO.v} é mais novo que o suportado (${VERSAO})`);
+  }
+
+  if (!Array.isArray(r.PASSOS)) erros.push('PASSOS não é uma lista');
+  else r.PASSOS.forEach((p, i) => {
+    if (!Array.isArray(p) || typeof p[0] !== 'string') erros.push(`PASSOS[${i}] não é [op, args?]`);
+    else if (p.length > 2 || (p.length === 2 && p[1] !== undefined && !ehObj(p[1]))) erros.push(`PASSOS[${i}] (${p[0]}): args não é objeto`);
+  });
+
+  const P = r.PARAMS ?? {};
+  if (!ehObj(P)) erros.push('PARAMS não é um objeto');
+  else for (const [k, v] of Object.entries(P)) {
+    if (!(typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string')) erros.push(`PARAMS.${k} não é número finito nem nome de outro parâmetro`);
+  }
+
+  const s = r.semente ?? 0;
+  if (!Number.isInteger(s) || s < 0 || s > 0xffffffff) erros.push(`semente '${s}' não é inteiro de 32 bits sem sinal`);
+
+  if (r.meta !== undefined && !ehObj(r.meta)) erros.push('meta não é um objeto');
+
+  let grafo;
+  if (!erros.length) {
+    try {
+      grafo = somNucleo(r.PASSOS, P, s);
+      for (const o of grafo.orfaos) erros.push(`núcleo: ${o.motivo}${o.passo >= 0 ? ` (passo ${o.passo})` : ''}`);
+    } catch (e) { erros.push(`núcleo recusou a receita: ${e && e.message || e}`); }
+  }
+  return { ok: erros.length === 0, erros, avisos, grafo };
+}
+
+/* módulo de peça-som -> receita (objeto JSON-seguro). Tira de `meta` o que é derivado (a `duracao` é
+   recalculada pelo núcleo no load, um dono só); guarda só nome e descrição. */
+export function receitaDe(mod) {
+  const meta = mod.meta || {};
+  return {
+    FORMATO: { v: (mod.FORMATO && mod.FORMATO.v) || VERSAO, tipo: 'som' },
+    meta: { nome: meta.nome ?? '', desc: meta.desc ?? '' },
+    PARAMS: JSON.parse(JSON.stringify(mod.PARAMS ?? {})),
+    PASSOS: JSON.parse(JSON.stringify(mod.PASSOS ?? [])),
+    semente: (mod.semente ?? 0) >>> 0,
+  };
+}
+
+/* duração implícita (s) da receita, calculada pelo núcleo — o que o engine usa pra agendar/limpar */
+export function duracaoDe(r) { return duracaoDoGrafo(somNucleo(r.PASSOS, r.PARAMS ?? {}, r.semente ?? 0)); }
+
+const ORDEM = ['FORMATO', 'meta', 'PARAMS', 'PASSOS', 'semente'];
+const ordenar = (v) => (Array.isArray(v) ? v.map(ordenar) : ehObj(v) ? Object.fromEntries(Object.keys(v).map((k) => [k, ordenar(v[k])])) : v);
+
+/* JSON canônico: chaves de topo em ordem fixa, PARAMS/PASSOS na ordem em que a receita os declara
+   (a ordem dos passos É o som), 2 espaços, LF final. Números via JSON (round-trip exato de double). */
+export function receitaParaJSON(r) {
+  const o = {};
+  for (const k of ORDEM) if (r[k] !== undefined) o[k] = ordenar(r[k]);
+  return JSON.stringify(o, null, 2) + '\n';
+}
+
+/* texto JSON -> receita validada; lança Error com os motivos se inválida */
+export function receitaDeJSON(texto) {
+  let r;
+  try { r = JSON.parse(texto); } catch (e) { throw new Error(`receita: JSON inválido (${e.message})`); }
+  const v = validarReceita(r);
+  if (!v.ok) throw new Error('receita inválida: ' + v.erros.join('; '));
+  return r;
+}

@@ -1,0 +1,94 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som"
+  },
+  "meta": {
+    "nome": "_passo",
+    "desc": "passo/pisada (grão de impacto + corpo grave) — preset semeado do PISOS.grama do som.js"
+  },
+  "PARAMS": {
+    "corpoFreq": 130,
+    "corpoPico": 0.5,
+    "corpoAtaque": 0.008,
+    "corpoDecai": 0.06,
+    "corpoDur": 0.08,
+    "graoFreq": 1800,
+    "graoQ": 0.7,
+    "graoPico": 0.6,
+    "graoAtaque": 0.015,
+    "graoDecai": 0.045,
+    "graoDur": 0.06
+  },
+  "PASSOS": [
+    [
+      "ruido",
+      {
+        "id": "ruidoCorpo",
+        "cor": "branco",
+        "k": 0.02
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "corpo",
+        "de": "ruidoCorpo",
+        "tipo": "passa-baixa",
+        "freq": "corpoFreq",
+        "q": 1.2
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "envCorpo",
+        "de": "corpo",
+        "ataque": "corpoAtaque",
+        "pico": "corpoPico",
+        "decaimento": "corpoDecai",
+        "duracao": "corpoDur"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "ruidoGrao",
+        "cor": "rosa",
+        "k": 0.1
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "grao",
+        "de": "ruidoGrao",
+        "tipo": "passa-banda",
+        "freq": "graoFreq",
+        "q": "graoQ"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "envGrao",
+        "de": "grao",
+        "ataque": "graoAtaque",
+        "pico": "graoPico",
+        "decaimento": "graoDecai",
+        "duracao": "graoDur"
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "saida",
+        "de": [
+          "envCorpo",
+          "envGrao"
+        ]
+      }
+    ]
+  ],
+  "semente": 1337
+}

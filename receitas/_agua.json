@@ -1,0 +1,49 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som"
+  },
+  "meta": {
+    "nome": "_agua",
+    "desc": "lambida de água (ruído grave abafado por passa-baixa) — preset semeado do lambida() do som.js"
+  },
+  "PARAMS": {
+    "corte": 420,
+    "ataque": 0.05,
+    "pico": 0.7,
+    "decaimento": 0.28,
+    "duracao": 0.35
+  },
+  "PASSOS": [
+    [
+      "ruido",
+      {
+        "id": "agua",
+        "cor": "rosa",
+        "k": 0.02
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "lp",
+        "de": "agua",
+        "tipo": "passa-baixa",
+        "freq": "corte",
+        "q": 1
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "saida",
+        "de": "lp",
+        "ataque": "ataque",
+        "pico": "pico",
+        "decaimento": "decaimento",
+        "duracao": "duracao"
+      }
+    ]
+  ],
+  "semente": 77
+}

@@ -1,0 +1,138 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som"
+  },
+  "meta": {
+    "nome": "_vento",
+    "desc": "rajada de vento (ruído filtrado, base larga + ressonância + tremor) — preset semeado do som.js"
+  },
+  "PARAMS": {
+    "corteHP": 150,
+    "corteBase": 1200,
+    "ganhoBase": 0.6,
+    "freqResson": 600,
+    "qResson": 1.8,
+    "ganhoResson": 0.3,
+    "derivaFreq": 0.07,
+    "derivaAmt": 180,
+    "turbFreq": 2,
+    "turbProf": 0.35,
+    "ataque": 1.2,
+    "pico": 0.8,
+    "decaimento": 2.2,
+    "duracao": 4.5
+  },
+  "PASSOS": [
+    [
+      "ruido",
+      {
+        "id": "ar",
+        "cor": "rosa",
+        "k": 0.12
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "hp",
+        "de": "ar",
+        "tipo": "passa-alta",
+        "freq": "corteHP",
+        "q": 0.5
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "base",
+        "de": "hp",
+        "tipo": "passa-baixa",
+        "freq": "corteBase",
+        "q": 0.5
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "gBase",
+        "de": "base",
+        "valor": "ganhoBase"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "resson",
+        "de": "hp",
+        "tipo": "passa-banda",
+        "freq": "freqResson",
+        "q": "qResson"
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "deriva",
+        "tipo": "seno",
+        "freq": "derivaFreq",
+        "profundidade": "derivaAmt",
+        "alvo": {
+          "no": "resson",
+          "param": "freq"
+        }
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "gResson",
+        "de": "resson",
+        "valor": "ganhoResson"
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "mix",
+        "de": [
+          "gBase",
+          "gResson"
+        ]
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "tremor",
+        "de": "mix",
+        "valor": 1
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "turbulencia",
+        "tipo": "seno",
+        "freq": "turbFreq",
+        "profundidade": "turbProf",
+        "alvo": {
+          "no": "tremor",
+          "param": "ganho"
+        }
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rajada",
+        "de": "tremor",
+        "ataque": "ataque",
+        "pico": "pico",
+        "decaimento": "decaimento",
+        "duracao": "duracao"
+      }
+    ]
+  ],
+  "semente": 4242
+}
