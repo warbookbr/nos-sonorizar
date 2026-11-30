@@ -3,7 +3,10 @@
 /* nome legível de cada perfil, para a biblioteca e os relatórios */
 const ROTULOS = {'pesado': 'pesado', 'leve': 'leve', 'seco': 'seco', 'reverberante': 'reverberante', 'duro': 'duro', 'macio': 'macio', 'metalico': 'metálico', 'madeira': 'madeira', 'abafado': 'abafado', 'brilhante': 'brilhante', 'curto': 'curto', 'sustentado': 'sustentado', 'amigavel': 'amigável', 'agressivo': 'agressivo'};
 const perfil = (id, desc, regras, fontes = []) => ({ FORMATO: { v: 1, tipo: 'perfil' }, id, rotulo: ROTULOS[id], tipo: 'qualidade', desc, regras, fontes });
-const E = 'estimativa';
+const E = 'estimativa', C = 'calibrado';
+/* nota de uma regra calibrada: o alvo do acervo, o número de gravações e os percentis 10, 50 e 90; o método (margens e
+   arredondamento) está no cabeçalho de finalidades.js */
+const CAL = (alvo, n, p, extra = '') => `Calibrado com ${n} gravações do alvo ${alvo}: percentis 10, 50 e 90 de ${p}.${extra ? ' ' + extra : ''}`;
 
 export default [
   perfil('pesado', 'Pesado: muita energia grave e centroide baixo.', {
@@ -28,13 +31,15 @@ export default [
     'eventos.subidaMaxMs': { min: 8, origem: E },
   }, ['meta-análise de espaços de timbre 2021']),
   perfil('metalico', 'Metálico: tonal, brilhante e de decaimento longo.', {
-    'decaimento.ate40dBMs': { min: 300, origem: E },
-    'brilho.centroidePotenciaHz': { min: 2000, origem: E },
-    'tom.saliencia': { min: 0.5, origem: E },
+    'decaimento.ate40dBMs': { min: 75, origem: C, nota: CAL('impacto-metal', 8, '183, 342 e 605 ms', 'Era 300 ms, e 4 das 8 gravações ficam abaixo: o metal gravado do acervo é curto (duração de 0,16 a 0,91 s), então a queda não separa o metal da madeira (mediana de 238 ms). Sinos e gongos, de queda mais longa, não estão no acervo.') },
+    'brilho.centroidePotenciaHz': { min: 275, origem: C, nota: CAL('impacto-metal', 8, '1.031, 2.932 e 5.528 Hz', 'Era 2.000 Hz, e 3 das 8 gravações ficam abaixo (mínimo de 554 Hz). O mínimo de 275 Hz é metade do menor valor observado, porque a margem daria um limite negativo.') },
+    'tom.saliencia': { min: 0.3, origem: C, nota: CAL('impacto-metal', 8, '0,40, 0,59 e 0,77', 'Era 0,5, e 3 das 8 gravações ficam abaixo.') },
   }, ['Klatzky, Pai e Krotkov 2000']),
   perfil('madeira', 'Madeira: decaimento curto, modos entre 200 Hz e 2 kHz.', {
-    'decaimento.ate40dBMs': { max: 250, origem: E },
-    'brilho.centroidePotenciaHz': { min: 200, max: 2000, origem: E },
+    'decaimento.ate40dBMs': { max: 740, origem: C, nota: CAL('impacto-madeira', 6, '116, 238 e 528 ms', 'Seis gravações válidas de 8, porque duas terminam antes de cair 40 dB. Era 250 ms, e metade das gravações passa disso.') },
+    'brilho.centroidePotenciaHz': { min: 60, max: 4950, origem: C, nota: CAL('impacto-madeira', 8, '316, 1.604 e 3.399 Hz', 'Era de 200 a 2.000 Hz, e 3 das 8 gravações passam de 2.000 (de 2,5 a 3,8 kHz, de peças de madeira dura e fina). O mínimo é metade do menor valor observado.') },
+    'tom.saliencia': { max: 0.74, origem: C, nota: CAL('impacto-madeira', 8, '0,18, 0,37 e 0,63', 'Margem de 25% dos dois lados. Regra nova: nenhuma gravação passa de 0,63, e o nosso impacto-madeira mede 0,93, tonal como um bloco afinado, e não como madeira batida.') },
+    'tom.tonal': { igual: false, origem: C, nota: CAL('impacto-madeira', 8, '6 das 8 gravações não são tonais', 'As 2 tonais têm tom de 65 a 72 Hz, um corpo grave da peça, e não uma nota; a amostra de 2 não basta para calibrar uma faixa de tom, então só a regra de não ser tonal fica. O nosso impacto-madeira tem tom de 205 Hz.') },
   }, ['Klatzky, Pai e Krotkov 2000']),
   perfil('abafado', 'Abafado: quase sem energia aguda.', {
     'bandas.agudo': { max: 0.1, origem: E },

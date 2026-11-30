@@ -14,7 +14,7 @@ describe('npm run som', () => {
   });
   it('perfis lista e combina, relatando conflito', () => {
     expect(som('perfis')).toMatch(/Bolha e gota/);
-    expect(som('perfis', 'passo', 'pesado')).toMatch(/600 a 800 Hz/);
+    expect(som('perfis', 'passo', 'pesado')).toMatch(/85 a 800 Hz/);
     expect(som('perfis', 'passo', 'leve', 'pesado')).toMatch(/conflito/);
   });
   it('lacunas lista as abertas', () => { expect(som('lacunas')).toMatch(/laco-continuo/); });

@@ -2,34 +2,47 @@
    quem decide é a pessoa. Os números vêm de docs/pesquisa/2026-11-30-perfis-de-som.md, convertidos
    para o nosso medidor com docs/gerado/CALIBRACAO.md: o brilho usa o centroide por potência, o ataque
    usa a subida fina de 10% a 90%, e "tonal ou ruidoso" usa a saliência de tom, porque a planicidade
-   quase zera em ruído filtrado. "Ataque no piso" da pesquisa vira subida de no máximo 5 ms. */
+   quase zera em ruído filtrado.
+
+   Origem `calibrado` (quarta etapa de docs/planos/2026-11-30-geradores-e-ajuste.md): a faixa sai da
+   distribuição medida nas gravações reais do acervo (gravacoes/<alvo>.json), e a nota da regra cita o
+   alvo, o número de gravações e os percentis 10, 50 e 90. Método: vai do percentil 10 menos 25% da largura
+   (percentil 90 menos percentil 10) até o percentil 90 mais 50% da largura, arredondado para fora; a
+   margem de cima é maior porque duração, subida e queda têm cauda longa à direita. Em medida limitada em
+   zero, quando o limite de baixo sairia negativo, usa-se metade do menor valor observado. O passo junta duas superfícies de caudas muito diferentes (grama brilhante, concreto surdo), então sua margem de cima é de 100%. A
+   saliência de tom, que vai de 0 a 1, usa 25% dos dois lados. Contagens (retomadas, trechos com altura) usam o valor
+   observado, sem margem. Percentis de 8 gravações dizem pouco sobre as caudas, e o teste de
+   tests/perfis.test.ts exige que ao menos 70% das gravações de cada alvo calibrado passem nas regras
+   calibradas dele. Onde a amostra é pequena, de um só pacote ou heterogênea, a regra segue `estimativa`
+   e a nota diz por quê.
+
+   Nível (pico e RMS) é decisão de mixagem, não física: a gravação de referência traz o ganho de quem a
+   gravou, e o asset do jogo é normalizado. Por isso as regras de nível seguem `estimativa`, ficam de fora
+   da calibração e cada nota compara a gravação com o asset normalizado. */
 /* nome legível de cada perfil, para a biblioteca e os relatórios */
 const ROTULOS = {'passo': 'Passo', 'impacto': 'Impacto', 'interface-clique': 'Clique de interface', 'interface-hover': 'Hover de interface', 'interface-confirmacao': 'Confirmação', 'interface-erro': 'Erro', 'interface-notificacao': 'Notificação', 'coleta': 'Coleta de item', 'alerta': 'Alerta', 'ambiente': 'Ambiente contínuo', 'explosao': 'Explosão', 'trovao': 'Trovão', 'disparo': 'Disparo', 'magia': 'Magia e energia', 'agua-movimento': 'Água em movimento', 'liquido-curto': 'Bolha e gota'};
 const perfil = (id, desc, regras, fontes = []) => ({ FORMATO: { v: 1, tipo: 'perfil' }, id, rotulo: ROTULOS[id], tipo: 'finalidade', desc, regras, fontes });
-const E = 'estimativa', F = 'fonte';
-/* nível dos sons mais altos do jogo (disparo, explosão, trovão): pico perto do teto técnico de -1 dBFS e
-   volume médio alto. Regras criadas em 2026-11-30 a partir do retorno da pessoa, que achou fracos o tiro
-   e a explosão que passavam na auditoria com RMS de -26 e -25 dBFS. */
+const E = 'estimativa', F = 'fonte', C = 'calibrado';
+/* nota de uma regra calibrada: o alvo do acervo, o número de gravações e os percentis 10, 50 e 90 */
+const CAL = (alvo, n, p, extra = '') => `Calibrado com ${n} gravações do alvo ${alvo}: percentis 10, 50 e 90 de ${p}.${extra ? ' ' + extra : ''}`;
 const RETORNO = 'a pessoa (2026-11-30)';
-const ALTO = (fala) => ({
-  'nivel.picoAmostraDb': { min: -3, origem: E, nota: `Entre os sons mais altos do jogo, o pico encosta no teto técnico de -1 dBFS. Retorno de ${RETORNO}: ${fala}.` },
-  'nivel.rmsGlobalDb': { min: -18, origem: E, nota: `Volume médio alto. Retorno de ${RETORNO}: ${fala}, com RMS perto de -26 dBFS.` },
-});
-
+/* pico dos sons mais altos do jogo (disparo, explosão, trovão): decisão de mixagem, e não medida da gravação. */
+const PICO = (mediana) => ({ min: -3, origem: E, nota: `Mixagem: entre os sons mais altos do jogo, o pico encosta no teto técnico de -1 dBFS. O pico da gravação de referência depende do ganho de quem gravou (mediana de ${mediana} dBFS no acervo) e o asset do jogo é normalizado.` });
 export default [
   perfil('passo', 'Passo em superfície: curto, de início abrupto, queda rápida e sem altura definida.', {
-    'decaimento.fimAudivelS': { min: 0.08, max: 0.45, origem: E },
-    'eventos.subidaMaxMs': { max: 15, origem: E, nota: 'Superfície dura fica no piso; macia (grama, terra) arredonda a entrada até perto de 15 ms. Era 5 ms e conflitava com a qualidade macio no preset _passo.' },
-    'brilho.centroidePotenciaHz': { min: 600, max: 6000, origem: E, nota: 'Macio de 0,6 a 2 kHz, duro de 1,5 a 4 kHz, cascalho de 2 a 6 kHz.' },
-    'tom.tonal': { igual: false, origem: E },
-    'decaimento.ate40dBMs': { min: 40, max: 250, origem: E },
-    'nivel.cristaDb': { min: 10, max: 22, origem: E },
+    'decaimento.fimAudivelS': { min: 0.15, max: 1, origem: C, nota: CAL('passo-grama e passo-pedra juntos', 16, '0,24, 0,39 e 0,61 s', 'Antes era de 0,08 a 0,45 s, e metade das gravações passava de 0,39 s. A gravação de passo em pedra que passa de 1 s (1,99 s) é um passo de bota com eco.') },
+    'eventos.subidaMaxMs': { max: 245, origem: C, nota: CAL('passo-grama e passo-pedra juntos', 16, '4,2, 16 e 122 ms', 'Era 15 ms, e a mediana das gravações de grama é de 35 ms. A qualidade macio ainda pede um mínimo de 8 ms e a duro, no máximo 3 ms.') },
+    'brilho.centroidePotenciaHz': { min: 85, max: 8050, origem: C, nota: CAL('passo-grama e passo-pedra juntos', 16, '175, 596 e 4.091 Hz', 'A faixa é larga porque a superfície manda: grama de 1,8 a 5,3 kHz, concreto de 173 a 639 Hz. Antes o mínimo de 600 Hz reprovava o passo em concreto (mediana de 283 Hz). Uma superfície só pede uma faixa própria, e isso é trabalho para uma qualidade por superfície.') },
+    'tom.tonal': { igual: false, origem: C, nota: CAL('passo-grama e passo-pedra juntos', 16, 'nenhuma gravação tonal em 16', 'Sem altura definida.') },
+    'decaimento.ate40dBMs': { min: 120, max: 700, origem: C, nota: CAL('passo-grama e passo-pedra juntos', 13, '180, 372 e 418 ms', 'Eram 13 válidas de 16, porque três terminam antes de cair 40 dB. Antes era de 40 a 250 ms, e as gravações medem mediana de 372 ms.') },
+    'nivel.cristaDb': { min: 16, max: 33, origem: C, nota: CAL('passo-grama e passo-pedra juntos', 16, '17,9, 20,4 e 25,3 dB', 'Antes era de 10 a 22 dB.') },
   }, ['Serafin, Turchet e Nordahl 2010', 'Turchet 2016']),
   perfil('impacto', 'Impacto ou colisão: início abrupto; o decaimento é o que separa os materiais.', {
-    'decaimento.fimAudivelS': { min: 0.05, max: 3, origem: E, nota: 'Madeira e borracha até 0,3 s, pedra até 0,4 s, vidro até 1 s, metal até 3 s.' },
-    'eventos.subidaMaxMs': { max: 5, origem: E },
-    'brilho.centroidePotenciaHz': { min: 200, max: 6000, origem: E },
-    'nivel.cristaDb': { min: 13, max: 27, origem: E },
+    'decaimento.fimAudivelS': { min: 0.04, max: 1.3, origem: C, nota: CAL('impacto-madeira, impacto-metal e soco juntos', 24, '0,21, 0,37 e 0,89 s', 'O acervo não tem sino, gongo nem vidro, que soam por mais de 1 s: um som assim recebe aviso, e quem decide é a pessoa. Antes o máximo era de 3 s.') },
+    'eventos.subidaMaxMs': { max: 92, origem: C, nota: CAL('impacto-madeira, impacto-metal e soco juntos', 24, '1,3, 8,9 e 62 ms', 'Era 5 ms, o que reprovava soco (mediana de 37 ms) e madeira (mediana de 7,5 ms). O estalo de 5 ms é do metal; o soco sobe em dezenas de ms.') },
+    'brilho.centroidePotenciaHz': { min: 45, max: 6650, origem: C, nota: CAL('impacto-madeira, impacto-metal e soco juntos', 24, '213, 2.141 e 4.476 Hz', 'A faixa é larga porque o material manda; as qualidades madeira e metálico estreitam. Antes o mínimo de 200 Hz reprovava um soco surdo (mínimo de 92 Hz).') },
+    'nivel.cristaDb': { min: 7.5, max: 39, origem: C, nota: CAL('impacto-madeira, impacto-metal e soco juntos', 24, '12,4, 21,6 e 29,9 dB', 'Antes era de 13 a 27 dB. O limite de baixo da fórmula é 8,1 dB, mas a gravação de menor crista mede 7,96, então o mínimo vai a 7,5 para que o perfil não reprove a própria referência.') },
+    'tom.saliencia': { max: 0.84, origem: C, nota: CAL('impacto-madeira, impacto-metal e soco juntos', 24, '0,11, 0,41 e 0,69', 'Margem de 25% dos dois lados, porque a saliência vai de 0 a 1. Regra nova: nenhuma das 24 gravações passa de 0,87 e nenhuma de soco passa de 0,57, e os nossos sons de soco e madeira medem 0,92 e 0,93, mais tonais que qualquer referência.') },
   }, ['Klatzky, Pai e Krotkov 2000', 'Lakatos e McAdams 1997']),
   perfil('interface-clique', 'Clique de interface: muito curto e nítido, abaixo dos eventos de jogo.', {
     'decaimento.fimAudivelS': { min: 0.01, max: 0.08, origem: E },
@@ -62,12 +75,12 @@ export default [
     'bandas.brilho': { max: 0.1, origem: E, nota: 'Energia concentrada abaixo de 5 a 6 kHz.' },
   }, ['Microsoft, guia de sons de UX']),
   perfil('coleta', 'Coleta de item: recompensa tonal, brilhante e com altura que sobe.', {
-    'decaimento.fimAudivelS': { min: 0.15, max: 0.8, origem: E },
-    'eventos.subidaMaxMs': { max: 30, origem: E },
-    'brilho.centroidePotenciaHz': { min: 2000, max: 5000, origem: E },
-    'tom.tonal': { igual: true, origem: E },
-    'tom.f0InicioHz': { min: 600, max: 2500, quando: 'tonal', origem: E },
-    'tom.inclinacaoSemitons': { min: 4, max: 24, quando: 'tonal', origem: E },
+    'decaimento.fimAudivelS': { min: 0.1, max: 0.7, origem: C, nota: CAL('moeda', 8, '0,16, 0,24 e 0,50 s', 'Atenção: 7 das 8 gravações são do mesmo pacote (autor cabled_mess), então a amostra é de moedas retrô de chip, e a calibração vale para coleta retrô. Antes era de 0,15 a 0,8 s.') },
+    'eventos.subidaMaxMs': { max: 30, origem: E, nota: 'As 8 moedas medem de 0,7 a 0,8 ms, sem dispersão para estimar uma faixa; fica a estimativa.' },
+    'brilho.centroidePotenciaHz': { min: 2000, max: 5000, origem: E, nota: 'As moedas retrô medem de 1,2 a 3,0 kHz (mediana de 1,7 kHz), abaixo do mínimo. A faixa fica estimada porque o estilo retrô a substitui e a amostra, de um só pacote, não representa coleta estilizada ou realista, que é mais brilhante.' },
+    'tom.tonal': { igual: true, origem: C, nota: CAL('moeda', 8, 'as 8 gravações são tonais') },
+    'tom.f0InicioHz': { min: 600, max: 2500, quando: 'tonal', origem: E, nota: 'O rastreador de altura devolve cerca de 70 Hz como tom inicial em 6 das 8 moedas (artefato do rastreador em sons de duas notas), então a medida não serve de referência; fica a estimativa.' },
+    'tom.inclinacaoSemitons': { min: 4, max: 24, quando: 'tonal', origem: E, nota: 'As moedas medem de 12,6 a 70,9 st, inflados pelo rastreador de altura em sons de duas notas e pelo tom inicial de 70 Hz; a medida não é confiável e fica a estimativa.' },
   }),
   perfil('alerta', 'Alerta ou alarme: tonal com harmônicos, pulsos com subida suave para não estalar.', {
     'decaimento.fimAudivelS': { min: 0.07, max: 3, origem: E, nota: 'Pulso de 0,07 a 0,25 s, padrão completo de 0,5 a 3 s.' },
@@ -82,37 +95,40 @@ export default [
     'brilho.centroidePotenciaHz': { min: 100, max: 4000, origem: E, nota: 'Zumbido de 100 a 600 Hz, vento de 0,3 a 1,5 kHz, água de 1 a 4 kHz.' },
   }, ['Farnell, Designing Sound']),
   perfil('explosao', 'Explosão: transiente, corpo grave, detritos e cauda longa, entre os sons mais altos do jogo.', {
-    'decaimento.fimAudivelS': { min: 0.5, max: 4, origem: E },
-    'eventos.subidaMaxMs': { max: 5, origem: E },
-    'brilho.centroidePotenciaHz': { min: 150, max: 1500, origem: E },
-    'tom.tonal': { igual: false, origem: E },
-    'bandas.grave': { min: 0.4, origem: E },
-    'decaimento.ate40dBMs': { min: 500, max: 2000, origem: E },
-    ...ALTO('a explosão estava fraca'),
-    'nivel.cristaDb': { min: 10, max: 20, origem: E, nota: `Era de 18 a 30 dB, o que pedia uma explosão de pico solto e volume médio baixo; ${RETORNO} achou a explosão fraca com crista de 22,5 dB.` },
-    'envelope.retomadas': { max: 1, origem: E, nota: `Os detritos ficam por baixo do rugido: o volume não volta a subir 6 dB depois de cair. ${RETORNO} ouviu "uma bolinha caindo no chão e quicando no fim" numa versão com seis cliques de detrito isolados sobre um rugido que já tinha sumido (4 retomadas).` },
-    'eventos.nTonais': { max: 0, origem: E, nota: 'Nenhum trecho da explosão tem altura: corpo e detritos são ruído, e a onda de pressão some antes de virar tom.' },
+    'decaimento.fimAudivelS': { min: 0.6, max: 11, origem: C, nota: CAL('explosao', 8, '1,24, 2,44 e 7,55 s', 'Antes era de 0,5 a 4 s, e três gravações passam de 4 s.') },
+    'eventos.subidaMaxMs': { min: 22, max: 2000, origem: C, nota: CAL('explosao', 8, '78, 167 e 1.330 ms', 'Era no máximo 5 ms, e nenhuma gravação passa de 5 ms: o menor valor é 44 ms. O mínimo de 22 ms é metade do menor valor observado e reprova a explosão abrupta demais, que parece um tiro; nossa explosão tem 1,1 ms.') },
+    'brilho.centroidePotenciaHz': { min: 29, max: 1550, origem: C, nota: CAL('explosao', 8, '62, 390 e 1.033 Hz', 'Antes era de 150 a 1.500 Hz, e duas gravações têm centroide perto de 60 Hz.') },
+    'tom.tonal': { igual: false, origem: C, nota: CAL('explosao', 8, 'nenhuma gravação tonal em 8') },
+    'bandas.grave': { min: 0.18, origem: C, nota: CAL('explosao', 8, '0,35, 0,82 e 1,00', 'Antes o mínimo era 0,4, e duas gravações ficam abaixo. A mediana de 0,82 é bem maior que o mínimo da regra: nossa explosão tem 0,46, dentro da faixa mas longe da mediana.') },
+    'decaimento.ate40dBMs': { min: 260, max: 6800, origem: C, nota: CAL('explosao', 8, '673, 1.852 e 4.725 ms', 'Antes era de 500 a 2.000 ms.') },
+    'nivel.picoAmostraDb': PICO('-0,8'),
+    'nivel.rmsGlobalDb': { min: -22, origem: E, nota: `Mixagem. Retorno de ${RETORNO}: a explosão estava fraca, com RMS de -25 dBFS e crista de 22,5 dB. As 8 gravações de referência, sem normalizar, medem de -22,0 a -14,6 dBFS (mediana de -19,1), então -22 reprova o defeito ouvido e aceita todas elas. Era -18, que reprovava 5 das 8 gravações sem normalizar.` },
+    'nivel.cristaDb': { min: 13.8, max: 22.8, origem: C, nota: CAL('explosao', 8, '15,1, 17,8 e 20,2 dB', `Antes era de 10 a 20 dB, e ${RETORNO} achou fraca a explosão de crista 22,5 dB por causa do volume médio baixo, o que a regra de RMS mínimo cobre.`) },
+    'envelope.retomadas': { max: 3, origem: C, nota: CAL('explosao', 8, '0, 1 e 3 retomadas', `Contagem: vale o máximo observado, 3, e não o valor com margem (4,5). Era 1, e as gravações chegam a 3. O limite de 3 ainda pega o defeito ouvido por ${RETORNO}, "uma bolinha caindo no chão e quicando no fim", numa versão com seis cliques de detrito isolados sobre um rugido já sumido (4 retomadas).`) },
+    'eventos.nTonais': { max: 0, origem: C, nota: CAL('explosao', 8, '0, 0 e 0 trechos com altura', 'Nenhum trecho da explosão tem altura: corpo e detritos são ruído.') },
   }),
   perfil('trovao', 'Trovão: estalo agudo do trovão próximo e um ronco grave longo que rola em rajadas irregulares.', {
-    'decaimento.fimAudivelS': { min: 2, max: 8, origem: E, nota: 'O ronco de um trovão dura de 2 a 6 s, e mais quando longe.' },
-    'eventos.subidaMaxMs': { max: 5, origem: E, nota: 'O estalo em N do trovão próximo.' },
-    'brilho.centroidePotenciaHz': { min: 100, max: 1500, origem: E },
-    'tom.tonal': { igual: false, origem: E },
-    'bandas.grave': { min: 0.4, origem: E },
-    'decaimento.ate40dBMs': { min: 1500, max: 6000, origem: E },
-    ...ALTO('o trovão, no mesmo nível baixo do tiro e da explosão, estava "longe de se entender como trovão"'),
-    'nivel.cristaDb': { min: 10, max: 20, origem: E },
-    'envelope.retomadas': { min: 3, origem: E, nota: `O rolar: o ronco volta a inchar 6 dB ou mais pelo menos três vezes. ${RETORNO} achou o trovão "longe de se entender como trovão" numa versão de ronco que só decaía (0 retomadas).` },
-    'eventos.nTonais': { max: 0, origem: E },
+    'decaimento.fimAudivelS': { min: 0.65, max: 28, origem: C, nota: CAL('trovao', 8, '3,7, 6,0 e 19,7 s', 'A medida corta em 20 s, então as gravações mais longas estão truncadas, e o máximo de 28 s é o da fórmula. Antes era de 2 a 8 s, e metade das gravações passa de 6 s.') },
+    'eventos.subidaMaxMs': { min: 1.8, max: 1950, origem: C, nota: CAL('trovao', 8, '31, 373 e 1.296 ms', 'Era no máximo 5 ms, e só uma gravação (3,8 ms, o estalo de um raio próximo) cumpria. O mínimo de 1,8 ms é metade do menor valor observado.') },
+    'brilho.centroidePotenciaHz': { min: 115, max: 525, origem: C, nota: CAL('trovao', 8, '175, 303 e 406 Hz', 'Antes era de 100 a 1.500 Hz.') },
+    'tom.tonal': { igual: false, origem: C, nota: CAL('trovao', 8, '7 das 8 gravações não são tonais') },
+    'bandas.grave': { min: 0.18, origem: C, nota: CAL('trovao', 8, '0,32, 0,62 e 0,85', 'Antes o mínimo era 0,4, e duas gravações ficam abaixo.') },
+    'decaimento.ate40dBMs': { min: 1000, max: 12100, origem: C, nota: CAL('trovao', 8, '2.592, 4.476 e 8.903 ms', 'Antes era de 1.500 a 6.000 ms.') },
+    'nivel.picoAmostraDb': PICO('-6,5'),
+    'nivel.rmsGlobalDb': { min: -28, origem: E, nota: `Mixagem. As gravações de trovão têm RMS mediano de -32 dBFS (de -48,6 a -20,1) porque são gravadas com margem, e crista mediana de 25,6 dB. Um trovão real normalizado para pico de -1 dBFS ficaria com RMS perto de -26,6 dBFS, e nunca acima de -20, então o mínimo anterior de -18 reprovaria qualquer trovão real normalizado. O mínimo de -28 aceita 6 das 8 gravações normalizadas (as de crista até 27 dB) e reprova só o trovão realmente baixo. ${RETORNO} achou o trovão "longe de se entender como trovão" no nível baixo do tiro, mas o defeito principal era a falta de rolar, que a regra de retomadas pega; o nível, sozinho, não distingue.` },
+    'nivel.cristaDb': { min: 18, max: 31, origem: C, nota: CAL('trovao', 8, '20,1, 25,6 e 27,4 dB', 'Antes era de 10 a 20 dB, e 7 das 8 gravações passam de 20 dB: o trovão real é dinâmico, com crista de 19 a 28 dB. O nosso, com 14,6 dB, é comprimido demais.') },
+    'envelope.retomadas': { min: 2, origem: C, nota: CAL('trovao', 8, '2,7, 8 e 18,9 retomadas', `Contagem: vale o menor valor observado, 2, e não o valor com margem (negativo). Antes o mínimo era 3. O rolar: o ronco volta a inchar 6 dB ou mais ao menos duas vezes. ${RETORNO} achou o trovão "longe de se entender como trovão" numa versão de ronco que só decaía (0 retomadas), e o mínimo de 2 ainda a reprova.`) },
+    'eventos.nTonais': { max: 1, origem: C, nota: CAL('trovao', 8, '0, 0 e 1 trechos com altura', 'Contagem: vale o máximo observado, 1 (duas gravações têm um trecho com altura). Era 0.') },
   }, ['Farnell, Designing Sound, prática do trovão']),
   perfil('disparo', 'Disparo de arma: estampido de banda larga com cauda.', {
-    'decaimento.fimAudivelS': { min: 0.15, max: 1.5, origem: E },
-    'eventos.subidaMaxMs': { max: 5, origem: E },
-    'brilho.centroidePotenciaHz': { min: 300, max: 3000, origem: E, nota: 'Armas leves de 0,8 a 3 kHz, pesadas de 0,3 a 1,5 kHz.' },
-    'tom.tonal': { igual: false, origem: E },
-    'decaimento.ate40dBMs': { min: 100, max: 1000, origem: E },
-    ...ALTO('o tiro estava "bem fraquinho"'),
-    'nivel.cristaDb': { max: 18, origem: E, nota: `Pico no teto com volume médio alto; ${RETORNO} achou o tiro fraco com crista de 24 dB (um clique de 20 ms sobre um corpo baixo).` },
+    'decaimento.fimAudivelS': { min: 0.19, max: 1.2, origem: C, nota: CAL('disparo-pistola', 8, '0,33, 0,48 e 0,89 s', 'Antes era de 0,15 a 1,5 s.') },
+    'eventos.subidaMaxMs': { max: 45, origem: C, nota: CAL('disparo-pistola', 8, '2,5, 4,1 e 31 ms', 'Era 5 ms, e 3 das 8 gravações passam de 5 ms (de 27 a 40 ms), por reverberação do local e pelo MP3 da prévia.') },
+    'brilho.centroidePotenciaHz': { min: 350, max: 3500, origem: C, nota: CAL('disparo-pistola', 8, '804, 1.773 e 2.578 Hz', 'Antes era de 300 a 3.000 Hz, e uma gravação passa de 3.000.') },
+    'tom.tonal': { igual: false, origem: C, nota: CAL('disparo-pistola', 8, 'nenhuma gravação tonal em 8') },
+    'decaimento.ate40dBMs': { min: 150, max: 1300, origem: C, nota: CAL('disparo-pistola', 6, '316, 430 e 961 ms', 'Seis gravações válidas de 8, porque duas terminam antes de cair 40 dB. Antes era de 100 a 1.000 ms.') },
+    'nivel.picoAmostraDb': PICO('-2,8'),
+    'nivel.rmsGlobalDb': { min: -24, origem: E, nota: `Mixagem. Retorno de ${RETORNO}: o tiro estava "bem fraquinho", com RMS perto de -26 dBFS e crista de 24 dB. As gravações de referência, sem normalizar, medem RMS mediano de -26,3 dBFS (de -33,6 a -17,3) e crista mediana de 20,4 dB; normalizadas para pico de -1 dBFS, ficariam com RMS de -16 a -30 (mediana perto de -21). O mínimo de -24 reprova o tiro fraco que a pessoa ouviu e aceita 5 das 8 gravações normalizadas (as de crista até 23 dB); as outras 3 são mais dinâmicas que o tiro que a pessoa aprovou, e o aviso nelas é decisão dela. Era -18, que reprovava 6 das 8 gravações mesmo normalizadas.` },
+    'nivel.cristaDb': { min: 13, max: 34, origem: C, nota: CAL('disparo-pistola', 8, '16,2, 20,4 e 27,5 dB', `Era no máximo 18 dB, e só 2 das 8 gravações cumpriam (de 15 a 29 dB). O tiro fraco de ${RETORNO} (crista de 24 dB) agora é pego pela regra de RMS mínimo, que é decisão de mixagem, e não pela crista, que é física.`) },
   }, ['tabela indicativa de pico espectral por calibre (arXiv)', 'Farnell, Designing Sound, práticas de disparo e explosão']),
   perfil('magia', 'Magia ou energia: tonal ou ruído ressonante, com varredura de altura e entrada mais lenta que um impacto.', {
     'decaimento.fimAudivelS': { min: 0.3, max: 2, origem: E },
@@ -126,11 +142,11 @@ export default [
     'tom.tonal': { igual: false, origem: E },
   }),
   perfil('liquido-curto', 'Bolha ou gota: quase senoidal, curta, com altura que sobe.', {
-    'decaimento.fimAudivelS': { min: 0.02, max: 0.15, origem: E },
-    'eventos.subidaMaxMs': { max: 5, origem: E },
-    'tom.tonal': { igual: true, origem: E },
-    'tom.f0MedianaHz': { min: 1000, max: 8000, quando: 'tonal', origem: F, nota: 'Ressonância de Minnaert: bolha de 1 mm perto de 3,3 kHz, de 3 mm perto de 1,1 kHz.' },
-    'tom.inclinacaoSemitons': { min: 1.5, max: 7, quando: 'tonal', origem: E, nota: 'Subida de 10% a 50% da frequência inicial.' },
-    'decaimento.ate40dBMs': { min: 20, max: 120, origem: E },
+    'decaimento.fimAudivelS': { min: 0.02, max: 0.15, origem: E, nota: 'Estimativa mantida: as 8 gravações do alvo bolha vão de 0,08 a 0,87 s (mediana de 0,17 s), mas misturam pop de boca, garrafa e bolha de água, e não há como separar um alvo coerente com 8 amostras.' },
+    'eventos.subidaMaxMs': { max: 5, origem: E, nota: 'Estimativa mantida: as gravações do alvo bolha vão de 1,1 a 63 ms (mediana de 3,9 ms), amostra pequena e heterogênea.' },
+    'tom.tonal': { igual: true, origem: E, nota: '7 das 8 gravações do alvo bolha são tonais.' },
+    'tom.f0MedianaHz': { min: 1000, max: 8000, quando: 'tonal', origem: F, nota: 'Ressonância de Minnaert: bolha de 1 mm perto de 3,3 kHz, de 3 mm perto de 1,1 kHz. As gravações do alvo bolha medem de 260 a 1.473 Hz (mediana de 786 Hz), mais baixo que a teoria, porque as bolhas gravadas são grandes (pop de boca, garrafa).' },
+    'tom.inclinacaoSemitons': { min: 1.5, max: 7, quando: 'tonal', origem: E, nota: 'Subida de 10% a 50% da frequência inicial. Estimativa mantida: as gravações do alvo bolha medem de -48 a +72 st (mediana de -0,4 st), um espalhamento que mostra erro do rastreador de altura e mistura de sons (a bolha real sobe, mas o pop de boca desce), e não permite calibrar.' },
+    'decaimento.ate40dBMs': { min: 20, max: 120, origem: E, nota: 'Estimativa mantida: as gravações do alvo bolha vão de 64 a 627 ms (mediana de 131 ms, 6 válidas de 8), amostra pequena e heterogênea.' },
   }, ['Minnaert 1933', 'Phillips, Agarwal e Jordan 2018']),
 ];

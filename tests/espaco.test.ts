@@ -229,7 +229,7 @@ describe('medirCom nos perfis', () => {
   it('combinar preserva medirCom quando as regras do mesmo descritor se juntam', () => {
     const c = combinar('explosao', ['reverberante']);
     expect(c.regras['decaimento.ate40dBMs'].medirCom).toBe('espaco');
-    expect(c.regras['decaimento.ate40dBMs'].min).toBe(500);
+    expect(c.regras['decaimento.ate40dBMs'].min).toBe(400);
     expect(c.regras['bandas.grave'].medirCom).toBeUndefined();
   });
 

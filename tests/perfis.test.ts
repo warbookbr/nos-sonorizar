@@ -33,7 +33,7 @@ describe('perfis de som', () => {
 
   it('combinar estreita as faixas e relata conflito sem resolver', () => {
     const c = combinar('passo', ['pesado', 'duro']);
-    expect(c.regras['brilho.centroidePotenciaHz']).toMatchObject({ min: 600, max: 800 });
+    expect(c.regras['brilho.centroidePotenciaHz']).toMatchObject({ min: 85, max: 800 });
     expect(c.regras['eventos.subidaMaxMs'].max).toBe(3);
     expect(c.conflitos).toEqual([]);
     const k = combinar('passo', ['leve', 'pesado']);
@@ -100,5 +100,62 @@ describe('combinar: substitui e ordem', () => {
     const base = { FORMATO: { v: 1, tipo: 'perfil' }, id: 'x', rotulo: 'X', tipo: 'qualidade', desc: 'd' };
     expect(validarPerfil({ ...base, regras: { 'brilho.centroidePotenciaHz': { min: 1, origem: 'estimativa', substitui: true } } })).toEqual([]);
     expect(validarPerfil({ ...base, regras: { 'brilho.centroidePotenciaHz': { min: 1, origem: 'estimativa', substitui: 1 } } }).length).toBe(1);
+  });
+});
+
+describe('calibração pelas gravações reais', () => {
+  // alvo do acervo -> perfil de caráter correspondente (finalidade, estilo e qualidades que o som real descreve)
+  const ALVOS: Record<string, string[]> = {
+    'disparo-pistola': ['disparo'], 'explosao': ['explosao'], 'trovao': ['trovao'],
+    'impacto-madeira': ['impacto', 'madeira'], 'impacto-metal': ['impacto', 'metalico'], 'soco': ['impacto'],
+    'passo-grama': ['passo'], 'passo-pedra': ['passo'], 'moeda': ['coleta', 'retro'], 'bolha': ['liquido-curto'],
+  };
+  // medidas que ficam nulas quando o som termina antes de cair tanto: não falham a regra
+  const NULAS_OK = new Set(['decaimento.ate40dBMs', 'decaimento.ate60dBMs']);
+
+  async function gravacoes(alvo: string): Promise<any[]> {
+    const { readFileSync } = await import('node:fs');
+    return JSON.parse(readFileSync(new URL(`../gravacoes/${alvo}.json`, import.meta.url), 'utf8')).gravacoes;
+  }
+  const calibradas = (ids: string[]) => Object.entries(combinar(ids[0], ids.slice(1)).regras as Record<string, any>).filter(([, r]) => r.origem === 'calibrado');
+  function passa(medidas: Record<string, any>, cam: string, r: any): boolean {
+    if (r.quando === 'tonal' && medidas['tom.tonal'] !== true) return true;
+    const v = medidas[cam];
+    if (v == null) return NULAS_OK.has(cam);
+    if ('igual' in r) return v === r.igual;
+    return (r.min == null || v >= r.min) && (r.max == null || v <= r.max);
+  }
+
+  it('toda regra calibrada cita o alvo do acervo, o número de gravações e os percentis', async () => {
+    const { existsSync } = await import('node:fs');
+    for (const p of Object.values(P).filter((x: any) => x.tipo === 'finalidade' || x.tipo === 'qualidade')) {
+      for (const [cam, r] of Object.entries((p as any).regras as Record<string, any>)) {
+        if (r.origem !== 'calibrado') continue;
+        expect(r.nota, `${p.id} ${cam}`).toMatch(/Calibrado com \d+ gravações do alvo [a-z-]+.*percentis 10, 50 e 90|Calibrado com \d+ gravações do alvo/);
+        const alvo = /alvo ([a-z-]+)/.exec(r.nota)![1];
+        expect(existsSync(new URL(`../gravacoes/${alvo}.json`, import.meta.url)), `${p.id} ${cam}: alvo ${alvo}`).toBe(true);
+      }
+    }
+  });
+
+  it('ao menos 70% das gravações de cada alvo calibrado passam nas regras calibradas do perfil dele', async () => {
+    const calibrados: string[] = [];
+    for (const [alvo, ids] of Object.entries(ALVOS)) {
+      const regras = calibradas(ids);
+      if (!regras.length) continue;
+      calibrados.push(alvo);
+      const grav = await gravacoes(alvo);
+      const ok = grav.filter((g) => regras.every(([cam, r]) => passa(g.medidas, cam, r)));
+      expect(ok.length / grav.length, `${alvo}: ${ok.length} de ${grav.length} passam em ${ids.join(' + ')}`).toBeGreaterThanOrEqual(0.7);
+    }
+    // os alvos com amostra suficiente foram calibrados; a bolha segue estimada (amostra pequena e heterogênea)
+    for (const a of ['disparo-pistola', 'explosao', 'trovao', 'impacto-madeira', 'impacto-metal', 'soco', 'passo-grama', 'passo-pedra', 'moeda']) expect(calibrados, a).toContain(a);
+    expect(calibrados).not.toContain('bolha');
+  });
+
+  it('as regras de nível seguem estimadas, porque nível é mixagem e não medida da gravação', () => {
+    for (const id of ['disparo', 'explosao', 'trovao']) {
+      for (const cam of ['nivel.picoAmostraDb', 'nivel.rmsGlobalDb']) expect(P[id].regras[cam].origem, `${id} ${cam}`).toBe('estimativa');
+    }
   });
 });
