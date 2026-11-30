@@ -7,7 +7,7 @@
      - receitaDeJSON(texto)  o caminho inverso, validando
    Versão: só `v:1` existe. Receita sem `FORMATO` (peça antiga) é aceita como v1 com um aviso; `v` maior
    que 1 é recusada (o engine não pode tocar o que não entende). Ver docs/CONTRATO.md. */
-import { FORMATO, somNucleo, duracaoDoGrafo } from './somnucleo.js';
+import { FORMATO, somNucleo, duracaoDoGrafo, REVISAO_RUNTIME, revisaoExigida } from './somnucleo.js';
 
 export { FORMATO };
 export const VERSAO = FORMATO.v;
@@ -27,6 +27,8 @@ export function validarReceita(r) {
     if (r.FORMATO.tipo !== 'som') erros.push(`FORMATO.tipo '${r.FORMATO.tipo}' não é 'som'`);
     if (!Number.isInteger(r.FORMATO.v) || r.FORMATO.v < 1) erros.push(`FORMATO.v '${r.FORMATO.v}' inválido`);
     else if (r.FORMATO.v > VERSAO) erros.push(`FORMATO.v ${r.FORMATO.v} é mais novo que o suportado (${VERSAO})`);
+    if (r.FORMATO.runtime !== undefined && !(Number.isInteger(r.FORMATO.runtime) && r.FORMATO.runtime >= 1)) erros.push(`FORMATO.runtime '${r.FORMATO.runtime}' inválido`);
+    else if ((r.FORMATO.runtime ?? 1) > REVISAO_RUNTIME) erros.push(`a receita exige runtime na revisão ${r.FORMATO.runtime} e este está na ${REVISAO_RUNTIME}`);
   }
 
   if (!Array.isArray(r.PASSOS)) erros.push('PASSOS não é uma lista');
@@ -53,7 +55,9 @@ export function validarReceita(r) {
   let grafo;
   if (!erros.length) {
     try {
-      grafo = somNucleo(r.PASSOS, P, s);
+      grafo = somNucleo(r.PASSOS, P, s, { requer: r.FORMATO?.runtime ?? 1 });
+      const exigida = revisaoExigida(r.PASSOS);
+      if (Number.isFinite(exigida) && exigida > (r.FORMATO?.runtime ?? 1)) erros.push(`a receita usa vocabulário da revisão ${exigida} mas declara FORMATO.runtime ${r.FORMATO?.runtime ?? 1}`);
       for (const o of grafo.orfaos) erros.push(`núcleo: ${o.motivo}${o.passo >= 0 ? ` (passo ${o.passo})` : ''}`);
     } catch (e) { erros.push(`núcleo recusou a receita: ${e && e.message || e}`); }
   }
@@ -66,7 +70,8 @@ export function validarReceita(r) {
 export function receitaDe(mod) {
   const meta = mod.meta || {};
   return {
-    FORMATO: { v: (mod.FORMATO && mod.FORMATO.v) || VERSAO, tipo: 'som' },
+    /* `runtime` só aparece quando a receita exige mais que a revisão 1, e é calculado dos passos */
+    FORMATO: { v: (mod.FORMATO && mod.FORMATO.v) || VERSAO, tipo: 'som', ...(revisaoExigida(mod.PASSOS ?? []) > 1 ? { runtime: revisaoExigida(mod.PASSOS) } : {}) },
     meta: {
       nome: meta.nome ?? '', desc: meta.desc ?? '',
       ...(meta.alvo ? { alvo: meta.alvo } : {}),

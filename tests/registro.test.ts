@@ -2,12 +2,10 @@
    (motor/somnucleo.js) sem divergir dele. Mesmas operações, mesmos padrões, mesmos valores de enum e
    mesmos parâmetros moduláveis, tudo medido pelo comportamento do núcleo. Headless. */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { OPERACOES, VERSAO_REGISTRO } from '../nucleo/registro.js';
 // @ts-expect-error — módulo .js do motor (sem tipos)
-import { somNucleo } from '../motor/somnucleo.js';
+import { somNucleo, vocabularioDoRuntime } from '../motor/somnucleo.js';
 
 const OPS: Record<string, any> = OPERACOES;
 const NOS = Object.keys(OPS).filter((op) => OPS[op].papel !== 'marcador');
@@ -28,14 +26,15 @@ const resolver = (passos: any[]) => somNucleo(passos, {}, 1);
 const noX = (g: any) => g.nos.find((n: any) => n.id === 'x');
 
 describe('registro de operações', () => {
-  it('tem versão e cobre exatamente as operações do runtime', () => {
+  it('tem versão e cobre exatamente as operações e os campos do runtime', () => {
     expect(VERSAO_REGISTRO).toBe(1);
-    const fonte = readFileSync(fileURLToPath(new URL('../motor/somnucleo.js', import.meta.url)), 'utf8');
-    const bloco = fonte.match(/const TIPOS = \{([\s\S]*?)\n\};/);
-    expect(bloco).not.toBeNull();
-    const doRuntime = [...bloco![1].matchAll(/^\s+(\w+):/gm)].map((m) => m[1]).sort();
-    expect(NOS.slice().sort()).toEqual(doRuntime);
-    expect(Object.keys(OPS).filter((op) => OPS[op].papel === 'marcador')).toEqual(['saida']);
+    const voc = vocabularioDoRuntime();
+    expect(Object.keys(OPS).sort()).toEqual(Object.keys(voc).sort());
+    for (const op of Object.keys(OPS)) {
+      const estruturais = ['id', 'de', 'alvo'].filter((k) => k in voc[op].campos);
+      expect(Object.keys(voc[op].campos).sort(), op).toEqual([...estruturais, ...Object.keys(OPS[op].params)].sort());
+      expect(voc[op].papel, op).toBe(OPS[op].papel);
+    }
   });
 
   it('o papel declarado é o que o runtime atribui', () => {

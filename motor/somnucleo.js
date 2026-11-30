@@ -13,6 +13,12 @@
 
 export const FORMATO = { v: 1, tipo: 'som' };
 
+/* REVISÃO do runtime: sobe a cada operação ou campo novo do vocabulário. Uma receita declara em
+   `FORMATO.runtime` a revisão mínima que exige (calculada por `revisaoExigida`), e um runtime mais
+   antigo a RECUSA (saída null) em vez de tocar outro som em silêncio. Revisão 1 é o vocabulário
+   original; a 2 introduz a recusa de campo desconhecido e de revisão maior. */
+export const REVISAO_RUNTIME = 2;
+
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
    mesma sequência, sempre. Devolve uma função () -> [0,1). É a MESMA regra da
@@ -82,16 +88,38 @@ export function ruidoAmostras(n, cor = 'branco', k = 0.02, prox = Math.random, s
    PARAM_MOD = quais params de cada tipo um modulador pode mirar (validação do
    alvo no núcleo; o mapeamento pra AudioParam real é do adaptador).
 ---------------------------------------------------------------------------- */
+/* `desde` é a revisão em que a operação entrou; `campos` mapeia cada campo aceito no passo à revisão
+   em que ele entrou. Campo fora dessa lista é recusado: é assim que um runtime antigo percebe uma
+   receita feita para um runtime mais novo. */
 const TIPOS = {
-  oscilador: { papel: 'audio-fonte' },
-  ruido:     { papel: 'audio-fonte' },
-  lfo:       { papel: 'modulador' },   // modulador-fonte: nunca é saída de áudio
-  filtro:    { papel: 'audio-proc', de: 'um' },
-  envelope:  { papel: 'audio-proc', de: 'um' },
-  ganho:     { papel: 'audio-proc', de: 'um' },
-  soma:      { papel: 'audio-proc', de: 'muitos' },
-  alturaEnv: { papel: 'modulador', de: 'um' },   // sweep de frequência do `de`
+  oscilador: { papel: 'audio-fonte', desde: 1, campos: { id: 1, tipo: 1, freq: 1 } },
+  ruido:     { papel: 'audio-fonte', desde: 1, campos: { id: 1, cor: 1, k: 1, dur: 1 } },
+  lfo:       { papel: 'modulador', desde: 1, campos: { id: 1, tipo: 1, freq: 1, profundidade: 1, alvo: 1 } },   // modulador-fonte: nunca é saída de áudio
+  filtro:    { papel: 'audio-proc', de: 'um', desde: 1, campos: { id: 1, de: 1, tipo: 1, freq: 1, q: 1 } },
+  envelope:  { papel: 'audio-proc', de: 'um', desde: 1, campos: { id: 1, de: 1, ataque: 1, pico: 1, decaimento: 1, duracao: 1 } },
+  ganho:     { papel: 'audio-proc', de: 'um', desde: 1, campos: { id: 1, de: 1, valor: 1 } },
+  soma:      { papel: 'audio-proc', de: 'muitos', desde: 1, campos: { id: 1, de: 1 } },
+  alturaEnv: { papel: 'modulador', de: 'um', desde: 1, campos: { id: 1, de: 1, freq0: 1, freq1: 1, tempo: 1 } },   // sweep de frequência do `de`
 };
+const SAIDA = { desde: 1, campos: { de: 1 } };
+
+/* o vocabulário que este runtime entende, em dados (o registro de autoria se prova contra isto) */
+export function vocabularioDoRuntime() {
+  return Object.fromEntries([...Object.entries(TIPOS), ['saida', { papel: 'marcador', ...SAIDA }]]
+    .map(([op, t]) => [op, { papel: t.papel, desde: t.desde, campos: { ...t.campos } }]));
+}
+
+/* a menor revisão de runtime que entende todos os passos (operações e campos usados) */
+export function revisaoExigida(PASSOS = []) {
+  let r = 1;
+  for (const [op, a = {}] of PASSOS) {
+    const t = op === 'saida' ? SAIDA : TIPOS[op];
+    if (!t) return Infinity;
+    r = Math.max(r, t.desde);
+    for (const k of Object.keys(a)) r = Math.max(r, t.campos[k] ?? Infinity);
+  }
+  return r;
+}
 const FORMAS_OSC = ['seno', 'quadrada', 'triangular', 'serra'];
 const CORES = ['branco', 'rosa'];
 const TIPOS_FILTRO = ['passa-baixa', 'passa-alta', 'passa-banda'];
@@ -121,7 +149,10 @@ function lerEnum(lista, v, grita, motivo) {
    inexistente é ERRO DURO (evento mal-formado), não órfão (órfão é referência a
    ID de nó pendurada). Assinatura: somNucleo(PASSOS, PARAMS={}, semente=0).
 ---------------------------------------------------------------------------- */
-export function somNucleo(PASSOS, PARAMS = {}, semente = 0) {
+export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
+  /* opcoes.requer: a revisão que a receita declara (FORMATO.runtime). Revisão maior que a deste
+     runtime, ou campo que ele não conhece, RECUSA a receita: o grafo sai com `recusada` e saída null,
+     que o engine já ignora pelo contrato. */
   const num = (v) => {
     if (typeof v === 'number') return v;
     if (typeof v === 'string') { if (!(v in PARAMS)) throw new Error(`som: parâmetro '${v}' não existe em PARAMS`); return num(PARAMS[v]); }
@@ -131,6 +162,18 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0) {
 
   const orfaos = [];
   const grita = (passo, op, ref, motivo) => orfaos.push({ passo, op, ref: ref ?? null, motivo });
+  let recusada = null;
+  const requer = opcoes.requer ?? 1;
+  if (requer > REVISAO_RUNTIME) recusada = `a receita exige runtime na revisão ${requer} e este está na ${REVISAO_RUNTIME}`;
+  PASSOS.forEach(([op, a = {}], i) => {
+    const t = op === 'saida' ? SAIDA : TIPOS[op];
+    if (!t || !a || typeof a !== 'object') return;
+    for (const k of Object.keys(a)) if (!(k in t.campos)) {
+      grita(i, op, k, `campo '${k}' desconhecido em ${op} (runtime na revisão ${REVISAO_RUNTIME}): a receita pede um runtime mais novo`);
+      recusada ??= `campo '${k}' desconhecido em ${op}`;
+    }
+  });
+  if (recusada && requer > REVISAO_RUNTIME) grita(-1, 'receita', null, recusada);
 
   const nos = new Map();     // id -> nó (ordem de declaração via insertion order)
   const ordem = [];          // ids na ordem em que foram declarados
@@ -289,7 +332,12 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0) {
     else { saida = sinks[sinks.length - 1]; grita(-1, 'saida', null, `múltiplas saídas ${JSON.stringify(sinks)} — usei '${saida}' (a última). Envolva numa \`soma\` ou marque ['saida',{de}]`); }
   }
 
-  return { semente: semente >>> 0, saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos };
+  return { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada };
+}
+
+/* atalho do contrato: a receita inteira (módulo ou JSON) vira grafo, já com a revisão que ela exige */
+export function grafoDaReceita(r) {
+  return somNucleo(r.PASSOS, r.PARAMS ?? {}, r.semente ?? 0, { requer: r.FORMATO?.runtime ?? 1 });
 }
 
 /* ----------------------------------------------------------------------------

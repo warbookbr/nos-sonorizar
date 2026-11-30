@@ -156,7 +156,7 @@ function agendarSweep(freqParam, { freq0, freq1, tempo }, t0) {
 ---------------------------------------------------------------------------- */
 export async function renderarOffline(evento, opts = {}) {
   const semente = opts.semente ?? evento.semente ?? 0;
-  const grafo = somNucleo(evento.PASSOS, evento.PARAMS ?? {}, semente);
+  const grafo = somNucleo(evento.PASSOS, evento.PARAMS ?? {}, semente, { requer: evento.FORMATO?.runtime ?? 1 });
   const sr = opts.sampleRate ?? 44100;
   const cauda = opts.cauda ?? 0.03;
   const dur = opts.dur ?? duracaoDoGrafo(grafo);
@@ -175,7 +175,7 @@ export async function renderarOffline(evento, opts = {}) {
    dedicado). Mesma máquina do offline, só que num contexto que toca. */
 export function tocarEvento(evento, ctx, quando) {
   const t0 = quando ?? ctx.currentTime;
-  const grafo = somNucleo(evento.PASSOS, evento.PARAMS ?? {}, evento.semente ?? 0);
+  const grafo = somNucleo(evento.PASSOS, evento.PARAMS ?? {}, evento.semente ?? 0, { requer: evento.FORMATO?.runtime ?? 1 });
   const { saida, dur, montados } = construirGrafo(grafo, ctx, t0);
   if (saida) saida.connect(ctx.destination);
   return { saida, dur, montados, grafo };
