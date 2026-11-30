@@ -34,9 +34,9 @@ A quinta é a auditoria, `nucleo/auditoria.js`. Ela cruza a receita, o render e 
 
 Fora da ordem original entrou a biblioteca de sons, pedida pela pessoa: `biblioteca.html` com `biblioteca/app.js` agrupa as receitas por finalidade, filtra por qualidade, toca, mede, audita e baixa WAV, com escolha de taxa e de bits. `npm run biblioteca:pacote` gera `dist/biblioteca.html` em arquivo único, que o workflow `pages.yml` publica no GitHub Pages a cada push na main, e a bancada `biblioteca` a confere no Chromium. Está feita.
 
-A sexta é o registro de lacunas, para o que a IA quis fazer e o catálogo não oferece, de modo que isso não vire improviso dentro de uma receita.
+A sexta é o registro de lacunas, para o que a IA quis fazer e o catálogo não oferece, de modo que isso não vire improviso dentro de uma receita. Esta etapa está feita: `lacunas/<id>.json`, validado por `nucleo/lacunas.js`, começa com cinco lacunas abertas (início por nó, ressonador modal, saturação, espaço por convolução e música), que são a pauta do plano de vocabulário ampliado.
 
-A sétima é a porta de entrada, uma CLI única `npm run som -- <comando>` com `catalogo`, `criar`, `auditar` e `comparar`. Um servidor MCP pode vir depois, por cima da mesma CLI.
+A sétima é a porta de entrada, uma CLI única `npm run som -- <comando>` com `catalogo`, `criar`, `auditar` e `comparar`. Um servidor MCP pode vir depois, por cima da mesma CLI. Esta etapa está feita: `tools/som.mjs` tem `catalogo`, `perfis`, `criar`, `auditar`, `comparar` e `lacunas`; `criar` parte de outra receita ou de um modelo tonal ou ruidoso conforme o perfil, atualiza a biblioteca e audita o som novo. O gerador de receitas passou a cobrir todo `pecas-som/`, e o gate de auditoria técnica, todas as receitas.
 
 ## Passagens
 

@@ -1,0 +1,20 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "lacuna"
+  },
+  "id": "espaco-convolucao",
+  "data": "2026-11-30",
+  "estado": "aberta",
+  "afeta": "runtime",
+  "intencao": "Colocar o som numa sala, numa caverna ou ao ar livre, e medir seco contra reverberante.",
+  "sons": [
+    "explosao",
+    "disparo",
+    "passo",
+    "ambiente"
+  ],
+  "tentativa": "Um envelope longo sobre ruído filtrado imita uma cauda, mas não reflete o próprio som e muda o caráter da fonte.",
+  "falta": "Reverberação por convolução com resposta ao impulso.",
+  "proposta": "Operação `espaco` com `tamanho`, `decaimento` e `mistura`, gerando a resposta ao impulso pela semente (ruído com envelope exponencial) para continuar determinística."
+}

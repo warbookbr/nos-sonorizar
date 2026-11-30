@@ -1,0 +1,17 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "lacuna"
+  },
+  "id": "musica-sequencia",
+  "data": "2026-11-30",
+  "estado": "aberta",
+  "afeta": "fora-do-escopo",
+  "intencao": "Fazer música: notas, tempo, instrumentos e sequência.",
+  "sons": [
+    "musica"
+  ],
+  "tentativa": "Uma receita é um evento único; não há como agendar notas ao longo do tempo nem reaproveitar um instrumento.",
+  "falta": "Um formato de composição acima das receitas (padrões de notas que disparam receitas-instrumento).",
+  "proposta": "Plano à parte depois que os efeitos estiverem maduros: formato `{v:1, tipo:\"musica\"}` que referencia receitas como instrumentos."
+}

@@ -35,7 +35,8 @@
     "auditar": "node tools/auditar.mjs",
     "biblioteca:gerar": "node tools/biblioteca.mjs --gerar",
     "biblioteca:check": "node tools/biblioteca.mjs",
-    "biblioteca:pacote": "node tools/biblioteca.mjs --pacote"
+    "biblioteca:pacote": "node tools/biblioteca.mjs --pacote",
+    "som": "node tools/som.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

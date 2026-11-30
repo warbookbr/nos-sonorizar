@@ -11,7 +11,7 @@ import { receitaDe, receitaParaJSON, validarReceita } from '../motor/receita.js'
 
 const gerar = process.argv.includes('--gerar');
 const DIR = join(REPO, 'receitas');
-const nomes = readdirSync(join(REPO, 'pecas-som')).filter((f) => /^_.*\.js$/.test(f)).map((f) => f.slice(0, -3)).sort();
+const nomes = readdirSync(join(REPO, 'pecas-som')).filter((f) => /\.js$/.test(f)).map((f) => f.slice(0, -3)).sort();
 if (gerar) mkdirSync(DIR, { recursive: true });
 let falhas = 0;
 for (const n of nomes) {

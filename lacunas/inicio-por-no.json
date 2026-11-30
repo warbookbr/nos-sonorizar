@@ -1,0 +1,20 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "lacuna"
+  },
+  "id": "inicio-por-no",
+  "data": "2026-11-30",
+  "estado": "aberta",
+  "afeta": "runtime",
+  "intencao": "Montar um som em camadas que entram em instantes diferentes, como o estalo, o corpo grave e a cauda de uma explosão, ou o calcanhar e a ponta de um passo.",
+  "sons": [
+    "explosao",
+    "impacto",
+    "passo",
+    "soco"
+  ],
+  "tentativa": "Todas as fontes do grafo começam em quando; um envelope com ataque longo atrasa o pico mas não o início, e a camada atrasada vaza desde o começo.",
+  "falta": "Um instante de início por nó de fonte (atraso em segundos a partir de quando).",
+  "proposta": "Parâmetro opcional `inicio` (s) em oscilador, ruido e lfo, somado a quando no adaptador e na duração do grafo."
+}
