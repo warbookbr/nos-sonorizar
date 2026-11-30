@@ -13,13 +13,21 @@
                                             com --salvar grava como o criar (peça, JSON, golden, biblioteca)
      auditar <receita>... [--finalidade F] [--qualidade Q]... [--json] | --todas
      comparar <receita-a> <receita-b>       mede as duas e mostra as medidas lado a lado
+     medir <receita|peca>... | --gerador F [--versoes '<json>'] [--param n=v]... [--so nó] [--seco|--espaco|--ambos]
+           [--trecho a:b] [--referencia alvo] [--json]
+                                            mede várias versões numa página só, ao lado das gravações do alvo
+     varrer <familia> --param nome=a,b,c [--param outro=v]... [--referencia alvo]
+                                            uma linha por valor, com as medidas e a distância ao acervo
+     nuvem <receita> [--no id] [--primeiros N] [--envelope s]
+                                            as chegadas de um nó nuvem e a energia por janela, sem navegador
      cobertura [familia]                    o mapa de efeitos de um jogo e o estado de cada alvo
      lacunas [--todas]                      as capacidades a criar (lacunas/)
      aprovacoes [som]                       o último veredicto da pessoa sobre cada som (aprovacoes/), ou
                                             todos os veredictos de um som
 
    Os comandos que renderizam usam o Chromium das bancadas. Um servidor MCP pode vir depois, por
-   cima destes mesmos comandos. */
+   cima destes mesmos comandos. Outros comandos do laboratório: `npm run prancha`, `npm run critico` e
+   `npm run golden -- --diff`. */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -35,9 +43,10 @@ import { MEDIDAS, rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js
 import { validarLacuna } from '../nucleo/lacunas.js';
 import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
 import { lerAprovacoes, canonShaDe } from './lib/aprovacoes.mjs';
-import { cobertura, FAMILIAS } from '../nucleo/cobertura.js';
+import { cobertura, FAMILIAS, resumoDaCobertura } from '../nucleo/cobertura.js';
 import { serializarEvento } from '../motor/somexport.js';
 import { receitaDe, receitaParaJSON, validarReceita, duracaoDe } from '../motor/receita.js';
+import { medir, varrer, nuvem } from './laboratorio.mjs';
 
 const [cmd, ...args] = process.argv.slice(2);
 const opcoes = (lista) => {
@@ -201,6 +210,10 @@ const comandos = {
     return 0;
   },
 
+  medir,
+  varrer,
+  nuvem,
+
   cobertura([familia]) {
     const pasta = join(REPO, 'lacunas');
     const caps = Object.fromEntries(readdirSync(pasta).filter((f) => f.endsWith('.json')).map((f) => { const l = JSON.parse(readFileSync(join(pasta, f), 'utf8')); return [l.id, l]; }));
@@ -210,8 +223,7 @@ const comandos = {
       console.log(`\n${f.rotulo} (${f.alvos.filter((a) => a.estado === 'feito').length}/${f.alvos.length})`);
       tabela(f.alvos.map((a) => [a.id, a.rotulo, a.estado === 'feito' ? `feito: ${a.receitas.join(', ')}` : a.estado === 'possivel' ? `possível hoje${a.familia ? ` (gerar ${a.familia} --alvo ${a.id})` : ''}` : `precisa: ${a.faltam.map((k) => caps[k].rotulo).join(', ')}`]));
     }
-    const r = c.resumo;
-    console.log(`\n${r.feitos} feitos, ${r.possiveis} possíveis hoje, ${r.precisam} precisam de capacidade nova, de ${r.total}`);
+    console.log(`\n${resumoDaCobertura(c)}`);
     return 0;
   },
 
@@ -287,7 +299,7 @@ function modelo(tonal) {
 }
 
 if (!cmd || !comandos[cmd]) {
-  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 21).join('\n'));
+  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 28).join('\n'));
   process.exit(cmd ? 2 : 0);
 }
 process.exit(await comandos[cmd](args));

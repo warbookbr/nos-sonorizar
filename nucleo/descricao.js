@@ -275,6 +275,7 @@ export function resumoReferencia(gravacoes, caminhos = CAMINHOS_REFERENCIA) {
 /* formata o valor de uma medida de referência no texto */
 export function formatarMedida(cam, v) {
   if (v == null || !Number.isFinite(v)) return 'sem valor';
+  if (cam === 'duracao') return seg(v);
   if (cam.startsWith('bandas.')) return v > 0 && v < 0.01 ? `${num(v * 100, v < 0.001 ? 2 : 1)}%` : pct(v);
   if (cam.endsWith('Hz')) return hz(v);
   if (cam.endsWith('Ms')) return ms(v);

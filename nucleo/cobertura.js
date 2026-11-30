@@ -34,6 +34,14 @@ export function cobertura(receitas, capacidades) {
   return { familias, resumo: { total, feitos, possiveis, precisam: total - feitos - possiveis } };
 }
 
+/* a linha de resumo do mapa (`npm run som -- cobertura`): o que está feito, o que dá para fazer hoje, o que
+   precisa de capacidade nova e os alvos que mais de um som realiza (as versões de um mesmo alvo) */
+export function resumoDaCobertura(c) {
+  const r = c.resumo;
+  const varios = c.familias.flatMap((f) => f.alvos).filter((a) => a.receitas.length > 1);
+  return `${r.feitos} feitos, ${r.possiveis} possíveis hoje, ${r.precisam} precisam de capacidade nova, de ${r.total}; ${varios.length ? `alvos com mais de um som: ${varios.map((a) => `${a.id} (${a.receitas.length})`).join(', ')}` : 'nenhum alvo com mais de um som'}`;
+}
+
 /* confere o mapa contra os perfis, as lacunas e as receitas; devolve a lista de erros */
 export function validarCobertura(perfis, idsLacunas, receitas = []) {
   const erros = [], ids = new Set();

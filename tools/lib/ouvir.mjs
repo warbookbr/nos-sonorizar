@@ -67,7 +67,7 @@ export async function renderizarPresets(raiz, nomes = presetsDe(raiz)) {
       const b64 = (f32) => { const u8 = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
       const out = {};
       for (const nome of nomes) {
-        const mod = await import(`/pecas-som/${nome}.js`);
+        const mod = await import(/* @vite-ignore */ `/pecas-som/${nome}.js`);
         const g = nuc.somNucleo(mod.PASSOS, mod.PARAMS, mod.semente);
         out[nome] = { canon: JSON.stringify(nuc.somCanonico(g)), duracao: mod.meta.duracao, amostras: {} };
         for (const [v, opts] of Object.entries(VARIACOES)) out[nome].amostras[v] = b64(await web.renderarOffline(mod, opts));
@@ -134,8 +134,10 @@ export async function renderizarArquivos(caminhos, opcoes = { sampleRate: 44100 
 /* renderiza receitas EM MEMÓRIA (objetos, sem arquivo em disco) em lote: um Chromium, uma página e todos
    os eventos nela, o que deixa medir dezenas de variações sem pagar um navegador por medida (o ciclo de
    ajuste por referência usa isto). `eventos` é uma lista de receitas; `comEspaco` são os índices que
-   também saem renderizados com o espaço (`amostrasEspaco`, mono). Devolve, na ordem, { sr, amostras }. */
-export async function renderizarEventos(eventos, opcoes = { sampleRate: 44100 }, comEspaco = []) {
+   também saem renderizados com o espaço (`amostrasEspaco`, mono); `semSeco` são os índices cujo render
+   seco não interessa (`amostras` sai null), o que poupa um render inteiro de som longo quando só o render
+   com espaço será medido. Devolve, na ordem, { sr, amostras }. */
+export async function renderizarEventos(eventos, opcoes = { sampleRate: 44100 }, comEspaco = [], semSeco = []) {
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/__ouvir.html') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><meta charset="utf-8"><title>ouvir</title>'); return; }
@@ -152,17 +154,17 @@ export async function renderizarEventos(eventos, opcoes = { sampleRate: 44100 },
   try {
     const page = await browser.newPage();
     await page.goto(`${base}/__ouvir.html`, { waitUntil: 'load' });
-    const R = await page.evaluate(async ({ eventos, opcoes, comEspaco }) => {
+    const R = await page.evaluate(async ({ eventos, opcoes, comEspaco, semSeco }) => {
       const web = await import('/motor/somweb.js');
       const b64 = (f32) => { const u8 = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
       const out = [];
       for (let i = 0; i < eventos.length; i++) {
         const ev = eventos[i];
-        out.push({ seco: b64(await web.renderarOffline(ev, opcoes)), espaco: comEspaco.includes(i) ? b64(await web.renderarOffline(ev, { ...opcoes, espaco: true })) : null });
+        out.push({ seco: semSeco.includes(i) ? null : b64(await web.renderarOffline(ev, opcoes)), espaco: comEspaco.includes(i) ? b64(await web.renderarOffline(ev, { ...opcoes, espaco: true })) : null });
       }
       return out;
-    }, { eventos, opcoes, comEspaco });
+    }, { eventos, opcoes, comEspaco, semSeco });
     const f32 = (s) => { const b = Buffer.from(s, 'base64'); return new Float32Array(b.buffer, b.byteOffset, b.length / 4); };
-    return R.map((r) => ({ sr: opcoes.sampleRate, amostras: f32(r.seco), ...(r.espaco ? { amostrasEspaco: f32(r.espaco) } : {}) }));
+    return R.map((r) => ({ sr: opcoes.sampleRate, amostras: r.seco ? f32(r.seco) : null, ...(r.espaco ? { amostrasEspaco: f32(r.espaco) } : {}) }));
   } finally { await browser.close(); server.close(); }
 }

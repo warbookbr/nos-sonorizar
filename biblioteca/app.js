@@ -160,7 +160,13 @@ async function processar(som) {
 async function processarTodos(sons) {
   document.body.dataset.pronto = '';
   $('#estado').textContent = 'medindo…';
-  for (const som of sons) { await processar(som); atualizarLinha(som); if (som.arquivo === estado.selecionado) desenharDetalhe(som); }
+  /* gancho das bancadas: `__SO_ESTES__` (lista de nomes de arquivo) limita a medida aos sons que o teste usa;
+     a lista inteira continua na tela, só que sem medir os outros, para a bancada não pagar o trovão a cada abertura */
+  const so = globalThis.__SO_ESTES__;
+  for (const som of sons) {
+    if (Array.isArray(so) && !so.some((n) => som.arquivo.endsWith(n))) continue;
+    await processar(som); atualizarLinha(som); if (som.arquivo === estado.selecionado) desenharDetalhe(som);
+  }
   $('#estado').textContent = '';
   document.body.dataset.pronto = '1';
 }

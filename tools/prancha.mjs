@@ -6,6 +6,7 @@
 
      npm run prancha -- <receita.json | peca.js | gravacao.wav> [--pedido "texto"] [--saida pasta]
                         [--referencia <alvo>] [--largura px] [--nome nome] [--seco]
+                        [--trecho a:b] [--zoom a:b] [--no <id do nó>]
 
    A receita é renderizada no render do estilo dela (taxa e bits do perfil de estilo, como a auditoria
    faz), com o espaço quando ela tem um marcador `espaco` (como se ouve; `--seco` mostra o som sem a
@@ -16,7 +17,13 @@
    logarítmica de frequência com os inícios dos eventos numerados, trilha de tom nos trechos tonais,
    energia por banda (no todo, nos primeiros 30 ms e depois), a faixa das gravações reais do alvo (com
    --referencia) e a descrição. Saem três arquivos na pasta (padrão scratchpad/pranchas/, fora do Git):
-   <nome>.png, <nome>.txt (a descrição) e <nome>.json (os descritores escalares). */
+   <nome>.png, <nome>.txt (a descrição) e <nome>.json (os descritores escalares).
+
+   Três opções olham o som de perto. `--trecho a:b` (segundos do render) faz a prancha só desse intervalo,
+   com os eixos de tempo contados a partir de a e uma tabela de pico e RMS a cada 0,1 s (no PNG, no TXT e
+   na saída). `--zoom a:b` troca o zoom fixo dos primeiros 300 ms por uma faixa ampliada à escolha (também
+   em segundos do render; sem ele, e quando o som passa de 0,6 s, valem os primeiros 300 ms). `--no <id>`
+   faz a prancha de um nó intermediário: só o ramo do grafo até ele, que vira a saída. */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join, resolve, basename, extname } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -30,17 +37,10 @@ import { PERFIS } from '../nucleo/perfis.js';
 import { rotuloDe } from '../nucleo/rotulos.js';
 import { EXTENSOES_AUDIO } from '../nucleo/gravacoes.js';
 import { receitaDe } from '../motor/receita.js';
+import { lerArgumentos } from './lib/argumentos.mjs';
+import { parseTrecho, cortarTrecho, ramoAte, picoPorJanela } from '../nucleo/laboratorio.js';
 
-const TAXA_AUDIO = 44100, F_MIN = 20, DB_FAIXA = 80;
-
-function opcoesDe(lista) {
-  const o = { soltos: [] };
-  for (let i = 0; i < lista.length; i++) {
-    const a = lista[i];
-    if (a.startsWith('--')) { const k = a.slice(2); o[k] = lista[i + 1] && !lista[i + 1].startsWith('--') ? lista[++i] : true; } else o.soltos.push(a);
-  }
-  return o;
-}
+const TAXA_AUDIO = 44100, F_MIN = 20, DB_FAIXA = 80, JANELA_PICO = 0.1, MAX_JANELAS_PICO = 300;
 
 /* decodifica um arquivo de áudio no Chromium (decodeAudioData), mono, a 44,1 kHz */
 async function decodificar(arquivo, browser) {
@@ -63,26 +63,28 @@ async function decodificar(arquivo, browser) {
 }
 
 /* o som de entrada: amostras, taxa, bits e a ficha do título */
-async function carregar(entrada, browser, seco = false) {
+async function carregar(entrada, browser, seco = false, no = null) {
   const caminho = resolve(entrada);
   if (!existsSync(caminho)) throw new Error(`arquivo não encontrado: ${entrada}`);
   if (EXTENSOES_AUDIO.test(caminho)) {
+    if (no) throw new Error('--no só vale para receita: uma gravação não tem grafo');
     return { nome: basename(caminho, extname(caminho)), amostras: await decodificar(caminho, browser), sr: TAXA_AUDIO, bits: null, meta: {}, tipo: 'gravação' };
   }
-  const receita = caminho.endsWith('.json') ? JSON.parse(readFileSync(caminho, 'utf8')) : receitaDe(await import(pathToFileURL(caminho).href));
+  const inteira = caminho.endsWith('.json') ? JSON.parse(readFileSync(caminho, 'utf8')) : receitaDe(await import(pathToFileURL(caminho).href));
+  const receita = no ? ramoAte(inteira, no) : inteira;
   const meta = receita.meta ?? {};
   const { sr, bits } = renderDoEstilo(meta.estilo ?? null);
   /* com um marcador `espaco`, a prancha mostra o som como se ouve, com a sala (o eco do terreno de um
      trovão, a cauda de uma caverna); `seco` desliga */
   const envia = !seco && (receita.PASSOS ?? []).some(([op]) => op === 'espaco');
   const [r] = await renderizarEventos([receita], { sampleRate: sr }, envia ? [0] : []);
-  return { nome: meta.nome || basename(caminho, extname(caminho)), amostras: quantizar(envia ? r.amostrasEspaco : r.amostras, bits), sr, bits, meta, tipo: 'receita', comEspaco: envia };
+  return { nome: meta.nome || basename(caminho, extname(caminho)), amostras: quantizar(envia ? r.amostrasEspaco : r.amostras, bits), sr, bits, meta, tipo: 'receita', comEspaco: envia, no };
 }
 
 /* ---- dados do desenho, calculados aqui para a página só pintar ---- */
 const db = (v) => (v > 0 ? 20 * Math.log10(v) : -200);
 
-function dadosDoDesenho(amostras, sr, espec, d, larg) {
+function dadosDoDesenho(amostras, sr, espec, d, larg, zoomRel = null, t0 = 0) {
   const n = amostras.length, dur = n / sr;
   /* onda e envelope fino: mínimo, máximo e pico absoluto por coluna */
   const onda = { min: new Array(larg), max: new Array(larg), picoDb: new Array(larg) };
@@ -98,8 +100,8 @@ function dadosDoDesenho(amostras, sr, espec, d, larg) {
   /* espectrograma em escala log de frequência; o zoom repete os primeiros 300 ms quando o som é longo */
   const H = 380, nyq = sr / 2;
   const espectro = { H, b64: imagemEspectro(espec, larg, H, 0, dur, meio), topo: espec.dbMax };
-  const zoomS = dur > 0.6 ? 0.3 : 0;
-  const zoom = zoomS ? { H: 220, ate: zoomS, b64: imagemEspectro(espec, larg, 220, 0, zoomS, meio) } : null;
+  const zr = zoomRel ?? (dur > 0.6 ? [0, 0.3] : null);
+  const zoom = zr ? { H: 220, de: zr[0], ate: zr[1], b64: imagemEspectro(espec, larg, 220, zr[0], zr[1], meio) } : null;
   const quadros = espec.quadros;
   /* trilha de tom: só quadros com energia e saliência acima do limiar */
   const porta = ref * 0.005, tom = [];
@@ -114,7 +116,7 @@ function dadosDoDesenho(amostras, sr, espec, d, larg) {
     let s = 0, k = 0; for (let j = Math.max(0, q - 4); j <= Math.min(quadros - 1, q + 4); j++) { s += d.tom.trilhaSaliencia[j]; k++; }
     sal.push([q * tq + meio, s / k]);
   }
-  return { dur, sr, nyq, onda, rms, espectro, zoom, tom, sal, eventos: d.eventos.lista.map((e) => e.inicioS), fimAudivel: d.decaimento.fimAudivelS };
+  return { t0, dur, sr, nyq, onda, rms, espectro, zoom, tom, sal, eventos: d.eventos.lista.map((e) => e.inicioS), fimAudivel: d.decaimento.fimAudivelS };
 }
 
 /* imagem do espectrograma entre t0 e t1 (s), larg × H, em escala log de frequência de F_MIN a Nyquist: em
@@ -152,9 +154,10 @@ const PAGINA = `<!doctype html><html><head><meta charset="utf-8"><title>prancha<
   .carater { font-size: 17px; margin: 10px 0 6px; padding: 8px 12px; background: #f3f3f3; border-left: 4px solid var(--evento); }
   .desc p { margin: 4px 0; }
   .desc b { color: #000; }
+  .picos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px 14px; font-size: 13px; font-variant-numeric: tabular-nums; }
 </style></head><body><div id="prancha"></div></body></html>`;
 
-function desenhar({ D, ficha, descricao, bandas, referencia, larg }) {
+function desenhar({ D, ficha, descricao, bandas, referencia, picos, larg }) {
   const raiz = document.getElementById('prancha');
   const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; raiz.appendChild(e); return e; };
   const ESQ = 72, DIR = 24, W = larg - ESQ - DIR;
@@ -171,7 +174,7 @@ function desenhar({ D, ficha, descricao, bandas, referencia, larg }) {
     for (let t = 0; t <= D.dur + 1e-9; t += pt) {
       const x = Math.round(xT(t)) + 0.5;
       g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + h); g.stroke();
-      if (rotulos) { g.textAlign = x > ESQ + W - 20 ? 'right' : 'center'; g.fillText(`${fmt(t, casasT)} s`, x, y0 + h + 11); }
+      if (rotulos) { g.textAlign = x > ESQ + W - 20 ? 'right' : 'center'; g.fillText(`${fmt(t + D.t0, casasT)} s`, x, y0 + h + 11); }
     }
   }
   function eventos(g, y0, h, numerar, cor = 'rgba(10,147,150,0.9)') {
@@ -223,7 +226,7 @@ function desenhar({ D, ficha, descricao, bandas, referencia, larg }) {
   const MAGMA = [[0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99], [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 253, 191]];
   const corM = (t) => { const x = t * (MAGMA.length - 1), i = Math.min(MAGMA.length - 2, Math.floor(x)), f = x - i, a = MAGMA[i], b = MAGMA[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f]; };
   const tab = Array.from({ length: 256 }, (_, i) => corM(i / 255));
-  function espectro(b64, h, t1) {
+  function espectro(b64, h, tA, tB) {
     const y0 = 22, g = tela(h + y0 + 26), bin = atob(b64), img = g.createImageData(W, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < W; x++) { const c = tab[bin.charCodeAt(y * W + x)], o = (y * W + x) * 4; img.data[o] = c[0]; img.data[o + 1] = c[1]; img.data[o + 2] = c[2]; img.data[o + 3] = 255; }
     g.putImageData(img, ESQ, y0);
@@ -233,21 +236,26 @@ function desenhar({ D, ficha, descricao, bandas, referencia, larg }) {
       if (f >= D.nyq) continue;
       const y = Math.round(yF(f)) + 0.5; g.beginPath(); g.moveTo(ESQ, y); g.lineTo(ESQ + W, y); g.stroke(); rotuloY(g, `${hzTxt(f)} Hz`, y);
     }
-    const xZ = (t) => ESQ + (t / t1) * W;
-    const p = passos.find((v) => t1 / v <= 12) ?? 10, c = p < 0.01 ? 3 : p < 0.1 ? 2 : p < 1 ? (p === 0.25 ? 2 : 1) : 0;
+    const xZ = (t) => ESQ + ((t - tA) / (tB - tA)) * W;
+    /* a grade acompanha a largura do trecho ampliado, e os rótulos contam desde o começo do render inteiro */
+    const p = passos.find((v) => (tB - tA) / v <= 12) ?? 10, c = p < 0.01 ? 3 : p < 0.1 ? 2 : p < 1 ? (p === 0.25 ? 2 : 1) : 0;
     g.strokeStyle = 'rgba(255,255,255,0.22)';
-    for (let t = 0; t <= t1 + 1e-9; t += p) { const x = Math.round(xZ(t)) + 0.5; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + h); g.stroke(); g.fillStyle = '#333'; g.textAlign = x > ESQ + W - 20 ? 'right' : 'center'; g.fillText(`${fmt(t, c)} s`, x, y0 + h + 11); }
+    for (let t = Math.ceil((tA + D.t0) / p - 1e-9) * p - D.t0; t <= tB + 1e-9; t += p) { const x = Math.round(xZ(t)) + 0.5; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + h); g.stroke(); g.fillStyle = '#333'; g.textAlign = x > ESQ + W - 20 ? 'right' : 'center'; g.fillText(`${fmt(t + D.t0, c)} s`, x, y0 + h + 11); }
     g.strokeStyle = 'rgba(80,255,200,0.95)'; g.lineWidth = 1.5; g.setLineDash([5, 3]);
     D.eventos.forEach((t, i) => {
-      if (t > t1) return;
+      if (t < tA || t > tB) return;
       const x = Math.round(xZ(t)) + 0.5; g.beginPath(); g.moveTo(x, y0); g.lineTo(x, y0 + h); g.stroke();
       if (i < 60) { g.setLineDash([]); g.fillStyle = '#0a9396'; g.fillRect(x - 1, y0 - 18, 22, 16); g.fillStyle = '#fff'; g.textAlign = 'center'; g.font = 'bold 12px "DejaVu Sans", Arial'; g.fillText(String(i + 1), x + 10, y0 - 10); g.font = '13px "DejaVu Sans", Arial'; g.setLineDash([5, 3]); }
     });
     g.setLineDash([]); g.lineWidth = 1; moldura(g, y0, h);
   }
   el('h2', null, `Espectrograma até ${hzTxt(D.nyq)}Hz (frequência em escala logarítmica, ${D.dbFaixa} dB de faixa, linhas verdes numeradas: inícios dos eventos)`);
-  espectro(D.espectro.b64, D.espectro.H, D.dur);
-  if (D.zoom) { el('h2', null, `Zoom no começo: espectrograma dos primeiros ${fmt(D.zoom.ate * 1000, 0)} ms`); espectro(D.zoom.b64, D.zoom.H, D.zoom.ate); }
+  espectro(D.espectro.b64, D.espectro.H, 0, D.dur);
+  if (D.zoom) {
+    const ini = (D.zoom.de + D.t0) * 1000, fim = (D.zoom.ate + D.t0) * 1000;
+    el('h2', null, ini === 0 ? `Zoom no começo: espectrograma dos primeiros ${fmt(fim, 0)} ms` : `Zoom: espectrograma de ${fmt(ini, 0)} a ${fmt(fim, 0)} ms`);
+    espectro(D.zoom.b64, D.zoom.H, D.zoom.de, D.zoom.ate);
+  }
 
   /* trilha de tom */
   el('h2', null, `Tom: altura nos quadros tonais (pontos, saliência >= ${fmt(D.limiarTonal, 1)}) e saliência de 0 a 1 (linha cinza, escala à direita)`);
@@ -273,6 +281,13 @@ function desenhar({ D, ficha, descricao, bandas, referencia, larg }) {
     });
     let x = X0; const yL = 10 + linhas.length * alt;
     nomes.forEach((n, k) => { g.fillStyle = cores[k]; g.fillRect(x, yL, 14, 14); g.fillStyle = '#333'; g.textAlign = 'left'; g.fillText(n, x + 20, yL + 7); x += g.measureText(n).width + 50; }); }
+
+  /* pico e RMS por janela, quando a prancha é de um trecho */
+  if (picos) {
+    el('h2', null, `Pico e volume a cada ${fmt(picos.janela, 1)} s (pico da amostra e RMS, em dBFS)`);
+    const t = el('div', 'picos');
+    for (const j of picos.linhas) { const c = document.createElement('span'); c.textContent = `${fmt(j.t0, 1)} s: ${j.pico} / ${j.rms}`; t.appendChild(c); }
+  }
 
   /* referência: faixa das gravações reais ao lado do som */
   if (referencia) {
@@ -302,12 +317,26 @@ function desenhar({ D, ficha, descricao, bandas, referencia, larg }) {
   return document.getElementById('prancha').getBoundingClientRect().height;
 }
 
-export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 'scratchpad/pranchas'), referencia = null, largura = 1400, nome = null, seco = false } = {}) {
+/* o nome do arquivo de uma prancha de trecho: o do som, o do nó e o intervalo, para não pisar na prancha inteira */
+const nomeDoTrecho = ([a, b]) => `${String(a).replace('.', '_')}a${Number.isFinite(b) ? String(b).replace('.', '_') : 'fim'}s`;
+
+/* `trecho` e `zoom` são [a, b] em segundos do render (parseTrecho); `no` é o id de um nó do grafo. Devolve
+   { png, txt, json, descricao, picos } com `picos` a tabela de pico e RMS por janela de 0,1 s do trecho. */
+export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 'scratchpad/pranchas'), referencia = null, largura = 1400, nome = null, seco = false, trecho = null, zoom = null, no = null } = {}) {
   const pw = await carregarPlaywright('prancha');
   const browser = await lancar(pw);
   try {
-    const som = await carregar(entrada, browser, seco);
-    const nomeArq = nome || som.nome;
+    const som = await carregar(entrada, browser, seco, no);
+    const nomeArq = nome || `${som.nome}${trecho ? `-${nomeDoTrecho(trecho)}` : ''}`;
+    let t0 = 0, durRender = som.amostras.length / som.sr;
+    if (trecho) { const c = cortarTrecho(som.amostras, som.sr, trecho); som.amostras = c.amostras; t0 = c.t0; }
+    let zoomRel = null;
+    if (zoom) {
+      const dur = som.amostras.length / som.sr;
+      const [za, zb] = [Math.max(0, zoom[0] - t0), Math.min(dur, zoom[1] - t0)];
+      if (!(zb > za)) throw new Error(`--zoom ${zoom[0]}:${zoom[1]} cai fora do som${trecho ? ' recortado' : ''}, que vai de ${t0.toFixed(3)} s a ${(t0 + dur).toFixed(3)} s`);
+      zoomRel = [za, zb];
+    }
     const { espectrograma, descritores: d } = analisar(som.amostras, som.sr, { freqMax: som.sr / 2 });
     const desc = descrever(d, { espectrograma });
 
@@ -334,12 +363,13 @@ export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 
       m.estilo ? `estilo: ${rot(m.estilo)}` : null,
       m.qualidades?.length ? `qualidades: ${m.qualidades.map(rot).join(', ')}` : null,
       `render: ${som.sr} Hz${som.bits && som.bits < 32 ? `, ${som.bits} bits` : ''}${som.comEspaco ? ', com o espaço' : ''}`,
-      `duração do render ${d.duracao.toFixed(2).replace('.', ',')} s`,
+      trecho ? `trecho de ${t0.toFixed(2).replace('.', ',')} s a ${(t0 + d.duracao).toFixed(2).replace('.', ',')} s do render, que dura ${durRender.toFixed(2).replace('.', ',')} s (os tempos da descrição contam desde o começo do trecho)` : `duração do render ${d.duracao.toFixed(2).replace('.', ',')} s`,
+      som.no ? `só o ramo do grafo até o nó "${som.no}"` : null,
     ].filter(Boolean);
     const ficha = { nome: nomeArq, pedido, linha: partes.join(' | ') };
 
     const ESQ = 72, DIR = 24, W = largura - ESQ - DIR;
-    const D = dadosDoDesenho(som.amostras, som.sr, espectrograma, d, W);
+    const D = dadosDoDesenho(som.amostras, som.sr, espectrograma, d, W, zoomRel, t0);
     D.fMin = F_MIN; D.dbFaixa = DB_FAIXA; D.limiarTonal = LIMIAR_TONAL; D.rmsPicoAmostraDb = Math.max(...D.onda.picoDb);
     const bandas = [
       { rotulo: 'som inteiro', valores: ['grave', 'medio', 'agudo', 'brilho'].map((k) => d.bandas[k]) },
@@ -347,30 +377,40 @@ export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 
       { rotulo: 'depois dos 30 ms', valores: desc.resto?.bandas ? ['grave', 'medio', 'agudo', 'brilho'].map((k) => desc.resto.bandas[k]) : null },
     ];
 
+    /* com um trecho, a tabela de pico e RMS por 0,1 s entra na imagem, no TXT e no retorno */
+    const picos = trecho ? picoPorJanela(som.amostras, som.sr, JANELA_PICO, t0).slice(0, MAX_JANELAS_PICO) : null;
+    const dbTxt = (v) => (Number.isFinite(v) ? v.toFixed(1).replace('.', ',') : '-inf');
+    const picosTxt = picos?.map((j) => ({ t0: j.t0, pico: dbTxt(j.picoDb), rms: dbTxt(j.rmsDb) }));
+
     const page = await browser.newPage({ viewport: { width: largura, height: 800 }, deviceScaleFactor: 1 });
     await page.setContent(PAGINA);
-    const altura = await page.evaluate(desenhar, { D, ficha, descricao: { carater: desc.carater, secoes: desc.secoes }, bandas, referencia: ref, larg: largura });
+    const altura = await page.evaluate(desenhar, { D, ficha, descricao: { carater: desc.carater, secoes: desc.secoes }, bandas, referencia: ref, picos: picosTxt ? { janela: JANELA_PICO, linhas: picosTxt } : null, larg: largura });
     await page.setViewportSize({ width: largura, height: Math.ceil(altura) });
     mkdirSync(saida, { recursive: true });
     const png = join(saida, `${nomeArq}.png`), txt = join(saida, `${nomeArq}.txt`), json = join(saida, `${nomeArq}.json`);
     await page.locator('#prancha').screenshot({ path: png });
 
     const cabeca = [`Som: ${nomeArq}`, ...(pedido ? [`Pedido: ${pedido}`] : []), ficha.linha, ''];
-    writeFileSync(txt, [...cabeca, desc.texto, ...(linhasRef.length ? ['', 'Referência:', ...linhasRef] : [])].join('\n') + '\n');
-    writeFileSync(json, JSON.stringify({ FORMATO: { v: 1, tipo: 'prancha' }, nome: nomeArq, entrada: basename(entrada), pedido, finalidade: m.finalidade ?? null, estilo: m.estilo ?? null, qualidades: m.qualidades ?? [], sr: som.sr, bits: som.bits, carater: desc.carater, medidas: escalares(d), ...(referencia ? { referencia: ref } : {}) }, null, 1) + '\n');
-    return { png, txt, json, descricao: desc };
+    const linhasPico = picosTxt ? ['', `Pico e RMS a cada ${String(JANELA_PICO).replace('.', ',')} s (dBFS), com o tempo do render:`, ...picosTxt.map((j) => `  ${j.t0.toFixed(1).replace('.', ',')} s: pico ${j.pico} dB, RMS ${j.rms} dB`)] : [];
+    writeFileSync(txt, [...cabeca, desc.texto, ...linhasPico, ...(linhasRef.length ? ['', 'Referência:', ...linhasRef] : [])].join('\n') + '\n');
+    writeFileSync(json, JSON.stringify({ FORMATO: { v: 1, tipo: 'prancha' }, nome: nomeArq, entrada: basename(entrada), pedido, ...(trecho ? { trecho: [t0, t0 + d.duracao] } : {}), ...(no ? { no } : {}), ...(picos ? { picos: picos.map((j) => ({ t0: j.t0, picoDb: Number.isFinite(j.picoDb) ? Number(j.picoDb.toFixed(2)) : null, rmsDb: Number.isFinite(j.rmsDb) ? Number(j.rmsDb.toFixed(2)) : null })) } : {}), finalidade: m.finalidade ?? null, estilo: m.estilo ?? null, qualidades: m.qualidades ?? [], sr: som.sr, bits: som.bits, carater: desc.carater, medidas: escalares(d), ...(referencia ? { referencia: ref } : {}) }, null, 1) + '\n');
+    return { png, txt, json, descricao: desc, picos: picosTxt ?? null };
   } finally { await browser.close(); }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const o = opcoesDe(process.argv.slice(2));
-  if (!o.soltos.length) {
-    console.error('uso: npm run prancha -- <receita.json|peca.js|gravacao.wav>... [--pedido "texto"] [--saida pasta] [--referencia alvo] [--largura px] [--nome nome] [--seco]');
+  const { soltos, opcoes: o } = lerArgumentos(process.argv.slice(2), { booleanas: ['seco'] });
+  if (!soltos.length) {
+    console.error('uso: npm run prancha -- <receita.json|peca.js|gravacao.wav>... [--pedido "texto"] [--saida pasta] [--referencia alvo] [--largura px] [--nome nome] [--seco] [--trecho a:b] [--zoom a:b] [--no id]');
     process.exit(2);
   }
-  const saida = typeof o.saida === 'string' ? resolve(o.saida) : undefined;
-  for (const entrada of o.soltos) {
-    const r = await gerarPrancha(entrada, { pedido: typeof o.pedido === 'string' ? o.pedido : null, saida, referencia: typeof o.referencia === 'string' ? o.referencia : null, largura: Number(o.largura) || 1400, nome: o.soltos.length === 1 && typeof o.nome === 'string' ? o.nome : null, seco: !!o.seco });
-    console.log(`prancha: ${r.png}\n         ${r.txt}\n         ${r.json}\n  caráter: ${r.descricao.carater}`);
-  }
+  try {
+    const saida = typeof o.saida === 'string' ? resolve(o.saida) : undefined;
+    const trecho = typeof o.trecho === 'string' ? parseTrecho(o.trecho) : null, zoom = typeof o.zoom === 'string' ? parseTrecho(o.zoom) : null;
+    for (const entrada of soltos) {
+      const r = await gerarPrancha(entrada, { pedido: typeof o.pedido === 'string' ? o.pedido : null, saida, referencia: typeof o.referencia === 'string' ? o.referencia : null, largura: Number(o.largura) || 1400, nome: soltos.length === 1 && typeof o.nome === 'string' ? o.nome : null, seco: !!o.seco, trecho, zoom, no: typeof o.no === 'string' ? o.no : null });
+      console.log(`prancha: ${r.png}\n         ${r.txt}\n         ${r.json}\n  caráter: ${r.descricao.carater}`);
+      if (r.picos) console.log(`  pico e RMS por 0,1 s (dBFS):\n${r.picos.map((j) => `    ${j.t0.toFixed(1).replace('.', ',')} s  pico ${j.pico}  RMS ${j.rms}`).join('\n')}`);
+    }
+  } catch (e) { console.error(`prancha: ${e.message}`); process.exit(2); }
 }

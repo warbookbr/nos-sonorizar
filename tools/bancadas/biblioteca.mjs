@@ -158,6 +158,8 @@ async function bancadaVeredito(browser, erros) {
     const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
     p.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
     p.on('pageerror', (e) => erros.push(String(e)));
+    /* estas páginas só usam estes dois sons: não vale medir os 17 (o trovão custa segundos) a cada abertura */
+    await p.addInitScript(() => { window.__SO_ESTES__ = ['subir-nivel.json', 'moeda.json']; });
     if (script) await p.addInitScript(script);
     await p.goto(pathToFileURL(join(REPO, arquivo)).href);
     await p.waitForSelector('body[data-pronto="1"]', { timeout: 20000 });
@@ -336,6 +338,7 @@ try {
   await page.screenshot({ path: join(OUT, 'biblioteca-2000.png') });
   {
     const p2 = await browser.newPage({ viewport: { width: 2000, height: 900 } });
+    await p2.addInitScript(() => { window.__SO_ESTES__ = []; });   // só o layout, sem medir nenhum som
     await p2.goto(pathToFileURL(join(REPO, 'dist/biblioteca-artefato.html')).href);
     await p2.waitForSelector('body[data-pronto="1"]', { timeout: 20000 });
     const a = await p2.evaluate(() => { const r = document.querySelector('.topo').getBoundingClientRect(); return { h: r.height, h1: getComputedStyle(document.querySelector('.topo h1')).fontSize, tag: document.querySelector('.topo').tagName }; });
