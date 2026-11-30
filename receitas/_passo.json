@@ -6,7 +6,9 @@
   "meta": {
     "nome": "_passo",
     "desc": "passo/pisada (grão de impacto + corpo grave) — preset semeado do PISOS.grama do som.js",
+    "alvo": "passo-grama",
     "finalidade": "passo",
+    "estilo": "estilizado",
     "qualidades": [
       "macio"
     ]

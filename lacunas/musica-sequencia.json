@@ -4,6 +4,7 @@
     "tipo": "lacuna"
   },
   "id": "musica-sequencia",
+  "rotulo": "música",
   "data": "2026-11-30",
   "estado": "aberta",
   "afeta": "fora-do-escopo",

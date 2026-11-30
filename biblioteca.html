@@ -37,6 +37,7 @@
     color-scheme: dark;
   }
   * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
   body { margin: 0; background: var(--fundo); color: var(--texto); font: 14px/1.45 var(--fonte); }
   button, select, input { font: inherit; font-size: 13px; color: var(--texto); }
   :focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
@@ -140,6 +141,36 @@
   .auditoria .origem { display: block; color: var(--fraco); font-size: 11px; }
   .conflito { font-size: 12px; color: var(--aviso); margin: 6px 0 0; }
 
+  /* abas */
+  .vistas { display: flex; gap: 2px; background: var(--afundado); border-radius: 8px; padding: 2px; }
+  .vistas button { border: 0; background: none; padding: 4px 12px; border-radius: 6px; cursor: pointer; color: var(--fraco); }
+  .vistas button[aria-selected="true"] { background: var(--superficie); color: var(--texto); font-weight: 600; box-shadow: 0 0 0 1px var(--linha); }
+  .chip.estilo { border-style: dashed; }
+
+  /* cobertura */
+  .cobertura { display: grid; gap: 16px; padding-block: 16px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1480px; margin: 0 auto; }
+  .cob-resumo { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; }
+  .cob-resumo p { margin: 0; color: var(--fraco); font-size: 13px; max-width: 70ch; }
+  .cob-legenda { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cob-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start; }
+  .familia { padding: 12px 14px; }
+  .familia header { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+  .familia h2 { font-size: 14px; margin: 0; }
+  .familia .n { color: var(--fraco); font-size: 12px; }
+  .progresso { display: flex; height: 6px; border-radius: 3px; overflow: hidden; background: var(--afundado); margin: 8px 0 6px; }
+  .progresso span { display: block; height: 100%; }
+  .alvo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 8px; align-items: center; padding: 6px 0; border-top: 1px solid var(--linha); }
+  .alvo:first-of-type { border-top: 0; }
+  .alvo .nome { font-size: 13px; }
+  .alvo .fin { font-size: 11px; color: var(--fraco); }
+  .alvo .faltam { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px; }
+  .estado-alvo { font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .estado-alvo[data-e="feito"] { color: var(--ok); }
+  .estado-alvo[data-e="possivel"] { color: var(--acento); }
+  .estado-alvo[data-e="precisa"] { color: var(--aviso); }
+  button.estado-alvo { background: none; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; }
+  .chip.cap { font-size: 11px; color: var(--aviso); border-color: currentColor; }
+
   @media (max-width: 1180px) {
     .app { grid-template-columns: 200px minmax(0, 1fr); }
     .nav { position: static; }
@@ -158,6 +189,10 @@
 <body>
 <header class="topo">
   <h1>Biblioteca de sons</h1>
+  <div class="vistas" role="tablist" aria-label="Vista">
+    <button id="aba-sons" role="tab" type="button" aria-selected="true">Sons</button>
+    <button id="aba-cobertura" role="tab" type="button" aria-selected="false">Cobertura</button>
+  </div>
   <span class="contagem" id="contagem"></span>
   <div class="render" role="group" aria-label="Qualidade do render">
     <label for="taxa">taxa</label> <select id="taxa"></select>
@@ -165,12 +200,16 @@
     <span class="estado" id="estado" aria-live="polite"></span>
   </div>
 </header>
-<div class="app">
+<div class="app" id="app">
   <nav class="painel nav" aria-label="Filtros">
     <input id="busca" type="search" placeholder="Buscar som" aria-label="Buscar som" />
     <div>
       <p class="rotulo-sec">Finalidade</p>
       <div class="lista-fin" id="finalidades"></div>
+    </div>
+    <div id="bloco-estilos">
+      <p class="rotulo-sec">Estilo</p>
+      <div class="chips" id="estilos"></div>
     </div>
     <div id="bloco-qualidades">
       <p class="rotulo-sec">Qualidade</p>
@@ -181,6 +220,7 @@
   <main class="painel lista" id="lista" aria-label="Sons"></main>
   <section class="painel detalhe" id="detalhe" aria-label="Som escolhido"></section>
 </div>
+<section class="cobertura" id="cobertura" aria-label="Mapa de cobertura" hidden></section>
 <script type="module" src="biblioteca/app.js"></script>
 </body>
 </html>

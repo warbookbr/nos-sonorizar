@@ -46,7 +46,7 @@ export function validarReceita(r) {
 
   if (r.meta !== undefined && !ehObj(r.meta)) erros.push('meta não é um objeto');
   else if (r.meta) {
-    if (r.meta.finalidade !== undefined && typeof r.meta.finalidade !== 'string') erros.push('meta.finalidade não é texto');
+    for (const k of ['alvo', 'finalidade', 'estilo']) if (r.meta[k] !== undefined && typeof r.meta[k] !== 'string') erros.push(`meta.${k} não é texto`);
     if (r.meta.qualidades !== undefined && !(Array.isArray(r.meta.qualidades) && r.meta.qualidades.every((q) => typeof q === 'string'))) erros.push('meta.qualidades não é lista de textos');
   }
 
@@ -61,15 +61,17 @@ export function validarReceita(r) {
 }
 
 /* módulo de peça-som -> receita (objeto JSON-seguro). Tira de `meta` o que é derivado (a `duracao` é
-   recalculada pelo núcleo no load, um dono só); guarda nome, descrição e, quando houver, a finalidade
-   e as qualidades com que o som é auditado (nucleo/perfis/). O engine não lê meta. */
+   recalculada pelo núcleo no load, um dono só); guarda nome, descrição e, quando houver, o alvo do mapa
+   de cobertura e a finalidade, o estilo e as qualidades com que o som é auditado (nucleo/perfis/). O engine não lê meta. */
 export function receitaDe(mod) {
   const meta = mod.meta || {};
   return {
     FORMATO: { v: (mod.FORMATO && mod.FORMATO.v) || VERSAO, tipo: 'som' },
     meta: {
       nome: meta.nome ?? '', desc: meta.desc ?? '',
+      ...(meta.alvo ? { alvo: meta.alvo } : {}),
       ...(meta.finalidade ? { finalidade: meta.finalidade } : {}),
+      ...(meta.estilo ? { estilo: meta.estilo } : {}),
       ...(Array.isArray(meta.qualidades) && meta.qualidades.length ? { qualidades: [...meta.qualidades] } : {}),
     },
     PARAMS: JSON.parse(JSON.stringify(mod.PARAMS ?? {})),

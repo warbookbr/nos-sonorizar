@@ -1,0 +1,20 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "lacuna"
+  },
+  "id": "sintese-de-voz",
+  "rotulo": "síntese de voz",
+  "data": "2026-11-30",
+  "estado": "aberta",
+  "afeta": "runtime",
+  "intencao": "Sons vocais não verbais de personagens e criaturas: esforço, rugido, rosnado.",
+  "sons": [
+    "esforco",
+    "rugido",
+    "rosnado"
+  ],
+  "tentativa": "Ruído e osciladores filtrados não dão os formantes que fazem um som parecer vindo de uma garganta.",
+  "falta": "Filtros de formante (várias ressonâncias que se movem juntas) e uma fonte glotal.",
+  "proposta": "Operação `formantes` com lista de {freq, largura, ganho} e trajetória no tempo, sobre uma fonte em pulso ou ruído."
+}

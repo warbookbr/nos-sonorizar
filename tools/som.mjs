@@ -3,13 +3,14 @@
 
      catalogo [operacao]                    o vocabulário que uma receita pode usar
      perfis [finalidade] [qualidade]...     lista os perfis, ou mostra as regras de uma combinação
-     criar <nome> --finalidade F [--qualidade Q]... [--de <receita>] [--desc "texto"]
+     criar <nome> --finalidade F [--estilo E] [--alvo A] [--qualidade Q]... [--de <receita>] [--desc "texto"]
                                             cria pecas-som/<nome>.js e receitas/<nome>.json, a partir de
                                             outra receita ou de um modelo (tonal ou ruidoso, conforme
                                             o perfil), atualiza a biblioteca e audita o som novo
      auditar <receita>... [--finalidade F] [--qualidade Q]... [--json] | --todas
      comparar <receita-a> <receita-b>       mede as duas e mostra as medidas lado a lado
-     lacunas [--todas]                      o que o vocabulário ainda não permite (lacunas/)
+     cobertura [familia]                    o mapa de efeitos de um jogo e o estado de cada alvo
+     lacunas [--todas]                      as capacidades a criar (lacunas/)
 
    Os comandos que renderizam usam o Chromium das bancadas. Um servidor MCP pode vir depois, por
    cima destes mesmos comandos. */
@@ -24,6 +25,7 @@ import { OPERACOES } from '../nucleo/registro.js';
 import { PERFIS, combinar } from '../nucleo/perfis.js';
 import { MEDIDAS, rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
 import { validarLacuna } from '../nucleo/lacunas.js';
+import { cobertura, FAMILIAS } from '../nucleo/cobertura.js';
 import { serializarEvento } from '../motor/somexport.js';
 import { receitaDe, receitaParaJSON, validarReceita } from '../motor/receita.js';
 
@@ -62,8 +64,8 @@ const comandos = {
   perfis(lista) {
     const { soltos } = opcoes(lista);
     if (!soltos.length) {
-      for (const tipo of ['finalidade', 'qualidade']) {
-        console.log(`\n${tipo === 'finalidade' ? 'Finalidades' : 'Qualidades'}`);
+      for (const tipo of ['finalidade', 'estilo', 'qualidade']) {
+        console.log(`\n${{ finalidade: 'Finalidades', estilo: 'Estilos', qualidade: 'Qualidades' }[tipo]}`);
         tabela(Object.values(PERFIS).filter((p) => p.tipo === tipo).map((p) => [p.id, p.rotulo, p.desc]));
       }
       console.log('\n  regras de uma combinação: npm run som -- perfis passo pesado duro');
@@ -72,6 +74,7 @@ const comandos = {
     const [fin, ...quals] = soltos;
     const c = combinar(PERFIS[fin]?.tipo === 'finalidade' ? fin : null, PERFIS[fin]?.tipo === 'finalidade' ? quals : soltos);
     console.log(c.ids.map((id) => PERFIS[id].rotulo).join(' + '));
+    for (const id of c.ids) if (PERFIS[id].render) console.log(`  render do estilo ${PERFIS[id].rotulo}: ${PERFIS[id].render.taxa} Hz, ${PERFIS[id].render.bits} bits`);
     tabela([['medida', 'esperado', 'origem', 'vale'], ...Object.entries(c.regras).map(([cam, r]) => [rotuloDe(cam), formatarRegra(cam, r), r.origem, r.quando === 'tonal' ? 'se tonal' : 'sempre'])]);
     for (const k of c.conflitos) console.log(`  conflito em ${rotuloDe(k.descritor)} entre ${k.perfis.join(', ')}: ${k.motivo}`);
     return 0;
@@ -83,6 +86,8 @@ const comandos = {
     if (!nome || !/^[a-z][a-z0-9-]*$/.test(nome)) { console.error('uso: criar <nome em minúsculas, com hífen> --finalidade F [--qualidade Q]... [--de <receita>] [--desc "texto"]'); return 2; }
     if (!o.finalidade || PERFIS[o.finalidade]?.tipo !== 'finalidade') { console.error(`--finalidade precisa ser uma de: ${Object.values(PERFIS).filter((p) => p.tipo === 'finalidade').map((p) => p.id).join(', ')}`); return 2; }
     for (const q of o.qualidades) if (PERFIS[q]?.tipo !== 'qualidade') { console.error(`qualidade "${q}" não existe`); return 2; }
+    if (o.estilo && PERFIS[o.estilo]?.tipo !== 'estilo') { console.error(`--estilo precisa ser um de: ${Object.values(PERFIS).filter((p) => p.tipo === 'estilo').map((p) => p.id).join(', ')}`); return 2; }
+    if (o.alvo && !FAMILIAS.some((f) => f.alvos.some((a) => a.id === o.alvo))) { console.error(`--alvo "${o.alvo}" não está no mapa (npm run som -- cobertura)`); return 2; }
     const destino = join(REPO, 'pecas-som', `${nome}.js`);
     if (existsSync(destino) && !o.sobrescrever) { console.error(`pecas-som/${nome}.js já existe (use --sobrescrever)`); return 1; }
 
@@ -91,7 +96,7 @@ const comandos = {
       const c = relative(REPO, resolve(o.de));
       base = c.endsWith('.json') ? JSON.parse(readFileSync(join(REPO, c), 'utf8')) : receitaDe(await import(pathToFileURL(join(REPO, c)).href));
     } else base = modelo(PERFIS[o.finalidade].regras['tom.tonal']?.igual === true);
-    const meta = { nome, desc: typeof o.desc === 'string' ? o.desc : `${PERFIS[o.finalidade].rotulo} criado por npm run som -- criar`, finalidade: o.finalidade, ...(o.qualidades.length ? { qualidades: o.qualidades } : {}) };
+    const meta = { nome, desc: typeof o.desc === 'string' ? o.desc : `${PERFIS[o.finalidade].rotulo} criado por npm run som -- criar`, ...(o.alvo ? { alvo: o.alvo } : {}), finalidade: o.finalidade, ...(o.estilo ? { estilo: o.estilo } : {}), ...(o.qualidades.length ? { qualidades: o.qualidades } : {}) };
     const evento = { meta, PARAMS: base.PARAMS ?? {}, PASSOS: base.PASSOS, semente: base.semente ?? 0 };
     const v = validarReceita({ FORMATO: { v: 1, tipo: 'som' }, ...evento });
     if (!v.ok) { console.error(`receita inválida: ${v.erros.join('; ')}`); return 1; }
@@ -120,6 +125,20 @@ const comandos = {
     });
     tabela([['medida', a, b, 'b menos a'], ...ls]);
     console.log(`\n  veredito: ${ra.relatorio.veredito} e ${rb.relatorio.veredito}`);
+    return 0;
+  },
+
+  cobertura([familia]) {
+    const pasta = join(REPO, 'lacunas');
+    const caps = Object.fromEntries(readdirSync(pasta).filter((f) => f.endsWith('.json')).map((f) => { const l = JSON.parse(readFileSync(join(pasta, f), 'utf8')); return [l.id, l]; }));
+    const receitas = readdirSync(join(REPO, 'receitas')).filter((f) => f.endsWith('.json')).map((f) => ({ arquivo: `receitas/${f}`, receita: JSON.parse(readFileSync(join(REPO, 'receitas', f), 'utf8')) }));
+    const c = cobertura(receitas, caps);
+    for (const f of c.familias.filter((x) => !familia || x.id === familia)) {
+      console.log(`\n${f.rotulo} (${f.alvos.filter((a) => a.estado === 'feito').length}/${f.alvos.length})`);
+      tabela(f.alvos.map((a) => [a.id, a.rotulo, a.estado === 'feito' ? `feito: ${a.receitas.join(', ')}` : a.estado === 'possivel' ? 'possível hoje' : `precisa: ${a.faltam.map((k) => caps[k].rotulo).join(', ')}`]));
+    }
+    const r = c.resumo;
+    console.log(`\n${r.feitos} feitos, ${r.possiveis} possíveis hoje, ${r.precisam} precisam de capacidade nova, de ${r.total}`);
     return 0;
   },
 

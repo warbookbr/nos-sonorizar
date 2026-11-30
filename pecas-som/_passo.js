@@ -65,6 +65,8 @@ export const meta = {
   nome: '_passo',
   tipo: 'som',
   desc: 'passo/pisada (grão de impacto + corpo grave) — preset semeado do PISOS.grama do som.js',
+  alvo: 'passo-grama',
+  estilo: 'estilizado',
   finalidade: 'passo',
   qualidades: ['macio'],
   duracao: duracaoDoGrafo(somNucleo(PASSOS, PARAMS, semente)),

@@ -4,6 +4,7 @@
     "tipo": "lacuna"
   },
   "id": "inicio-por-no",
+  "rotulo": "camadas no tempo",
   "data": "2026-11-30",
   "estado": "aberta",
   "afeta": "runtime",

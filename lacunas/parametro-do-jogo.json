@@ -1,0 +1,19 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "lacuna"
+  },
+  "id": "parametro-do-jogo",
+  "rotulo": "controle pelo jogo",
+  "data": "2026-11-30",
+  "estado": "aberta",
+  "afeta": "contrato",
+  "intencao": "Sons que mudam com um valor vindo do jogo enquanto tocam, como a rotação do motor ou a posição de um controle.",
+  "sons": [
+    "motor",
+    "controle-deslizante"
+  ],
+  "tentativa": "PARAMS são fixados quando a receita é montada; o engine não consegue alterá-los durante o som.",
+  "falta": "Parâmetros expostos ao engine, com faixa, que ele possa mover em tempo real.",
+  "proposta": "Campo `controles` na receita, ligando um nome a AudioParams do grafo, e função no adaptador para o engine ajustá-los."
+}

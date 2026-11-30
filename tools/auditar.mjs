@@ -15,16 +15,17 @@ import { frasesAuditoria } from '../nucleo/auditoria.js';
 
 export async function principal(args) {
   const arquivos = [], qualidades = [];
-  let finalidade = null, json = false;
+  let finalidade = null, estilo = null, json = false;
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--finalidade') finalidade = args[++i];
     else if (args[i] === '--qualidade') qualidades.push(args[++i]);
+    else if (args[i] === '--estilo') estilo = args[++i];
     else if (args[i] === '--json') json = true;
     else if (args[i] === '--todas' || args[i] === '--presets') arquivos.push(...readdirSync(join(REPO, 'receitas')).filter((f) => f.endsWith('.json')).sort().map((f) => `receitas/${f}`));
     else arquivos.push(relative(REPO, resolve(args[i])));
   }
   if (!arquivos.length) { console.error('uso: auditar <receita.json|peca.js>... [--finalidade X] [--qualidade Y]... [--json] | --todas'); return 2; }
-  const res = await medirEAuditar(arquivos, { finalidade, qualidades });
+  const res = await medirEAuditar(arquivos, { finalidade, qualidades, estilo });
   if (json) console.log(JSON.stringify(res.map((r) => ({ caminho: r.caminho, ...r.relatorio })), null, 2));
   else for (const r of res) { console.log(`\n${r.caminho}`); for (const l of frasesAuditoria(r.relatorio)) console.log(`  ${l}`); }
   return res.some((r) => r.relatorio.veredito === 'reprovado') ? 1 : 0;

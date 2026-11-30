@@ -15,7 +15,7 @@ describe('lacunas', () => {
   });
 
   it('o validador recusa lacuna malformada', () => {
-    const erros = validarLacuna({ FORMATO: { v: 1, tipo: 'lacuna' }, id: 'x', data: 'ontem', estado: 'resolvida', intencao: 'a', sons: [], tentativa: 'b', falta: 'c', proposta: 'd', extra: 1 }, 'y.json');
+    const erros = validarLacuna({ FORMATO: { v: 1, tipo: 'lacuna' }, id: 'x', rotulo: 'x', data: 'ontem', estado: 'resolvida', intencao: 'a', sons: [], tentativa: 'b', falta: 'c', proposta: 'd', extra: 1 }, 'y.json');
     expect(erros.join('\n')).toMatch(/data/);
     expect(erros.join('\n')).toMatch(/sons/);
     expect(erros.join('\n')).toMatch(/resolucao/);

@@ -4,11 +4,12 @@
    registrada em `lacunas/<id>.json`, e não uma operação inventada dentro da receita nem um desvio
    improvisado. Cada lacuna diz a intenção, o som que a pediu, o que se tentou com o vocabulário atual,
    o que falta e uma proposta. Uma lacuna resolvida aponta o commit ou a operação que a resolveu; uma
-   recusada diz por quê. As lacunas abertas são a pauta do vocabulário ampliado. */
+   recusada diz por quê. As lacunas abertas são as capacidades a criar, a pauta do vocabulário
+   ampliado; o mapa de cobertura (cobertura/alvos.js) aponta quais alvos precisam de cada uma. */
 
 export const FORMATO_LACUNA = { v: 1, tipo: 'lacuna' };
 export const ESTADOS_LACUNA = ['aberta', 'resolvida', 'recusada'];
-const OBRIGATORIOS = ['id', 'data', 'estado', 'intencao', 'sons', 'tentativa', 'falta', 'proposta'];
+const OBRIGATORIOS = ['id', 'rotulo', 'data', 'estado', 'intencao', 'sons', 'tentativa', 'falta', 'proposta'];
 const CAMPOS = new Set(['FORMATO', ...OBRIGATORIOS, 'afeta', 'resolucao', 'notas']);
 export const AFETA = ['runtime', 'autoria', 'contrato', 'fora-do-escopo'];
 

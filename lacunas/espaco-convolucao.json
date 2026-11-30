@@ -4,6 +4,7 @@
     "tipo": "lacuna"
   },
   "id": "espaco-convolucao",
+  "rotulo": "espaço e reverberação",
   "data": "2026-11-30",
   "estado": "aberta",
   "afeta": "runtime",

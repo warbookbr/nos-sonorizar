@@ -6,7 +6,9 @@
   "meta": {
     "nome": "_agua",
     "desc": "lambida de água (ruído grave abafado por passa-baixa) — preset semeado do lambida() do som.js",
+    "alvo": "agua-lambida",
     "finalidade": "agua-movimento",
+    "estilo": "estilizado",
     "qualidades": [
       "abafado"
     ]

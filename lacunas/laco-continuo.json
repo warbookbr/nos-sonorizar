@@ -1,0 +1,23 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "lacuna"
+  },
+  "id": "laco-continuo",
+  "rotulo": "laço contínuo",
+  "data": "2026-11-30",
+  "estado": "aberta",
+  "afeta": "contrato",
+  "intencao": "Ambientes e sons contínuos que tocam em laço sem emenda audível.",
+  "sons": [
+    "chuva",
+    "fogo",
+    "rio",
+    "floresta",
+    "motor",
+    "portal"
+  ],
+  "tentativa": "Uma receita tem duração fixa e as fontes param no fim; repetir a receita deixa a emenda audível.",
+  "falta": "Uma forma de a receita declarar que é um laço, com duração e emenda sem descontinuidade, e uma medida de costura na auditoria.",
+  "proposta": "Campo `laco: {dur}` na receita, com fontes que fecham o ciclo (ruído periódico no buffer) e descritor de costura entre fim e começo."
+}

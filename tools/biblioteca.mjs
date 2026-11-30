@@ -5,7 +5,8 @@
      node tools/biblioteca.mjs --pacote   gera dist/biblioteca.html, um arquivo único com o motor, o
                                           núcleo e o índice embutidos (o que o GitHub Pages publica e o
                                           que se abre sem servidor)
-   O índice traz cada receita inteira, para a página não depender de listar pastas. O pacote usa o
+   O índice traz cada receita inteira e o estado das capacidades de lacunas/, para a página não
+   depender de listar pastas. O pacote usa o
    esbuild, declarado como dependência de desenvolvimento. */
 import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -18,6 +19,11 @@ const receitas = readdirSync(join(REPO, 'receitas')).filter((f) => f.endsWith('.
 const indice = {
   FORMATO: { v: 1, tipo: 'indice-som' },
   sons: receitas.map((f) => ({ arquivo: `receitas/${f}`, receita: JSON.parse(readFileSync(join(REPO, 'receitas', f), 'utf8')) })),
+  /* estado de cada capacidade (lacunas/), para o painel de cobertura */
+  capacidades: Object.fromEntries(readdirSync(join(REPO, 'lacunas')).filter((f) => f.endsWith('.json')).sort().map((f) => {
+    const l = JSON.parse(readFileSync(join(REPO, 'lacunas', f), 'utf8'));
+    return [l.id, { rotulo: l.rotulo, estado: l.estado, falta: l.falta, afeta: l.afeta ?? null }];
+  })),
 };
 const texto = JSON.stringify(indice, null, 2) + '\n';
 

@@ -4,14 +4,16 @@
    (nucleo/descritores.js), e cada valor diz a faixa (`min`, `max`) ou o valor exigido (`igual`), de
    onde veio o número (`origem`: fonte, estimativa ou calibrado), uma `nota` opcional e, com
    `quando: 'tonal'`, que a regra só vale se o som for tonal. O perfil `tecnico` reprova; finalidades e
-   qualidades avisam. `combinar` junta uma finalidade com qualidades: para o mesmo descritor vence a
+   qualidades avisam; um estilo traz ainda o render recomendado. `combinar` junta uma finalidade com
+   estilo e qualidades: para o mesmo descritor vence a
    faixa mais estreita, e uma interseção vazia vira conflito relatado, nunca resolvido em silêncio. */
 import TECNICO from './perfis/tecnico.js';
 import FINALIDADES from './perfis/finalidades.js';
 import QUALIDADES from './perfis/qualidades.js';
+import ESTILOS from './perfis/estilos.js';
 
 export { TECNICO };
-export const PERFIS = Object.fromEntries([TECNICO, ...FINALIDADES, ...QUALIDADES].map((p) => [p.id, p]));
+export const PERFIS = Object.fromEntries([TECNICO, ...FINALIDADES, ...QUALIDADES, ...ESTILOS].map((p) => [p.id, p]));
 export const ORIGENS = ['fonte', 'estimativa', 'calibrado'];
 const CAMPOS = new Set(['min', 'max', 'igual', 'origem', 'nota', 'quando']);
 
@@ -26,10 +28,11 @@ export function validarPerfil(p, descritores) {
   const e = (m) => erros.push(`${p.id ?? '?'}: ${m}`);
   if (p.FORMATO?.v !== 1 || p.FORMATO?.tipo !== 'perfil') e('FORMATO deve ser {v:1, tipo:"perfil"}');
   if (!/^[a-z][a-z0-9-]*$/.test(p.id ?? '')) e('id inválido');
-  if (!['tecnico', 'finalidade', 'qualidade'].includes(p.tipo)) e(`tipo "${p.tipo}" inválido`);
+  if (!['tecnico', 'finalidade', 'qualidade', 'estilo'].includes(p.tipo)) e(`tipo "${p.tipo}" inválido`);
   if (!p.desc) e('sem desc');
   if (!p.rotulo) e('sem rotulo');
-  if (!p.regras || !Object.keys(p.regras).length) e('sem regras');
+  if (!p.regras || (p.tipo !== 'estilo' && !Object.keys(p.regras).length)) e('sem regras');
+  if (p.tipo === 'estilo' && !(p.render && [8000, 11025, 22050, 44100, 48000].includes(p.render.taxa) && [8, 12, 16, 32].includes(p.render.bits))) e('estilo sem render {taxa, bits} válido');
   for (const [cam, r] of Object.entries(p.regras ?? {})) {
     for (const k of Object.keys(r)) if (!CAMPOS.has(k)) e(`${cam}: campo "${k}" desconhecido`);
     if (!ORIGENS.includes(r.origem)) e(`${cam}: origem "${r.origem}" inválida`);

@@ -18,4 +18,6 @@ describe('npm run som', () => {
     expect(som('perfis', 'passo', 'leve', 'pesado')).toMatch(/conflito/);
   });
   it('lacunas lista as abertas', () => { expect(som('lacunas')).toMatch(/inicio-por-no/); });
+  it('cobertura mostra o mapa e o resumo', () => { expect(som('cobertura', 'interface')).toMatch(/possível hoje/); expect(som('cobertura')).toMatch(/feitos, .* possíveis hoje/); });
+  it('perfis mostra o render do estilo', () => { expect(som('perfis', 'coleta', 'retro')).toMatch(/11025 Hz, 8 bits/); });
 });

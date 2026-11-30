@@ -30,13 +30,13 @@ function avaliar(descritores, cam, r, de) {
   return item;
 }
 
-/* auditar(descritores, { finalidade, qualidades }) -> relatório. Sem finalidade nem qualidades, só o
-   técnico é conferido. */
-export function auditar(descritores, { finalidade = null, qualidades = [] } = {}) {
+/* auditar(descritores, { finalidade, qualidades, estilo }) -> relatório. Sem nenhum deles, só o técnico
+   é conferido. */
+export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null } = {}) {
   const tecnico = Object.entries(TECNICO.regras).map(([cam, r]) => avaliar(descritores, cam, r, ['tecnico']));
   let carater = [], conflitos = [];
-  if (finalidade || qualidades.length) {
-    const c = combinar(finalidade, qualidades);
+  if (finalidade || qualidades.length || estilo) {
+    const c = combinar(finalidade, [estilo, ...qualidades].filter(Boolean));
     conflitos = c.conflitos;
     carater = Object.keys(c.regras).sort().map((cam) => avaliar(descritores, cam, c.regras[cam], c.de[cam]));
   }
@@ -45,7 +45,7 @@ export function auditar(descritores, { finalidade = null, qualidades = [] } = {}
   const avisosDeFonte = carater.filter((i) => i.situacao === 'fora' && i.origem !== 'estimativa').length;
   return {
     FORMATO: FORMATO_AUDITORIA,
-    perfil: { finalidade, qualidades: [...qualidades] },
+    perfil: { finalidade, estilo, qualidades: [...qualidades] },
     veredito: reprovacoes ? 'reprovado' : avisos || conflitos.length ? 'avisos' : 'ok',
     resumo: { reprovacoes, avisos, avisosDeFonte, conflitos: conflitos.length, regrasConferidas: tecnico.length + carater.filter((i) => i.situacao !== 'nao-aplica').length },
     tecnico,

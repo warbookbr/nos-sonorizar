@@ -17,13 +17,15 @@ import { desenharEspectrograma } from '../nucleo/espectrograma.js';
 import { auditar } from '../nucleo/auditoria.js';
 import { PERFIS } from '../nucleo/perfis.js';
 import { rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
+import { cobertura } from '../nucleo/cobertura.js';
 
-const TAXAS = [44100, 22050, 11025, 8000];
-const BITS = [32, 16, 12, 8];
+/* 0 = o render recomendado pelo estilo do som (nucleo/perfis/estilos.js) */
+const TAXAS = [0, 44100, 22050, 11025, 8000];
+const BITS = [0, 32, 16, 12, 8];
 const REPETICOES = [1, 2, 4, 8, 16];
 const SEM_FIN = 'sem-finalidade';
 const estado = {
-  sr: 44100, bits: 32, finalidade: null, qualidade: null, busca: '',
+  sr: 0, bits: 0, finalidade: null, qualidade: null, estilo: null, busca: '', vista: 'sons',
   selecionado: null, repetir: 1, intervaloMs: 500, variar: true,
 };
 const $ = (sel) => document.querySelector(sel);
@@ -35,7 +37,7 @@ function el(tag, attrs = {}, ...filhos) {
     else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
     else e.setAttribute(k, v === true ? '' : v);
   }
-  for (const f of filhos.flat()) if (f != null && f !== false) e.append(f);
+  for (const f of filhos.flat(Infinity)) if (f != null && f !== false) e.append(f);
   return e;
 }
 const SVG_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
@@ -43,6 +45,12 @@ const cor = (nome) => getComputedStyle(document.documentElement).getPropertyValu
 const nomeDe = (som) => { const n = (som.receita.meta?.nome ?? som.arquivo).replace(/^_/, ''); return n.charAt(0).toUpperCase() + n.slice(1); };
 const finDe = (som) => som.receita.meta?.finalidade ?? SEM_FIN;
 const qualDe = (som) => som.receita.meta?.qualidades ?? [];
+const estDe = (som) => som.receita.meta?.estilo ?? null;
+/* taxa e bits com que o som é renderizado: os da barra, ou os recomendados pelo estilo dele */
+const renderDe = (som) => ({
+  sr: estado.sr || PERFIS[estDe(som)]?.render?.taxa || 44100,
+  bits: estado.bits || PERFIS[estDe(som)]?.render?.bits || 32,
+});
 const rotuloPerfil = (id) => (id === SEM_FIN ? 'Sem finalidade' : PERFIS[id]?.rotulo ?? id);
 
 /* ---------------- áudio ---------------- */
@@ -94,7 +102,7 @@ async function tocar(som) {
   for (let i = 1; i < estado.repetir; i++) {
     if (!estado.variar) { bufs.push(a); continue; }
     s = proxSemente(s);
-    bufs.push(quantizar(await renderarOffline(som.receita, { sampleRate: estado.sr, semente: s }), estado.bits));
+    bufs.push(quantizar(await renderarOffline(som.receita, { sampleRate: som.res.sr, semente: s }), som.res.bits));
   }
   bufs.forEach((b, i) => tocarBuffer(b, sr, 0.03 + i * estado.intervaloMs / 1000));
 }
@@ -102,11 +110,12 @@ async function tocar(som) {
 /* ---------------- processamento ---------------- */
 async function processar(som) {
   const semente = som.semente === (som.receita.semente ?? 0) ? undefined : som.semente;
-  const cru = await renderarOffline(som.receita, { sampleRate: estado.sr, ...(semente != null ? { semente } : {}) });
-  const a = quantizar(cru, estado.bits);
-  const { espectrograma, descritores } = analisar(a, estado.sr);
-  const rel = auditar(descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som) });
-  som.res = { a, sr: estado.sr, bits: estado.bits, espectrograma, descritores, rel };
+  const { sr, bits } = renderDe(som);
+  const cru = await renderarOffline(som.receita, { sampleRate: sr, ...(semente != null ? { semente } : {}) });
+  const a = quantizar(cru, bits);
+  const { espectrograma, descritores } = analisar(a, sr);
+  const rel = auditar(descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som), estilo: estDe(som) });
+  som.res = { a, sr, bits, espectrograma, descritores, rel };
 }
 async function processarTodos(sons) {
   document.body.dataset.pronto = '';
@@ -151,7 +160,7 @@ const linhas = new Map();
 function linhaDe(som) {
   const l = el('div', { class: 'linha-som', role: 'option', tabindex: '-1', 'data-arquivo': som.arquivo, onclick: () => selecionar(som) },
     el('button', { class: 'play', type: 'button', 'aria-label': `Tocar ${nomeDe(som)}`, onclick: (e) => { e.stopPropagation(); selecionar(som); tocar(som); } }),
-    el('div', {}, el('div', { class: 'nome' }, nomeDe(som)), el('div', { class: 'sub' }, qualDe(som).map((q) => el('span', { class: 'chip' }, PERFIS[q]?.rotulo ?? q)))),
+    el('div', {}, el('div', { class: 'nome' }, nomeDe(som)), el('div', { class: 'sub' }, estDe(som) ? el('span', { class: 'chip estilo' }, PERFIS[estDe(som)]?.rotulo ?? estDe(som)) : null, qualDe(som).map((q) => el('span', { class: 'chip' }, PERFIS[q]?.rotulo ?? q)))),
     el('canvas', { 'aria-hidden': 'true' }),
     el('span', { class: 'dur num' }, '–'),
     pill(null));
@@ -191,7 +200,7 @@ function desenharDetalhe(som) {
   d.replaceChildren(
     el('div', { class: 'det-cab' },
       el('h2', {}, nomeDe(som)),
-      el('div', { class: 'meta' }, el('span', { class: 'chip' }, rotuloPerfil(finDe(som))), qualDe(som).map((q) => el('span', { class: 'chip' }, PERFIS[q]?.rotulo ?? q)), pill(res?.rel)),
+      el('div', { class: 'meta' }, el('span', { class: 'chip' }, rotuloPerfil(finDe(som))), estDe(som) ? el('span', { class: 'chip estilo' }, PERFIS[estDe(som)]?.rotulo) : null, qualDe(som).map((q) => el('span', { class: 'chip' }, PERFIS[q]?.rotulo ?? q)), pill(res?.rel)),
       m.desc ? el('p', { class: 'desc' }, m.desc) : null),
     el('div', { class: 'transporte' },
       el('button', { class: 'botao primario', id: 'tocar', type: 'button', onclick: () => tocar(som) }, '▶ Tocar'),
@@ -230,7 +239,7 @@ function tabelaAuditoria(rel) {
     el('td', { class: 'st' }, i.situacao === 'ok' ? 'ok' : i.situacao === 'nao-aplica' ? 'não se aplica' : tipo === 'tecnico' ? 'reprova' : 'aviso')));
   secao('Limites técnicos');
   rel.tecnico.forEach((i) => item(i, 'tecnico'));
-  if (rel.carater.length) { secao(`Caráter: ${[rel.perfil.finalidade, ...rel.perfil.qualidades].filter(Boolean).map(rotuloPerfil).join(' + ')}`); rel.carater.forEach((i) => item(i, 'carater')); }
+  if (rel.carater.length) { secao(`Caráter: ${[rel.perfil.finalidade, rel.perfil.estilo, ...rel.perfil.qualidades].filter(Boolean).map(rotuloPerfil).join(' + ')}`); rel.carater.forEach((i) => item(i, 'carater')); }
   return el('div', {},
     el('p', { class: 'rotulo-sec' }, 'Auditoria'),
     el('div', { class: 'tabela-rolavel' }, el('table', { class: 'auditoria' },
@@ -250,6 +259,7 @@ function baixar(som) {
 let SONS = [];
 const visiveis = () => SONS.filter((s) => (!estado.finalidade || finDe(s) === estado.finalidade)
   && (!estado.qualidade || qualDe(s).includes(estado.qualidade))
+  && (!estado.estilo || estDe(s) === estado.estilo)
   && (!estado.busca || `${nomeDe(s)} ${s.receita.meta?.desc ?? ''} ${rotuloPerfil(finDe(s))}`.toLowerCase().includes(estado.busca)));
 
 function selecionar(som) {
@@ -265,6 +275,9 @@ function desenharNav() {
   const botaoFin = (f, rot) => el('button', { type: 'button', 'aria-pressed': String(estado.finalidade === f), onclick: () => { estado.finalidade = f; desenharTudo(); } },
     el('span', {}, rot), el('span', { class: 'n' }, contar(f)));
   $('#finalidades').replaceChildren(botaoFin(null, 'Todas'), ...fins.map((f) => botaoFin(f, rotuloPerfil(f))));
+  const ests = Object.values(PERFIS).filter((p) => p.tipo === 'estilo');
+  $('#estilos').replaceChildren(...ests.map((p) => el('button', { class: 'chip estilo', type: 'button', 'aria-pressed': String(estado.estilo === p.id), title: p.desc,
+    onclick: () => { estado.estilo = estado.estilo === p.id ? null : p.id; desenharTudo(); } }, p.rotulo, ' ', el('span', { class: 'n' }, SONS.filter((s) => estDe(s) === p.id).length))));
   const quals = [...new Set(SONS.flatMap(qualDe))].sort();
   $('#bloco-qualidades').hidden = !quals.length;
   $('#qualidades').replaceChildren(...quals.map((q) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(estado.qualidade === q),
@@ -290,7 +303,7 @@ function desenharLista() {
 function desenharTudo() { desenharNav(); desenharLista(); }
 
 function teclado(e) {
-  if (e.target.closest('input, select, textarea')) return;
+  if (e.target.closest('input, select, textarea') || estado.vista !== 'sons') return;
   const vis = visiveis(), i = vis.findIndex((s) => s.arquivo === estado.selecionado);
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
@@ -300,7 +313,51 @@ function teclado(e) {
   else if (e.key === 'Escape') parar();
 }
 
+/* ---------------- cobertura ---------------- */
+let CAPACIDADES = {};
+function mostrarVista(v) {
+  estado.vista = v;
+  $('#app').hidden = v !== 'sons';
+  $('#cobertura').hidden = v !== 'cobertura';
+  $('#aba-sons').setAttribute('aria-selected', String(v === 'sons'));
+  $('#aba-cobertura').setAttribute('aria-selected', String(v === 'cobertura'));
+  if (v === 'cobertura') desenharCobertura();
+}
+function desenharCobertura() {
+  const c = cobertura(SONS, CAPACIDADES);
+  const r = c.resumo;
+  const pct = (n, t) => `${((n / t) * 100).toFixed(2)}%`;
+  const barra = (f, p, t) => el('div', { class: 'progresso', role: 'img', 'aria-label': `${f} feitos, ${p} possíveis, de ${t}` },
+    el('span', { style: `width:${pct(f, t)};background:${cor('--ok')}` }), el('span', { style: `width:${pct(p, t)};background:${cor('--acento')};opacity:.45` }));
+  const estadoAlvo = (a) => {
+    if (a.estado === 'feito') {
+      const som = SONS.find((s) => s.receita.meta?.alvo === a.id);
+      return el('button', { class: 'estado-alvo', 'data-e': 'feito', type: 'button', title: 'abrir na lista de sons', onclick: () => { mostrarVista('sons'); estado.finalidade = null; estado.estilo = null; estado.qualidade = null; desenharTudo(); selecionar(som); } }, 'feito');
+    }
+    return el('span', { class: 'estado-alvo', 'data-e': a.estado }, a.estado === 'possivel' ? 'possível hoje' : 'precisa');
+  };
+  const caps = Object.entries(CAPACIDADES).filter(([, k]) => k.estado !== 'resolvida');
+  $('#cobertura').replaceChildren(
+    el('div', { class: 'painel familia cob-resumo' },
+      el('div', {}, el('h2', {}, `${r.feitos} de ${r.total} alvos feitos`), barra(r.feitos, r.possiveis, r.total),
+        el('div', { class: 'cob-legenda' }, el('span', { class: 'estado-alvo', 'data-e': 'feito' }, `${r.feitos} feitos`),
+          el('span', { class: 'estado-alvo', 'data-e': 'possivel' }, `${r.possiveis} possíveis hoje`), el('span', { class: 'estado-alvo', 'data-e': 'precisa' }, `${r.precisam} precisam de capacidade nova`))),
+      el('p', {}, 'Tudo o que um jogo precisa de efeitos sonoros, sem música. "Possível hoje" dá para fazer com o vocabulário atual; "precisa" depende de uma capacidade ainda não escrita no motor, listada abaixo de cada alvo. Capacidades a criar: ',
+        caps.map(([id, k], i) => [i ? ', ' : '', el('span', { title: k.falta }, k.rotulo)]), '.')),
+    el('div', { class: 'cob-grade' }, c.familias.map((f) => {
+      const feitos = f.alvos.filter((a) => a.estado === 'feito').length, poss = f.alvos.filter((a) => a.estado === 'possivel').length;
+      return el('section', { class: 'painel familia', 'data-familia': f.id },
+        el('header', {}, el('h2', {}, f.rotulo), el('span', { class: 'n num' }, `${feitos}/${f.alvos.length}`)),
+        barra(feitos, poss, f.alvos.length),
+        f.alvos.map((a) => el('div', { class: 'alvo', 'data-alvo': a.id, 'data-e': a.estado },
+          el('div', {}, el('div', { class: 'nome' }, a.rotulo), a.finalidade ? el('div', { class: 'fin' }, `auditado como ${rotuloPerfil(a.finalidade)}`) : null),
+          estadoAlvo(a),
+          a.faltam.length ? el('div', { class: 'faltam' }, a.faltam.map((k) => el('span', { class: 'chip cap', title: CAPACIDADES[k]?.falta ?? '' }, CAPACIDADES[k]?.rotulo ?? k))) : null)));
+    })));
+}
+
 function montar(indice) {
+  CAPACIDADES = indice.capacidades ?? {};
   SONS = indice.sons.map((s) => ({ ...s, semente: s.receita.semente ?? 0, res: null }));
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
@@ -309,8 +366,10 @@ function montar(indice) {
     s.value = estado[chave];
     s.addEventListener('change', () => { estado[chave] = Number(s.value); processarTodos(SONS); });
   };
-  sel('#taxa', TAXAS, 'sr', (o) => `${o / 1000} kHz`);
-  sel('#bits', BITS, 'bits', (o) => (o >= 32 ? '32 float' : `${o}`));
+  sel('#taxa', TAXAS, 'sr', (o) => (o ? `${o / 1000} kHz` : 'do estilo'));
+  sel('#bits', BITS, 'bits', (o) => (!o ? 'do estilo' : o >= 32 ? '32 float' : `${o}`));
+  $('#aba-sons').addEventListener('click', () => mostrarVista('sons'));
+  $('#aba-cobertura').addEventListener('click', () => mostrarVista('cobertura'));
   $('#busca').addEventListener('input', (e) => { estado.busca = e.target.value.trim().toLowerCase(); desenharLista(); });
   document.addEventListener('keydown', teclado);
   addEventListener('resize', () => { for (const s of SONS) atualizarLinha(s); desenharDetalhe(SONS.find((s) => s.arquivo === estado.selecionado)); });

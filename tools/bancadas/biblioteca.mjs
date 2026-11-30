@@ -62,6 +62,16 @@ try {
   ok(grupos.length === 1 && grupos[0] === alvo, `filtrar por "${alvo}" deixa só esse grupo`);
   await page.click('#finalidades button:nth-child(1)');
 
+  await page.click('#aba-cobertura');
+  const cob = await page.evaluate(() => ({ alvos: document.querySelectorAll('#cobertura .alvo').length, feitos: document.querySelectorAll('#cobertura .alvo[data-e="feito"]').length, familias: document.querySelectorAll('#cobertura .familia[data-familia]').length, appOculto: getComputedStyle(document.getElementById('app')).display === 'none', objeto: document.getElementById('cobertura').textContent.includes('[object') }));
+  ok(cob.alvos > 50 && cob.familias >= 8 && cob.appOculto, `a aba Cobertura mostra o mapa (${cob.familias} famílias, ${cob.alvos} alvos) no lugar da lista`);
+  ok(!cob.objeto, 'o texto da cobertura não tem objeto sem converter');
+  ok(cob.feitos === nSons, `os alvos feitos são os que as receitas declaram (${cob.feitos})`);
+  await page.screenshot({ path: join(OUT, 'cobertura.png'), fullPage: true });
+  await page.click('#cobertura .alvo[data-e="feito"] button');
+  const volta = await page.evaluate(() => ({ app: getComputedStyle(document.getElementById('app')).display !== 'none' && getComputedStyle(document.getElementById('cobertura')).display === 'none', sel: document.querySelector('.linha-som[aria-selected="true"]')?.dataset.arquivo }));
+  ok(volta.app && volta.sel, `clicar em um alvo feito abre o som na lista (${volta.sel})`);
+
   /* nenhuma coluna pode passar por cima de outra durante a rolagem, em nenhuma das três larguras */
   for (const [w, h] of [[1400, 700], [1000, 700], [400, 860]]) {
     await page.setViewportSize({ width: w, height: h });

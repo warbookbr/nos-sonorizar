@@ -15,13 +15,13 @@ export async function metaDe(caminho) {
 }
 
 /* devolve, por arquivo, { caminho, descritores, amostras, sr, relatorio } */
-export async function medirEAuditar(arquivos, { finalidade = null, qualidades = [] } = {}) {
+export async function medirEAuditar(arquivos, { finalidade = null, qualidades = [], estilo = null } = {}) {
   const renders = await renderizarArquivos(arquivos);
   const saida = [];
   for (const { caminho, sr, amostras } of renders) {
-    const m = finalidade || qualidades.length ? { finalidade, qualidades } : await metaDe(caminho);
+    const m = finalidade || qualidades.length || estilo ? { finalidade, qualidades, estilo } : await metaDe(caminho);
     const { descritores } = analisar(amostras, sr);
-    saida.push({ caminho, sr, amostras, descritores, relatorio: auditar(descritores, { finalidade: m.finalidade ?? null, qualidades: m.qualidades ?? [] }) });
+    saida.push({ caminho, sr, amostras, descritores, relatorio: auditar(descritores, { finalidade: m.finalidade ?? null, qualidades: m.qualidades ?? [], estilo: m.estilo ?? null }) });
   }
   return saida;
 }

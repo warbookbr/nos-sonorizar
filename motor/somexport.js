@@ -41,7 +41,8 @@ export function jsPasso(p, fmtNum = jsNum) { const op = jsStr(p[0]); return (p.l
 export function serializarEvento({ meta, PARAMS, PASSOS, semente } = {}, fmtNum = jsNum) {
   const nome = (meta && meta.nome) || 'som';
   const desc = (meta && meta.desc) || '';
-  const perfil = (meta && meta.finalidade ? `  finalidade: ${jsStr(meta.finalidade)},\n` : '')
+  const campo = (k) => (meta && typeof meta[k] === 'string' && meta[k] ? `  ${k}: ${jsStr(meta[k])},\n` : '');
+  const perfil = campo('alvo') + campo('finalidade') + campo('estilo')
     + (meta && Array.isArray(meta.qualidades) && meta.qualidades.length ? `  qualidades: [${meta.qualidades.map(jsStr).join(', ')}],\n` : '');
   const passosTxt = (PASSOS || []).map((p) => '  ' + jsPasso(p, fmtNum) + ',').join('\n');
   return `/* ${nome} — peça-som gerada pela ABA SOM (exportar, S5a). Descrita 100% como

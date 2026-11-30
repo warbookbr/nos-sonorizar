@@ -6,7 +6,9 @@
   "meta": {
     "nome": "_bolha",
     "desc": "bolha de água descrita por PASSOS — peça-exemplo do núcleo da Aba Som",
-    "finalidade": "liquido-curto"
+    "alvo": "bolha",
+    "finalidade": "liquido-curto",
+    "estilo": "estilizado"
   },
   "PARAMS": {
     "freqBase": 380,

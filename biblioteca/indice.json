@@ -14,7 +14,9 @@
         "meta": {
           "nome": "_agua",
           "desc": "lambida de água (ruído grave abafado por passa-baixa) — preset semeado do lambida() do som.js",
+          "alvo": "agua-lambida",
           "finalidade": "agua-movimento",
+          "estilo": "estilizado",
           "qualidades": [
             "abafado"
           ]
@@ -70,7 +72,9 @@
         "meta": {
           "nome": "_bolha",
           "desc": "bolha de água descrita por PASSOS — peça-exemplo do núcleo da Aba Som",
-          "finalidade": "liquido-curto"
+          "alvo": "bolha",
+          "finalidade": "liquido-curto",
+          "estilo": "estilizado"
         },
         "PARAMS": {
           "freqBase": 380,
@@ -125,7 +129,9 @@
         "meta": {
           "nome": "_passo",
           "desc": "passo/pisada (grão de impacto + corpo grave) — preset semeado do PISOS.grama do som.js",
+          "alvo": "passo-grama",
           "finalidade": "passo",
+          "estilo": "estilizado",
           "qualidades": [
             "macio"
           ]
@@ -226,7 +232,9 @@
         "meta": {
           "nome": "_vento",
           "desc": "rajada de vento (ruído filtrado, base larga + ressonância + tremor) — preset semeado do som.js",
-          "finalidade": "ambiente"
+          "alvo": "vento",
+          "finalidade": "ambiente",
+          "estilo": "estilizado"
         },
         "PARAMS": {
           "corteHP": 150,
@@ -358,5 +366,55 @@
         "semente": 4242
       }
     }
-  ]
+  ],
+  "capacidades": {
+    "espaco-convolucao": {
+      "rotulo": "espaço e reverberação",
+      "estado": "aberta",
+      "falta": "Reverberação por convolução com resposta ao impulso.",
+      "afeta": "runtime"
+    },
+    "inicio-por-no": {
+      "rotulo": "camadas no tempo",
+      "estado": "aberta",
+      "falta": "Um instante de início por nó de fonte (atraso em segundos a partir de quando).",
+      "afeta": "runtime"
+    },
+    "laco-continuo": {
+      "rotulo": "laço contínuo",
+      "estado": "aberta",
+      "falta": "Uma forma de a receita declarar que é um laço, com duração e emenda sem descontinuidade, e uma medida de costura na auditoria.",
+      "afeta": "contrato"
+    },
+    "musica-sequencia": {
+      "rotulo": "música",
+      "estado": "aberta",
+      "falta": "Um formato de composição acima das receitas (padrões de notas que disparam receitas-instrumento).",
+      "afeta": "fora-do-escopo"
+    },
+    "parametro-do-jogo": {
+      "rotulo": "controle pelo jogo",
+      "estado": "aberta",
+      "falta": "Parâmetros expostos ao engine, com faixa, que ele possa mover em tempo real.",
+      "afeta": "contrato"
+    },
+    "ressonador-modal": {
+      "rotulo": "ressonador de material",
+      "estado": "aberta",
+      "falta": "Um banco de ressonâncias (frequência, ganho e tempo de decaimento por modo) excitado por um sinal de entrada.",
+      "afeta": "runtime"
+    },
+    "saturacao": {
+      "rotulo": "saturação",
+      "estado": "aberta",
+      "falta": "Uma não linearidade controlada (curva de saturação) no meio do grafo.",
+      "afeta": "runtime"
+    },
+    "sintese-de-voz": {
+      "rotulo": "síntese de voz",
+      "estado": "aberta",
+      "falta": "Filtros de formante (várias ressonâncias que se movem juntas) e uma fonte glotal.",
+      "afeta": "runtime"
+    }
+  }
 }
