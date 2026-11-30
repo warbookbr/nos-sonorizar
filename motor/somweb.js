@@ -48,6 +48,84 @@ const OSC_WEB = { seno: 'sine', quadrada: 'square', triangular: 'triangle', serr
 const FILTRO_WEB = { 'passa-baixa': 'lowpass', 'passa-alta': 'highpass', 'passa-banda': 'bandpass' };
 
 /* ----------------------------------------------------------------------------
+   A TABELA DO ADAPTADOR, gêmea da tabela de operações do núcleo: como cada operação vira Web Audio.
+   `montar(ctx, no, {grafo, dur})` cria os nós e devolve { entrada, saida, params (os AudioParams
+   moduláveis), fontes (o que dá start/stop), ... }, ou nada para modulador sem nó próprio;
+   `agendar(no, m, montados, quando)` roda depois que as arestas de áudio estão ligadas e agenda
+   envelopes, varreduras e modulação. Operação nova entra aqui e na tabela do núcleo, e em nenhum
+   outro lugar do runtime.
+---------------------------------------------------------------------------- */
+const ADAPTADORES = {
+  oscilador: {
+    montar(ctx, { params: p }) {
+      const osc = ctx.createOscillator();
+      osc.type = OSC_WEB[p.tipo] || 'sine';
+      osc.frequency.value = p.freq;
+      return { entrada: null, saida: osc, params: { freq: osc.frequency }, fontes: [osc] };
+    },
+  },
+  ruido: {
+    montar(ctx, no, { grafo, dur }) {
+      const src = ctx.createBufferSource();
+      src.buffer = bufferDeRuido(ctx, grafo, no, dur); src.loop = false;
+      return { entrada: null, saida: src, params: {}, fontes: [src] };
+    },
+  },
+  lfo: {
+    montar(ctx, { params: p }) {
+      const osc = ctx.createOscillator();
+      osc.type = OSC_WEB[p.tipo] || 'sine';
+      osc.frequency.value = p.freq;
+      const prof = ctx.createGain();
+      prof.gain.value = p.profundidade;      // profundidade nas UNIDADES do param alvo
+      osc.connect(prof);
+      return { entrada: null, saida: null, params: { freq: osc.frequency }, fontes: [osc], controle: prof };
+    },
+    agendar(no, m, montados) {   // tremor: ganho-do-lfo -> AudioParam do alvo
+      if (!no.alvo || !m?.controle) return;
+      const par = montados.get(no.alvo.no)?.params[no.alvo.param];
+      if (par) m.controle.connect(par);
+    },
+  },
+  filtro: {
+    montar(ctx, { params: p }) {
+      const f = ctx.createBiquadFilter();
+      f.type = FILTRO_WEB[p.tipo] || 'lowpass';
+      f.frequency.value = p.freq; f.Q.value = p.q;
+      return { entrada: f, saida: f, params: { freq: f.frequency, q: f.Q }, fontes: [] };
+    },
+  },
+  envelope: {
+    montar(ctx, { params: p }) {
+      const g = ctx.createGain();
+      g.gain.value = 0;   // agendado em agendar
+      return { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [], env: p };
+    },
+    agendar(no, m, _montados, quando) { if (m) agendarEnvelope(m.params.ganho, no.params, quando); },
+  },
+  ganho: {
+    montar(ctx, { params: p }) {
+      const g = ctx.createGain();
+      g.gain.value = p.valor;
+      return { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [] };
+    },
+  },
+  soma: {
+    montar(ctx) {
+      const g = ctx.createGain();
+      g.gain.value = 1;
+      return { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [] };
+    },
+  },
+  alturaEnv: {   // modulador sem nó próprio: varre a frequência do alvo
+    agendar(no, _m, montados, quando) {
+      const freq = no.alvo && montados.get(no.alvo.no)?.params.freq;
+      if (freq) agendarSweep(freq, no.params, quando);
+    },
+  },
+};
+
+/* ----------------------------------------------------------------------------
    construirGrafo(grafo, ctx, quando=0): cria e liga os nós; agenda os envelopes,
    sweeps e o tremor do lfo; dispara as fontes em `quando`; devolve o nó de SAÍDA
    (o chamador liga em ctx.destination) + a duração e o mapa de nós montados.
@@ -60,82 +138,18 @@ export function construirGrafo(grafo, ctx, quando = 0) {
   const fimFontes = quando + dur + 0.03;   // cauda curta pra o decaimento fechar
   const montados = new Map();               // id -> { entrada, saida, params:{freq,ganho,q}, fontes:[], controle }
 
-  /* ---- passo A: cria os nós de áudio e as fontes ---- */
+  /* ---- passo A: cada nó vira Web Audio pela tabela ADAPTADORES ---- */
   for (const no of grafo.nos) {
-    const p = no.params;
-    switch (no.tipo) {
-      case 'oscilador': {
-        const osc = ctx.createOscillator();
-        osc.type = OSC_WEB[p.tipo] || 'sine';
-        osc.frequency.value = p.freq;
-        montados.set(no.id, { entrada: null, saida: osc, params: { freq: osc.frequency }, fontes: [osc] });
-        break;
-      }
-      case 'ruido': {
-        const buf = bufferDeRuido(ctx, grafo, no, dur);
-        const src = ctx.createBufferSource();
-        src.buffer = buf; src.loop = false;
-        montados.set(no.id, { entrada: null, saida: src, params: {}, fontes: [src] });
-        break;
-      }
-      case 'lfo': {
-        const osc = ctx.createOscillator();
-        osc.type = OSC_WEB[p.tipo] || 'sine';
-        osc.frequency.value = p.freq;
-        const prof = ctx.createGain();
-        prof.gain.value = p.profundidade;      // profundidade nas UNIDADES do param alvo
-        osc.connect(prof);
-        montados.set(no.id, { entrada: null, saida: null, params: { freq: osc.frequency }, fontes: [osc], controle: prof });
-        break;
-      }
-      case 'filtro': {
-        const f = ctx.createBiquadFilter();
-        f.type = FILTRO_WEB[p.tipo] || 'lowpass';
-        f.frequency.value = p.freq; f.Q.value = p.q;
-        montados.set(no.id, { entrada: f, saida: f, params: { freq: f.frequency, q: f.Q }, fontes: [] });
-        break;
-      }
-      case 'envelope': {
-        const g = ctx.createGain();
-        g.gain.value = 0;   // agendado no passo B
-        montados.set(no.id, { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [], env: p });
-        break;
-      }
-      case 'ganho': {
-        const g = ctx.createGain();
-        g.gain.value = p.valor;
-        montados.set(no.id, { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [] });
-        break;
-      }
-      case 'soma': {
-        const g = ctx.createGain();
-        g.gain.value = 1;
-        montados.set(no.id, { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [] });
-        break;
-      }
-      case 'alturaEnv':
-      default:
-        break;   // modulador sem nó próprio; resolvido no passo B
-    }
+    const m = ADAPTADORES[no.tipo]?.montar?.(ctx, no, { grafo, dur });
+    if (m) montados.set(no.id, m);
   }
 
-  /* ---- passo B: liga arestas de áudio + pluga modulação + agenda automações ---- */
+  /* ---- passo B: liga as arestas de áudio e deixa cada operação agendar o que precisa ---- */
   for (const no of grafo.nos) {
     const m = montados.get(no.id);
     // áudio: cada `de` entra na entrada deste nó (soma mixa somando no mesmo GainNode)
     if (m && m.entrada) for (const d of no.de) { const src = montados.get(d); if (src && src.saida) src.saida.connect(m.entrada); }
-
-    if (no.tipo === 'envelope' && m) agendarEnvelope(m.params.ganho, no.params, quando);
-
-    if (no.tipo === 'alturaEnv' && no.alvo) {   // sweep de frequência do alvo
-      const alvo = montados.get(no.alvo.no);
-      if (alvo && alvo.params.freq) agendarSweep(alvo.params.freq, no.params, quando);
-    }
-    if (no.tipo === 'lfo' && no.alvo && m && m.controle) {   // tremor: ganho-do-lfo -> AudioParam do alvo
-      const alvo = montados.get(no.alvo.no);
-      const par = alvo && alvo.params[no.alvo.param];
-      if (par) m.controle.connect(par);
-    }
+    ADAPTADORES[no.tipo]?.agendar?.(no, m, montados, quando);
   }
 
   /* dispara todas as fontes (osciladores, ruído, lfos) em `quando` e as encerra

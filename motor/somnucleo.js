@@ -88,59 +88,83 @@ export function ruidoAmostras(n, cor = 'branco', k = 0.02, prox = Math.random, s
    PARAM_MOD = quais params de cada tipo um modulador pode mirar (validação do
    alvo no núcleo; o mapeamento pra AudioParam real é do adaptador).
 ---------------------------------------------------------------------------- */
-/* `desde` é a revisão em que a operação entrou; `campos` mapeia cada campo aceito no passo à revisão
-   em que ele entrou. Campo fora dessa lista é recusado: é assim que um runtime antigo percebe uma
-   receita feita para um runtime mais novo. */
-const TIPOS = {
-  oscilador: { papel: 'audio-fonte', desde: 1, campos: { id: 1, tipo: 1, freq: 1 } },
-  ruido:     { papel: 'audio-fonte', desde: 1, campos: { id: 1, cor: 1, k: 1, dur: 1 } },
-  lfo:       { papel: 'modulador', desde: 1, campos: { id: 1, tipo: 1, freq: 1, profundidade: 1, alvo: 1 } },   // modulador-fonte: nunca é saída de áudio
-  filtro:    { papel: 'audio-proc', de: 'um', desde: 1, campos: { id: 1, de: 1, tipo: 1, freq: 1, q: 1 } },
-  envelope:  { papel: 'audio-proc', de: 'um', desde: 1, campos: { id: 1, de: 1, ataque: 1, pico: 1, decaimento: 1, duracao: 1 } },
-  ganho:     { papel: 'audio-proc', de: 'um', desde: 1, campos: { id: 1, de: 1, valor: 1 } },
-  soma:      { papel: 'audio-proc', de: 'muitos', desde: 1, campos: { id: 1, de: 1 } },
-  alturaEnv: { papel: 'modulador', de: 'um', desde: 1, campos: { id: 1, de: 1, freq0: 1, freq1: 1, tempo: 1 } },   // sweep de frequência do `de`
+/* A TABELA DE OPERAÇÕES: cada operação do vocabulário é declarada aqui, num lugar só. `papel` decide
+   como o nó entra no grafo; `entrada` diz se o passo tem `de` (nenhuma, um ou muitos); `alvo` marca o
+   lfo, que mira `alvo: {no, param}`; `modulaveis` são os parâmetros deste nó que um modulador pode
+   mirar; `campos` são os parâmetros do passo, cada um número (`num`) ou enum (`enum`, com o padrão
+   como primeiro valor de queda), com `padrao` (ou `opcional`, sem padrão) e `desde`, a revisão em que
+   entrou (1 quando omitido); `duracao(params)` diz quanto tempo o nó ocupa, para a duração do grafo.
+   `desde` da operação é a revisão em que ela entrou. Campo fora da tabela é recusado: é assim que um
+   runtime antigo percebe uma receita feita para um runtime mais novo. O adaptador (somweb.js) tem a
+   tabela gêmea, de como cada operação vira Web Audio, e o registro de autoria (nucleo/registro.js)
+   acrescenta a esta só descrição, unidade e faixa útil. */
+const FORMAS_OSC = ['seno', 'quadrada', 'triangular', 'serra'];
+const OPS = {
+  oscilador: { papel: 'audio-fonte', desde: 1, entrada: 'nenhuma', modulaveis: ['freq'],
+    campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 440 } } },
+  ruido: { papel: 'audio-fonte', desde: 1, entrada: 'nenhuma', modulaveis: [],
+    campos: { cor: { enum: ['branco', 'rosa'], padrao: 'branco', feminino: true }, k: { num: true, padrao: 0.02 }, dur: { num: true, opcional: true } },
+    duracao: (p) => p.dur ?? 0 },
+  lfo: { papel: 'modulador', desde: 1, entrada: 'nenhuma', alvo: true, modulaveis: ['freq'],   // modulador-fonte: nunca é saída de áudio
+    campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 5 }, profundidade: { num: true, padrao: 1 } } },
+  filtro: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['freq', 'q'],
+    campos: { tipo: { enum: ['passa-baixa', 'passa-alta', 'passa-banda'], padrao: 'passa-baixa' }, freq: { num: true, padrao: 800 }, q: { num: true, padrao: 1 } } },
+  envelope: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['ganho'],
+    campos: { ataque: { num: true, padrao: 0.01 }, pico: { num: true, padrao: 1 }, decaimento: { num: true, padrao: 0.1 }, duracao: { num: true, padrao: 0.2 } },
+    duracao: (p) => p.duracao },
+  ganho: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['ganho'],
+    campos: { valor: { num: true, padrao: 1 } } },
+  soma: { papel: 'audio-proc', desde: 1, entrada: 'muitos', modulaveis: ['ganho'], campos: {} },
+  alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
+    campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 } },
+    duracao: (p) => p.tempo },
 };
-const SAIDA = { desde: 1, campos: { de: 1 } };
+const SAIDA = { papel: 'marcador', desde: 1, entrada: 'um', modulaveis: [], campos: {} };
+const PARAM_MOD = Object.fromEntries(Object.entries(OPS).map(([op, t]) => [op, new Set(t.modulaveis)]));
 
-/* o vocabulário que este runtime entende, em dados (o registro de autoria se prova contra isto) */
+/* campos aceitos num passo da operação, com a revisão de cada um (os estruturais id, de e alvo
+   entram com a operação) */
+function camposAceitos(op) {
+  const t = op === 'saida' ? SAIDA : OPS[op];
+  if (!t) return null;
+  const c = op === 'saida' ? {} : { id: t.desde };
+  if (t.entrada !== 'nenhuma') c.de = t.desde;
+  if (t.alvo) c.alvo = t.desde;
+  for (const [k, spec] of Object.entries(t.campos)) c[k] = spec.desde ?? 1;
+  return c;
+}
+
+/* o vocabulário que este runtime entende, em dados (o registro de autoria se prova contra isto e
+   herda daqui papel, entrada, alvo, moduláveis e os padrões e valores de cada campo) */
 export function vocabularioDoRuntime() {
-  return Object.fromEntries([...Object.entries(TIPOS), ['saida', { papel: 'marcador', ...SAIDA }]]
-    .map(([op, t]) => [op, { papel: t.papel, desde: t.desde, campos: { ...t.campos } }]));
+  return Object.fromEntries([...Object.entries(OPS), ['saida', SAIDA]].map(([op, t]) => [op, {
+    papel: t.papel, desde: t.desde, entrada: t.entrada, alvo: !!t.alvo, modulaveis: [...t.modulaveis],
+    campos: camposAceitos(op),
+    params: Object.fromEntries(Object.entries(t.campos).map(([k, spec]) => [k, {
+      tipo: spec.enum ? 'enum' : 'num', ...(spec.enum ? { valores: [...spec.enum] } : {}),
+      ...(spec.opcional ? { opcional: true } : { padrao: spec.padrao }), desde: spec.desde ?? 1 }])),
+  }]));
 }
 
 /* a menor revisão de runtime que entende todos os passos (operações e campos usados) */
 export function revisaoExigida(PASSOS = []) {
   let r = 1;
   for (const [op, a = {}] of PASSOS) {
-    const t = op === 'saida' ? SAIDA : TIPOS[op];
-    if (!t) return Infinity;
-    r = Math.max(r, t.desde);
-    for (const k of Object.keys(a)) r = Math.max(r, t.campos[k] ?? Infinity);
+    const c = camposAceitos(op);
+    if (!c) return Infinity;
+    r = Math.max(r, (op === 'saida' ? SAIDA : OPS[op]).desde);
+    for (const k of Object.keys(a)) r = Math.max(r, c[k] ?? Infinity);
   }
   return r;
 }
-const FORMAS_OSC = ['seno', 'quadrada', 'triangular', 'serra'];
-const CORES = ['branco', 'rosa'];
-const TIPOS_FILTRO = ['passa-baixa', 'passa-alta', 'passa-banda'];
-const PARAM_MOD = {
-  oscilador: new Set(['freq']),
-  filtro:    new Set(['freq', 'q']),
-  lfo:       new Set(['freq']),
-  ganho:     new Set(['ganho']),
-  envelope:  new Set(['ganho']),
-  soma:      new Set(['ganho']),
-  ruido:     new Set(),
-  alturaEnv: new Set(),
-};
 
 /* enum com queda segura: valor inválido não corrompe nem explode — cai no padrão
-   (o 1º da lista) e GRITA, pra o nó ainda renderizar (lei do envelope). */
-function lerEnum(lista, v, grita, motivo) {
-  if (v == null) return lista[0];
+   e GRITA, pra o nó ainda renderizar (lei do envelope). */
+function lerEnum(lista, padrao, v, grita, motivo) {
+  if (v == null) return padrao;
   if (lista.includes(v)) return v;
   grita(v, motivo(v));
-  return lista[0];
+  return padrao;
 }
 
 /* ----------------------------------------------------------------------------
@@ -166,9 +190,9 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   const requer = opcoes.requer ?? 1;
   if (requer > REVISAO_RUNTIME) recusada = `a receita exige runtime na revisão ${requer} e este está na ${REVISAO_RUNTIME}`;
   PASSOS.forEach(([op, a = {}], i) => {
-    const t = op === 'saida' ? SAIDA : TIPOS[op];
-    if (!t || !a || typeof a !== 'object') return;
-    for (const k of Object.keys(a)) if (!(k in t.campos)) {
+    const aceitos = camposAceitos(op);
+    if (!aceitos || !a || typeof a !== 'object') return;
+    for (const k of Object.keys(a)) if (!(k in aceitos)) {
       grita(i, op, k, `campo '${k}' desconhecido em ${op} (runtime na revisão ${REVISAO_RUNTIME}): a receita pede um runtime mais novo`);
       recusada ??= `campo '${k}' desconhecido em ${op}`;
     }
@@ -188,58 +212,22 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
       saidaExplicita = a.de;   // validado no passo 3
       return;
     }
-    const spec = TIPOS[op];
+    const spec = OPS[op];
     if (!spec) return grita(i, op, null, `operação desconhecida '${op}'`);
     if (a.id == null) return grita(i, op, null, `${op} sem id — todo nó precisa de id`);
     if (nos.has(a.id)) return grita(i, op, a.id, `id duplicado '${a.id}' — o segundo foi ignorado`);
 
-    const gritaEnum = (ref, m) => grita(i, op, ref, m);
     const no = { id: a.id, tipo: op, papel: spec.papel, passo: i, params: {}, de: [], alvo: null, _de: null, _alvo: null };
-
-    switch (op) {
-      case 'oscilador':
-        no.params.tipo = lerEnum(FORMAS_OSC, a.tipo, (v) => gritaEnum(v, `tipo de oscilador '${v}' desconhecido -> 'seno'`), (v) => v);
-        no.params.freq = opt(a.freq, 440);
-        break;
-      case 'ruido':
-        no.params.cor = lerEnum(CORES, a.cor, (v) => gritaEnum(v, `cor de ruido '${v}' desconhecida -> 'branco'`), (v) => v);
-        no.params.k = opt(a.k, 0.02);
-        if (a.dur != null) no.params.dur = num(a.dur);
-        break;
-      case 'lfo':
-        no.params.tipo = lerEnum(FORMAS_OSC, a.tipo, (v) => gritaEnum(v, `tipo de lfo '${v}' desconhecido -> 'seno'`), (v) => v);
-        no.params.freq = opt(a.freq, 5);
-        no.params.profundidade = opt(a.profundidade, 1);
-        no._alvo = a.alvo ?? null;
-        break;
-      case 'filtro':
-        no.params.tipo = lerEnum(TIPOS_FILTRO, a.tipo, (v) => gritaEnum(v, `tipo de filtro '${v}' desconhecido -> 'passa-baixa'`), (v) => v);
-        no.params.freq = opt(a.freq, 800);
-        no.params.q = opt(a.q, 1);
-        no._de = a.de ?? null;
-        break;
-      case 'envelope':
-        no.params.ataque = opt(a.ataque, 0.01);
-        no.params.pico = opt(a.pico, 1);
-        no.params.decaimento = opt(a.decaimento, 0.1);
-        no.params.duracao = opt(a.duracao, 0.2);
-        no._de = a.de ?? null;
-        break;
-      case 'alturaEnv':
-        no.params.freq0 = opt(a.freq0, 200);
-        no.params.freq1 = opt(a.freq1, 800);
-        no.params.tempo = opt(a.tempo, 0.1);
-        no._de = a.de ?? null;
-        break;
-      case 'ganho':
-        no.params.valor = opt(a.valor, 1);
-        no._de = a.de ?? null;
-        break;
-      case 'soma':
-        no._de = Array.isArray(a.de) ? a.de.slice() : (a.de == null ? [] : [a.de]);
-        break;
-      default: break;
+    /* os campos saem da tabela: enum cai no padrão gritando, número resolve PARAMS, opcional só entra
+       quando dado */
+    for (const [k, c] of Object.entries(spec.campos)) {
+      if (c.enum) no.params[k] = lerEnum(c.enum, c.padrao, a[k], (v, m) => grita(i, op, v, m), (v) => `${k} de ${op} '${v}' ${c.feminino ? 'desconhecida' : 'desconhecido'} -> '${c.padrao}'`);
+      else if (c.opcional) { if (a[k] != null) no.params[k] = num(a[k]); }
+      else no.params[k] = opt(a[k], c.padrao);
     }
+    if (spec.entrada === 'um') no._de = a.de ?? null;
+    else if (spec.entrada === 'muitos') no._de = Array.isArray(a.de) ? a.de.slice() : (a.de == null ? [] : [a.de]);
+    if (spec.alvo) no._alvo = a.alvo ?? null;
     nos.set(a.id, no);
     ordem.push(a.id);
   });
@@ -365,10 +353,6 @@ export function somCanonico(g) {
    render offline; `minimo` é o piso pra um grafo sem envelope (ex.: tom + lfo). */
 export function duracaoDoGrafo(g, minimo = 0.3) {
   let d = 0;
-  for (const n of g.nos) {
-    if (n.tipo === 'envelope') d = Math.max(d, n.params.duracao ?? 0);
-    else if (n.tipo === 'alturaEnv') d = Math.max(d, n.params.tempo ?? 0);
-    else if (n.tipo === 'ruido' && n.params.dur) d = Math.max(d, n.params.dur);
-  }
+  for (const n of g.nos) d = Math.max(d, OPS[n.tipo]?.duracao?.(n.params) ?? 0);
   return Math.max(d, minimo);
 }

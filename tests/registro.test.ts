@@ -82,6 +82,14 @@ describe('registro de operações', () => {
     }
   });
 
+  it('toda operação e todo parâmetro do runtime têm descrição de autoria', () => {
+    const voc = vocabularioDoRuntime();
+    for (const op of Object.keys(voc)) {
+      expect(OPS[op]?.desc, op).toBeTruthy();
+      for (const k of Object.keys(voc[op].params)) expect(OPS[op].params[k]?.desc, `${op}.${k}`).toBeTruthy();
+    }
+  });
+
   it('todo parâmetro numérico tem unidade e descrição, e a faixa, quando existe, contém o padrão', () => {
     for (const op of Object.keys(OPS)) {
       expect(OPS[op].desc, op).toBeTruthy();
