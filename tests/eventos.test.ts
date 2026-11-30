@@ -27,7 +27,33 @@ function ruido(dur: number, rajadas: [number, number][]): Float32Array {
   return a;
 }
 
+/* ruído grave contínuo: ruído branco por passa-baixa (4 polos em ~fc) e passa-alta de um polo, com ou sem
+   modulação lenta de volume */
+function ruidoGrave(dur: number, mod: number): Float32Array {
+  const a = new Float32Array(Math.round(dur * SR)); let s = 11;
+  const ka = 1 - Math.exp(-2 * Math.PI * 300 / SR), kh = 1 - Math.exp(-2 * Math.PI * 150 / SR);
+  const p = [0, 0, 0, 0]; let lp = 0;
+  for (let i = 0; i < a.length; i++) {
+    s = (Math.imul(s, 1103515245) + 12345) >>> 0;
+    let x = s / 4294967296 * 2 - 1;
+    for (let j = 0; j < 4; j++) { p[j] += ka * (x - p[j]); x = p[j]; }
+    lp += kh * (x - lp);
+    const t = i / SR;
+    a[i] = (x - lp) * 6 * (1 + mod * Math.sin(2 * Math.PI * 3 * t));
+  }
+  return a;
+}
+
 describe('eventos', () => {
+  it('ruído grave contínuo (150 a 300 Hz) é um evento só, com e sem modulação lenta de volume', () => {
+    for (const mod of [0, 0.25, 0.5]) {
+      for (const dur of [1, 2]) {
+        const { eventos } = analisar(ruidoGrave(dur, mod), SR).descritores;
+        expect(eventos.n, `mod ${mod} dur ${dur}`).toBe(1);
+      }
+    }
+  });
+
   it('acha as quatro notas sobrepostas de um arpejo, com início, tom e subida de cada uma', () => {
     const fs = [659, 784, 988, 1319], is = [0, 0.08, 0.16, 0.24];
     const { eventos, ataque } = analisar(arpejo(fs, is), SR).descritores;

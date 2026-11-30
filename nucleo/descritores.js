@@ -331,7 +331,7 @@ export function analisar(amostras, sr, opts = {}) {
    O instante sai do quadro (centro da janela) e é refinado pelo envelope fino de 1 ms: o ponto em que
    ele passa 10% da subida local. Cada trecho, de um início ao seguinte, é medido em separado.
 --------------------------------------------------------------------------- */
-export const FLUXO_DELTA = 0.12, SUBIDA_EVENTO_DB = 1.5, EVENTO_MIN_S = 0.03;
+export const FLUXO_DELTA = 0.12, SUBIDA_EVENTO_DB = 1.5, EVENTO_MIN_S = 0.03, FLUXO_SIGMAS = 6;
 /* amplitude, ao longo de [i0, i1), só na frequência f: demodula o sinal em f e tira a média móvel de
    W amostras (largura de banda perto de sr/W). Mede a nota que entra sem a interferência das outras. */
 function amplitudeEmBanda(amostras, sr, f, i0, i1, W) {
@@ -362,6 +362,13 @@ function subidaNaBanda(b, W, antes) {
 function eventosDe(t, env, fimAudivelS, amostras) {
   const { fluxo, rms, porta, hop, N, sr } = t, Q = fluxo.length;
   const db = (v) => 20 * Math.log10(v + 1e-12);
+  /* escala da oscilação do fluxo: mediana de |fluxo - mediana local| nos quadros com energia, como sigma.
+     Um ruído de banda estreita e grave tem poucos graus de liberdade por janela, então o fluxo e o
+     volume por quadro oscilam bastante sem que nada comece (subidas lentas de até 75 ms); um início de verdade se destaca dessa
+     oscilação por muitos sigmas, e um pico do ruído não passa de poucos. */
+  const medianaDe = (v) => { if (!v.length) return 0; v.sort((x, y) => x - y); return v[v.length >> 1]; };
+  const locMed = (q) => { const viz = []; for (let k = Math.max(0, q - 10); k <= Math.min(Q - 1, q + 10); k++) viz.push(fluxo[k]); return medianaDe(viz); };
+  const sigFlx = 1.4826 * medianaDe(Array.from(fluxo).map((f, q) => rms[q] >= porta ? Math.abs(f - locMed(q)) : null).filter((v) => v !== null));
   const quadros = [];
   for (let q = 0; q < Q; q++) {
     if (rms[q] < porta) continue;
@@ -373,7 +380,7 @@ function eventosDe(t, env, fimAudivelS, amostras) {
     viz.sort((a, b) => a - b);
     const antes = Math.min(rms[Math.max(0, q - 1)], rms[Math.max(0, q - 2)], rms[Math.max(0, q - 3)]);
     const depois = Math.max(rms[q], rms[Math.min(Q - 1, q + 1)], rms[Math.min(Q - 1, q + 2)], rms[Math.min(Q - 1, q + 3)]);
-    if (primeiro || (pico && fluxo[q] - viz[viz.length >> 1] >= FLUXO_DELTA && db(depois) - db(antes) >= SUBIDA_EVENTO_DB)) {
+    if (primeiro || (pico && fluxo[q] - viz[viz.length >> 1] >= Math.max(FLUXO_DELTA, FLUXO_SIGMAS * sigFlx) && db(depois) - db(antes) >= SUBIDA_EVENTO_DB)) {
       const tq = (q * hop + N / 2) / sr;
       if (!quadros.length || tq - quadros[quadros.length - 1].tq >= EVENTO_MIN_S) quadros.push({ q, tq });
     }

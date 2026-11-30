@@ -2076,7 +2076,6 @@
           "corteRugido": 900,
           "corteMedio": 450,
           "sub": 46,
-          "driveNivela": 8,
           "driveRugido": 2.5,
           "nivelRugido": 0.6,
           "envioAr": 0.45,
@@ -2140,30 +2139,10 @@
             }
           ],
           [
-            "saturacao",
-            {
-              "id": "rugido1Plano",
-              "de": "rugido1Grave",
-              "tipo": "tanh",
-              "drive": "driveNivela",
-              "nivel": 0.5
-            }
-          ],
-          [
-            "filtro",
-            {
-              "id": "rugido1Suave",
-              "de": "rugido1Plano",
-              "tipo": "passa-baixa",
-              "freq": 1000,
-              "q": 0.7
-            }
-          ],
-          [
             "envelope",
             {
               "id": "rugido1Env",
-              "de": "rugido1Suave",
+              "de": "rugido1Grave",
               "ataque": 0.003,
               "pico": 1.6,
               "decaimento": 2.8,
@@ -2191,30 +2170,10 @@
             }
           ],
           [
-            "saturacao",
-            {
-              "id": "rugido2Plano",
-              "de": "rugido2Grave",
-              "tipo": "tanh",
-              "drive": "driveNivela",
-              "nivel": 0.5
-            }
-          ],
-          [
-            "filtro",
-            {
-              "id": "rugido2Suave",
-              "de": "rugido2Plano",
-              "tipo": "passa-baixa",
-              "freq": 800,
-              "q": 0.7
-            }
-          ],
-          [
             "envelope",
             {
               "id": "rugido2Env",
-              "de": "rugido2Suave",
+              "de": "rugido2Grave",
               "ataque": 0.003,
               "pico": 1.3,
               "decaimento": 2.2,

@@ -11,7 +11,7 @@ export const FORMATO = { v: 1, tipo: 'som' };
 
 /* dimensionais nomeados: mexer varia o som sem tocar na estrutura dos passos. Os
    números saem via String(double) — reimportar reabre o MESMO bit (não arredonda). */
-export const PARAMS = { corteEstalo: 5000, forcaEstalo: 8, corteRugido: 900, corteMedio: 450, sub: 46, driveNivela: 8, driveRugido: 2.5, nivelRugido: 0.6, envioAr: 0.45, nivel: 0.42 };
+export const PARAMS = { corteEstalo: 5000, forcaEstalo: 8, corteRugido: 900, corteMedio: 450, sub: 46, driveRugido: 2.5, nivelRugido: 0.6, envioAr: 0.45, nivel: 0.42 };
 
 /* semente do RNG determinístico (o ruído sai dela): reabrir com a mesma semente
    reproduz o mesmo som — sem ela, reabrir mudaria o chiado. */
@@ -26,19 +26,14 @@ export const PASSOS = [
   ['envelope', { id: 'estaloEnv', de: 'estaloFiltrado', ataque: 0.0004, pico: 1, decaimento: 0.04, duracao: 0.04 }],
   ['ganho', { id: 'estaloForte', de: 'estaloEnv', valor: 'forcaEstalo' }],
   /* o rugido: duas ondas de ruído rosa grave que chegam em instantes diferentes, a segunda mais grave que a
-     primeira, o que dá o rolar do trovão ao longe. Cada onda passa por uma saturação
-     forte antes do envelope, que nivela as flutuações aleatórias do ruído grave: o rugido cai só pela
-     curva do envelope, sem inchaços ao acaso que soariam como golpes novos. */
+     primeira, o que dá o rolar do trovão ao longe. As flutuações naturais do ruído grave ficam: são os
+     inchaços do rolar, e o detector de eventos já não as toma por golpes novos. */
   ['ruido', { id: 'rugido1', cor: 'rosa', k: 0.04, dur: 3 }],
   ['filtro', { id: 'rugido1Grave', de: 'rugido1', tipo: 'passa-baixa', freq: 'corteRugido', q: 0.7 }],
-  ['saturacao', { id: 'rugido1Plano', de: 'rugido1Grave', tipo: 'tanh', drive: 'driveNivela', nivel: 0.5 }],
-  ['filtro', { id: 'rugido1Suave', de: 'rugido1Plano', tipo: 'passa-baixa', freq: 1000, q: 0.7 }],
-  ['envelope', { id: 'rugido1Env', de: 'rugido1Suave', ataque: 0.003, pico: 1.6, decaimento: 2.8, duracao: 2.8 }],
+  ['envelope', { id: 'rugido1Env', de: 'rugido1Grave', ataque: 0.003, pico: 1.6, decaimento: 2.8, duracao: 2.8 }],
   ['ruido', { id: 'rugido2', cor: 'rosa', k: 0.04, dur: 2.4, inicio: 0.3 }],
   ['filtro', { id: 'rugido2Grave', de: 'rugido2', tipo: 'passa-baixa', freq: 650, q: 0.7 }],
-  ['saturacao', { id: 'rugido2Plano', de: 'rugido2Grave', tipo: 'tanh', drive: 'driveNivela', nivel: 0.5 }],
-  ['filtro', { id: 'rugido2Suave', de: 'rugido2Plano', tipo: 'passa-baixa', freq: 800, q: 0.7 }],
-  ['envelope', { id: 'rugido2Env', de: 'rugido2Suave', ataque: 0.003, pico: 1.3, decaimento: 2.2, duracao: 2.2, inicio: 0.3 }],
+  ['envelope', { id: 'rugido2Env', de: 'rugido2Grave', ataque: 0.003, pico: 1.3, decaimento: 2.2, duracao: 2.2, inicio: 0.3 }],
   /* a saturação suave engrossa o rugido e junta as duas ondas */
   ['soma', { id: 'rugidos', de: ['rugido1Env', 'rugido2Env'] }],
   ['saturacao', { id: 'rugidoDenso', de: 'rugidos', tipo: 'tanh', drive: 'driveRugido', nivel: 'nivelRugido' }],
