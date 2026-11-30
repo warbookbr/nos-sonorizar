@@ -39,6 +39,7 @@ Seno de 100 Hz, 0,5 s, amplitude 0,5.
 | `bandas.medio` | 0.0000308 |
 | `bandas.agudo` | 9.056e-11 |
 | `bandas.brilho` | 3.546e-13 |
+| `ataque.silencioMs` | 0.02268 |
 | `ataque.inicioMs` | 0.4308 |
 | `ataque.subidaMs` | 1.837 |
 | `ataque.picoMs` | 2.993 |
@@ -86,6 +87,7 @@ Seno de 440 Hz, 0,5 s, amplitude 0,5.
 | `bandas.medio` | 1 |
 | `bandas.agudo` | 9.406e-11 |
 | `bandas.brilho` | 2.154e-13 |
+| `ataque.silencioMs` | 0.02268 |
 | `ataque.inicioMs` | 0.1361 |
 | `ataque.subidaMs` | 0.6349 |
 | `ataque.picoMs` | 5.601 |
@@ -133,6 +135,7 @@ Seno de 1000 Hz, 0,5 s, amplitude 0,5.
 | `bandas.medio` | 1 |
 | `bandas.agudo` | 8.059e-10 |
 | `bandas.brilho` | 3.023e-13 |
+| `ataque.silencioMs` | 0.02268 |
 | `ataque.inicioMs` | 0.06803 |
 | `ataque.subidaMs` | 0.7029 |
 | `ataque.picoMs` | 5.488 |
@@ -180,6 +183,7 @@ Seno de 4000 Hz, 0,5 s, amplitude 0,5.
 | `bandas.medio` | 8.341e-12 |
 | `bandas.agudo` | 1 |
 | `bandas.brilho` | 8.34e-12 |
+| `ataque.silencioMs` | 0.02268 |
 | `ataque.inicioMs` | 0.02268 |
 | `ataque.subidaMs` | 0.7937 |
 | `ataque.picoMs` | 5.488 |
@@ -227,6 +231,7 @@ Seno de 10000 Hz, 0,5 s, amplitude 0,5.
 | `bandas.medio` | 1.626e-14 |
 | `bandas.agudo` | 6.588e-13 |
 | `bandas.brilho` | 1 |
+| `ataque.silencioMs` | 0.02268 |
 | `ataque.inicioMs` | 0.02268 |
 | `ataque.subidaMs` | 0.7937 |
 | `ataque.picoMs` | 5.488 |
@@ -274,6 +279,7 @@ Ruído branco uniforme, 0,5 s, pico 0,5.
 | `bandas.medio` | 0.07694 |
 | `bandas.agudo` | 0.1799 |
 | `bandas.brilho` | 0.7335 |
+| `ataque.silencioMs` | 0 |
 | `ataque.inicioMs` | 0.1361 |
 | `ataque.subidaMs` | 12.9 |
 | `ataque.picoMs` | 356.1 |
@@ -321,6 +327,7 @@ Ruído rosa (-3 dB por oitava, filtro de Paul Kellet sobre o branco), 0,5 s, pic
 | `bandas.medio` | 0.2788 |
 | `bandas.agudo` | 0.1428 |
 | `bandas.brilho` | 0.1701 |
+| `ataque.silencioMs` | 0 |
 | `ataque.inicioMs` | 0.1814 |
 | `ataque.subidaMs` | 430.8 |
 | `ataque.picoMs` | 431.3 |
@@ -368,6 +375,7 @@ O ruído `rosa` do núcleo (`ruidoAmostras` com k 0,02, um polo perto de 150 Hz,
 | `bandas.medio` | 0.3572 |
 | `bandas.agudo` | 0.03108 |
 | `bandas.brilho` | 0.01507 |
+| `ataque.silencioMs` | 0 |
 | `ataque.inicioMs` | 0.5442 |
 | `ataque.subidaMs` | 31.72 |
 | `ataque.picoMs` | 356.2 |
@@ -415,6 +423,7 @@ Ruído branco em passa-baixa RBJ de 1000 Hz (Q 0,707), 0,5 s, pico 0,5.
 | `bandas.medio` | 0.7617 |
 | `bandas.agudo` | 0.03579 |
 | `bandas.brilho` | 0.0008531 |
+| `ataque.silencioMs` | 0.06803 |
 | `ataque.inicioMs` | 0.2948 |
 | `ataque.subidaMs` | 18.39 |
 | `ataque.picoMs` | 177.5 |
@@ -462,6 +471,7 @@ Ruído branco em passa-banda RBJ de 1000 Hz com Q 2 (ganho de pico 0 dB), 0,5 s,
 | `bandas.medio` | 0.8328 |
 | `bandas.agudo` | 0.1391 |
 | `bandas.brilho` | 0.02654 |
+| `ataque.silencioMs` | 0.02268 |
 | `ataque.inicioMs` | 0.4082 |
 | `ataque.subidaMs` | 131.1 |
 | `ataque.picoMs` | 319.8 |
@@ -509,6 +519,7 @@ Clique de 1 ms (um ciclo de seno de 1 kHz, amplitude 0,5) seguido de silêncio a
 | `bandas.medio` | 0.8365 |
 | `bandas.agudo` | 0.03513 |
 | `bandas.brilho` | 0.001243 |
+| `ataque.silencioMs` | 0.02268 |
 | `ataque.inicioMs` | 0.06803 |
 | `ataque.subidaMs` | 0.7029 |
 | `ataque.picoMs` | 0.9751 |
@@ -556,6 +567,7 @@ Seno de 440 Hz com subida linear de 1 ms e decaimento exponencial de constante 1
 | `bandas.medio` | 1 |
 | `bandas.agudo` | 2.892e-10 |
 | `bandas.brilho` | 4.499e-12 |
+| `ataque.silencioMs` | 0.04535 |
 | `ataque.inicioMs` | 0.3401 |
 | `ataque.subidaMs` | 1.497 |
 | `ataque.picoMs` | 2.2 |
@@ -603,6 +615,7 @@ Seno de 440 Hz com subida linear de 10 ms e decaimento exponencial de constante 
 | `bandas.medio` | 1 |
 | `bandas.agudo` | 8.532e-9 |
 | `bandas.brilho` | 2.994e-10 |
+| `ataque.silencioMs` | 0.1361 |
 | `ataque.inicioMs` | 1.61 |
 | `ataque.subidaMs` | 8.254 |
 | `ataque.picoMs` | 11.29 |
@@ -650,6 +663,7 @@ Seno de 440 Hz com subida linear de 50 ms e decaimento exponencial de constante 
 | `bandas.medio` | 1 |
 | `bandas.agudo` | 2.943e-10 |
 | `bandas.brilho` | 8.932e-13 |
+| `ataque.silencioMs` | 0.2494 |
 | `ataque.inicioMs` | 5.442 |
 | `ataque.subidaMs` | 39.89 |
 | `ataque.picoMs` | 51.07 |
@@ -697,6 +711,7 @@ Varredura exponencial de seno de 880 a 220 Hz em 0,3 s, amplitude 0,5, seguida d
 | `bandas.medio` | 0.9411 |
 | `bandas.agudo` | 0.0000954 |
 | `bandas.brilho` | 0.00004335 |
+| `ataque.silencioMs` | 0.02268 |
 | `ataque.inicioMs` | 0.0907 |
 | `ataque.subidaMs` | 202.9 |
 | `ataque.picoMs` | 297.9 |
@@ -744,6 +759,7 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 20 dB (RMS),
 | `bandas.medio` | 0.9909 |
 | `bandas.agudo` | 0.001822 |
 | `bandas.brilho` | 0.007226 |
+| `ataque.silencioMs` | 0 |
 | `ataque.inicioMs` | 0.1361 |
 | `ataque.subidaMs` | 0.6803 |
 | `ataque.picoMs` | 282.9 |
@@ -791,6 +807,7 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 0 dB (RMS), 
 | `bandas.medio` | 0.5401 |
 | `bandas.agudo` | 0.0895 |
 | `bandas.brilho` | 0.3658 |
+| `ataque.silencioMs` | 0 |
 | `ataque.inicioMs` | 0.02268 |
 | `ataque.subidaMs` | 69.02 |
 | `ataque.picoMs` | 261.5 |
@@ -838,6 +855,7 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de -10 dB (RMS)
 | `bandas.medio` | 0.1648 |
 | `bandas.agudo` | 0.1682 |
 | `bandas.brilho` | 0.6583 |
+| `ataque.silencioMs` | 0 |
 | `ataque.inicioMs` | 0 |
 | `ataque.subidaMs` | 2.086 |
 | `ataque.picoMs` | 270.3 |

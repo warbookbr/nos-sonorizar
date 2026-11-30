@@ -1,0 +1,65 @@
+/* auditoria.js — cruza os descritores de um som com o perfil técnico e com o perfil de caráter
+   escolhido (uma finalidade e qualidades) e devolve um relatório determinístico em dados.
+
+   O perfil técnico reprova; o caráter avisa, e quem decide se o som está bom é a pessoa. Cada item do
+   relatório diz o descritor, a regra, o valor medido, a situação (`ok`, `fora` ou `nao-aplica`, este
+   último para regra `quando: 'tonal'` num som que não é tonal), o lado e a distância até a faixa, a
+   origem do número e de quais perfis a regra veio. Itens de caráter cuja origem é estimativa ficam
+   marcados, para que um "fora" de estimativa não pese como um de fonte. Valores são arredondados a 4
+   algarismos significativos, para que o JSON do relatório seja estável entre máquinas. */
+import { TECNICO, combinar, valorEm } from './perfis.js';
+
+export const FORMATO_AUDITORIA = { v: 1, tipo: 'auditoria' };
+
+const arred = (v) => (typeof v === 'number' && Number.isFinite(v) ? Number(v.toPrecision(4)) : v === -Infinity ? '-inf' : v === Infinity ? 'inf' : v);
+
+function avaliar(descritores, cam, r, de) {
+  const valor = valorEm(descritores, cam);
+  const item = { descritor: cam, regra: {}, valor: arred(valor), situacao: 'ok', origem: r.origem, perfis: de };
+  for (const k of ['min', 'max', 'igual', 'quando']) if (r[k] !== undefined) item.regra[k] = r[k];
+  if (r.nota) item.nota = r.nota;
+  if (r.quando === 'tonal' && !descritores.tom?.tonal) { item.situacao = 'nao-aplica'; return item; }
+  if ('igual' in r) {
+    if (valor !== r.igual) item.situacao = 'fora';
+    return item;
+  }
+  const v = typeof valor === 'number' ? valor : NaN;
+  if (Number.isNaN(v)) { item.situacao = 'fora'; item.motivo = 'descritor sem valor numérico'; return item; }
+  if (r.min != null && v < r.min) { item.situacao = 'fora'; item.lado = 'abaixo'; item.distancia = arred(r.min - v); }
+  else if (r.max != null && v > r.max) { item.situacao = 'fora'; item.lado = 'acima'; item.distancia = arred(v - r.max); }
+  return item;
+}
+
+/* auditar(descritores, { finalidade, qualidades }) -> relatório. Sem finalidade nem qualidades, só o
+   técnico é conferido. */
+export function auditar(descritores, { finalidade = null, qualidades = [] } = {}) {
+  const tecnico = Object.entries(TECNICO.regras).map(([cam, r]) => avaliar(descritores, cam, r, ['tecnico']));
+  let carater = [], conflitos = [];
+  if (finalidade || qualidades.length) {
+    const c = combinar(finalidade, qualidades);
+    conflitos = c.conflitos;
+    carater = Object.keys(c.regras).sort().map((cam) => avaliar(descritores, cam, c.regras[cam], c.de[cam]));
+  }
+  const reprovacoes = tecnico.filter((i) => i.situacao === 'fora').length;
+  const avisos = carater.filter((i) => i.situacao === 'fora').length;
+  const avisosDeFonte = carater.filter((i) => i.situacao === 'fora' && i.origem !== 'estimativa').length;
+  return {
+    FORMATO: FORMATO_AUDITORIA,
+    perfil: { finalidade, qualidades: [...qualidades] },
+    veredito: reprovacoes ? 'reprovado' : avisos || conflitos.length ? 'avisos' : 'ok',
+    resumo: { reprovacoes, avisos, avisosDeFonte, conflitos: conflitos.length, regrasConferidas: tecnico.length + carater.filter((i) => i.situacao !== 'nao-aplica').length },
+    tecnico,
+    carater,
+    conflitos,
+  };
+}
+
+/* o relatório em frases curtas, para terminal e para a biblioteca */
+export function frasesAuditoria(rel) {
+  const faixa = (r) => ('igual' in r ? `igual a ${r.igual}` : r.min != null && r.max != null ? `entre ${r.min} e ${r.max}` : r.min != null ? `no mínimo ${r.min}` : `no máximo ${r.max}`);
+  const linhas = [`veredito: ${rel.veredito} (${rel.resumo.reprovacoes} reprovação, ${rel.resumo.avisos} aviso, ${rel.resumo.conflitos} conflito)`];
+  for (const i of rel.tecnico) if (i.situacao === 'fora') linhas.push(`REPROVA ${i.descritor} = ${i.valor}, deveria ser ${faixa(i.regra)}${i.nota ? `. ${i.nota}` : ''}`);
+  for (const i of rel.carater) if (i.situacao === 'fora') linhas.push(`aviso ${i.descritor} = ${i.valor}, o perfil pede ${faixa(i.regra)} (${i.origem}, de ${i.perfis.join(' + ')})`);
+  for (const c of rel.conflitos) linhas.push(`conflito em ${c.descritor} entre ${c.perfis.join(', ')}: ${c.motivo}`);
+  return linhas;
+}

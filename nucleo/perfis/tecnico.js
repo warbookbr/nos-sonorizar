@@ -7,7 +7,7 @@ export default {
   regras: {
     'nivel.picoAmostraDb': { max: -1, origem: 'fonte', nota: 'Margem de 1 dB abaixo do fundo de escala, o limite mais consistente entre EBU R 128, Sony e Wwise.' },
     'nivel.dc': { min: -0.001, max: 0.001, origem: 'estimativa', nota: 'Deslocamento DC desperdiça margem e estala ao começar e parar.' },
-    'ataque.inicioMs': { max: 5, origem: 'estimativa', nota: 'Silêncio antes do som atrasa a resposta ao evento do jogo.' },
+    'ataque.silencioMs': { max: 5, origem: 'estimativa', nota: 'Silêncio antes do som (até passar de -60 dB do pico) atrasa a resposta ao evento do jogo.' },
     'nivel.fimDb': { max: -40, origem: 'estimativa', nota: 'O som precisa ter silenciado nos últimos 10 ms, senão foi cortado e estala.' },
   },
   fontes: ['EBU R 128', 'Audiokinetic, guia de masterização para console e móvel'],

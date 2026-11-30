@@ -361,7 +361,10 @@ function ataqueFino(amostras, sr) {
     env[i] = e;
     if (e > eMax) { eMax = e; iMax = i; }
   }
-  if (!(eMax > 0)) return { inicioMs: 0, subidaMs: 0, picoMs: 0, centroideMs: 0 };
+  if (!(eMax > 0)) return { silencioMs: 0, inicioMs: 0, subidaMs: 0, picoMs: 0, centroideMs: 0 };
+  // silêncio inicial: até o envelope passar de -60 dB do pico (o começo de fato, mesmo numa entrada lenta)
+  let i60 = 0;
+  while (i60 < iMax && env[i60] < 0.001 * eMax) i60++;
   let i10 = 0, i90 = 0;
   while (i10 < iMax && env[i10] < 0.1 * eMax) i10++;
   i90 = i10;
@@ -369,7 +372,7 @@ function ataqueFino(amostras, sr) {
   let st = 0, se = 0;
   for (let i = i10; i <= iMax; i++) { st += (i - i10) * env[i]; se += env[i]; }
   const ms = (n) => n / sr * 1000;
-  return { inicioMs: ms(i10), subidaMs: ms(i90 - i10), picoMs: ms(iMax), centroideMs: se > 0 ? ms(st / se) : 0 };
+  return { silencioMs: ms(i60), inicioMs: ms(i10), subidaMs: ms(i90 - i10), picoMs: ms(iMax), centroideMs: se > 0 ? ms(st / se) : 0 };
 }
 
 /* frasesDescritores(descritores): os RÓTULOS AMIGÁVEIS (linguagem de gente, não

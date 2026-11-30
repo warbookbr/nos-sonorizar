@@ -76,3 +76,35 @@ export function deltaMax(a, b) {
   let m = 0; for (let i = 0; i < fa.length; i++) { const d = Math.abs(fa[i] - fb[i]); if (d > m) m = d; }
   return m;
 }
+
+/* renderiza receitas avulsas (módulo .js de pecas-som/ ou receita .json, caminhos relativos ao REPO)
+   num Chromium e devolve as amostras Float32 de cada uma, na ordem pedida */
+export async function renderizarArquivos(caminhos, opcoes = { sampleRate: 44100 }) {
+  const server = createServer((req, res) => {
+    const url = new URL(req.url, 'http://x');
+    if (url.pathname === '/__ouvir.html') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><meta charset="utf-8"><title>ouvir</title>'); return; }
+    const p = join(REPO, decodeURIComponent(url.pathname));
+    if (!p.startsWith(REPO) || !existsSync(p)) { res.writeHead(404); res.end(); return; }
+    res.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' });
+    res.end(readFileSync(p));
+  });
+  await new Promise((ok) => server.listen(0, '127.0.0.1', ok));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const pw = await carregarPlaywright('ouvir');
+  const browser = await lancar(pw, { args: ['--autoplay-policy=no-user-gesture-required'] });
+  try {
+    const page = await browser.newPage();
+    await page.goto(`${base}/__ouvir.html`, { waitUntil: 'load' });
+    const R = await page.evaluate(async ({ caminhos, opcoes }) => {
+      const web = await import('/motor/somweb.js');
+      const b64 = (f32) => { const u8 = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
+      const out = [];
+      for (const c of caminhos) {
+        const evento = c.endsWith('.json') ? await (await fetch('/' + c)).json() : await import('/' + c);
+        out.push(b64(await web.renderarOffline(evento, opcoes)));
+      }
+      return out;
+    }, { caminhos, opcoes });
+    return R.map((s, i) => { const b = Buffer.from(s, 'base64'); return { caminho: caminhos[i], sr: opcoes.sampleRate, amostras: new Float32Array(b.buffer, b.byteOffset, b.length / 4) }; });
+  } finally { await browser.close(); server.close(); }
+}
