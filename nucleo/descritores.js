@@ -24,6 +24,9 @@ export const FREQ_MAX = 4000; // topo do eixo de frequência MOSTRADO no espectr
 /* piso de energia pra um quadro CONTAR como "com som" (fração do quadro de pico):
    abaixo disso é silêncio/cauda e o bin de pico vira lixo — não entra no tom. */
 const LIMIAR_ENERGIA = 0.005; // -46 dB do pico
+/* saliência de tom: faixa de f0 procurada pela autocorrelação, o limiar a partir do qual um quadro
+   conta como tonal e a janela do envelope fino do ataque */
+export const TOM_FMIN = 60, TOM_FMAX = 5000, LIMIAR_TONAL = 0.6, JANELA_ATAQUE_S = 0.001;
 /* bandas da energia por banda: [nome, limite superior em Hz]; a última vai até Nyquist */
 export const BANDAS = [['grave', 250], ['medio', 2000], ['agudo', 6000], ['brilho', Infinity]];
 const bandaDe = (f) => { for (let i = 0; i < BANDAS.length; i++) if (f < BANDAS[i][1]) return i; return BANDAS.length - 1; };
@@ -123,6 +126,12 @@ export function analisar(amostras, sr, opts = {}) {
   const magFrame = new Float64Array(nBinsCompleto);
   // acumuladores dos descritores acrescentados: planicidade por quadro e energia por banda
   const trilhaPlanicidade = new Float64Array(quadros);
+  // autocorrelação por quadro (via FFT com zero até 2N, sem dobra circular), normalizada pela da janela
+  const NA = 2 * N, reA = new Float64Array(NA), imA = new Float64Array(NA);
+  const lagMin = Math.max(2, Math.floor(sr / TOM_FMAX)), lagMax = Math.min(N - 2, Math.ceil(sr / TOM_FMIN));
+  const autoJan = autocorrJanela(win, lagMax + 1);
+  const nr = new Float64Array(lagMax + 2);
+  const trilhaSaliencia = new Float64Array(quadros), trilhaF0 = new Float64Array(quadros);
   const energiaBanda = new Float64Array(BANDAS.length);
 
   for (let q = 0; q < quadros; q++) {
@@ -133,9 +142,12 @@ export function analisar(amostras, sr, opts = {}) {
       const idx = base + i;
       const s = idx < len ? amostras[idx] : 0;
       re[i] = s * win[i]; im[i] = 0;                  // janela Hann só pra o espectro
+      reA[i] = re[i];
       if (idx < len) { somaQuad += s * s; nQuad++; }
     }
     trilhaRms[q] = Math.sqrt(somaQuad / Math.max(1, nQuad));
+    const [sal, f0] = salienciaQuadro(reA, imA, N, nr, autoJan, lagMin, lagMax, sr);
+    trilhaSaliencia[q] = sal; trilhaF0[q] = f0;
     fft(re, im);
 
     // magnitude por bin (0..Nyquist) + acumula centroide + acha o pico
@@ -231,6 +243,31 @@ export function analisar(amostras, sr, opts = {}) {
   const totalBandas = energiaBanda.reduce((a, b) => a + b, 0);
   const bandas = Object.fromEntries(BANDAS.map(([nome], i) => [nome, totalBandas > 0 ? energiaBanda[i] / totalBandas : 0]));
 
+  // ataque fino: envelope RMS em janela de 1 ms, amostra a amostra; subida de 10% a 90% do pico e
+  // centroide temporal do envelope entre os 10% e o pico, que mede se a energia chega cedo ou tarde
+  const ataque = ataqueFino(amostras, sr);
+
+  // tom com saliência: autocorrelação normalizada (1 = periódico, perto de 0 = ruído), média
+  // ponderada por RMS nos quadros com energia; f0 e inclinação só nos quadros tonais
+  let somaSal = 0, pesoSal = 0, f0Ini = 0, f0Fim = 0;
+  const f0s = [];
+  for (let q = 0; q < quadros; q++) {
+    if (trilhaRms[q] < porta) continue;
+    somaSal += trilhaSaliencia[q] * trilhaRms[q]; pesoSal += trilhaRms[q];
+    if (trilhaSaliencia[q] >= LIMIAR_TONAL && trilhaF0[q] > 0) { if (!f0s.length) f0Ini = trilhaF0[q]; f0Fim = trilhaF0[q]; f0s.push(trilhaF0[q]); }
+  }
+  const saliencia = pesoSal > 0 ? somaSal / pesoSal : 0;
+  f0s.sort((a, b) => a - b);
+  const tom = {
+    saliencia,
+    tonal: saliencia >= LIMIAR_TONAL,
+    fracaoTonal: quadrosComEnergia(trilhaRms, porta) ? f0s.length / quadrosComEnergia(trilhaRms, porta) : 0,
+    f0InicioHz: f0Ini, f0FimHz: f0Fim,
+    f0MedianaHz: f0s.length ? f0s[f0s.length >> 1] : 0,
+    inclinacaoSemitons: f0Ini > 0 && f0Fim > 0 ? 12 * Math.log2(f0Fim / f0Ini) : 0,
+    trilhaSaliencia, trilhaF0,
+  };
+
   const descritores = {
     duracao: dur,
     pitch,
@@ -240,8 +277,75 @@ export function analisar(amostras, sr, opts = {}) {
     decaimento,
     planicidade,
     bandas,
+    ataque,
+    tom,
   };
   return { espectrograma, descritores };
+}
+
+const quadrosComEnergia = (trilhaRms, porta) => { let n = 0; for (const v of trilhaRms) if (v >= porta) n++; return n; };
+
+/* autocorrelação da própria janela, para tirar da autocorrelação do quadro a queda que a janela impõe */
+function autocorrJanela(win, nLags) {
+  const r = new Float64Array(nLags);
+  for (let L = 0; L < nLags; L++) { let s = 0; for (let i = 0; i + L < win.length; i++) s += win[i] * win[i + L]; r[L] = s; }
+  return r;
+}
+
+/* saliência e f0 de um quadro. reA traz o quadro janelado nas N primeiras posições; o resto é zerado
+   aqui. Autocorrelação = IFFT do espectro de potência; normalizada por r[0] e pela da janela. O pico
+   é procurado depois do primeiro cruzamento por zero (assim ruído grave, que é muito correlacionado em
+   atraso curto, não conta como tom) e, entre os picos, vence o primeiro que chega a 90% do maior, o
+   que evita confundir o período com um múltiplo dele. */
+function salienciaQuadro(reA, imA, N, nr, autoJan, lagMin, lagMax, sr) {
+  const NA = reA.length;
+  for (let i = N; i < NA; i++) reA[i] = 0;
+  imA.fill(0);
+  fft(reA, imA);
+  for (let k = 0; k < NA; k++) { reA[k] = reA[k] * reA[k] + imA[k] * imA[k]; imA[k] = 0; }
+  fft(reA, imA);   // espectro de potência é real e par: a FFT dele é a autocorrelação vezes NA
+  const r0 = reA[0];
+  if (!(r0 > 1e-20)) return [0, 0];
+  for (let L = 0; L <= lagMax + 1; L++) nr[L] = (reA[L] / r0) / (autoJan[L] / autoJan[0]);
+  let ini = 1;
+  while (ini <= lagMax && nr[ini] > 0) ini++;
+  if (ini > lagMax) return [0, 0];
+  const de = Math.max(ini, lagMin);
+  let maior = -Infinity;
+  for (let L = de; L <= lagMax; L++) if (nr[L] > maior) maior = nr[L];
+  if (!(maior > 0)) return [0, 0];
+  let lag = -1;
+  for (let L = Math.max(de, 1); L <= lagMax; L++) {
+    if (nr[L] >= 0.9 * maior && nr[L] >= nr[L - 1] && nr[L] >= nr[L + 1]) { lag = L; break; }
+  }
+  if (lag < 0) return [0, 0];
+  const a = nr[lag - 1], b = nr[lag], c = nr[lag + 1], den = a - 2 * b + c;
+  const d = den !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0;
+  return [Math.min(1, b), sr / (lag + d)];
+}
+
+/* ataque fino em resolução de amostra (o RMS por quadro tem piso de ~11,6 ms) */
+function ataqueFino(amostras, sr) {
+  const len = amostras.length;
+  const W = Math.max(1, Math.round(JANELA_ATAQUE_S * sr));
+  let iMax = 0, eMax = 0, soma = 0;
+  const env = new Float64Array(len);
+  for (let i = 0; i < len; i++) {
+    soma += amostras[i] * amostras[i];
+    if (i >= W) soma -= amostras[i - W] * amostras[i - W];
+    const e = Math.sqrt(Math.max(0, soma) / W);
+    env[i] = e;
+    if (e > eMax) { eMax = e; iMax = i; }
+  }
+  if (!(eMax > 0)) return { inicioMs: 0, subidaMs: 0, picoMs: 0, centroideMs: 0 };
+  let i10 = 0, i90 = 0;
+  while (i10 < iMax && env[i10] < 0.1 * eMax) i10++;
+  i90 = i10;
+  while (i90 < iMax && env[i90] < 0.9 * eMax) i90++;
+  let st = 0, se = 0;
+  for (let i = i10; i <= iMax; i++) { st += (i - i10) * env[i]; se += env[i]; }
+  const ms = (n) => n / sr * 1000;
+  return { inicioMs: ms(i10), subidaMs: ms(i90 - i10), picoMs: ms(iMax), centroideMs: se > 0 ? ms(st / se) : 0 };
 }
 
 /* frasesDescritores(descritores): os RÓTULOS AMIGÁVEIS (linguagem de gente, não

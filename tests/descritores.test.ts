@@ -179,3 +179,44 @@ describe('descritores acrescentados para a auditoria', () => {
     }
   });
 });
+
+describe('ataque fino e saliência de tom', () => {
+  /* seno 440 com subida linear de `subidaS` e decaimento exponencial depois */
+  function comSubida(subidaS: number): Float32Array {
+    const a = seno(440, 0.5, 0.5), nS = subidaS * SR;
+    for (let i = 0; i < a.length; i++) a[i] *= i < nS ? i / nS : Math.exp(-(i - nS) / SR / 0.1);
+    return a;
+  }
+
+  it('a subida de 10% a 90% acompanha a rampa (80% dela), abaixo do piso de 11,6 ms do RMS por quadro', () => {
+    const lenta = analisar(comSubida(0.05), SR).descritores.ataque;
+    const media = analisar(comSubida(0.01), SR).descritores.ataque;
+    const rapida = analisar(comSubida(0.001), SR).descritores.ataque;
+    expect(Math.abs(lenta.subidaMs - 40)).toBeLessThan(2);
+    expect(Math.abs(media.subidaMs - 8)).toBeLessThan(1.5);
+    expect(rapida.subidaMs).toBeLessThan(2);
+    expect(rapida.centroideMs).toBeLessThan(media.centroideMs);
+    expect(media.centroideMs).toBeLessThan(lenta.centroideMs);
+  });
+
+  it('seno e serra são tonais com f0 certa; ruído branco não é tonal', () => {
+    const s = analisar(seno(440, 0.4), SR).descritores.tom;
+    expect(s.tonal).toBe(true);
+    expect(s.saliencia).toBeGreaterThan(0.95);
+    expect(Math.abs(s.f0MedianaHz - 440)).toBeLessThan(2);
+    const serra = new Float32Array(SR * 0.4);
+    for (let i = 0; i < serra.length; i++) serra[i] = 0.5 * (((220 * i / SR) % 1) * 2 - 1);
+    const t = analisar(serra, SR).descritores.tom;
+    expect(t.tonal).toBe(true);
+    expect(Math.abs(t.f0MedianaHz - 220)).toBeLessThan(2);
+    const r = analisar(ruidoBranco(0.4), SR).descritores.tom;
+    expect(r.tonal).toBe(false);
+    expect(r.saliencia).toBeLessThan(0.3);
+  });
+
+  it('a inclinação de uma varredura descendente de duas oitavas fica perto de -24 semitons', () => {
+    const { tom } = analisar(sweep(880, 220, 0.5), SR).descritores;
+    expect(tom.inclinacaoSemitons).toBeLessThan(-20);
+    expect(tom.inclinacaoSemitons).toBeGreaterThan(-25);
+  });
+});
