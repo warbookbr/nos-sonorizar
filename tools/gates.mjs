@@ -31,7 +31,7 @@ const NAVEGADOR = [...BASE, 'pecas-som/', 'receitas/'];
 const gates = [
   ['planos', ['node', 'tools/planos.mjs'], null, 2],
   ['typecheck', ['npm', 'run', '-s', 'typecheck'], [...BASE, 'tests/', 'tsconfig.json'], 5],
-  ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts', 'cobertura/', 'lacunas/', 'aprovacoes/', 'tools/som.mjs', 'tools/auditar.mjs', 'tools/vereditos.mjs'], 8],
+  ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts', 'cobertura/', 'lacunas/', 'aprovacoes/', 'tools/som.mjs', 'tools/auditar.mjs', 'tools/vereditos.mjs', 'tools/prancha.mjs'], 8],
   ['receitas em JSON em dia', ['node', 'tools/receitas.mjs'], [...BASE, 'pecas-som/', 'receitas/', 'tools/receitas.mjs'], 2],
   ['assinatura do runtime', ['node', 'tools/runtime.mjs'], ['motor/', 'docs/runtime.json', 'tools/runtime.mjs'], 2],
   ['catálogo e famílias em dia', ['node', 'tools/catalogo.mjs'], ['nucleo/', 'motor/', 'cobertura/', 'docs/gerado/', 'tools/catalogo.mjs'], 2],
