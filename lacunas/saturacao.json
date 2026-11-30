@@ -6,7 +6,7 @@
   "id": "saturacao",
   "rotulo": "saturação",
   "data": "2026-11-30",
-  "estado": "aberta",
+  "estado": "resolvida",
   "afeta": "runtime",
   "intencao": "Dar peso e agressividade a explosão, disparo e soco, e aquecer sons sintéticos.",
   "sons": [
@@ -16,5 +16,6 @@
   ],
   "tentativa": "O ganho acima de 1 só satura no fim da cadeia, sem controle de curva, e a auditoria reprova o pico.",
   "falta": "Uma não linearidade controlada (curva de saturação) no meio do grafo.",
-  "proposta": "Operação `saturacao` com `drive` e `tipo` (tanh, dura, dobra), via WaveShaperNode com curva gerada deterministicamente."
+  "proposta": "Operação `saturacao` com `drive` e `tipo` (tanh, dura, dobra), via WaveShaperNode com curva gerada deterministicamente.",
+  "resolucao": "Operação `saturacao` (revisão 3 do runtime, audio-proc, entrada `de`) com `tipo` (tanh, dura, dobra), `drive` e `nivel`; a curva vem de `curvaSaturacao` no núcleo e o adaptador a aplica num WaveShaperNode sem sobreamostragem, seguido do ganho `nivel` (param `ganho`, modulável). Primeiro uso: pecas-som/raio.js."
 }

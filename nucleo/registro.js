@@ -71,6 +71,14 @@ const DESCRICOES = {
       valor: { unidade: 'ganho', faixa: [0, 2], desc: 'Ganho linear; acima de 1 amplifica e pode saturar.' },
     },
   },
+  saturacao: {
+    desc: 'Não linearidade no meio do grafo: amplifica o sinal e o passa por uma curva que o achata ou dobra, o que cria harmônicos e dá peso e agressividade (explosão, disparo, raio).',
+    params: {
+      tipo: { desc: 'Forma da curva; tanh satura suave e aquece, dura corta seco em 1 (clip) e dobra devolve a onda para dentro ao passar de 1 (wavefolder, metálico).' },
+      drive: { unidade: 'ganho', faixa: [0.1, 20], desc: 'Ganho linear antes da curva; 1 mal satura, 2 a 4 dá aquecimento audível, acima de 8 vira quase um clip.' },
+      nivel: { unidade: 'ganho', faixa: [0, 2], desc: 'Ganho linear depois da curva, para compensar o volume (a curva nunca passa de 1 antes dele).' },
+    },
+  },
   soma: {
     desc: 'Mistura várias fontes de áudio num só sinal.',
     params: {},

@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, curvaSaturacao } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído (e, depois, curvas, impulsos e amostras) são
@@ -35,11 +35,20 @@ function bufferDeRuido(ctx, grafo, no, dur) {
   }
   return buf;
 }
+/* a curva de saturação é a mesma para todo nó com o mesmo tipo e drive; guarda-se a tabela por contexto */
+function curvaDeSaturacao(ctx, p) {
+  const chave = `curva|${p.tipo}|${p.drive}`;
+  const cache = cacheDe(ctx);
+  let c = cache.get(chave);
+  if (!c) { c = curvaSaturacao(p.tipo, p.drive); cache.set(chave, c); }
+  return c;
+}
 /* preparar(receitaOuGrafo, ctx): gera antes do disparo o que o som precisa; devolve o grafo */
 export function preparar(receitaOuGrafo, ctx) {
   const grafo = receitaOuGrafo.PASSOS ? grafoDaReceita(receitaOuGrafo) : receitaOuGrafo;
   const dur = duracaoDoGrafo(grafo);
   for (const no of grafo.nos) if (no.tipo === 'ruido') bufferDeRuido(ctx, grafo, no, dur);
+  for (const no of grafo.nos) if (no.tipo === 'saturacao') curvaDeSaturacao(ctx, no.params);
   return grafo;
 }
 
@@ -110,11 +119,38 @@ const ADAPTADORES = {
       return { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [] };
     },
   },
-  soma: {
-    montar(ctx) {
+  saturacao: {
+    /* WaveShaperNode com a curva do núcleo, seguido de um ganho de compensação (`nivel`, o param
+       `ganho`). Sem sobreamostragem (oversample 'none'): o 2x/4x do navegador filtra por FIR e muda o
+       som conforme a implementação, e aqui o render offline precisa ser determinístico; o aliasing que
+       isso deixa é parte do timbre. A curva já traz o `drive`, então o shaper recebe o sinal cru. */
+    montar(ctx, { params: p }) {
+      const w = ctx.createWaveShaper();
+      w.curve = curvaDeSaturacao(ctx, p);
+      w.oversample = 'none';
       const g = ctx.createGain();
-      g.gain.value = 1;
-      return { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [] };
+      g.gain.value = p.nivel;
+      w.connect(g);
+      return { entrada: w, saida: g, params: { ganho: g.gain }, fontes: [] };
+    },
+  },
+  soma: {
+    /* Com três entradas ou mais, o Chromium soma na ordem em que as conexões estão guardadas, que
+       varia entre renders, e a soma de ponto flutuante não é associativa: o mesmo som saía com amostras
+       diferentes. Duas entradas somam igual em qualquer ordem. Por isso, a partir de três, a soma vira
+       uma cadeia de ganhos 1 com duas entradas cada ((a+b)+c)+d, na ordem de `de`, e o render fica
+       determinístico. `ganho` fica no último elo, que escala a soma toda. */
+    montar(ctx, no) {
+      const n = no.de.length;
+      if (n < 3) {
+        const g = ctx.createGain();
+        g.gain.value = 1;
+        return { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [] };
+      }
+      const elos = Array.from({ length: n - 1 }, () => { const g = ctx.createGain(); g.gain.value = 1; return g; });
+      for (let k = 1; k < elos.length; k++) elos[k - 1].connect(elos[k]);
+      const ultimo = elos[elos.length - 1];
+      return { entrada: elos[0], entradaDe: (i) => (i < 2 ? elos[0] : elos[i - 1]), saida: ultimo, params: { ganho: ultimo.gain }, fontes: [] };
     },
   },
   alturaEnv: {   // modulador sem nó próprio: varre a frequência do alvo
@@ -148,7 +184,7 @@ export function construirGrafo(grafo, ctx, quando = 0) {
   for (const no of grafo.nos) {
     const m = montados.get(no.id);
     // áudio: cada `de` entra na entrada deste nó (soma mixa somando no mesmo GainNode)
-    if (m && m.entrada) for (const d of no.de) { const src = montados.get(d); if (src && src.saida) src.saida.connect(m.entrada); }
+    if (m && m.entrada) no.de.forEach((d, i) => { const src = montados.get(d); if (src && src.saida) src.saida.connect(m.entradaDe ? m.entradaDe(i) : m.entrada); });
     ADAPTADORES[no.tipo]?.agendar?.(no, m, montados, quando);
   }
 

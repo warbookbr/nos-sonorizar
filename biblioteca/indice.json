@@ -365,6 +365,178 @@
         ],
         "semente": 4242
       }
+    },
+    {
+      "arquivo": "receitas/raio.json",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 3
+        },
+        "meta": {
+          "nome": "raio",
+          "desc": "Raio de energia: estalo seco, zumbido metálico que cai e trovão que fica",
+          "alvo": "raio",
+          "finalidade": "magia",
+          "estilo": "estilizado"
+        },
+        "PARAMS": {
+          "duracao": 0.7,
+          "brilho": 1100,
+          "corteZumbido": 1200,
+          "corteTrovao": 420,
+          "nivel": 0.5
+        },
+        "PASSOS": [
+          [
+            "ruido",
+            {
+              "id": "estalo",
+              "cor": "branco"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "estaloAgudo",
+              "de": "estalo",
+              "tipo": "passa-alta",
+              "freq": "brilho",
+              "q": 0.7
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "estaloDuro",
+              "de": "estaloAgudo",
+              "tipo": "dura",
+              "drive": 3,
+              "nivel": 0.8
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "estaloEnv",
+              "de": "estaloDuro",
+              "ataque": 0.001,
+              "pico": 0.7,
+              "decaimento": 0.14,
+              "duracao": 0.3
+            }
+          ],
+          [
+            "oscilador",
+            {
+              "id": "corrente",
+              "tipo": "serra",
+              "freq": 90
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "queda",
+              "de": "corrente",
+              "freq0": 520,
+              "freq1": 70,
+              "tempo": 0.3
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "corrente2",
+              "de": "corrente",
+              "tipo": "dobra",
+              "drive": 3.5,
+              "nivel": 0.8
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "zumbido",
+              "de": "corrente2",
+              "tipo": "passa-banda",
+              "freq": "corteZumbido",
+              "q": 0.9
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "zumbidoEnv",
+              "de": "zumbido",
+              "ataque": 0.002,
+              "pico": 0.8,
+              "decaimento": 0.45,
+              "duracao": "duracao"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "trovao",
+              "cor": "rosa",
+              "k": 0.1
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "trovaoGrave",
+              "de": "trovao",
+              "tipo": "passa-baixa",
+              "freq": "corteTrovao",
+              "q": 0.8
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "trovaoQuente",
+              "de": "trovaoGrave",
+              "tipo": "tanh",
+              "drive": 3,
+              "nivel": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "trovaoEnv",
+              "de": "trovaoQuente",
+              "ataque": 0.01,
+              "pico": 0.8,
+              "decaimento": 0.5,
+              "duracao": "duracao"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "mistura",
+              "de": [
+                "estaloEnv",
+                "zumbidoEnv",
+                "trovaoEnv"
+              ]
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "saida",
+              "de": "mistura",
+              "valor": "nivel"
+            }
+          ]
+        ],
+        "semente": 1
+      }
     }
   ],
   "capacidades": {
@@ -406,7 +578,7 @@
     },
     "saturacao": {
       "rotulo": "saturação",
-      "estado": "aberta",
+      "estado": "resolvida",
       "falta": "Uma não linearidade controlada (curva de saturação) no meio do grafo.",
       "afeta": "runtime"
     },

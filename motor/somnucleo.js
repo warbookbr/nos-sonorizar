@@ -16,8 +16,9 @@ export const FORMATO = { v: 1, tipo: 'som' };
 /* REVISÃO do runtime: sobe a cada operação ou campo novo do vocabulário. Uma receita declara em
    `FORMATO.runtime` a revisão mínima que exige (calculada por `revisaoExigida`), e um runtime mais
    antigo a RECUSA (saída null) em vez de tocar outro som em silêncio. Revisão 1 é o vocabulário
-   original; a 2 introduz a recusa de campo desconhecido e de revisão maior. */
-export const REVISAO_RUNTIME = 2;
+   original; a 2 introduz a recusa de campo desconhecido e de revisão maior; a 3 acrescenta a operação
+   `saturacao`. */
+export const REVISAO_RUNTIME = 3;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -74,6 +75,29 @@ export function ruidoAmostras(n, cor = 'branco', k = 0.02, prox = Math.random, s
   return d;
 }
 
+/* curva de SATURAÇÃO, pura e headless: a tabela que o WaveShaperNode aplica ao sinal. Os `n` pontos
+   (sempre ímpar, para o ponto central cair exatamente em 0) cobrem a entrada de -1 a 1; cada um vale a
+   forma escolhida aplicada a `drive * x`. `tanh` é a saturação suave, `dura` corta em ±1 (clip) e `dobra`
+   dobra a onda de volta ao passar de ±1 (wavefolder). A curva é calculada só para x >= 0 e espelhada com
+   o sinal trocado, então é exatamente ímpar, não cria deslocamento DC e sempre fica em [-1, 1]. Devolve
+   Float32Array, determinístico: só aritmética, sem aleatoriedade nem relógio. */
+export function curvaSaturacao(tipo = 'tanh', drive = 2, n = 2049) {
+  const m = Math.max(3, Math.floor(n) | 1);   // ímpar
+  const meio = (m - 1) / 2;
+  const forma = (v) => {
+    if (tipo === 'dura') return Math.max(-1, Math.min(1, v));
+    if (tipo === 'dobra') { const r = (((v + 1) % 4) + 4) % 4; return r < 2 ? r - 1 : 3 - r; }
+    return Math.tanh(v);
+  };
+  const c = new Float32Array(m);
+  for (let i = 0; i <= meio; i++) {
+    const y = Math.max(-1, Math.min(1, forma(drive * (i / meio))));
+    c[meio + i] = y; c[meio - i] = -y;
+  }
+  c[meio] = 0;
+  return c;
+}
+
 /* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
@@ -114,6 +138,10 @@ const OPS = {
     duracao: (p) => p.duracao },
   ganho: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['ganho'],
     campos: { valor: { num: true, padrao: 1 } } },
+  /* não linearidade no meio do grafo: `drive` multiplica o sinal antes da curva e `nivel` compensa
+     depois dela; `ganho` (o nível) é modulável */
+  saturacao: { papel: 'audio-proc', desde: 3, entrada: 'um', modulaveis: ['ganho'],
+    campos: { tipo: { enum: ['tanh', 'dura', 'dobra'], padrao: 'tanh', desde: 3 }, drive: { num: true, padrao: 2, desde: 3 }, nivel: { num: true, padrao: 1, desde: 3 } } },
   soma: { papel: 'audio-proc', desde: 1, entrada: 'muitos', modulaveis: ['ganho'], campos: {} },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
     campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 } },

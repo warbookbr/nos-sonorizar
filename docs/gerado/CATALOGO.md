@@ -86,6 +86,18 @@ A operação `ganho` é um processador de áudio, que transforma o sinal que rec
 | --- | --- | --- | --- | --- | --- |
 | `valor` | num | ganho | `1` | 0 a 2 | Ganho linear; acima de 1 amplifica e pode saturar. |
 
+## saturacao
+
+Não linearidade no meio do grafo: amplifica o sinal e o passa por uma curva que o achata ou dobra, o que cria harmônicos e dá peso e agressividade (explosão, disparo, raio).
+
+A operação `saturacao` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Um modulador pode mirar o parâmetro `ganho`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `tipo` | enum: `'tanh'`, `'dura'`, `'dobra'` |  | `'tanh'` | sem faixa | Forma da curva; tanh satura suave e aquece, dura corta seco em 1 (clip) e dobra devolve a onda para dentro ao passar de 1 (wavefolder, metálico). |
+| `drive` | num | ganho | `2` | 0.1 a 20 | Ganho linear antes da curva; 1 mal satura, 2 a 4 dá aquecimento audível, acima de 8 vira quase um clip. |
+| `nivel` | num | ganho | `1` | 0 a 2 | Ganho linear depois da curva, para compensar o volume (a curva nunca passa de 1 antes dele). |
+
 ## soma
 
 Mistura várias fontes de áudio num só sinal.
