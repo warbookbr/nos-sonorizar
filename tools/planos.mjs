@@ -3,7 +3,7 @@
    Confere o cabeçalho de cada plano, que um plano ativo tenha a inscrição de uma sessão com datas
    válidas, que dois planos ativos não declarem a mesma área do núcleo, e que todo commit deste ramo
    (desde a base com origin/main) que toque uma área cite, com "Plano: docs/planos/<arquivo>.md", um
-   plano ativo que declare essa área. Inscrição parada há mais de PRAZO dias só gera aviso: é o sinal
+   plano que estava ativo e declarava essa área no próprio commit. Inscrição parada há mais de PRAZO dias só gera aviso: é o sinal
    de que outra sessão pode assumir o plano. */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -94,10 +94,14 @@ else {
     const citado = (msg.match(/^Plano: (docs\/planos\/\S+\.md)$/m) || [])[1];
     const curto = sha.slice(0, 7);
     if (!citado) { falha(`commit ${curto} toca ${[...tocadas].join(', ')} sem linha "Plano: docs/planos/<arquivo>.md"`); continue; }
-    const p = planos.get(citado);
-    if (!p) { falha(`commit ${curto} cita ${citado}, que não existe`); continue; }
-    if (p.estado !== 'ativo') falha(`commit ${curto} cita ${citado}, que não está ativo`);
-    for (const a of tocadas) if (!p.areas.includes(a)) falha(`commit ${curto} toca "${a}", que ${citado} não declara`);
+    /* o plano vale como estava no próprio commit: concluir um plano depois não invalida o que foi
+       feito enquanto ele estava ativo */
+    let naquele = null;
+    try { naquele = cabecalho(git('show', `${sha}:${citado}`) + '\n'); } catch { /* não existia */ }
+    if (!naquele) { falha(`commit ${curto} cita ${citado}, que não existia nesse commit`); continue; }
+    const areasNaquele = (naquele.areas || '').split(',').map((x) => x.trim()).filter(Boolean);
+    if (naquele.estado !== 'ativo') falha(`commit ${curto} cita ${citado}, que não estava ativo nesse commit`);
+    for (const a of tocadas) if (!areasNaquele.includes(a)) falha(`commit ${curto} toca "${a}", que ${citado} não declarava nesse commit`);
   }
   console.log(`  ok    ${shas.length} commit(s) do ramo conferidos`);
 }

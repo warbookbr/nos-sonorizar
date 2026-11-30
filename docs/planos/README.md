@@ -32,4 +32,4 @@ Um plano passa de uma sessão para outra trocando `sessao` e `assumido` e acresc
 
 ## Commits
 
-Todo commit que toca uma área cita o plano numa linha própria da mensagem, `Plano: docs/planos/<arquivo>.md`. O gate recusa o commit do ramo que toca uma área sem citar plano, que cita um plano inativo ou que toca uma área que o plano citado não declara.
+Todo commit que toca uma área cita o plano numa linha própria da mensagem, `Plano: docs/planos/<arquivo>.md`. O gate recusa o commit do ramo que toca uma área sem citar plano, que cita um plano inativo ou que toca uma área que o plano citado não declara, sempre lendo o plano como ele estava naquele commit; concluir um plano depois não invalida o trabalho feito sob ele.
