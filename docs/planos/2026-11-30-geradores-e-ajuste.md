@@ -32,6 +32,10 @@ A quinta é o guia de composição e a porta para a IA: `docs/compor/<familia>.m
 
 A sexta são as famílias seguintes, guiadas pelo mapa de cobertura e pelos pedidos da pessoa (fogo, vento, água, chuva, motor, interface, retrô, magia), criando as capacidades abertas em `lacunas/` quando um modelo precisar delas (laço contínuo, controle pelo jogo, dinâmica, síntese de voz).
 
+## Juízo sem referência
+
+A pesquisa `docs/pesquisa/2026-11-30-julgar-som-sem-referencia.md`, pedida pela pessoa, responde como a IA julga se um som parece com o pedido quando não há gravação para comparar. A IA não ouve: perfis e geradores pegam erro estrutural, e a imagem (espectrograma, onda, RMS, eventos) mostra a geometria do som, mas nenhum dos dois garante reconhecimento. Modelos treinados em milhões de gravações (CLAP, que dá nota de semelhança entre texto e áudio, e classificadores do AudioSet, com classes como Thunder, Cymbal, Bouncing e Clip-clop) acertam a pergunta grossa e erram a fina, então entram como aviso e como termo do ajuste, nunca como aprovação. Recomendação adotada: primeiro a prancha de diagnóstico em imagem até Nyquist e regras negativas tiradas das reprovações; depois um experimento de validação do ouvido semântico (CLAP e AST quantizados pelo Transformers.js em Node, sem Python nem GPU) sobre o acervo, os sons atuais e as versões reprovadas, que depende de a pessoa liberar `huggingface.co` na rede. Juiz que ouve por API e referência gerada por texto ficam para depois.
+
 ## Passagens
 
 2026-11-30: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.
