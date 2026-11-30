@@ -130,3 +130,52 @@ describe('rótulos amigáveis', () => {
     expect(fr.find((x: any) => x.rotulo === 'duração').valor).toMatch(/s$/);
   });
 });
+
+/* ruído branco determinístico (LCG fixo), para não depender de Math.random */
+function ruidoBranco(dur: number, amp = 0.5): Float32Array {
+  const n = Math.round(dur * SR);
+  const a = new Float32Array(n);
+  let s = 12345;
+  for (let i = 0; i < n; i++) { s = (Math.imul(s, 1103515245) + 12345) >>> 0; a[i] = amp * (s / 4294967296 * 2 - 1); }
+  return a;
+}
+
+describe('descritores acrescentados para a auditoria', () => {
+  it('nível: o pico de amostra e o RMS de um seno batem com a teoria', () => {
+    const { nivel } = analisar(seno(440, 0.4, 0.5), SR).descritores;
+    expect(nivel.picoAmostra).toBeCloseTo(0.5, 2);
+    expect(nivel.picoAmostraDb).toBeCloseTo(-6.02, 1);
+    expect(nivel.rmsGlobal).toBeCloseTo(0.5 / Math.SQRT2, 2);
+    expect(nivel.cristaDb).toBeCloseTo(3.01, 1);
+  });
+
+  it('planicidade: seno puro fica perto de 0 e ruído branco bem acima', () => {
+    const tom = analisar(seno(440, 0.4), SR).descritores.planicidade.media;
+    const ruido = analisar(ruidoBranco(0.4), SR).descritores.planicidade.media;
+    expect(tom).toBeLessThan(0.01);
+    expect(ruido).toBeGreaterThan(0.4);
+  });
+
+  it('decaimento: uma exponencial cai 20 e 40 dB nos tempos teóricos', () => {
+    const tau = 0.05;   // constante de tempo em s; -20 dB em tau·ln(10), -40 dB em 2·tau·ln(10)
+    const a = seno(440, 0.6);
+    for (let i = 0; i < a.length; i++) a[i] *= Math.exp(-i / SR / tau);
+    const { decaimento } = analisar(a, SR).descritores;
+    expect(Math.abs(decaimento.ate20dBMs - tau * Math.log(10) * 1000)).toBeLessThan(15);
+    expect(Math.abs(decaimento.ate40dBMs - 2 * tau * Math.log(10) * 1000)).toBeLessThan(15);
+    expect(decaimento.fimAudivelS).toBeLessThan(0.3);
+  });
+
+  it('decaimento: sinal sem queda devolve null', () => {
+    const { decaimento } = analisar(seno(440, 0.4), SR).descritores;
+    expect(decaimento.ate20dBMs).toBeNull();
+  });
+
+  it('bandas: a energia de um seno cai inteira na banda dele, e as frações somam 1', () => {
+    for (const [f, banda] of [[100, 'grave'], [1000, 'medio'], [4000, 'agudo'], [10000, 'brilho']] as const) {
+      const { bandas } = analisar(seno(f, 0.4), SR).descritores;
+      expect(bandas[banda], `${f} Hz`).toBeGreaterThan(0.95);
+      expect(Object.values<number>(bandas).reduce((x, y) => x + y, 0)).toBeCloseTo(1, 6);
+    }
+  });
+});

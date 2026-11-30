@@ -9,7 +9,9 @@
    analisar(amostras, sr, opts) -> { espectrograma, descritores }
      espectrograma: matriz quadros×bins de dB, com os metadados de eixo, para desenhar.
      descritores: tom no tempo (bin de pico por quadro), brilho (centroide espectral), envelope (RMS
-       por quadro, com pico e instante) e duração.
+       por quadro, com pico e instante) e duração. Para a auditoria, acrescenta nível (pico de amostra,
+       RMS e fator de crista em dBFS), decaimento (tempo até -20, -40 e -60 dB a partir do pico),
+       planicidade espectral (0 é tom puro, perto de 1 é ruído) e fração de energia por banda.
    frasesDescritores(descritores): os rótulos em linguagem de gente, os mesmos na aba e nas bancadas. */
 
 /* parâmetros PADRÃO da STFT — mexer aqui muda a resolução de tempo×frequência de
@@ -22,6 +24,9 @@ export const FREQ_MAX = 4000; // topo do eixo de frequência MOSTRADO no espectr
 /* piso de energia pra um quadro CONTAR como "com som" (fração do quadro de pico):
    abaixo disso é silêncio/cauda e o bin de pico vira lixo — não entra no tom. */
 const LIMIAR_ENERGIA = 0.005; // -46 dB do pico
+/* bandas da energia por banda: [nome, limite superior em Hz]; a última vai até Nyquist */
+export const BANDAS = [['grave', 250], ['medio', 2000], ['agudo', 6000], ['brilho', Infinity]];
+const bandaDe = (f) => { for (let i = 0; i < BANDAS.length; i++) if (f < BANDAS[i][1]) return i; return BANDAS.length - 1; };
 
 /* ----------------------------------------------------------------------------
    FFT radix-2 iterativa (Cooley-Tukey), in-place, com tabelas de bit-reversal e
@@ -116,6 +121,9 @@ export function analisar(amostras, sr, opts = {}) {
 
   const re = new Float64Array(N), im = new Float64Array(N);
   const magFrame = new Float64Array(nBinsCompleto);
+  // acumuladores dos descritores acrescentados: planicidade por quadro e energia por banda
+  const trilhaPlanicidade = new Float64Array(quadros);
+  const energiaBanda = new Float64Array(BANDAS.length);
 
   for (let q = 0; q < quadros; q++) {
     const base = q * hop;
@@ -131,7 +139,7 @@ export function analisar(amostras, sr, opts = {}) {
     fft(re, im);
 
     // magnitude por bin (0..Nyquist) + acumula centroide + acha o pico
-    let picoBin = 1, picoMag = -1, cFMag = 0, cMag = 0;
+    let picoBin = 1, picoMag = -1, cFMag = 0, cMag = 0, somaP = 0, somaLogP = 0;
     for (let k = 0; k < nBinsCompleto; k++) {
       const m = Math.sqrt(re[k] * re[k] + im[k] * im[k]) / N;
       magFrame[k] = m;
@@ -139,11 +147,16 @@ export function analisar(amostras, sr, opts = {}) {
         const f = k * freqPorBin;
         cFMag += f * m; cMag += m;
         if (m > picoMag) { picoMag = m; picoBin = k; }
+        const pot = m * m;
+        somaP += pot; somaLogP += Math.log(pot + 1e-24);
+        energiaBanda[bandaDe(f)] += pot;
       }
       if (k < bins) { const d = emDb(m); db[q * bins + k] = d; if (d > dbMax) dbMax = d; }
     }
     somaFMag += cFMag; somaMag += cMag;
     trilhaBrilho[q] = cMag > 0 ? cFMag / cMag : 0;
+    const nb = nBinsCompleto - 1;
+    trilhaPlanicidade[q] = somaP > 0 ? Math.exp(somaLogP / nb) / (somaP / nb) : 0;
 
     // tom do quadro: freq do bin de pico, refinada sub-bin por parábola em dB
     let pf = picoBin;
@@ -188,11 +201,45 @@ export function analisar(amostras, sr, opts = {}) {
     tempoPorQuadro: hop / sr,
     db, dbMax, dbMin,
   };
+  /* ---- descritores acrescentados para a auditoria (não alteram os de cima) ---- */
+  // nível: pico de amostra e RMS do sinal inteiro, em linear e em dBFS, e o fator de crista
+  let picoAmostra = 0, somaQ = 0;
+  for (let i = 0; i < len; i++) { const a = Math.abs(amostras[i]); if (a > picoAmostra) picoAmostra = a; somaQ += amostras[i] * amostras[i]; }
+  const rmsGlobal = len ? Math.sqrt(somaQ / len) : 0;
+  const dbfs = (v) => (v > 0 ? 20 * Math.log10(v) : -Infinity);
+  const nivel = { picoAmostra, picoAmostraDb: dbfs(picoAmostra), rmsGlobal, rmsGlobalDb: dbfs(rmsGlobal), cristaDb: rmsGlobal > 0 ? dbfs(picoAmostra) - dbfs(rmsGlobal) : 0 };
+
+  // decaimento: tempo, a partir do pico de RMS, até o RMS por quadro cair 20, 40 e 60 dB abaixo
+  // dele; null quando o sinal acaba antes. `fimAudivelS` é o instante do último quadro a -40 dB ou mais.
+  const quedaMs = (dbAbaixo) => {
+    const alvo = picoRms * Math.pow(10, -dbAbaixo / 20);
+    for (let q = picoQuadro + 1; q < quadros; q++) if (trilhaRms[q] < alvo) return (q - picoQuadro) * hop / sr * 1000;
+    return null;
+  };
+  let ultimoAudivel = -1;
+  const porta40 = picoRms * 0.01;
+  for (let q = 0; q < quadros; q++) if (picoRms > 0 && trilhaRms[q] >= porta40) ultimoAudivel = q;
+  const decaimento = { ate20dBMs: quedaMs(20), ate40dBMs: quedaMs(40), ate60dBMs: quedaMs(60), fimAudivelS: ultimoAudivel >= 0 ? (ultimoAudivel * hop + N / 2) / sr : 0 };
+
+  // planicidade espectral: média geométrica sobre média aritmética da potência (0 = tom puro,
+  // perto de 1 = ruído branco), média ponderada por RMS nos quadros com energia (os mesmos do tom)
+  let somaPl = 0, pesoPl = 0;
+  for (let q = 0; q < quadros; q++) { if (trilhaRms[q] < porta) continue; somaPl += trilhaPlanicidade[q] * trilhaRms[q]; pesoPl += trilhaRms[q]; }
+  const planicidade = { media: pesoPl > 0 ? somaPl / pesoPl : 0, trilha: trilhaPlanicidade };
+
+  // energia por banda: fração da potência espectral total em cada faixa de BANDAS
+  const totalBandas = energiaBanda.reduce((a, b) => a + b, 0);
+  const bandas = Object.fromEntries(BANDAS.map(([nome], i) => [nome, totalBandas > 0 ? energiaBanda[i] / totalBandas : 0]));
+
   const descritores = {
     duracao: dur,
     pitch,
     brilho: { centroideHz, trilha: trilhaBrilho },
     envelope: { picoRms, picoT, picoQuadro, ataqueMs: picoT * 1000, trilha: trilhaRms },
+    nivel,
+    decaimento,
+    planicidade,
+    bandas,
   };
   return { espectrograma, descritores };
 }
