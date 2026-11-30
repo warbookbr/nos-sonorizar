@@ -1,8 +1,8 @@
 ---
 estado: ativo
 nucleo: sim
-areas: autoria, bancadas
-engine: nao
+areas: autoria, bancadas, runtime, contrato
+engine: sim
 sessao: session_01Gz8kbTupd7dXemAQzyFS2s
 assumido: 2026-11-30
 avanco: 2026-11-30
@@ -16,7 +16,7 @@ Dar à IA ferramentas para criar e auditar sons de tipos, qualidades e finalidad
 
 ## Decisão
 
-O trabalho vira um núcleo de autoria em `nucleo/`, ao lado do runtime, e não scripts soltos. O runtime (`motor/somnucleo.js` e `motor/somweb.js`) continua pequeno e congelado pelo golden, e este plano não o altera. O núcleo de autoria lê o runtime, e o engine nunca importa o núcleo de autoria, de modo que ele pode crescer sem exigir atualização da cópia do engine.
+O trabalho vira um núcleo de autoria em `nucleo/`, ao lado do runtime, e não scripts soltos. O runtime (`motor/somnucleo.js` e `motor/somweb.js`) continua pequeno e congelado pelo golden. Em 2026-11-30 a pessoa autorizou mexer nos presets e no runtime, porque o engine também é protótipo, e o plano passou a declarar `runtime` e `contrato`: a auditoria achou deslocamento DC vindo do ruído do runtime, e a classificação de cada som por finalidade entra em `meta`. O núcleo de autoria lê o runtime, e o engine nunca importa o núcleo de autoria, de modo que ele pode crescer sem exigir atualização da cópia do engine.
 
 ## Etapas
 
