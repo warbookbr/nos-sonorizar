@@ -71,3 +71,34 @@ describe('rótulos das medidas', () => {
     }
   });
 });
+
+describe('combinar: substitui e ordem', () => {
+  it('a regra de estilo com substitui troca a da finalidade e registra a origem', () => {
+    const c = combinar('coleta', ['retro']);
+    const r = c.regras['brilho.centroidePotenciaHz'];
+    expect(r.min).toBe(600);
+    expect(r.max).toBe(4500);
+    expect(c.de['brilho.centroidePotenciaHz']).toEqual(['coleta', 'retro']);
+    expect(c.substituicoes).toEqual([{ descritor: 'brilho.centroidePotenciaHz', por: 'retro', de: ['coleta'] }]);
+    expect(c.conflitos).toEqual([]);
+  });
+
+  it('a ordem é finalidade, estilo e qualidades, qualquer que seja a ordem pedida', () => {
+    expect(combinar('coleta', ['pesado', 'retro']).ids).toEqual(['coleta', 'retro', 'pesado']);
+    expect(combinar('coleta', ['retro', 'pesado']).ids).toEqual(['coleta', 'retro', 'pesado']);
+  });
+
+  it('as qualidades ainda estreitam depois da substituição pelo estilo', () => {
+    const c = combinar('coleta', ['retro', 'pesado']);
+    const r = c.regras['brilho.centroidePotenciaHz'];
+    expect(r.min).toBe(600);
+    expect(r.max).toBe(800);
+    expect(c.conflitos).toEqual([]);
+  });
+
+  it('validarPerfil aceita substitui: true e recusa outro valor', () => {
+    const base = { FORMATO: { v: 1, tipo: 'perfil' }, id: 'x', rotulo: 'X', tipo: 'qualidade', desc: 'd' };
+    expect(validarPerfil({ ...base, regras: { 'brilho.centroidePotenciaHz': { min: 1, origem: 'estimativa', substitui: true } } })).toEqual([]);
+    expect(validarPerfil({ ...base, regras: { 'brilho.centroidePotenciaHz': { min: 1, origem: 'estimativa', substitui: 1 } } }).length).toBe(1);
+  });
+});

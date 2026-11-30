@@ -15,7 +15,7 @@
 import { renderarOffline } from '../motor/somweb.js';
 import { analisar } from '../nucleo/descritores.js';
 import { desenharEspectrograma } from '../nucleo/espectrograma.js';
-import { auditar } from '../nucleo/auditoria.js';
+import { auditar, quantizar } from '../nucleo/auditoria.js';
 import { PERFIS } from '../nucleo/perfis.js';
 import { rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
 import { cobertura } from '../nucleo/cobertura.js';
@@ -63,12 +63,6 @@ const renderDe = (som) => ({
 const rotuloPerfil = (id) => (id === SEM_FIN ? 'Sem finalidade' : PERFIS[id]?.rotulo ?? id);
 
 /* ---------------- áudio ---------------- */
-function quantizar(a, bits) {
-  if (bits >= 32) return a;
-  const q = 2 ** (bits - 1), b = new Float32Array(a.length);
-  for (let i = 0; i < a.length; i++) b[i] = Math.max(-q, Math.min(q - 1, Math.round(a[i] * q))) / q;
-  return b;
-}
 function wav(a, sr, bits) {
   const flutuante = bits >= 32, bps = flutuante ? 4 : bits <= 8 ? 1 : 2;
   const buf = new ArrayBuffer(44 + a.length * bps), v = new DataView(buf);

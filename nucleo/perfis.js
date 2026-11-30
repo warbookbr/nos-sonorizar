@@ -6,7 +6,11 @@
    `quando: 'tonal'`, que a regra só vale se o som for tonal. O perfil `tecnico` reprova; finalidades e
    qualidades avisam; um estilo traz ainda o render recomendado. `combinar` junta uma finalidade com
    estilo e qualidades: para o mesmo descritor vence a
-   faixa mais estreita, e uma interseção vazia vira conflito relatado, nunca resolvido em silêncio. */
+   faixa mais estreita, e uma interseção vazia vira conflito relatado, nunca resolvido em silêncio.
+   Uma regra com `substitui: true` troca a do mesmo descritor vinda antes, em vez de intersectar (o
+   retrô a 11.025 Hz não tem energia acima de 5,5 kHz, e a faixa de brilho da finalidade não vale para
+   ele); `combinar` processa finalidade, estilo e qualidades nessa ordem, para que o estilo substitua a
+   finalidade e as qualidades ainda estreitem o resultado. */
 import TECNICO from './perfis/tecnico.js';
 import FINALIDADES from './perfis/finalidades.js';
 import QUALIDADES from './perfis/qualidades.js';
@@ -15,7 +19,8 @@ import ESTILOS from './perfis/estilos.js';
 export { TECNICO };
 export const PERFIS = Object.fromEntries([TECNICO, ...FINALIDADES, ...QUALIDADES, ...ESTILOS].map((p) => [p.id, p]));
 export const ORIGENS = ['fonte', 'estimativa', 'calibrado'];
-const CAMPOS = new Set(['min', 'max', 'igual', 'origem', 'nota', 'quando']);
+const CAMPOS = new Set(['min', 'max', 'igual', 'origem', 'nota', 'quando', 'substitui']);
+const ORDEM_TIPO = { finalidade: 0, estilo: 1, qualidade: 2 };
 
 /* lê um caminho "a.b.c" num objeto */
 export function valorEm(obj, caminho) {
@@ -36,6 +41,7 @@ export function validarPerfil(p, descritores) {
   for (const [cam, r] of Object.entries(p.regras ?? {})) {
     for (const k of Object.keys(r)) if (!CAMPOS.has(k)) e(`${cam}: campo "${k}" desconhecido`);
     if (!ORIGENS.includes(r.origem)) e(`${cam}: origem "${r.origem}" inválida`);
+    if (r.substitui != null && r.substitui !== true) e(`${cam}: substitui deve ser true`);
     if (r.quando != null && r.quando !== 'tonal') e(`${cam}: quando "${r.quando}" inválido`);
     const temFaixa = r.min != null || r.max != null;
     if (temFaixa === ('igual' in r)) e(`${cam}: use min/max ou igual, um dos dois`);
@@ -53,14 +59,21 @@ export function validarPerfil(p, descritores) {
 
 /* junta finalidade e qualidades num perfil de caráter só, com os conflitos à parte */
 export function combinar(idFinalidade, idsQualidades = []) {
-  const ids = [idFinalidade, ...idsQualidades].filter(Boolean);
-  const regras = {}, conflitos = [], de = {};
+  const pedidos = [idFinalidade, ...idsQualidades].filter(Boolean);
+  for (const id of pedidos) if (!PERFIS[id] || PERFIS[id].tipo === 'tecnico') throw new Error(`perfil de caráter "${id}" não existe`);
+  const ids = pedidos.map((id, i) => [id, i]).sort((a, b) => (ORDEM_TIPO[PERFIS[a[0]].tipo] - ORDEM_TIPO[PERFIS[b[0]].tipo]) || a[1] - b[1]).map(([id]) => id);
+  const regras = {}, conflitos = [], de = {}, substituicoes = [];
   for (const id of ids) {
     const p = PERFIS[id];
-    if (!p || p.tipo === 'tecnico') throw new Error(`perfil de caráter "${id}" não existe`);
     for (const [cam, r] of Object.entries(p.regras)) {
       const atual = regras[cam];
       if (!atual) { regras[cam] = { ...r }; de[cam] = [id]; continue; }
+      if (r.substitui) {
+        substituicoes.push({ descritor: cam, por: id, de: [...de[cam]] });
+        regras[cam] = { ...r };
+        de[cam] = [...de[cam], id];
+        continue;
+      }
       de[cam].push(id);
       if ('igual' in r || 'igual' in atual) {
         if (atual.igual !== r.igual) conflitos.push({ descritor: cam, perfis: [...de[cam]], motivo: `pedem ${JSON.stringify(atual.igual)} e ${JSON.stringify(r.igual)}` });
@@ -79,5 +92,5 @@ export function combinar(idFinalidade, idsQualidades = []) {
       if (regras[cam].quando === undefined) delete regras[cam].quando;
     }
   }
-  return { ids, regras, de, conflitos };
+  return { ids, regras, de, conflitos, substituicoes };
 }

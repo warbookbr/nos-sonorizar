@@ -7,9 +7,23 @@
    origem do número e de quais perfis a regra veio. Itens de caráter cuja origem é estimativa ficam
    marcados, para que um "fora" de estimativa não pese como um de fonte. Valores são arredondados a 4
    algarismos significativos, para que o JSON do relatório seja estável entre máquinas. */
-import { TECNICO, combinar, valorEm } from './perfis.js';
+import { TECNICO, PERFIS, combinar, valorEm } from './perfis.js';
 
 export const FORMATO_AUDITORIA = { v: 1, tipo: 'auditoria' };
+
+/* quantiza amostras em [-1, 1] para `bits` bits (a partir de 32 devolve a mesma lista) */
+export function quantizar(a, bits) {
+  if (bits >= 32) return a;
+  const q = 2 ** (bits - 1), b = new Float32Array(a.length);
+  for (let i = 0; i < a.length; i++) b[i] = Math.max(-q, Math.min(q - 1, Math.round(a[i] * q))) / q;
+  return b;
+}
+
+/* taxa e bits com que um som de estilo `estilo` é medido e auditado; sem estilo, 44,1 kHz e 32 bits */
+export function renderDoEstilo(estilo) {
+  const r = PERFIS[estilo]?.render;
+  return { sr: r?.taxa ?? 44100, bits: r?.bits ?? 32 };
+}
 
 const arred = (v) => (typeof v === 'number' && Number.isFinite(v) ? Number(v.toPrecision(4)) : v === -Infinity ? '-inf' : v === Infinity ? 'inf' : v);
 
