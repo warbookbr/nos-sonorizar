@@ -1,5 +1,5 @@
 ---
-estado: ativo
+estado: concluido
 nucleo: sim
 areas: runtime, autoria, bancadas, contrato
 engine: sim
@@ -39,3 +39,5 @@ A primeira é o início por nó (lacuna `inicio-por-no`), porque as outras camad
 2026-11-30: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.
 2026-11-30: espaço por convolução entregue na revisão 6 do runtime pela mesma sessão; a cópia do runtime no engine precisa ser atualizada, e a fundação, as quatro capacidades planejadas (saturação, início por nó, ressonador e espaço) estão feitas.
 2026-11-30: a pessoa reprovou `disparo-pistola`, `explosao` e `trovao` (fracos, uma "bolinha quicando" no fim da explosão, um trovão que não se entende como trovão); a mesma sessão registrou os veredictos em `aprovacoes/`, refez os três sons com pico no teto e volume médio alto, ensinou os perfis a pegar esses defeitos (nível mínimo, crista, retomadas do volume, trechos com altura e a finalidade `trovao`) e abriu a lacuna `dinamica` (compressor e limitador). As versões novas aguardam o veredicto da pessoa.
+
+2026-11-30: plano concluído pela sessão session_01Gz8kbTupd7dXemAQzyFS2s. As capacidades ainda abertas (laço contínuo, controle pelo jogo, síntese de voz, dinâmica) passam para docs/planos/2026-11-30-geradores-e-ajuste.md, que as cria quando um modelo de família precisar.
