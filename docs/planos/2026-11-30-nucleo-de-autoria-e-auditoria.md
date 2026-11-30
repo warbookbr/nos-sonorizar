@@ -1,5 +1,5 @@
 ---
-estado: ativo
+estado: concluido
 nucleo: sim
 areas: autoria, bancadas, runtime, contrato
 engine: sim
@@ -41,3 +41,4 @@ A sétima é a porta de entrada, uma CLI única `npm run som -- <comando>` com `
 ## Passagens
 
 2026-11-30: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.
+2026-11-30: plano concluído pela sessão session_01Gz8kbTupd7dXemAQzyFS2s; a pauta seguinte está em docs/planos/2026-11-30-vocabulario-ampliado.md.
