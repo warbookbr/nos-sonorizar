@@ -55,6 +55,15 @@ export function validarReceita(r) {
   else if (r.meta) {
     for (const k of ['alvo', 'finalidade', 'estilo']) if (r.meta[k] !== undefined && typeof r.meta[k] !== 'string') erros.push(`meta.${k} não é texto`);
     if (r.meta.qualidades !== undefined && !(Array.isArray(r.meta.qualidades) && r.meta.qualidades.every((q) => typeof q === 'string'))) erros.push('meta.qualidades não é lista de textos');
+    if (r.meta.gerador !== undefined) {
+      const g = r.meta.gerador;
+      if (!ehObj(g)) erros.push('meta.gerador não é um objeto { familia, params, semente }');
+      else {
+        if (typeof g.familia !== 'string' || !g.familia) erros.push('meta.gerador.familia não é texto');
+        if (!ehObj(g.params) || !Object.values(g.params).every((v) => (typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string' || typeof v === 'boolean'))) erros.push('meta.gerador.params não é objeto de números, textos ou booleanos');
+        if (!Number.isInteger(g.semente) || g.semente < 0 || g.semente > 0xffffffff) erros.push('meta.gerador.semente não é inteiro de 32 bits sem sinal');
+      }
+    }
   }
 
   let grafo;
@@ -71,7 +80,8 @@ export function validarReceita(r) {
 
 /* módulo de peça-som -> receita (objeto JSON-seguro). Tira de `meta` o que é derivado (a `duracao` é
    recalculada pelo núcleo no load, um dono só); guarda nome, descrição e, quando houver, o alvo do mapa
-   de cobertura e a finalidade, o estilo e as qualidades com que o som é auditado (nucleo/perfis/). O engine não lê meta. */
+   de cobertura, a finalidade, o estilo e as qualidades com que o som é auditado (nucleo/perfis/) e o
+   gerador que a produziu (`meta.gerador`, nucleo/geradores.js). O engine não lê meta. */
 export function receitaDe(mod) {
   const meta = mod.meta || {};
   return {
@@ -83,6 +93,8 @@ export function receitaDe(mod) {
       ...(meta.finalidade ? { finalidade: meta.finalidade } : {}),
       ...(meta.estilo ? { estilo: meta.estilo } : {}),
       ...(Array.isArray(meta.qualidades) && meta.qualidades.length ? { qualidades: [...meta.qualidades] } : {}),
+      /* a família, os parâmetros e a semente do gerador que produziu a receita (nucleo/geradores.js) */
+      ...(ehObj(meta.gerador) ? { gerador: JSON.parse(JSON.stringify(meta.gerador)) } : {}),
     },
     PARAMS: JSON.parse(JSON.stringify(mod.PARAMS ?? {})),
     PASSOS: JSON.parse(JSON.stringify(mod.PASSOS ?? [])),

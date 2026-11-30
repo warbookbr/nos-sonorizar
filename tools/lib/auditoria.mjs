@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO } from './repo.mjs';
-import { renderizarArquivos } from './ouvir.mjs';
+import { renderizarArquivos, renderizarEventos } from './ouvir.mjs';
 import { analisar } from '../../nucleo/descritores.js';
 import { auditar, quantizar, renderDoEstilo, pedeEspaco } from '../../nucleo/auditoria.js';
 import { grafoDaReceita } from '../../motor/somnucleo.js';
@@ -45,13 +45,39 @@ export async function medirEAuditar(arquivos, { finalidade = null, qualidades = 
   const porCaminho = new Map();
   for (const g of grupos.values()) {
     for (const r of await renderizarArquivos(g.caminhos, { sampleRate: g.sr }, g.caminhos.filter((c) => espaco.has(c)))) {
-      const amostras = quantizar(r.amostras, g.bits);
-      const m = metas.get(r.caminho);
-      const { descritores } = analisar(amostras, r.sr);
-      const amostrasEspaco = r.amostrasEspaco ? quantizar(r.amostrasEspaco, g.bits) : null;
-      const descritoresEspaco = amostrasEspaco ? analisar(amostrasEspaco, r.sr).descritores : null;
-      porCaminho.set(r.caminho, { caminho: r.caminho, sr: r.sr, bits: g.bits, amostras, descritores, ...(descritoresEspaco ? { amostrasEspaco, descritoresEspaco } : {}), relatorio: auditar(descritores, { finalidade: m.finalidade ?? null, qualidades: m.qualidades ?? [], estilo: m.estilo ?? null, descritoresEspaco }) });
+      porCaminho.set(r.caminho, { caminho: r.caminho, ...medirRender(r, g.bits, metas.get(r.caminho)) });
     }
   }
   return arquivos.map((c) => porCaminho.get(c));
+}
+
+/* mede e audita um render (amostras secas e, se houver, com espaço) no perfil de `m` */
+function medirRender(r, bits, m) {
+  const amostras = quantizar(r.amostras, bits);
+  const { descritores } = analisar(amostras, r.sr);
+  const amostrasEspaco = r.amostrasEspaco ? quantizar(r.amostrasEspaco, bits) : null;
+  const descritoresEspaco = amostrasEspaco ? analisar(amostrasEspaco, r.sr).descritores : null;
+  return { sr: r.sr, bits, amostras, descritores, ...(descritoresEspaco ? { amostrasEspaco, descritoresEspaco } : {}), relatorio: auditar(descritores, { finalidade: m.finalidade ?? null, qualidades: m.qualidades ?? [], estilo: m.estilo ?? null, descritoresEspaco }) };
+}
+
+/* o mesmo que medirEAuditar para receitas EM MEMÓRIA (objetos), sem gravar arquivo: um Chromium e uma
+   página por render de estilo, com todas as receitas daquele render nela. Cada receita é auditada pelo
+   perfil de `meta` dela, ou pelo perfil passado. Devolve, na ordem, { indice, nome, sr, bits, amostras,
+   descritores, relatorio }. É o que `npm run som -- gerar` usa e o que o ajuste por referência vai usar. */
+export async function medirEAuditarReceitas(receitas, { finalidade = null, qualidades = [], estilo = null, taxa = null, bits = null } = {}) {
+  const metas = receitas.map((r) => (finalidade || qualidades.length || estilo ? { finalidade, qualidades, estilo } : r.meta ?? {}));
+  const grupos = new Map();
+  receitas.forEach((rec, i) => {
+    const m = metas[i], rd = renderDoEstilo(m.estilo ?? null);
+    const sr = taxa ?? rd.sr, b = bits ?? rd.bits, chave = `${sr}:${b}`;
+    if (!grupos.has(chave)) grupos.set(chave, { sr, bits: b, indices: [] });
+    grupos.get(chave).indices.push(i);
+  });
+  const out = new Array(receitas.length);
+  for (const g of grupos.values()) {
+    const comEspaco = g.indices.map((i, j) => (pedeEspaco({ finalidade: metas[i].finalidade ?? null, qualidades: metas[i].qualidades ?? [], estilo: metas[i].estilo ?? null }) && grafoDaReceita(receitas[i]).envios.length ? j : -1)).filter((j) => j >= 0);
+    const rs = await renderizarEventos(g.indices.map((i) => receitas[i]), { sampleRate: g.sr }, comEspaco);
+    rs.forEach((r, j) => { const i = g.indices[j]; out[i] = { indice: i, nome: receitas[i].meta?.nome ?? '', ...medirRender(r, g.bits, metas[i]) }; });
+  }
+  return out;
 }

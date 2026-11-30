@@ -8,7 +8,10 @@
    A variável CATALOGO_REGISTRO, se definida, aponta outro módulo de registro (caminho absoluto ou relativo
    ao diretório atual) que exporte OPERACOES e VERSAO_REGISTRO; serve para testar o gerador com um
    registro fictício, e nunca deve ser usada para gravar o catálogo versionado. Junto com ela, CATALOGO_ARQUIVO
-   pode apontar outro arquivo de saída, para o teste não tocar em docs/gerado/. */
+   pode apontar outro arquivo de saída, para o teste não tocar em docs/gerado/.
+   O mesmo script gera e confere `docs/gerado/FAMILIAS.md`, os geradores por família de
+   `nucleo/geradores.js` com seus parâmetros, exemplos de pedido, sinônimos e os alvos do mapa de
+   cobertura que cada um realiza (com os parâmetros do mapa); com CATALOGO_REGISTRO definida ele fica de fora. */
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -108,13 +111,56 @@ function gerar() {
   return linhas.join('\n').replace(/\n+$/, '') + '\n';
 }
 
+/* docs/gerado/FAMILIAS.md: os geradores por família, lidos de nucleo/geradores.js e do mapa de cobertura */
+async function gerarFamilias() {
+  const { GERADORES } = await import(pathToFileURL(join(REPO, 'nucleo/geradores.js')).href);
+  const { FAMILIAS } = await import(pathToFileURL(join(REPO, 'nucleo/cobertura.js')).href);
+  const alvos = FAMILIAS.flatMap((f) => f.alvos);
+  const args = (ps) => Object.entries(ps).map(([k, v]) => ` --${k} ${v}`).join('');
+  const linhas = [
+    '<!-- Arquivo gerado de nucleo/geradores.js por `npm run catalogo:gerar`. Não edite à mão. -->',
+    '',
+    '# Geradores por família',
+    '',
+    'Um gerador é uma família de sons, não um som: recebe parâmetros com sentido e uma semente e devolve uma receita completa e determinística do vocabulário atual, que guarda em `meta.gerador` a família, os parâmetros e a semente. Um parâmetro não informado usa o padrão, e um valor fora da faixa é recusado. `npm run som -- familias` lista o mesmo que este arquivo, e `npm run som -- gerar <familia> --param valor` gera, mede e audita a receita em memória (com `--salvar`, grava a peça, a receita, o golden e a biblioteca).',
+    '',
+  ];
+  for (const g of Object.values(GERADORES)) {
+    linhas.push(`## ${g.id}`, '', `${g.rotulo}. ${g.desc}`, '',
+      '| parâmetro | tipo | unidade | padrão | faixa | descrição |', '| --- | --- | --- | --- | --- | --- |');
+    for (const [n, p] of Object.entries(g.parametros)) {
+      const tipo = p.tipo === 'enum' ? `enum: ${p.valores.map(valor).join(', ')}` : p.tipo;
+      linhas.push(`| ${[cod(n), tipo, p.unidade, valor(p.padrao), p.faixa ? `${p.faixa[0]} a ${p.faixa[1]}` : 'sem faixa', p.desc].map(celula).join(' | ')} |`);
+    }
+    linhas.push('', 'Exemplos de pedido e os parâmetros que os atendem:', '');
+    for (const ex of g.exemplos) linhas.push(`- ${ex.pedido}: ${cod(`npm run som -- gerar ${g.id}${args(ex.params)}`)}`);
+    linhas.push('', `Pedidos que caem nesta família: ${g.sinonimos.join(', ')}.`, '');
+    if (g.alvos.length) {
+      linhas.push('Alvos do mapa de cobertura que a família realiza:', '', '| alvo | finalidade | parâmetros |', '| --- | --- | --- |');
+      for (const id of g.alvos) {
+        const a = alvos.find((x) => x.id === id);
+        linhas.push(`| ${[`${cod(id)} (${a?.rotulo ?? '?'})`, a?.finalidade ?? '', cod(`gerar ${g.id} --alvo ${id}`) + (a?.params && Object.keys(a.params).length ? `, que equivale a ${cod(args(a.params).trim())}` : '')].map(celula).join(' | ')} |`);
+      }
+      linhas.push('');
+    }
+  }
+  return { texto: linhas.join('\n').replace(/\n+$/, '') + '\n', n: Object.keys(GERADORES).length };
+}
+
+const ARQ_FAM = join(REPO, 'docs/gerado/FAMILIAS.md');
 const texto = gerar();
+const fam = process.env.CATALOGO_REGISTRO ? null : await gerarFamilias();
 if (process.argv.includes('--gerar')) {
   mkdirSync(dirname(ARQ), { recursive: true });
   writeFileSync(ARQ, texto);
   console.log(`catálogo: ${Object.keys(OPERACOES).length} operações gravadas em ${ROTULO} (registro v${VERSAO_REGISTRO})`);
+  if (fam) { writeFileSync(ARQ_FAM, fam.texto); console.log(`catálogo: ${fam.n} famílias gravadas em docs/gerado/FAMILIAS.md`); }
   process.exit(0);
 }
 if (!existsSync(ARQ)) erro(`${ROTULO} não existe, rode npm run catalogo:gerar`);
 if (readFileSync(ARQ, 'utf8') !== texto) erro(`${ROTULO} diverge do registro, rode npm run catalogo:gerar`);
-console.log(`catálogo: em dia (${Object.keys(OPERACOES).length} operações, registro v${VERSAO_REGISTRO})`);
+if (fam) {
+  if (!existsSync(ARQ_FAM)) erro('docs/gerado/FAMILIAS.md não existe, rode npm run catalogo:gerar');
+  if (readFileSync(ARQ_FAM, 'utf8') !== fam.texto) erro('docs/gerado/FAMILIAS.md diverge de nucleo/geradores.js, rode npm run catalogo:gerar');
+}
+console.log(`catálogo: em dia (${Object.keys(OPERACOES).length} operações, registro v${VERSAO_REGISTRO}${fam ? `; ${fam.n} famílias` : ''})`);

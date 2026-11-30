@@ -2,10 +2,13 @@
    família. Cada alvo tem um id estável (o que uma receita declara em `meta.alvo` quando o realiza), um
    nome, a finalidade com que é auditado quando já existe perfil para ela, e `precisa`: as
    capacidades novas que o alvo pede, pelos ids de `lacunas/`. Um alvo sem `precisa` dá para fazer com
-   o vocabulário de hoje; nada aqui é impossível, só ainda não escrito. O estado (feito, possível,
-   precisa de) é calculado por nucleo/cobertura.js a partir das receitas. */
+   o vocabulário de hoje; nada aqui é impossível, só ainda não escrito. Um alvo pode declarar também
+   `familia`, o gerador por família (nucleo/geradores.js) que o realiza, e `params`, os parâmetros
+   desse gerador que o atendem; `npm run som -- gerar <familia> --alvo <id>` parte deles. O estado
+   (feito, possível, precisa de) é calculado por nucleo/cobertura.js a partir das receitas e dos geradores. */
 
-const alvo = (id, rotulo, finalidade = null, precisa = []) => ({ id, rotulo, finalidade, precisa });
+const alvo = (id, rotulo, finalidade = null, precisa = [], gerador = null) => ({ id, rotulo, finalidade, precisa, ...(gerador ? { familia: gerador.familia, params: gerador.params ?? {} } : {}) });
+const bipe = (params) => ({ familia: 'bipe', params });
 const CAMADAS = 'inicio-por-no', MODAL = 'ressonador-modal', SAT = 'saturacao', ESPACO = 'espaco-convolucao';
 const VOZ = 'sintese-de-voz', LACO = 'laco-continuo', PARAM = 'parametro-do-jogo';
 
@@ -69,12 +72,12 @@ export default [
     alvo('criar-item', 'Criação de item', null, [CAMADAS]),
   ] },
   { id: 'interface', rotulo: 'Interface', alvos: [
-    alvo('clique', 'Clique', 'interface-clique'),
-    alvo('hover', 'Hover', 'interface-hover'),
-    alvo('confirmar', 'Confirmar', 'interface-confirmacao'),
-    alvo('voltar', 'Voltar', 'interface-erro'),
-    alvo('erro', 'Erro', 'interface-erro'),
-    alvo('notificacao', 'Notificação', 'interface-notificacao'),
+    alvo('clique', 'Clique', 'interface-clique', [], bipe({ tom: 1800, duracao: 0.03, onda: 'triangular', volume: 0.5 })),
+    alvo('hover', 'Hover', 'interface-hover', [], bipe({ tom: 1200, duracao: 0.025, volume: 0.06 })),
+    alvo('confirmar', 'Confirmar', 'interface-confirmacao', [], bipe({ tom: 880, duracao: 0.09, notas: 2, salto: 7, pausa: 0.02 })),
+    alvo('voltar', 'Voltar', 'interface-erro', [], bipe({ tom: 440, duracao: 0.24, onda: 'triangular', varredura: -5 })),
+    alvo('erro', 'Erro', 'interface-erro', [], bipe({ tom: 400, duracao: 0.12, onda: 'triangular', notas: 2, salto: -4, pausa: 0.02 })),
+    alvo('notificacao', 'Notificação', 'interface-notificacao', [], bipe({ tom: 784, duracao: 0.18, notas: 2, salto: 5, pausa: 0.04, volume: 0.4 })),
     alvo('abrir-menu', 'Abrir menu', null),
     alvo('fechar-menu', 'Fechar menu', null),
     alvo('digitacao', 'Digitação de texto', 'interface-clique'),

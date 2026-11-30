@@ -720,7 +720,7 @@ function desenharCobertura() {
       const som = SONS.find((s) => s.receita.meta?.alvo === a.id);
       return el('button', { class: 'estado-alvo', 'data-e': 'feito', type: 'button', title: 'abrir na lista de sons', onclick: () => { mostrarVista('sons'); estado.finalidade = null; estado.estilo = null; estado.qualidade = null; desenharTudo(); selecionar(som); } }, 'feito');
     }
-    return el('span', { class: 'estado-alvo', 'data-e': a.estado }, a.estado === 'possivel' ? 'possível hoje' : 'precisa');
+    return el('span', { class: 'estado-alvo', 'data-e': a.estado }, a.estado === 'possivel' ? (a.familia ? `possível hoje, gerador ${a.familia}` : 'possível hoje') : 'precisa');
   };
   const caps = Object.entries(CAPACIDADES).filter(([, k]) => k.estado !== 'resolvida');
   $('#cobertura').replaceChildren(

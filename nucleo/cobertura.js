@@ -1,14 +1,22 @@
 /* cobertura.js — o estado do mapa de cobertura (cobertura/alvos.js). Um alvo está `feito` quando
-   alguma receita o declara em `meta.alvo`, `possivel` quando todas as capacidades de que precisa já
-   existem (lacunas resolvidas ou nenhuma), e `precisa` quando falta criar alguma; nesse caso a lista
-   diz quais. Puro: recebe as receitas e o estado das lacunas, não lê disco. */
+   alguma receita o declara em `meta.alvo`, `possivel` quando há um gerador por família que o realiza
+   (`familia` no mapa) ou quando todas as capacidades de que precisa já existem (lacunas resolvidas ou
+   nenhuma), e `precisa` quando falta criar alguma; nesse caso a lista diz quais. Puro: recebe as
+   receitas e o estado das lacunas, não lê disco. */
 import FAMILIAS from '../cobertura/alvos.js';
+import { GERADORES, resolverParams } from './geradores.js';
 
 export { FAMILIAS };
 
 /* receitas: lista de { arquivo, receita }; capacidades: { id: { estado, falta } } vindo de lacunas/ */
 export function cobertura(receitas, capacidades) {
   const porAlvo = new Map();
+  /* cada alvo que um gerador diz realizar existe no mapa e aponta de volta para a família */
+  for (const g of Object.values(GERADORES)) for (const id of g.alvos) {
+    const a = FAMILIAS.flatMap((f) => f.alvos).find((x) => x.id === id);
+    if (!a) erros.push(`gerador ${g.id}: alvo "${id}" não está no mapa`);
+    else if (a.familia !== g.id) erros.push(`gerador ${g.id}: o alvo "${id}" não declara familia ${g.id}`);
+  }
   for (const r of receitas) { const a = r.receita?.meta?.alvo; if (a) porAlvo.set(a, [...(porAlvo.get(a) ?? []), r.arquivo]); }
   let feitos = 0, possiveis = 0, total = 0;
   const familias = FAMILIAS.map((f) => ({
@@ -17,7 +25,8 @@ export function cobertura(receitas, capacidades) {
       total++;
       const receitasDoAlvo = porAlvo.get(a.id) ?? [];
       const faltam = a.precisa.filter((c) => capacidades[c]?.estado !== 'resolvida');
-      const estado = receitasDoAlvo.length ? 'feito' : faltam.length ? 'precisa' : 'possivel';
+      const temGerador = !!(a.familia && GERADORES[a.familia]);
+      const estado = receitasDoAlvo.length ? 'feito' : faltam.length && !temGerador ? 'precisa' : 'possivel';
       if (estado === 'feito') feitos++; else if (estado === 'possivel') possiveis++;
       return { ...a, estado, receitas: receitasDoAlvo, faltam };
     }),
@@ -37,12 +46,28 @@ export function validarCobertura(perfis, idsLacunas, receitas = []) {
       if (!a.rotulo) erros.push(`${a.id}: sem rótulo`);
       if (a.finalidade && perfis[a.finalidade]?.tipo !== 'finalidade') erros.push(`${a.id}: finalidade "${a.finalidade}" não existe`);
       for (const c of a.precisa) if (!idsLacunas.includes(c)) erros.push(`${a.id}: capacidade "${c}" não está em lacunas/`);
+      if (a.params !== undefined && !a.familia) erros.push(`${a.id}: params sem familia`);
+      if (a.familia !== undefined) {
+        const g = GERADORES[a.familia];
+        if (!g) erros.push(`${a.id}: família "${a.familia}" não existe em nucleo/geradores.js`);
+        else {
+          try { resolverParams(g, a.params ?? {}); } catch (e) { erros.push(`${a.id}: params recusados (${e.message})`); }
+          if (!g.alvos.includes(a.id)) erros.push(`${a.id}: a família ${a.familia} não lista este alvo em alvos`);
+        }
+      }
     }
+  }
+  /* cada alvo que um gerador diz realizar existe no mapa e aponta de volta para a família */
+  for (const g of Object.values(GERADORES)) for (const id of g.alvos) {
+    const a = FAMILIAS.flatMap((f) => f.alvos).find((x) => x.id === id);
+    if (!a) erros.push(`gerador ${g.id}: alvo "${id}" não está no mapa`);
+    else if (a.familia !== g.id) erros.push(`gerador ${g.id}: o alvo "${id}" não declara familia ${g.id}`);
   }
   for (const r of receitas) {
     const m = r.receita?.meta ?? {};
     if (m.alvo && !ids.has(m.alvo)) erros.push(`${r.arquivo}: meta.alvo "${m.alvo}" não está no mapa`);
     if (m.estilo && perfis[m.estilo]?.tipo !== 'estilo') erros.push(`${r.arquivo}: meta.estilo "${m.estilo}" não existe`);
+    if (m.gerador && !GERADORES[m.gerador.familia]) erros.push(`${r.arquivo}: meta.gerador.familia "${m.gerador.familia}" não existe`);
   }
   return erros;
 }

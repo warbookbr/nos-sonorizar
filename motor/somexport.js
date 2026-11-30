@@ -43,7 +43,9 @@ export function serializarEvento({ meta, PARAMS, PASSOS, semente } = {}, fmtNum 
   const desc = (meta && meta.desc) || '';
   const campo = (k) => (meta && typeof meta[k] === 'string' && meta[k] ? `  ${k}: ${jsStr(meta[k])},\n` : '');
   const perfil = campo('alvo') + campo('finalidade') + campo('estilo')
-    + (meta && Array.isArray(meta.qualidades) && meta.qualidades.length ? `  qualidades: [${meta.qualidades.map(jsStr).join(', ')}],\n` : '');
+    + (meta && Array.isArray(meta.qualidades) && meta.qualidades.length ? `  qualidades: [${meta.qualidades.map(jsStr).join(', ')}],\n` : '')
+    /* o gerador que produziu o som (família, parâmetros e semente), para reproduzir e ajustar; o engine o ignora */
+    + (meta && meta.gerador && typeof meta.gerador === 'object' ? `  gerador: ${jsVal(meta.gerador)},\n` : '');
   const passosTxt = (PASSOS || []).map((p) => '  ' + jsPasso(p, fmtNum) + ',').join('\n');
   return `/* ${nome} — peça-som gerada pela ABA SOM (exportar, S5a). Descrita 100% como
    PASSOS + PARAMS/semente e reconstruída pelo núcleo (somNucleo) -> adaptador Web Audio

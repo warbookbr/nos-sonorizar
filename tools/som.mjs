@@ -7,6 +7,10 @@
                                             cria pecas-som/<nome>.js e receitas/<nome>.json, a partir de
                                             outra receita ou de um modelo (tonal ou ruidoso, conforme
                                             o perfil), atualiza a biblioteca e audita o som novo
+     familias [familia]                     os geradores por família, com parâmetros e exemplos de pedido
+     gerar <familia> [--param valor]... [--semente N] [--nome nome] [--alvo A] [--salvar]
+                                            gera a receita da família; sem --salvar mede e audita em memória,
+                                            com --salvar grava como o criar (peça, JSON, golden, biblioteca)
      auditar <receita>... [--finalidade F] [--qualidade Q]... [--json] | --todas
      comparar <receita-a> <receita-b>       mede as duas e mostra as medidas lado a lado
      cobertura [familia]                    o mapa de efeitos de um jogo e o estado de cada alvo
@@ -21,8 +25,10 @@ import { join, relative, resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
 import { REPO } from './lib/repo.mjs';
-import { medirEAuditar } from './lib/auditoria.mjs';
+import { medirEAuditar, medirEAuditarReceitas } from './lib/auditoria.mjs';
 import { principal as auditarPrincipal } from './auditar.mjs';
+import { frasesAuditoria } from '../nucleo/auditoria.js';
+import { GERADORES, gerar as gerarDaFamilia, resolverParams } from '../nucleo/geradores.js';
 import { OPERACOES } from '../nucleo/registro.js';
 import { PERFIS, combinar } from '../nucleo/perfis.js';
 import { MEDIDAS, rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
@@ -31,7 +37,7 @@ import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
 import { lerAprovacoes, canonShaDe } from './lib/aprovacoes.mjs';
 import { cobertura, FAMILIAS } from '../nucleo/cobertura.js';
 import { serializarEvento } from '../motor/somexport.js';
-import { receitaDe, receitaParaJSON, validarReceita } from '../motor/receita.js';
+import { receitaDe, receitaParaJSON, validarReceita, duracaoDe } from '../motor/receita.js';
 
 const [cmd, ...args] = process.argv.slice(2);
 const opcoes = (lista) => {
@@ -108,14 +114,71 @@ const comandos = {
     const evento = { meta, PARAMS: base.PARAMS ?? {}, PASSOS: base.PASSOS, semente: base.semente ?? 0 };
     const v = validarReceita({ FORMATO: { v: 1, tipo: 'som' }, ...evento });
     if (!v.ok) { console.error(`receita inválida: ${v.erros.join('; ')}`); return 1; }
-    writeFileSync(destino, serializarEvento(evento));
-    const r = receitaDe(await import(pathToFileURL(destino).href + `?t=${process.hrtime.bigint()}`));
-    writeFileSync(join(REPO, 'receitas', `${nome}.json`), receitaParaJSON(r));
-    execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--gerar'], { stdio: 'ignore' });
-    if (o.sobrescrever) console.log('som sobrescrito: rode npm run golden:gerar e registre a razão no commit');
-    else execFileSync('node', [join(REPO, 'tools/golden.mjs'), '--acrescentar', nome], { stdio: 'ignore' });
+    await salvar(nome, evento, o.sobrescrever);
     console.log(`criado pecas-som/${nome}.js e receitas/${nome}.json${o.de ? ` a partir de ${o.de}` : ' a partir do modelo'}; biblioteca e golden atualizados`);
     return comandos.auditar([`receitas/${nome}.json`]);
+  },
+
+  familias([familia]) {
+    const gs = Object.values(GERADORES).filter((g) => !familia || g.id === familia);
+    if (!gs.length) { console.error(`família "${familia}" não existe; use: ${Object.keys(GERADORES).join(', ')}`); return 2; }
+    for (const g of gs) {
+      console.log(`\n${g.id}: ${g.rotulo}\n  ${g.desc}`);
+      tabela([['parâmetro', 'tipo', 'padrão', 'faixa', 'descrição'], ...Object.entries(g.parametros).map(([n, p]) => [n, p.tipo === 'enum' ? p.valores.join('|') : `${p.tipo}${p.unidade ? ` (${p.unidade})` : ''}`, String(p.padrao), p.faixa ? `${p.faixa[0]} a ${p.faixa[1]}` : '-', p.desc])]);
+      console.log('  exemplos:');
+      for (const ex of g.exemplos) console.log(`    "${ex.pedido}": npm run som -- gerar ${g.id}${Object.entries(ex.params).map(([k, v]) => ` --${k} ${v}`).join('')}`);
+      console.log(`  pedidos que caem aqui: ${g.sinonimos.join(', ')}`);
+      if (g.alvos.length) console.log(`  alvos do mapa: ${g.alvos.join(', ')}`);
+    }
+    return 0;
+  },
+
+  async gerar(lista) {
+    const o = opcoes(lista);
+    const familia = o.soltos[0], g = GERADORES[familia];
+    if (!g) { console.error(`uso: gerar <familia> [--param valor]... [--semente N] [--nome nome] [--alvo A] [--salvar]; famílias: ${Object.keys(GERADORES).join(', ')}`); return 2; }
+    const RESERVADAS = new Set(['soltos', 'qualidades', 'semente', 'nome', 'alvo', 'finalidade', 'estilo', 'desc', 'salvar', 'sobrescrever', 'json']);
+    let alvo = null;
+    if (o.alvo) {
+      alvo = FAMILIAS.flatMap((f) => f.alvos).find((a) => a.id === o.alvo);
+      if (!alvo) { console.error(`--alvo "${o.alvo}" não está no mapa (npm run som -- cobertura)`); return 2; }
+      if (alvo.familia && alvo.familia !== familia) console.log(`aviso: o mapa realiza ${alvo.id} com a família ${alvo.familia}, não com ${familia}`);
+    }
+    const pedidos = Object.fromEntries(Object.entries(o).filter(([k]) => !RESERVADAS.has(k)));
+    const params = { ...(alvo?.familia === familia ? alvo.params : {}), ...pedidos };
+    if (o.finalidade && PERFIS[o.finalidade]?.tipo !== 'finalidade') { console.error(`--finalidade "${o.finalidade}" não existe`); return 2; }
+    if (o.estilo && PERFIS[o.estilo]?.tipo !== 'estilo') { console.error(`--estilo "${o.estilo}" não existe`); return 2; }
+    for (const q of o.qualidades) if (PERFIS[q]?.tipo !== 'qualidade') { console.error(`qualidade "${q}" não existe`); return 2; }
+    const nome = typeof o.nome === 'string' ? o.nome : alvo?.id ?? familia;
+    if (!/^[a-z][a-z0-9-]*$/.test(nome)) { console.error('--nome precisa ser em minúsculas, com hífen'); return 2; }
+    let r;
+    try {
+      r = gerarDaFamilia(familia, params, o.semente === undefined ? undefined : o.semente, {
+        nome, ...(typeof o.desc === 'string' ? { desc: o.desc } : {}), ...(alvo ? { alvo: alvo.id } : {}),
+        ...(o.finalidade || alvo?.finalidade ? { finalidade: o.finalidade || alvo.finalidade } : {}),
+        ...(o.estilo ? { estilo: o.estilo } : {}), ...(o.qualidades.length ? { qualidades: o.qualidades } : {}),
+      });
+    } catch (e) { console.error(e.message); return 2; }
+    const v = validarReceita(r);
+    if (!v.ok) { console.error(`receita gerada inválida: ${v.erros.join('; ')}`); return 1; }
+    if (o.json) console.log(receitaParaJSON(r));
+    console.log(`${familia}: ${r.meta.desc}`);
+    console.log(`  parâmetros: ${Object.entries(r.meta.gerador.params).map(([k, x]) => `${k}=${x}`).join(', ')}; semente ${r.semente}`);
+    console.log(`  receita: ${r.PASSOS.length} passos, ${Object.keys(r.PARAMS).length} PARAMS, runtime ${r.FORMATO.runtime ?? 1}, ${duracaoDe(r).toFixed(3).replace('.', ',')} s; finalidade ${r.meta.finalidade ?? 'nenhuma'}${r.meta.alvo ? `, alvo ${r.meta.alvo}` : ''}`);
+    if (o.salvar) {
+      const destino = join(REPO, 'pecas-som', `${nome}.js`);
+      if (existsSync(destino) && !o.sobrescrever) { console.error(`pecas-som/${nome}.js já existe (use --nome outro ou --sobrescrever)`); return 1; }
+      await salvar(nome, { meta: r.meta, PARAMS: r.PARAMS, PASSOS: r.PASSOS, semente: r.semente }, o.sobrescrever);
+      console.log(`gravado pecas-som/${nome}.js e receitas/${nome}.json; biblioteca e golden atualizados`);
+      return comandos.auditar([`receitas/${nome}.json`]);
+    }
+    const [m] = await medirEAuditarReceitas([r]);
+    const d = m.descritores;
+    const MOSTRAR = ['decaimento.fimAudivelS', 'ataque.subidaMs', 'brilho.centroidePotenciaHz', 'tom.f0MedianaHz', 'tom.inclinacaoSemitons', 'nivel.picoAmostraDb', 'nivel.rmsGlobalDb', 'eventos.n'];
+    tabela([['medida', 'valor'], ...MOSTRAR.map((c) => [rotuloDe(c), /^tom\.(f0|inclinacao)/.test(c) && !d.tom.tonal ? '-' : formatar(c, c.split('.').reduce((x, k) => x?.[k], d))])]);
+    for (const l of frasesAuditoria(m.relatorio)) console.log(`  ${l}`);
+    console.log(`\n  para gravar: npm run som -- gerar ${lista.join(' ')} --salvar`);
+    return m.relatorio.veredito === 'reprovado' ? 1 : 0;
   },
 
   auditar: (lista) => auditarPrincipal(lista),
@@ -145,7 +208,7 @@ const comandos = {
     const c = cobertura(receitas, caps);
     for (const f of c.familias.filter((x) => !familia || x.id === familia)) {
       console.log(`\n${f.rotulo} (${f.alvos.filter((a) => a.estado === 'feito').length}/${f.alvos.length})`);
-      tabela(f.alvos.map((a) => [a.id, a.rotulo, a.estado === 'feito' ? `feito: ${a.receitas.join(', ')}` : a.estado === 'possivel' ? 'possível hoje' : `precisa: ${a.faltam.map((k) => caps[k].rotulo).join(', ')}`]));
+      tabela(f.alvos.map((a) => [a.id, a.rotulo, a.estado === 'feito' ? `feito: ${a.receitas.join(', ')}` : a.estado === 'possivel' ? `possível hoje${a.familia ? ` (gerar ${a.familia} --alvo ${a.id})` : ''}` : `precisa: ${a.faltam.map((k) => caps[k].rotulo).join(', ')}`]));
     }
     const r = c.resumo;
     console.log(`\n${r.feitos} feitos, ${r.possiveis} possíveis hoje, ${r.precisam} precisam de capacidade nova, de ${r.total}`);
@@ -189,6 +252,18 @@ const comandos = {
   },
 };
 
+/* grava um evento como peça (pecas-som/<nome>.js) e receita (receitas/<nome>.json), atualiza a biblioteca
+   e acrescenta o som ao golden (ou, ao sobrescrever, avisa que o golden precisa ser regravado) */
+async function salvar(nome, evento, sobrescrever) {
+  const destino = join(REPO, 'pecas-som', `${nome}.js`);
+  writeFileSync(destino, serializarEvento(evento));
+  const r = receitaDe(await import(pathToFileURL(destino).href + `?t=${process.hrtime.bigint()}`));
+  writeFileSync(join(REPO, 'receitas', `${nome}.json`), receitaParaJSON(r));
+  execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--gerar'], { stdio: 'ignore' });
+  if (sobrescrever) console.log('som sobrescrito: rode npm run golden:gerar e registre a razão no commit');
+  else execFileSync('node', [join(REPO, 'tools/golden.mjs'), '--acrescentar', nome], { stdio: 'ignore' });
+}
+
 /* modelo de partida: tonal (oscilador com varredura e envelope) ou ruidoso (ruído filtrado com envelope) */
 function modelo(tonal) {
   if (tonal) return {
@@ -212,7 +287,7 @@ function modelo(tonal) {
 }
 
 if (!cmd || !comandos[cmd]) {
-  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 17).join('\n'));
+  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 21).join('\n'));
   process.exit(cmd ? 2 : 0);
 }
 process.exit(await comandos[cmd](args));
