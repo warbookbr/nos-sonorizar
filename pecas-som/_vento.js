@@ -75,6 +75,7 @@ export const meta = {
   nome: '_vento',
   tipo: 'som',
   desc: 'rajada de vento (ruído filtrado, base larga + ressonância + tremor) — preset semeado do som.js',
+  finalidade: 'ambiente',
   duracao: duracaoDoGrafo(somNucleo(PASSOS, PARAMS, semente)),
 };
 

@@ -45,6 +45,7 @@ export const meta = {
   nome: '_bolha',
   tipo: 'som',
   desc: 'bolha de água descrita por PASSOS — peça-exemplo do núcleo da Aba Som',
+  finalidade: 'liquido-curto',
   /* CALCULADA como o meta.colisao da peça-objeto: a duração implícita do grafo,
      lida no carregamento (a bancada dimensiona o render offline por ela). */
   duracao: duracaoDoGrafo(somNucleo(PASSOS, PARAMS, semente)),

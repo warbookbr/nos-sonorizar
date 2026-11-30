@@ -5,7 +5,8 @@
   },
   "meta": {
     "nome": "_vento",
-    "desc": "rajada de vento (ruído filtrado, base larga + ressonância + tremor) — preset semeado do som.js"
+    "desc": "rajada de vento (ruído filtrado, base larga + ressonância + tremor) — preset semeado do som.js",
+    "finalidade": "ambiente"
   },
   "PARAMS": {
     "corteHP": 150,

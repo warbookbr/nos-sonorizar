@@ -37,6 +37,7 @@ const gates = [
   ['catálogo em dia', ['node', 'tools/catalogo.mjs'], ['nucleo/', 'docs/gerado/', 'tools/catalogo.mjs'], 2],
   ['calibração em dia', ['node', 'tools/calibracao.mjs'], ['nucleo/', 'motor/', 'docs/gerado/', 'tools/calibracao.mjs'], 4],
   ['golden dos presets', ['node', 'tools/golden.mjs'], [...NAVEGADOR, 'tests/golden/', 'tools/golden.mjs'], 6],
+  ['auditoria técnica dos presets', ['node', 'tools/auditar.mjs', '--presets'], [...NAVEGADOR, 'tools/auditar.mjs'], 4],
   ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
   ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 4],
   ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 8],

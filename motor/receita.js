@@ -45,6 +45,10 @@ export function validarReceita(r) {
   if (!Number.isInteger(s) || s < 0 || s > 0xffffffff) erros.push(`semente '${s}' não é inteiro de 32 bits sem sinal`);
 
   if (r.meta !== undefined && !ehObj(r.meta)) erros.push('meta não é um objeto');
+  else if (r.meta) {
+    if (r.meta.finalidade !== undefined && typeof r.meta.finalidade !== 'string') erros.push('meta.finalidade não é texto');
+    if (r.meta.qualidades !== undefined && !(Array.isArray(r.meta.qualidades) && r.meta.qualidades.every((q) => typeof q === 'string'))) erros.push('meta.qualidades não é lista de textos');
+  }
 
   let grafo;
   if (!erros.length) {
@@ -57,12 +61,17 @@ export function validarReceita(r) {
 }
 
 /* módulo de peça-som -> receita (objeto JSON-seguro). Tira de `meta` o que é derivado (a `duracao` é
-   recalculada pelo núcleo no load, um dono só); guarda só nome e descrição. */
+   recalculada pelo núcleo no load, um dono só); guarda nome, descrição e, quando houver, a finalidade
+   e as qualidades com que o som é auditado (nucleo/perfis/). O engine não lê meta. */
 export function receitaDe(mod) {
   const meta = mod.meta || {};
   return {
     FORMATO: { v: (mod.FORMATO && mod.FORMATO.v) || VERSAO, tipo: 'som' },
-    meta: { nome: meta.nome ?? '', desc: meta.desc ?? '' },
+    meta: {
+      nome: meta.nome ?? '', desc: meta.desc ?? '',
+      ...(meta.finalidade ? { finalidade: meta.finalidade } : {}),
+      ...(Array.isArray(meta.qualidades) && meta.qualidades.length ? { qualidades: [...meta.qualidades] } : {}),
+    },
     PARAMS: JSON.parse(JSON.stringify(mod.PARAMS ?? {})),
     PASSOS: JSON.parse(JSON.stringify(mod.PASSOS ?? [])),
     semente: (mod.semente ?? 0) >>> 0,

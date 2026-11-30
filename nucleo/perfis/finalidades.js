@@ -9,7 +9,7 @@ const E = 'estimativa', F = 'fonte';
 export default [
   perfil('passo', 'Passo em superfície: curto, de início abrupto, queda rápida e sem altura definida.', {
     'decaimento.fimAudivelS': { min: 0.08, max: 0.45, origem: E },
-    'ataque.subidaMs': { max: 5, origem: E },
+    'ataque.subidaMs': { max: 15, origem: E, nota: 'Superfície dura fica no piso; macia (grama, terra) arredonda a entrada até perto de 15 ms. Era 5 ms e conflitava com a qualidade macio no preset _passo.' },
     'brilho.centroidePotenciaHz': { min: 600, max: 6000, origem: E, nota: 'Macio de 0,6 a 2 kHz, duro de 1,5 a 4 kHz, cascalho de 2 a 6 kHz.' },
     'tom.tonal': { igual: false, origem: E },
     'decaimento.ate40dBMs': { min: 40, max: 250, origem: E },
@@ -91,6 +91,12 @@ export default [
     'decaimento.fimAudivelS': { min: 0.3, max: 2, origem: E },
     'ataque.subidaMs': { max: 300, origem: E, nota: 'De 20 a 300 ms quando há carga, no piso quando é disparo.' },
     'brilho.centroidePotenciaHz': { min: 1000, max: 5000, origem: E },
+  }),
+  perfil('agua-movimento', 'Água em movimento curto (lambida, onda batendo, respingo): ruído filtrado, entrada um pouco mais lenta que um impacto.', {
+    'decaimento.fimAudivelS': { min: 0.15, max: 0.8, origem: E },
+    'ataque.subidaMs': { max: 80, origem: E },
+    'brilho.centroidePotenciaHz': { min: 150, max: 2500, origem: E },
+    'tom.tonal': { igual: false, origem: E },
   }),
   perfil('liquido-curto', 'Bolha ou gota: quase senoidal, curta, com altura que sobe.', {
     'decaimento.fimAudivelS': { min: 0.02, max: 0.15, origem: E },

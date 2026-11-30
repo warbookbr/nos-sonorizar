@@ -41,6 +41,8 @@ export const meta = {
   nome: '_agua',
   tipo: 'som',
   desc: 'lambida de água (ruído grave abafado por passa-baixa) — preset semeado do lambida() do som.js',
+  finalidade: 'agua-movimento',
+  qualidades: ['abafado'],
   duracao: duracaoDoGrafo(somNucleo(PASSOS, PARAMS, semente)),
 };
 

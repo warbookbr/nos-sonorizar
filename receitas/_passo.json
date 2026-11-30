@@ -5,7 +5,11 @@
   },
   "meta": {
     "nome": "_passo",
-    "desc": "passo/pisada (grão de impacto + corpo grave) — preset semeado do PISOS.grama do som.js"
+    "desc": "passo/pisada (grão de impacto + corpo grave) — preset semeado do PISOS.grama do som.js",
+    "finalidade": "passo",
+    "qualidades": [
+      "macio"
+    ]
   },
   "PARAMS": {
     "corpoFreq": 130,

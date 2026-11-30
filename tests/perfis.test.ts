@@ -45,3 +45,15 @@ describe('perfis de som', () => {
     expect(valorEm({ a: 1 }, 'a.b.c')).toBeUndefined();
   });
 });
+
+describe('classificação dos presets', () => {
+  it('a finalidade e as qualidades em meta de cada receita existem nos perfis', async () => {
+    const { readdirSync, readFileSync } = await import('node:fs');
+    const pasta = new URL('../receitas/', import.meta.url);
+    for (const f of readdirSync(pasta).filter((x: string) => x.endsWith('.json'))) {
+      const meta = JSON.parse(readFileSync(new URL(f, pasta), 'utf8')).meta ?? {};
+      if (meta.finalidade) expect(P[meta.finalidade]?.tipo, `${f}: ${meta.finalidade}`).toBe('finalidade');
+      for (const q of meta.qualidades ?? []) expect(P[q]?.tipo, `${f}: ${q}`).toBe('qualidade');
+    }
+  });
+});

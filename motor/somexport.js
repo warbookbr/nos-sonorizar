@@ -41,6 +41,8 @@ export function jsPasso(p, fmtNum = jsNum) { const op = jsStr(p[0]); return (p.l
 export function serializarEvento({ meta, PARAMS, PASSOS, semente } = {}, fmtNum = jsNum) {
   const nome = (meta && meta.nome) || 'som';
   const desc = (meta && meta.desc) || '';
+  const perfil = (meta && meta.finalidade ? `  finalidade: ${jsStr(meta.finalidade)},\n` : '')
+    + (meta && Array.isArray(meta.qualidades) && meta.qualidades.length ? `  qualidades: [${meta.qualidades.map(jsStr).join(', ')}],\n` : '');
   const passosTxt = (PASSOS || []).map((p) => '  ' + jsPasso(p, fmtNum) + ',').join('\n');
   return `/* ${nome} — peça-som gerada pela ABA SOM (exportar, S5a). Descrita 100% como
    PASSOS + PARAMS/semente e reconstruída pelo núcleo (somNucleo) -> adaptador Web Audio
@@ -72,7 +74,7 @@ export const meta = {
   nome: ${jsStr(nome)},
   tipo: 'som',
   desc: ${jsStr(desc)},
-  /* CALCULADA no load (não guardada): a duração implícita do grafo, um dono só —
+${perfil}  /* CALCULADA no load (não guardada): a duração implícita do grafo, um dono só —
      a aba/o jogo leem isto ao carregar o módulo, antes de construir(). */
   duracao: duracaoDoGrafo(somNucleo(PASSOS, PARAMS, semente)),
 };
