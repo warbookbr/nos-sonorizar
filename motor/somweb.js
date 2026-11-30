@@ -11,7 +11,37 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, rng, sementeDe, ruidoAmostras, duracaoDoGrafo } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo } from './somnucleo.js';
+
+/* ----------------------------------------------------------------------------
+   PREPARAÇÃO com cache por contexto: os buffers de ruído (e, depois, curvas, impulsos e amostras) são
+   gerados uma vez por contexto e reaproveitados a cada disparo, em vez de recalculados em JavaScript na
+   hora de tocar. `preparar` adianta esse trabalho para fora do disparo; `construirGrafo` usa o mesmo
+   cache, então preparar antes é opcional e nunca muda o som.
+---------------------------------------------------------------------------- */
+const _cache = new WeakMap();   // ctx -> Map(chave -> AudioBuffer)
+const cacheDe = (ctx) => { let c = _cache.get(ctx); if (!c) { c = new Map(); _cache.set(ctx, c); } return c; };
+function bufferDeRuido(ctx, grafo, no, dur) {
+  const p = no.params, sr = ctx.sampleRate;
+  const n = Math.max(1, Math.floor(sr * (p.dur || dur)));
+  const sem = sementeDe(grafo.semente, no.id);
+  const chave = `ruido|${sem}|${p.cor}|${p.k}|${n}`;
+  const cache = cacheDe(ctx);
+  let buf = cache.get(chave);
+  if (!buf) {
+    buf = ctx.createBuffer(1, n, sr);
+    buf.getChannelData(0).set(ruidoAmostras(n, p.cor, p.k, rng(sem), sr));
+    cache.set(chave, buf);
+  }
+  return buf;
+}
+/* preparar(receitaOuGrafo, ctx): gera antes do disparo o que o som precisa; devolve o grafo */
+export function preparar(receitaOuGrafo, ctx) {
+  const grafo = receitaOuGrafo.PASSOS ? grafoDaReceita(receitaOuGrafo) : receitaOuGrafo;
+  const dur = duracaoDoGrafo(grafo);
+  for (const no of grafo.nos) if (no.tipo === 'ruido') bufferDeRuido(ctx, grafo, no, dur);
+  return grafo;
+}
 
 /* tradução dos enums do vocabulário (pt-BR, dado da peça) pros nomes do Web Audio */
 const OSC_WEB = { seno: 'sine', quadrada: 'square', triangular: 'triangle', serra: 'sawtooth' };
@@ -42,10 +72,7 @@ export function construirGrafo(grafo, ctx, quando = 0) {
         break;
       }
       case 'ruido': {
-        const n = Math.max(1, Math.floor(sr * (p.dur || dur)));
-        const buf = ctx.createBuffer(1, n, sr);
-        const amostras = ruidoAmostras(n, p.cor, p.k, rng(sementeDe(grafo.semente, no.id)), sr);
-        buf.getChannelData(0).set(amostras);
+        const buf = bufferDeRuido(ctx, grafo, no, dur);
         const src = ctx.createBufferSource();
         src.buffer = buf; src.loop = false;
         montados.set(no.id, { entrada: null, saida: src, params: {}, fontes: [src] });
@@ -116,8 +143,49 @@ export function construirGrafo(grafo, ctx, quando = 0) {
      já corta, mas o stop explícito mantém o determinismo idêntico nos dois. */
   for (const m of montados.values()) for (const f of m.fontes) { f.start(quando); try { f.stop(fimFontes); } catch { /* já parado */ } }
 
-  const saida = grafo.saida ? (montados.get(grafo.saida)?.saida ?? null) : null;
-  return { saida, dur, montados };
+  const interna = grafo.saida ? (montados.get(grafo.saida)?.saida ?? null) : null;
+  if (!interna) return { saida: null, dur, voz: null, montados };
+
+  /* a VOZ: um ganho mestre depois da saída do grafo (ganho 1 não muda nenhuma amostra) e os dois
+     controles que o engine pode usar. `montados` expõe os nós internos e NÃO faz parte do contrato. */
+  const mestre = ctx.createGain();
+  interna.connect(mestre);
+  let parada = false;
+  const voz = {
+    /* para o som em `t` (padrão: agora) com uma soltura curta, sem estalo, e encerra as fontes */
+    parar(t = ctx.currentTime, soltura = 0.03) {
+      if (parada) return;
+      parada = true;
+      const g = mestre.gain;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      g.setTargetAtTime(0, t, Math.max(1e-3, soltura) / 4);
+      for (const m of montados.values()) for (const f of m.fontes) { try { f.stop(t + soltura); } catch { /* já parado */ } }
+    },
+    /* move um parâmetro modulável de um nó, por nome 'no.param' (ex.: 'corte.freq'), até `valor` a
+       partir de `t`, numa rampa de `rampa` segundos; devolve false se o nome não existe */
+    definir(nome, valor, t = ctx.currentTime, rampa = 0.02) {
+      const [id, param] = String(nome).split('.');
+      const ap = montados.get(id)?.params?.[param];
+      if (!ap || !Number.isFinite(valor)) return false;
+      ap.cancelScheduledValues(t);
+      if (rampa > 0) { ap.setValueAtTime(ap.value, t); ap.linearRampToValueAtTime(valor, t + rampa); } else ap.setValueAtTime(valor, t);
+      return true;
+    },
+    /* os nomes que `definir` aceita */
+    get controles() { return [...montados].flatMap(([id, m]) => Object.keys(m.params).map((p) => `${id}.${p}`)); },
+  };
+  return { saida: mestre, dur, voz, montados };
+}
+
+/* assar(evento, ctx, opts): renderiza a receita uma vez, fora do tempo real, num AudioBuffer na taxa
+   do contexto, para tocar como amostra. É a saída para sons pesados (muitas vozes, granulares) e para
+   disparos muito repetidos: o custo deixa de depender do número de nós. */
+export async function assar(evento, ctx, opts = {}) {
+  const a = await renderarOffline(evento, { ...opts, sampleRate: ctx.sampleRate });
+  const buf = ctx.createBuffer(1, a.length, ctx.sampleRate);
+  buf.getChannelData(0).set(a);
+  return buf;
 }
 
 /* envelope de GANHO no tempo: sobe a `pico` em `ataque` (linear), segura, e cai a
