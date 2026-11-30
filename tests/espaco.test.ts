@@ -76,8 +76,11 @@ describe('resposta ao impulso das salas', () => {
   it('tem energia unitária, é finita e fica em silêncio até o pré-atraso', () => {
     for (const sala of SALAS) {
       const h = respostaDoEspaco(sala, SR, 0);
-      let e = 0;
-      for (const v of h) { expect(Number.isFinite(v)).toBe(true); e += v * v; }
+      /* um expect por amostra custava ~2,8 s (centenas de milhares de chamadas) e estourava os 5 s sob
+         carga; conta as não finitas no laço e afirma uma vez por sala (a mesma verificação, ~150 ms) */
+      let e = 0, naoFinitas = 0;
+      for (const v of h) { if (!Number.isFinite(v)) naoFinitas++; e += v * v; }
+      expect(naoFinitas, sala).toBe(0);
       expect(e, sala).toBeCloseTo(1, 4);
       const pre = Math.round(ESPACOS[sala].preAtrasoMs / 1000 * SR);
       for (let i = 0; i < pre; i++) if (h[i] !== 0) throw new Error(`${sala}: amostra ${i} antes do pré-atraso (${pre}) não é zero`);
