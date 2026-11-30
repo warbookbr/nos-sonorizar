@@ -46,12 +46,12 @@ if (args.includes('--gerar')) {
   mkdirSync(join(REPO, 'dist'), { recursive: true });
   writeFileSync(join(REPO, 'dist/biblioteca.html'), html);
   /* versão para artefato do claude.ai: o publicador põe o esqueleto do documento, e o visualizador
-     bloqueia downloads, então sai sem doctype/html/head/body e sem o botão de WAV */
+     bloqueia downloads, então sai sem doctype/html/head/body e sem o botão de WAV, e com `__ARTEFATO__`, que liga o veredito da pessoa (banco do artefato) */
   const artefato = html
     .replace(/<!doctype html>\s*/i, '').replace(/<!--[\s\S]*?-->\s*/, '')
     .replace(/<\/?(html|head|body)\b[^>]*>\s*/gi, '')
     .replace(/<meta charset[^>]*>\s*/i, '').replace(/<meta name="viewport"[^>]*>\s*/i, '').replace(/<link rel="icon"[^>]*>\s*/i, '')
-    .replace('globalThis.__INDICE__ =', 'globalThis.__SEM_DOWNLOAD__ = true; globalThis.__INDICE__ =');
+    .replace('globalThis.__INDICE__ =', 'globalThis.__SEM_DOWNLOAD__ = true; globalThis.__ARTEFATO__ = true; globalThis.__INDICE__ =');
   writeFileSync(join(REPO, 'dist/biblioteca-artefato.html'), artefato);
   console.log(`biblioteca: dist/biblioteca.html (${(html.length / 1024).toFixed(0)} KB, ${indice.sons.length} sons)`);
 } else {

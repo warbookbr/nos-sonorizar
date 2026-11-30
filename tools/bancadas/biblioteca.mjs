@@ -4,7 +4,7 @@
    veredito; o detalhe mostra medidas e auditoria; as setas trocam o som escolhido; a lista não tem
    botão de play, clicar numa linha toca a prévia e a pré-escuta desligada impede isso; tocar, repetir e
    parar não dão erro; trocar taxa e bits reprocessa; o painel Filtros filtra e conta, e recolher um
-   grupo esconde as linhas dele; no celular a página não rola para o lado; e o console fica limpo. Grava capturas em scratchpad/biblioteca/. */
+   grupo esconde as linhas dele; no celular a página não rola para o lado; o veredito da pessoa só aparece no artefato com banco (um `claude.use` falso em memória prova a gravação); e o console fica limpo. Grava capturas em scratchpad/biblioteca/. */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -147,6 +147,70 @@ async function bancadaEspaco(page) {
   await page.setChecked('#preescuta', true);
 }
 
+/* o veredito da pessoa: só existe na versão de artefato e com banco. No arquivo local (sem `claude`) e no
+   artefato sem banco (`claude.use` devolve null) a interface não aparece; com um `claude.use` falso que
+   devolve um banco em memória, clicar em reprovar com etiquetas grava o documento certo e mostra o veredito */
+async function bancadaVeredito(browser, erros) {
+  const abrir = async (arquivo, script) => {
+    const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    p.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+    p.on('pageerror', (e) => erros.push(String(e)));
+    if (script) await p.addInitScript(script);
+    await p.goto(pathToFileURL(join(REPO, arquivo)).href);
+    await p.waitForSelector('body[data-pronto="1"]', { timeout: 20000 });
+    await p.setChecked('#preescuta', false);
+    await p.click('.linha-som[data-arquivo$="subir-nivel.json"]');
+    return p;
+  };
+  const local = await abrir('dist/biblioteca.html');
+  await local.waitForTimeout(300);
+  ok(await local.$('.vp') === null && await local.$('#detalhe [data-acao]') === null, 'no arquivo local (sem banco) a interface de veredito não aparece');
+  await local.close();
+
+  const semBanco = await abrir('dist/biblioteca-artefato.html', () => { window.claude = { use: async () => null }; });
+  await semBanco.waitForTimeout(300);
+  ok(await semBanco.$('.vp') === null, 'no artefato com claude.use devolvendo null (sem banco) os botões não aparecem');
+  ok(/sem veredito|reprovado|aprovado/.test(await semBanco.$eval('#detalhe .meta', (m) => m.textContent)), 'sem banco o cabeçalho segue mostrando o veredito do repositório');
+  await semBanco.close();
+
+  const falso = () => {
+    const docs = new Map(), ouvintes = new Set();
+    let n = 0;
+    const snap = () => ({ docs: [...docs].map(([id, d]) => ({ id, exists: true, data: () => d })) });
+    const colecao = { add: async (d) => { const id = `d${++n}`; docs.set(id, structuredClone(d)); ouvintes.forEach((f) => f(snap())); return { id }; }, onSnapshot: (f) => { ouvintes.add(f); setTimeout(() => f(snap()), 0); return () => ouvintes.delete(f); }, get: async () => snap() };
+    window.__docs = docs;
+    window.claude = { use: async (nome) => (nome === 'db' ? { collection: (c) => { if (c !== 'vereditos') throw new TypeError(c); return colecao; } } : nome === 'user' ? { id: async () => 'u_teste' } : null) };
+  };
+  const p = await abrir('dist/biblioteca-artefato.html', falso);
+  await p.waitForSelector('.vp', { timeout: 5000 });
+  ok(await p.$('.vp [data-acao="aprovado"]') !== null && await p.$('.vp [data-acao="reprovado"]') !== null, 'com banco o cabeçalho mostra aprovar e reprovar');
+  ok((await p.$$eval('.vp [data-etiqueta]', (b) => b.length)) === 14, 'as 14 etiquetas aparecem para marcar');
+  ok(/Sem veredito desta versão/.test(await p.$eval('.vp-ultimo', (e) => e.textContent)), 'sem veredito da versão, o painel diz que não há');
+  await p.click('.vp [data-acao="reprovado"]');
+  ok(/marque o que ouviu/.test(await p.$eval('.aviso-vp', (e) => e.textContent)) && (await p.evaluate(() => window.__docs.size)) === 0, 'reprovar sem etiqueta nem nota não grava e pede um motivo');
+  await p.click('.vp [data-etiqueta="parece-prato"]');
+  await p.click('.vp [data-etiqueta="fraco"]');
+  await p.fill('.vp textarea', '<b>começa</b> como prato');
+  await p.click('.vp [data-acao="reprovado"]');
+  await p.waitForFunction(() => window.__docs.size === 1);
+  const d = await p.evaluate(() => [...window.__docs.values()][0]);
+  const alvo = await p.evaluate(() => { const s = window.__INDICE__.sons.find((x) => x.arquivo.endsWith('subir-nivel.json')); return { nome: s.receita.meta.nome, sha: s.canonSha }; });
+  ok(d.som === alvo.nome && d.canonSha === alvo.sha && d.veredito === 'reprovado' && d.usuario === 'u_teste' && /^\d{4}-\d{2}-\d{2}T/.test(d.data), `o clique grava o documento certo (${d.som}, ${d.veredito}, ${d.canonSha.slice(0, 8)})`);
+  ok(JSON.stringify(d.etiquetas) === JSON.stringify(['fraco', 'parece-prato']) && d.nota === '<b>começa</b> como prato', 'o documento leva as etiquetas e a nota');
+  ok(typeof d.medidas?.['nivel.rmsGlobalDb'] === 'number' && 'eventos.lista.0.brilhoHz' in d.medidas, 'o documento leva as medidas da versão julgada');
+  const ult = await p.$eval('.vp-ultimo', (e) => ({ t: e.textContent, v: e.dataset.v, html: e.innerHTML }));
+  ok(ult.v === 'reprovado' && /reprovado/.test(ult.t) && /fraco, parece prato/.test(ult.t) && /por você/.test(ult.t) && !/<b>/.test(ult.html.replace(/<strong>|<\/strong>/g, '')), 'o painel mostra o veredito gravado, com as etiquetas e o texto do banco como texto');
+  ok((await p.$$eval('.vp [data-etiqueta][aria-pressed="true"]', (b) => b.length)) === 0, 'depois de gravar o rascunho some');
+  await p.click('.vp [data-acao="aprovado"]');
+  await p.waitForFunction(() => window.__docs.size === 2);
+  const docs = await p.evaluate(() => [...window.__docs.values()]);
+  ok(docs[0].veredito === 'reprovado' && docs[1].veredito === 'aprovado' && docs[1].etiquetas.length === 0, 'aprovar com um clique grava outro documento sem reescrever o anterior');
+  await p.click('.linha-som[data-arquivo$="moeda.json"]');
+  ok(/Sem veredito desta versão/.test(await p.$eval('.vp-ultimo', (e) => e.textContent)), 'outro som não herda o veredito');
+  await p.screenshot({ path: join(OUT, 'biblioteca-veredito.png') });
+  await p.close();
+}
+
 const ok = (c, m) => { console.log(`  ${c ? 'ok  ' : 'FALHA'} ${m}`); if (!c) falhas++; };
 const pw = await carregarPlaywright('biblioteca');
 const browser = await lancar(pw, { args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -278,6 +342,7 @@ try {
     await p2.close();
   }
   await page.setViewportSize({ width: 1280, height: 900 });
+  await bancadaVeredito(browser, erros);
 
   /* a lista e o detalhe não podem se sobrepor durante a rolagem, nas três larguras */
   for (const [w, h] of [[1400, 700], [1000, 700], [400, 860]]) {

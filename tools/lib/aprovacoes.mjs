@@ -7,6 +7,7 @@ import { createHash } from 'node:crypto';
 import { REPO } from './repo.mjs';
 import { somNucleo, somCanonico } from '../../motor/somnucleo.js';
 import { validarAprovacoes } from '../../nucleo/aprovacoes.js';
+import { regrasDaPessoa } from '../../nucleo/etiquetas.js';
 
 export const canonShaDe = (receita) => createHash('sha256').update(JSON.stringify(somCanonico(somNucleo(receita.PASSOS, receita.PARAMS ?? {}, receita.semente ?? 0)))).digest('hex');
 
@@ -21,4 +22,11 @@ export function lerAprovacoes() {
     registros[r.som ?? f.slice(0, -5)] = r;
   }
   return { registros, erros };
+}
+
+/* as regras que as etiquetas das versões reprovadas de uma receita geraram (`regrasPessoa` da auditoria);
+   vazio quando o som não tem registro ou nenhuma reprovação com etiquetas e medidas */
+export function regrasPessoaDe(receita, registros = lerAprovacoes().registros) {
+  const registro = receita?.PASSOS ? registros[receita.meta?.nome] : null;
+  return registro ? regrasDaPessoa(registro, canonShaDe(receita)) : [];
 }

@@ -11,7 +11,23 @@
 
    O índice vem de `window.__INDICE__` (arquivo único gerado por tools/biblioteca.mjs) ou de
    `biblioteca/indice.json` (servido pelo repositório). `window.__SEM_DOWNLOAD__` esconde o botão de
-   WAV onde o visualizador bloqueia downloads. */
+   WAV onde o visualizador bloqueia downloads.
+
+   VEREDITO DA PESSOA (só na versão de artefato do claude.ai, marcada por `window.__ARTEFATO__`; no GitHub
+   Pages e no arquivo local nada disso existe e a interface não aparece). No cabeçalho do detalhe de cada som
+   há os botões aprovar e reprovar, as etiquetas (nucleo/etiquetas.js) e um campo de nota. A página obtém o
+   banco com `await claude.use("db")` e o usuário com `await claude.use("user")`, depois da primeira pintura e
+   com limite de 10 s; sem banco (`null`) os botões não aparecem. Cada clique grava UM documento novo na
+   coleção `vereditos`, sem reescrever os anteriores:
+     { som, canonSha, veredito: 'aprovado'|'reprovado', etiquetas: [id], nota, data: ISO, usuario: id|null,
+       medidas: { descritor: número } }
+   `som` é `meta.nome`, `canonSha` é o da versão julgada (o do índice) e `medidas` são os descritores da
+   versão (nucleo/etiquetas.js), de onde a etiqueta vira regra quando o veredito volta ao repositório
+   (`npm run vereditos:importar`). Os textos que vêm do banco entram na página só por textContent.
+   Capacidades com que o artefato deve ser publicado:
+     { db: { rules: [ { path: "vereditos", read: "view", write: "interact" } ] }, user: {} }
+   (todos os que abrem o artefato leem os vereditos; quem tem permissão de contribuir ou mais grava; `user: {}`
+   dá o id de quem votou, que é só o id, nunca o nome). */
 import { renderarOffline } from '../motor/somweb.js';
 import { grafoDaReceita, ESPACOS } from '../motor/somnucleo.js';
 import { analisar } from '../nucleo/descritores.js';
@@ -21,6 +37,7 @@ import { PERFIS } from '../nucleo/perfis.js';
 import { rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
 import { cobertura } from '../nucleo/cobertura.js';
 import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
+import { ETIQUETAS, rotuloEtiqueta, medidasDoVeredito, regrasDaPessoa } from '../nucleo/etiquetas.js';
 
 /* 0 = o render recomendado pelo estilo do som (nucleo/perfis/estilos.js) */
 const TAXAS = [0, 44100, 22050, 11025, 8000];
@@ -136,7 +153,7 @@ async function processar(som) {
   const seco = await medir(false);
   const espaco = som.envios.length ? await medir(true) : null;
   /* as regras que pedem o espaço (seco, reverberante) leem o render com sala; o técnico lê o seco */
-  const rel = auditar(seco.descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som), estilo: estDe(som), descritoresEspaco: espaco?.descritores ?? null });
+  const rel = auditar(seco.descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som), estilo: estDe(som), descritoresEspaco: espaco?.descritores ?? null, regrasPessoa: regrasDaPessoa(APROVACOES[som.receita.meta?.nome], som.canonSha) });
   if (som.res?.urlWav) URL.revokeObjectURL(som.res.urlWav);
   som.res = vistaDe({ sr, bits, rel, seco, espaco }, som);
 }
@@ -573,7 +590,8 @@ function desenharDetalhe(som) {
   d.replaceChildren(
     el('div', { class: 'det-cab' },
       el('div', { class: 'det-titulo' }, el('h2', {}, nomeDe(som)), pill(res?.rel, true)),
-      el('p', { class: 'meta' }, rotuloPerfil(finDe(som)), estDe(som) ? ` · ${PERFIS[estDe(som)]?.rotulo ?? estDe(som)}` : '', aprovacaoDe(som)),
+      el('p', { class: 'meta' }, rotuloPerfil(finDe(som)), estDe(som) ? ` · ${PERFIS[estDe(som)]?.rotulo ?? estDe(som)}` : '', BANCO ? null : aprovacaoDe(som)),
+      painelVeredito(som),
       desc ? el('div', { class: 'desc-linha' }, desc, mais) : null),
     el('div', { class: 'vistas abas-det', role: 'tablist', 'aria-label': 'Seções do som' },
       ABAS_DET.map(([id, rot]) => el('button', { id: `aba-${id}`, role: 'tab', type: 'button', 'aria-selected': String(aba === id),
@@ -593,11 +611,112 @@ function aprovacaoDe(som) {
   return el('span', { class: 'aprovacao', 'data-a': situacao, ...(nota ? { title: `“${nota}”` } : {}) }, ` · ${texto}`);
 }
 
+/* ---------------- veredito da pessoa (banco do artefato) ---------------- */
+/* o banco e o usuário do artefato; ficam null fora do claude.ai e sem a capacidade, e então nada aparece */
+let BANCO = null, USUARIO = null;
+const VEREDITOS_DB = new Map(); // id do documento -> dados do documento
+const rascunhos = new Map(); // som -> { etiquetas: Set, nota, msg, gravando }
+const nomeDoSom = (som) => som.receita.meta?.nome;
+const rascunhoDe = (som) => { const n = nomeDoSom(som); if (!rascunhos.has(n)) rascunhos.set(n, { etiquetas: new Set(), nota: '', msg: '', gravando: false }); return rascunhos.get(n); };
+
+/* o último veredito desta versão do som vindo do banco; sem ele, o do registro do repositório */
+function ultimoVeredito(som) {
+  let melhor = null;
+  for (const [id, d] of VEREDITOS_DB) {
+    if (d.som !== nomeDoSom(som) || d.canonSha !== som.canonSha) continue;
+    if (!melhor || String(d.data) >= String(melhor.data)) melhor = { ...d, id };
+  }
+  if (melhor) return { origem: 'banco', ...melhor };
+  const { ultimo, anterior } = situacaoAprovacao(APROVACOES[nomeDoSom(som)], som.canonSha);
+  if (ultimo) return { origem: 'repositório', ...ultimo };
+  return { origem: null, anterior };
+}
+
+function textoUltimo(som) {
+  const u = ultimoVeredito(som);
+  if (!u.origem) return el('span', { class: 'vp-ultimo' }, u.anterior ? `Sem veredito desta versão (a anterior foi ${u.anterior.veredito} em ${dataBr(u.anterior.data)}).` : 'Sem veredito desta versão.');
+  const etiquetas = (u.etiquetas ?? []).map(rotuloEtiqueta);
+  const quando = String(u.data).slice(0, 10).split('-').reverse().join('/');
+  const meu = u.origem === 'banco' && USUARIO && u.usuario === USUARIO ? ', por você' : '';
+  return el('span', { class: 'vp-ultimo', 'data-v': u.veredito },
+    'Último veredito desta versão: ', el('strong', {}, u.veredito), ` em ${quando}${meu} (${u.origem})`,
+    etiquetas.length ? ` · ${etiquetas.join(', ')}` : '', u.nota ? ` · “${u.nota}”` : '');
+}
+
+async function gravarVeredito(som, veredito) {
+  const r = rascunhoDe(som);
+  if (r.gravando || !BANCO) return;
+  const nota = r.nota.trim();
+  if (veredito === 'reprovado' && !r.etiquetas.size && !nota) { r.msg = 'Para reprovar, marque o que ouviu de errado ou escreva uma nota.'; r.aberto = true; atualizarPainel(som); return; }
+  r.gravando = true; r.msg = ''; atualizarPainel(som);
+  const doc = {
+    som: nomeDoSom(som), canonSha: som.canonSha, veredito, etiquetas: ETIQUETAS.map((e) => e.id).filter((id) => r.etiquetas.has(id)), nota,
+    data: new Date().toISOString(), usuario: USUARIO,
+    medidas: som.res?.seco?.descritores ? medidasDoVeredito(som.res.seco.descritores) : {},
+  };
+  try {
+    const ref = await BANCO.collection('vereditos').add(doc);
+    VEREDITOS_DB.set(ref.id, doc);
+    rascunhos.delete(nomeDoSom(som));
+  } catch (err) {
+    r.msg = `Não gravou (${err?.code ?? 'erro'}). Tente de novo.`;
+  }
+  r.gravando = false;
+  if (som.arquivo === estado.selecionado) atualizarPainel(som);
+}
+
+/* o painel é redesenhado sozinho, sem refazer o detalhe, para não interromper a reprodução */
+function atualizarPainel(som) {
+  const p = document.querySelector('#detalhe .vp');
+  if (p && som.arquivo === estado.selecionado) p.replaceWith(painelVeredito(som));
+}
+
+function painelVeredito(som) {
+  if (!BANCO) return null;
+  const r = rascunhoDe(som), pronto = !!som.res;
+  const chip = (e) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.etiquetas.has(e.id)), 'data-etiqueta': e.id, disabled: r.gravando,
+    onclick: () => { if (r.etiquetas.has(e.id)) r.etiquetas.delete(e.id); else r.etiquetas.add(e.id); atualizarPainel(som); } }, e.rotulo);
+  const nota = el('textarea', { rows: 2, maxlength: 2000, 'aria-label': 'Nota sobre o som (opcional)', placeholder: 'O que você ouviu? (opcional)', disabled: r.gravando });
+  nota.value = r.nota;
+  nota.addEventListener('input', () => { r.nota = nota.value; });
+  return el('div', { class: 'vp', 'data-vp': nomeDoSom(som) },
+    el('div', { class: 'vp-linha' },
+      el('button', { type: 'button', class: 'botao aprova', 'data-acao': 'aprovado', disabled: r.gravando || !pronto, onclick: () => gravarVeredito(som, 'aprovado') }, 'Aprovar'),
+      el('button', { type: 'button', class: 'botao reprova', 'data-acao': 'reprovado', disabled: r.gravando || !pronto, onclick: () => gravarVeredito(som, 'reprovado') }, 'Reprovar'),
+      textoUltimo(som)),
+    el('details', { class: 'vp-mais', open: r.aberto || r.etiquetas.size > 0 || r.nota !== '' ? true : null, ontoggle: (ev) => { r.aberto = ev.currentTarget.open; } },
+      el('summary', {}, 'etiquetas e nota'),
+      el('div', { class: 'chips', role: 'group', 'aria-label': 'Etiquetas' }, ETIQUETAS.map(chip)),
+      nota),
+    r.msg ? el('div', { class: 'aviso-vp', role: 'status' }, r.msg) : null);
+}
+
+/* obtém o banco e o usuário sem bloquear a primeira pintura, com limite de 10 s */
+async function iniciarBanco() {
+  const c = globalThis.claude;
+  if (!globalThis.__ARTEFATO__ || typeof c?.use !== 'function') return;
+  const obter = (nome) => Promise.resolve().then(() => c.use(nome)).catch(() => null);
+  const limite = new Promise((res) => setTimeout(() => res([null, null]), 10000));
+  const [db, user] = await Promise.race([Promise.all([obter('db'), obter('user')]), limite]);
+  if (!db || typeof db.collection !== 'function') return;
+  USUARIO = (await Promise.race([Promise.resolve().then(() => user?.id()).catch(() => null), new Promise((res) => setTimeout(() => res(null), 3000))])) ?? null;
+  BANCO = db;
+  const receber = (snap) => {
+    for (const d of snap.docs ?? []) { const dados = d.data?.(); if (dados) VEREDITOS_DB.set(d.id, dados); }
+    const atual = SONS.find((s) => s.arquivo === estado.selecionado);
+    if (atual) atualizarPainel(atual);
+  };
+  try { BANCO.collection('vereditos').onSnapshot(receber, () => { /* o painel segue com o que já chegou */ }); } catch { /* sem leitura ao vivo */ }
+  document.body.dataset.banco = '1';
+  const som = SONS.find((s) => s.arquivo === estado.selecionado);
+  if (som) desenharDetalhe(som);
+}
+
 function tabelaAuditoria(rel) {
   const linhasTab = [];
   const secao = (t) => linhasTab.push(el('tr', { class: 'secao' }, el('td', { colspan: 4 }, t)));
   const item = (i, tipo) => linhasTab.push(el('tr', { 'data-s': i.situacao, 'data-t': tipo },
-    el('td', {}, rotuloDe(i.descritor), el('span', { class: 'origem' }, tipo === 'tecnico' ? 'limite técnico' : `${i.origem}, de ${i.perfis.map(rotuloPerfil).join(' + ')}${i.medidoCom ? ', medido com espaço' : ''}`)),
+    el('td', {}, rotuloDe(i.descritor), el('span', { class: 'origem' }, tipo === 'tecnico' ? 'limite técnico' : i.origem === 'pessoa' ? `pessoa: “${rotuloEtiqueta(i.etiqueta)}” em ${dataBr(i.desde ?? '0000-00-00')}` : `${i.origem}, de ${i.perfis.map(rotuloPerfil).join(' + ')}${i.medidoCom ? ', medido com espaço' : ''}`)),
     el('td', { class: 'num' }, formatar(i.descritor, i.valor)),
     el('td', { class: 'num' }, formatarRegra(i.descritor, i.regra)),
     el('td', { class: 'st' }, i.situacao === 'ok' ? 'ok' : i.situacao === 'nao-aplica' ? 'não se aplica' : tipo === 'tecnico' ? 'reprova' : 'aviso')));
@@ -770,3 +889,4 @@ function montar(indice) {
 
 const indice = globalThis.__INDICE__ ?? await (await fetch(new URL('./indice.json', import.meta.url))).json();
 montar(indice);
+iniciarBanco();

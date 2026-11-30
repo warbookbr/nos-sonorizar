@@ -20,7 +20,7 @@ import ESTILOS from './perfis/estilos.js';
 
 export { TECNICO };
 export const PERFIS = Object.fromEntries([TECNICO, ...FINALIDADES, ...QUALIDADES, ...ESTILOS].map((p) => [p.id, p]));
-export const ORIGENS = ['fonte', 'estimativa', 'calibrado'];
+export const ORIGENS = ['fonte', 'estimativa', 'calibrado', 'pessoa'];
 const CAMPOS = new Set(['min', 'max', 'igual', 'origem', 'nota', 'quando', 'substitui', 'medirCom']);
 const ORDEM_TIPO = { finalidade: 0, estilo: 1, qualidade: 2 };
 

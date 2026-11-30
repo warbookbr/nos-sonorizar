@@ -11,7 +11,11 @@
    Uma regra de caráter com `medirCom: 'espaco'` (seco, reverberante) é avaliada contra os descritores
    do render com espaço (`descritoresEspaco`) quando o som tem envio para uma sala, e o item sai marcado
    `medidoCom: 'espaco'`. Sem envio, ou sem `descritoresEspaco`, vale o som seco como sempre. O perfil
-   técnico mede sempre o seco. */
+   técnico mede sempre o seco.
+
+   `regrasPessoa` (nucleo/etiquetas.js, `regrasDaPessoa`) são as regras que as etiquetas das versões
+   reprovadas pela pessoa geraram. Entram no caráter como avisos de origem 'pessoa', medidos no seco, com
+   a etiqueta e a data de onde vieram, para a próxima versão mostrar se corrigiu o que a pessoa ouviu. */
 import { TECNICO, PERFIS, combinar, valorEm } from './perfis.js';
 
 export const FORMATO_AUDITORIA = { v: 1, tipo: 'auditoria' };
@@ -51,7 +55,7 @@ function avaliar(descritores, cam, r, de) {
 
 /* auditar(descritores, { finalidade, qualidades, estilo }) -> relatório. Sem nenhum deles, só o técnico
    é conferido. */
-export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null, descritoresEspaco = null } = {}) {
+export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null, descritoresEspaco = null, regrasPessoa = [] } = {}) {
   const tecnico = Object.entries(TECNICO.regras).map(([cam, r]) => avaliar(descritores, cam, r, ['tecnico']));
   let carater = [], conflitos = [];
   if (finalidade || qualidades.length || estilo) {
@@ -63,6 +67,12 @@ export function auditar(descritores, { finalidade = null, qualidades = [], estil
       if (comEspaco) item.medidoCom = 'espaco';
       return item;
     });
+  }
+  for (const p of regrasPessoa) {
+    const item = avaliar(descritores, p.descritor, { ...p.regra, origem: 'pessoa', nota: p.nota }, ['pessoa']);
+    item.etiqueta = p.etiqueta;
+    if (p.data) item.desde = p.data;
+    carater.push(item);
   }
   const reprovacoes = tecnico.filter((i) => i.situacao === 'fora').length;
   const avisos = carater.filter((i) => i.situacao === 'fora').length;
@@ -90,7 +100,8 @@ export function frasesAuditoria(rel) {
   const faixa = (r) => ('igual' in r ? `igual a ${r.igual}` : r.min != null && r.max != null ? `entre ${r.min} e ${r.max}` : r.min != null ? `no mínimo ${r.min}` : `no máximo ${r.max}`);
   const linhas = [`veredito: ${rel.veredito} (${rel.resumo.reprovacoes} reprovação, ${rel.resumo.avisos} aviso, ${rel.resumo.conflitos} conflito)`];
   for (const i of rel.tecnico) if (i.situacao === 'fora') linhas.push(`REPROVA ${i.descritor} = ${i.valor}, deveria ser ${faixa(i.regra)}${i.nota ? `. ${i.nota}` : ''}`);
-  for (const i of rel.carater) if (i.situacao === 'fora') linhas.push(`aviso ${i.descritor} = ${i.valor}, o perfil pede ${faixa(i.regra)} (${i.origem}, de ${i.perfis.join(' + ')}${i.medidoCom ? `, medido com ${i.medidoCom}` : ''})`);
+  for (const i of rel.carater) if (i.situacao === 'fora' && i.origem === 'pessoa') linhas.push(`aviso da pessoa (${i.etiqueta}) ${i.descritor} = ${i.valor}, deveria ser ${faixa(i.regra)}${i.nota ? `. ${i.nota}` : ''}`);
+  else if (i.situacao === 'fora') linhas.push(`aviso ${i.descritor} = ${i.valor}, o perfil pede ${faixa(i.regra)} (${i.origem}, de ${i.perfis.join(' + ')}${i.medidoCom ? `, medido com ${i.medidoCom}` : ''})`);
   for (const c of rel.conflitos) linhas.push(`conflito em ${c.descritor} entre ${c.perfis.join(', ')}: ${c.motivo}`);
   return linhas;
 }

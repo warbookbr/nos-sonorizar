@@ -5,12 +5,18 @@
    da versão julgada, o mesmo de `tests/golden/sons.json`, e amarra o veredicto àquela versão exata:
    quando o som muda, o golden muda, e a versão nova fica sem veredicto até a pessoa julgá-la de novo.
    Um veredicto reprovado leva na nota o que a pessoa disse, nas palavras dela, porque é dali que sai o
-   diagnóstico e a regra de perfil que pega o defeito da próxima vez. */
+   diagnóstico e a regra de perfil que pega o defeito da próxima vez.
+
+   O veredito dado com um clique na biblioteca (nucleo/etiquetas.js, tools/vereditos.mjs) traz também as
+   `etiquetas` que a pessoa marcou, as `medidas` da versão julgada (de onde cada etiqueta vira regra) e o
+   `id` do documento de origem no banco do artefato, que impede importar o mesmo duas vezes. */
+import { IDS_ETIQUETAS, MEDIDAS_ETIQUETA } from './etiquetas.js';
+
 
 export const FORMATO_APROVACAO = { v: 1, tipo: 'aprovacao' };
 export const VEREDITOS = ['aprovado', 'reprovado'];
 const CAMPOS = new Set(['FORMATO', 'som', 'veredictos']);
-const CAMPOS_VEREDICTO = new Set(['data', 'canonSha', 'veredito', 'nota']);
+const CAMPOS_VEREDICTO = new Set(['data', 'canonSha', 'veredito', 'nota', 'etiquetas', 'medidas', 'id']);
 
 /* confere a forma de um registro; `arquivo` é o nome do arquivo, para conferir que bate com o som */
 export function validarAprovacoes(r, arquivo) {
@@ -33,7 +39,10 @@ export function validarAprovacoes(r, arquivo) {
     if (!/^[0-9a-f]{64}$/.test(v.canonSha ?? '')) ev('canonSha deve ser o sha256 do golden (64 hexadecimais)');
     if (!VEREDITOS.includes(v.veredito)) ev(`veredito "${v.veredito}" inválido (use ${VEREDITOS.join(' ou ')})`);
     if (v.nota != null && typeof v.nota !== 'string') ev('nota deve ser texto');
-    if (v.veredito === 'reprovado' && !v.nota) ev('veredicto reprovado precisa da nota com o que a pessoa disse');
+    if (v.etiquetas != null && (!Array.isArray(v.etiquetas) || v.etiquetas.some((t) => !IDS_ETIQUETAS.has(t)))) ev('etiquetas deve ser lista de etiquetas conhecidas');
+    if (v.medidas != null && (typeof v.medidas !== 'object' || Array.isArray(v.medidas) || Object.entries(v.medidas).some(([k, x]) => !MEDIDAS_ETIQUETA.includes(k) || typeof x !== 'number' || !Number.isFinite(x)))) ev('medidas deve ser objeto de números das medidas de etiqueta');
+    if (v.id != null && !/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(v.id)) ev('id inválido');
+    if (v.veredito === 'reprovado' && !v.nota && !v.etiquetas?.length) ev('veredicto reprovado precisa da nota com o que a pessoa disse ou de etiquetas');
   });
   return erros;
 }

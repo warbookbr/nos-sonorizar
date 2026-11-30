@@ -124,6 +124,18 @@
   .det-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
   .det-cab .meta { margin: 2px 0 0; color: var(--fraco); font-size: 12px; }
   .det-cab .aprovacao[title] { cursor: help; text-decoration: underline dotted; text-underline-offset: 2px; }
+  /* veredito da pessoa (só no artefato do claude.ai, com banco): aprovar, reprovar, etiquetas e nota */
+  .vp { margin-top: 8px; padding: 8px 10px; border: 1px solid var(--linha); border-radius: 8px; background: var(--afundado); display: grid; gap: 6px; font-size: 12px; }
+  .vp-linha { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .vp-ultimo { color: var(--fraco); min-width: 0; overflow-wrap: anywhere; }
+  .vp-ultimo[data-v="aprovado"] strong { color: var(--ok); }
+  .vp-ultimo[data-v="reprovado"] strong { color: var(--reprova); }
+  .botao.aprova { border-color: var(--ok); color: var(--ok); }
+  .botao.reprova { border-color: var(--reprova); color: var(--reprova); }
+  .botao:disabled { opacity: .55; cursor: default; }
+  .vp textarea { width: 100%; min-height: 48px; resize: vertical; background: var(--superficie); border: 1px solid var(--linha); border-radius: 6px; padding: 5px 8px; font: inherit; font-size: 13px; color: var(--texto); }
+  .vp summary { cursor: pointer; color: var(--fraco); }
+  .vp .aviso-vp { color: var(--aviso); }
   .desc-linha { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; min-width: 0; }
   .det-cab .desc { margin: 0; color: var(--fraco); font-size: 13px; min-width: 0; }
   .det-cab .desc.recolhida { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

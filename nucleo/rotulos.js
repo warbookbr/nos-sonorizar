@@ -32,6 +32,7 @@ export const MEDIDAS = {
   'eventos.intervaloDesvioMs': { rotulo: 'Irregularidade do intervalo', unidade: 'ms', casas: 1 },
   'eventos.passoTonalSemitons': { rotulo: 'Do primeiro ao último tom', unidade: 'st', casas: 1 },
   'eventos.nTonais': { rotulo: 'Trechos com altura', casas: 0 },
+  'eventos.lista.0.brilhoHz': { rotulo: 'Brilho do primeiro evento', unidade: 'Hz', casas: 0 },
   'envelope.retomadas': { rotulo: 'Retomadas do volume', casas: 0 },
   'bandas.grave': { rotulo: 'Energia grave (< 250 Hz)', unidade: '%', fracao: true },
   'bandas.medio': { rotulo: 'Energia média (250 Hz a 2 kHz)', unidade: '%', fracao: true },
