@@ -2902,6 +2902,12 @@
           "canonSha": "3c68b5bade205a874e43c6975768b192d2f4fb03c7fd18b973ed0e12575e0fb4",
           "veredito": "reprovado",
           "nota": "o trovão também está longe de se entender como trovão"
+        },
+        {
+          "data": "2026-11-30",
+          "canonSha": "d6bb09e06ed69c3524a7e1064fdee6f1ed9669669d99d45c7761349e39ca0a60",
+          "veredito": "reprovado",
+          "nota": "começa parecendo que alguém bateu num disco metálico de bateria (prato), e o resto não parece trovão"
         }
       ]
     }
