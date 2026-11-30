@@ -22,7 +22,7 @@ O trabalho vira um núcleo de autoria em `nucleo/`, ao lado do runtime, e não s
 
 A primeira etapa é a infraestrutura de processo: a regra de planos com inscrição de sessão (`docs/planos/README.md`), o gate que a confere e a bateria de gates otimizada, com paralelismo, cache por entradas e teto de tempo por gate. Esta etapa está feita.
 
-A segunda é o registro de operações, `nucleo/registro.js`. Ele declara cada operação do vocabulário com parâmetros, unidades, faixas válidas e descrição. Dele sai gerado o catálogo `docs/gerado/CATALOGO.md`, e um gate confere que o catálogo está em dia e que o registro cobre todas as operações que o runtime aceita.
+A segunda é o registro de operações, `nucleo/registro.js`. Ele declara cada operação do vocabulário com parâmetros, unidades, faixas válidas e descrição. Dele sai gerado o catálogo `docs/gerado/CATALOGO.md`, e um gate confere que o catálogo está em dia e que o registro cobre todas as operações que o runtime aceita. Esta etapa está feita: `tests/registro.test.ts` prova pelo comportamento do runtime que operações, padrões, enums e moduláveis do registro batem com ele, e os moduláveis podem ser parâmetros internos do nó (o `ganho` do envelope e da soma) que não aparecem como parâmetro de receita.
 
 A terceira é a separação dos descritores. A medição que hoje está em `motor/somanalise.js` passa para `nucleo/descritores.js`, com os mesmos números, provados pelos testes e pela bancada `analisar`.
 

@@ -1,0 +1,103 @@
+<!-- Arquivo gerado de nucleo/registro.js por `npm run catalogo:gerar`. Não edite à mão. -->
+
+# Catálogo de operações
+
+O catálogo é o vocabulário que uma receita de som pode usar, na versão 1 do registro. Cada operação abaixo é um tipo de passo, com o papel que cumpre no grafo, as entradas que aceita e os parâmetros que recebe. Uma intenção que não cabe nestas operações vira lacuna registrada, e não uma operação inventada na receita.
+
+## oscilador
+
+Tom periódico de frequência fixa, a base de sons tonais como bipes, zumbidos e bolhas.
+
+A operação `oscilador` é uma fonte de áudio, que gera sinal sem depender de outro nó. Não recebe entrada, e o passo não tem o campo `de`. Um modulador pode mirar o parâmetro `freq`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `tipo` | enum: `'seno'`, `'quadrada'`, `'triangular'`, `'serra'` |  | `'seno'` | sem faixa | Forma de onda; seno é puro, quadrada e serra são ricas em harmônicos, triangular fica entre os dois. |
+| `freq` | num | Hz | `440` | 20 a 20000 | Frequência fundamental. |
+
+## ruido
+
+Ruído semeado pela semente da receita e pelo id do nó, a base de sons sem altura definida como passos, vento e água.
+
+A operação `ruido` é uma fonte de áudio, que gera sinal sem depender de outro nó. Não recebe entrada, e o passo não tem o campo `de`. Nenhum parâmetro dela pode ser mirado por um modulador.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `cor` | enum: `'branco'`, `'rosa'` |  | `'branco'` | sem faixa | Branco é o ruído cru; rosa passa por um filtro de um polo que tira o chiado agudo. Os dois saem com o mesmo RMS. |
+| `k` | num |  | `0.02` | 0.001 a 1 | Brilho do ruído rosa: maior deixa passar mais agudo. Não tem efeito no branco. |
+| `dur` | num | s | não definido | 0.001 a 30 | Duração do buffer de ruído. Sem ela, vale a duração do grafo. |
+
+## lfo
+
+Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira.
+
+A operação `lfo` é um modulador, que não soa por si e move um parâmetro de outro nó. Não recebe entrada, e o passo não tem o campo `de`. Mira um parâmetro de outro nó pelo campo `alvo: {no, param}`, e esse parâmetro precisa estar entre os moduláveis do nó mirado. Um modulador pode mirar o parâmetro `freq`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `tipo` | enum: `'seno'`, `'quadrada'`, `'triangular'`, `'serra'` |  | `'seno'` | sem faixa | Forma da oscilação. |
+| `freq` | num | Hz | `5` | 0.01 a 50 | Taxa da oscilação. |
+| `profundidade` | num | unidade do alvo | `1` | sem faixa | Amplitude da oscilação, somada ao valor do parâmetro alvo e medida na unidade dele (Hz para freq, ganho linear para ganho). |
+
+## filtro
+
+Filtro biquad que esculpe o espectro do áudio que recebe.
+
+A operação `filtro` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Um modulador pode mirar os parâmetros `freq` e `q`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `tipo` | enum: `'passa-baixa'`, `'passa-alta'`, `'passa-banda'` |  | `'passa-baixa'` | sem faixa | Passa-baixa abafa, passa-alta afina, passa-banda isola uma região. |
+| `freq` | num | Hz | `800` | 20 a 20000 | Frequência de corte, ou o centro no passa-banda. |
+| `q` | num |  | `1` | 0.1 a 30 | Ressonância; valores altos estreitam a banda e criam um pico no corte. |
+
+## envelope
+
+Contorno de volume no tempo: sobe até o pico e decai. Define a duração implícita do som.
+
+A operação `envelope` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Um modulador pode mirar o parâmetro `ganho`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `ataque` | num | s | `0.01` | 0 a 5 | Tempo de subida até o pico. |
+| `pico` | num | ganho | `1` | 0 a 1 | Ganho linear no topo do ataque. |
+| `decaimento` | num | s | `0.1` | 0.001 a 10 | Constante de tempo da queda depois do pico. |
+| `duracao` | num | s | `0.2` | 0.001 a 30 | Duração total do envelope. |
+
+## alturaEnv
+
+Varredura de frequência no tempo aplicada ao nó de origem, para quedas e subidas de altura como bolhas e impactos.
+
+A operação `alturaEnv` é um modulador, que não soa por si e move um parâmetro de outro nó. Recebe uma entrada, nomeada pelo campo `de` do passo. Nenhum parâmetro dela pode ser mirado por um modulador.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `freq0` | num | Hz | `200` | 20 a 20000 | Frequência no início da varredura. |
+| `freq1` | num | Hz | `800` | 20 a 20000 | Frequência no fim da varredura. |
+| `tempo` | num | s | `0.1` | 0.001 a 10 | Duração da varredura. |
+
+## ganho
+
+Multiplica o áudio que recebe por um valor fixo.
+
+A operação `ganho` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Um modulador pode mirar o parâmetro `ganho`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `valor` | num | ganho | `1` | 0 a 2 | Ganho linear; acima de 1 amplifica e pode saturar. |
+
+## soma
+
+Mistura várias fontes de áudio num só sinal.
+
+A operação `soma` é um processador de áudio, que transforma o sinal que recebe. Recebe várias entradas, listadas no campo `de` do passo. Um modulador pode mirar o parâmetro `ganho`.
+
+Não tem parâmetros.
+
+## saida
+
+Marca qual nó é a saída do som quando ela não é óbvia. Não cria nó e não tem id.
+
+A operação `saida` é um marcador, que não gera nem processa sinal e não tem id. Recebe uma entrada, nomeada pelo campo `de` do passo.
+
+Não tem parâmetros.
