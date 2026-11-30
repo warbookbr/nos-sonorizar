@@ -223,7 +223,18 @@ export function analisar(amostras, sr, opts = {}) {
   for (let i = 0; i < len; i++) { const a = Math.abs(amostras[i]); if (a > picoAmostra) picoAmostra = a; somaQ += amostras[i] * amostras[i]; }
   const rmsGlobal = len ? Math.sqrt(somaQ / len) : 0;
   const dbfs = (v) => (v > 0 ? 20 * Math.log10(v) : -Infinity);
-  const nivel = { picoAmostra, picoAmostraDb: dbfs(picoAmostra), rmsGlobal, rmsGlobalDb: dbfs(rmsGlobal), cristaDb: rmsGlobal > 0 ? dbfs(picoAmostra) - dbfs(rmsGlobal) : 0 };
+  // dc: média das amostras (deslocamento de corrente contínua); fimDb: RMS dos últimos 10 ms relativo
+  // ao pico de RMS por quadro, que acusa som cortado antes de silenciar
+  let somaA = 0, somaFim = 0;
+  const nFim = Math.min(len, Math.round(0.01 * sr));
+  for (let i = 0; i < len; i++) somaA += amostras[i];
+  for (let i = len - nFim; i < len; i++) somaFim += amostras[i] * amostras[i];
+  const rmsFim = nFim ? Math.sqrt(somaFim / nFim) : 0;
+  const nivel = {
+    picoAmostra, picoAmostraDb: dbfs(picoAmostra), rmsGlobal, rmsGlobalDb: dbfs(rmsGlobal), cristaDb: rmsGlobal > 0 ? dbfs(picoAmostra) - dbfs(rmsGlobal) : 0,
+    dc: len ? somaA / len : 0,
+    fimDb: picoRms > 0 ? (rmsFim > 0 ? dbfs(rmsFim / picoRms) : -Infinity) : 0,
+  };
 
   // decaimento: tempo, a partir do pico de RMS, até o RMS por quadro cair 20, 40 e 60 dB abaixo
   // dele; null quando o sinal acaba antes. `fimAudivelS` é o instante do último quadro a -40 dB ou mais.

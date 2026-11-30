@@ -1,0 +1,79 @@
+/* perfis.js — os perfis de som (nucleo/perfis/) e as operações sobre eles.
+
+   Um perfil tem `regras`: cada chave é o caminho de um descritor escalar devolvido por `analisar`
+   (nucleo/descritores.js), e cada valor diz a faixa (`min`, `max`) ou o valor exigido (`igual`), de
+   onde veio o número (`origem`: fonte, estimativa ou calibrado), uma `nota` opcional e, com
+   `quando: 'tonal'`, que a regra só vale se o som for tonal. O perfil `tecnico` reprova; finalidades e
+   qualidades avisam. `combinar` junta uma finalidade com qualidades: para o mesmo descritor vence a
+   faixa mais estreita, e uma interseção vazia vira conflito relatado, nunca resolvido em silêncio. */
+import TECNICO from './perfis/tecnico.js';
+import FINALIDADES from './perfis/finalidades.js';
+import QUALIDADES from './perfis/qualidades.js';
+
+export { TECNICO };
+export const PERFIS = Object.fromEntries([TECNICO, ...FINALIDADES, ...QUALIDADES].map((p) => [p.id, p]));
+export const ORIGENS = ['fonte', 'estimativa', 'calibrado'];
+const CAMPOS = new Set(['min', 'max', 'igual', 'origem', 'nota', 'quando']);
+
+/* lê um caminho "a.b.c" num objeto */
+export function valorEm(obj, caminho) {
+  return caminho.split('.').reduce((o, k) => (o == null ? undefined : o[k]), obj);
+}
+
+/* confere a forma de um perfil; `descritores` é uma saída de `analisar`, para checar os caminhos */
+export function validarPerfil(p, descritores) {
+  const erros = [];
+  const e = (m) => erros.push(`${p.id ?? '?'}: ${m}`);
+  if (p.FORMATO?.v !== 1 || p.FORMATO?.tipo !== 'perfil') e('FORMATO deve ser {v:1, tipo:"perfil"}');
+  if (!/^[a-z][a-z0-9-]*$/.test(p.id ?? '')) e('id inválido');
+  if (!['tecnico', 'finalidade', 'qualidade'].includes(p.tipo)) e(`tipo "${p.tipo}" inválido`);
+  if (!p.desc) e('sem desc');
+  if (!p.regras || !Object.keys(p.regras).length) e('sem regras');
+  for (const [cam, r] of Object.entries(p.regras ?? {})) {
+    for (const k of Object.keys(r)) if (!CAMPOS.has(k)) e(`${cam}: campo "${k}" desconhecido`);
+    if (!ORIGENS.includes(r.origem)) e(`${cam}: origem "${r.origem}" inválida`);
+    if (r.quando != null && r.quando !== 'tonal') e(`${cam}: quando "${r.quando}" inválido`);
+    const temFaixa = r.min != null || r.max != null;
+    if (temFaixa === ('igual' in r)) e(`${cam}: use min/max ou igual, um dos dois`);
+    if (r.min != null && r.max != null && r.min > r.max) e(`${cam}: min maior que max`);
+    if (descritores) {
+      const v = valorEm(descritores, cam);
+      const escalar = v === null || ['number', 'boolean'].includes(typeof v);
+      if (!escalar) e(`${cam}: não é descritor escalar de analisar`);
+      else if ('igual' in r && typeof r.igual !== typeof v) e(`${cam}: igual tem tipo diferente do descritor`);
+      else if (temFaixa && typeof v === 'boolean') e(`${cam}: faixa num descritor booleano`);
+    }
+  }
+  return erros;
+}
+
+/* junta finalidade e qualidades num perfil de caráter só, com os conflitos à parte */
+export function combinar(idFinalidade, idsQualidades = []) {
+  const ids = [idFinalidade, ...idsQualidades].filter(Boolean);
+  const regras = {}, conflitos = [], de = {};
+  for (const id of ids) {
+    const p = PERFIS[id];
+    if (!p || p.tipo === 'tecnico') throw new Error(`perfil de caráter "${id}" não existe`);
+    for (const [cam, r] of Object.entries(p.regras)) {
+      const atual = regras[cam];
+      if (!atual) { regras[cam] = { ...r }; de[cam] = [id]; continue; }
+      de[cam].push(id);
+      if ('igual' in r || 'igual' in atual) {
+        if (atual.igual !== r.igual) conflitos.push({ descritor: cam, perfis: [...de[cam]], motivo: `pedem ${JSON.stringify(atual.igual)} e ${JSON.stringify(r.igual)}` });
+        continue;
+      }
+      const min = Math.max(atual.min ?? -Infinity, r.min ?? -Infinity);
+      const max = Math.min(atual.max ?? Infinity, r.max ?? Infinity);
+      if (min > max) { conflitos.push({ descritor: cam, perfis: [...de[cam]], motivo: `faixas sem interseção (${atual.min ?? '-∞'} a ${atual.max ?? '∞'} contra ${r.min ?? '-∞'} a ${r.max ?? '∞'})` }); continue; }
+      regras[cam] = {
+        ...atual,
+        ...(Number.isFinite(min) ? { min } : {}),
+        ...(Number.isFinite(max) ? { max } : {}),
+        origem: atual.origem === r.origem ? atual.origem : 'estimativa',
+        quando: atual.quando && r.quando ? atual.quando : undefined,
+      };
+      if (regras[cam].quando === undefined) delete regras[cam].quando;
+    }
+  }
+  return { ids, regras, de, conflitos };
+}

@@ -1,0 +1,47 @@
+/* Vitest dos perfis de som (nucleo/perfis.js e nucleo/perfis/): forma válida, caminhos que existem
+   na saída de `analisar`, ids únicos e a combinação de finalidade com qualidades. Headless. */
+import { describe, it, expect } from 'vitest';
+// @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
+import { PERFIS, TECNICO, validarPerfil, combinar, valorEm } from '../nucleo/perfis.js';
+// @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
+import { analisar } from '../nucleo/descritores.js';
+// @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
+import { REFERENCIAS, SR } from '../nucleo/referencias.js';
+
+const P: Record<string, any> = PERFIS;
+const descritores = analisar(REFERENCIAS['seno-440'].gerar(), SR).descritores;
+
+describe('perfis de som', () => {
+  it('todo perfil é válido e só cita descritores escalares de analisar', () => {
+    for (const p of Object.values(P)) expect(validarPerfil(p, descritores), p.id).toEqual([]);
+  });
+
+  it('há um perfil técnico e as finalidades e qualidades esperadas', () => {
+    expect(TECNICO.tipo).toBe('tecnico');
+    for (const id of ['passo', 'impacto', 'interface-clique', 'explosao', 'liquido-curto']) expect(P[id]?.tipo, id).toBe('finalidade');
+    for (const id of ['pesado', 'leve', 'seco', 'metalico', 'madeira']) expect(P[id]?.tipo, id).toBe('qualidade');
+  });
+
+  it('a validação recusa caminho inexistente, faixa invertida e origem desconhecida', () => {
+    const ruim = { FORMATO: { v: 1, tipo: 'perfil' }, id: 'ruim', tipo: 'qualidade', desc: 'x', regras: {
+      'nao.existe': { max: 1, origem: 'estimativa' },
+      'nivel.cristaDb': { min: 5, max: 1, origem: 'estimativa' },
+      'nivel.rmsGlobalDb': { max: 1, origem: 'achismo' },
+    } };
+    expect(validarPerfil(ruim, descritores).length).toBe(3);
+  });
+
+  it('combinar estreita as faixas e relata conflito sem resolver', () => {
+    const c = combinar('passo', ['pesado', 'duro']);
+    expect(c.regras['brilho.centroidePotenciaHz']).toMatchObject({ min: 600, max: 800 });
+    expect(c.regras['ataque.subidaMs'].max).toBe(3);
+    expect(c.conflitos).toEqual([]);
+    const k = combinar('passo', ['leve', 'pesado']);
+    expect(k.conflitos.map((x: any) => x.descritor).sort()).toEqual(['bandas.grave', 'brilho.centroidePotenciaHz']);
+  });
+
+  it('valorEm lê caminhos aninhados', () => {
+    expect(valorEm({ a: { b: 2 } }, 'a.b')).toBe(2);
+    expect(valorEm({ a: 1 }, 'a.b.c')).toBeUndefined();
+  });
+});

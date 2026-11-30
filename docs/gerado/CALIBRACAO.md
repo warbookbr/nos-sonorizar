@@ -28,6 +28,8 @@ Seno de 100 Hz, 0,5 s, amplitude 0,5.
 | `nivel.rmsGlobal` | 0.3536 |
 | `nivel.rmsGlobalDb` | -9.031 |
 | `nivel.cristaDb` | 3.01 |
+| `nivel.dc` | 6.445e-19 |
+| `nivel.fimDb` | -0.2598 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -73,6 +75,8 @@ Seno de 440 Hz, 0,5 s, amplitude 0,5.
 | `nivel.rmsGlobal` | 0.3536 |
 | `nivel.rmsGlobalDb` | -9.031 |
 | `nivel.cristaDb` | 3.01 |
+| `nivel.dc` | 1.015e-17 |
+| `nivel.fimDb` | 0.01164 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -118,6 +122,8 @@ Seno de 1000 Hz, 0,5 s, amplitude 0,5.
 | `nivel.rmsGlobal` | 0.3536 |
 | `nivel.rmsGlobalDb` | -9.031 |
 | `nivel.cristaDb` | 3.01 |
+| `nivel.dc` | -1.873e-16 |
+| `nivel.fimDb` | -0.02923 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -163,6 +169,8 @@ Seno de 4000 Hz, 0,5 s, amplitude 0,5.
 | `nivel.rmsGlobal` | 0.3536 |
 | `nivel.rmsGlobalDb` | -9.031 |
 | `nivel.cristaDb` | 3.01 |
+| `nivel.dc` | -7.49e-16 |
+| `nivel.fimDb` | -0.005371 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -208,6 +216,8 @@ Seno de 10000 Hz, 0,5 s, amplitude 0,5.
 | `nivel.rmsGlobal` | 0.3536 |
 | `nivel.rmsGlobalDb` | -9.031 |
 | `nivel.cristaDb` | 3.01 |
+| `nivel.dc` | -4.219e-16 |
+| `nivel.fimDb` | -0.004007 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -253,6 +263,8 @@ Ruído branco uniforme, 0,5 s, pico 0,5.
 | `nivel.rmsGlobal` | 0.2878 |
 | `nivel.rmsGlobalDb` | -10.82 |
 | `nivel.cristaDb` | 4.797 |
+| `nivel.dc` | -0.003856 |
+| `nivel.fimDb` | -0.2283 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -298,6 +310,8 @@ Ruído rosa (-3 dB por oitava, filtro de Paul Kellet sobre o branco), 0,5 s, pic
 | `nivel.rmsGlobal` | 0.1194 |
 | `nivel.rmsGlobalDb` | -18.46 |
 | `nivel.cristaDb` | 12.44 |
+| `nivel.dc` | 0.008849 |
+| `nivel.fimDb` | -0.7446 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -343,6 +357,8 @@ O ruído `rosa` do núcleo (`ruidoAmostras` com k 0,02, um polo perto de 150 Hz,
 | `nivel.rmsGlobal` | 0.1519 |
 | `nivel.rmsGlobalDb` | -16.37 |
 | `nivel.cristaDb` | 10.35 |
+| `nivel.dc` | -0.015 |
+| `nivel.fimDb` | -2.455 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -388,6 +404,8 @@ Ruído branco em passa-baixa RBJ de 1000 Hz (Q 0,707), 0,5 s, pico 0,5.
 | `nivel.rmsGlobal` | 0.1394 |
 | `nivel.rmsGlobalDb` | -17.11 |
 | `nivel.cristaDb` | 11.09 |
+| `nivel.dc` | -0.008393 |
+| `nivel.fimDb` | -3.312 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -433,6 +451,8 @@ Ruído branco em passa-banda RBJ de 1000 Hz com Q 2 (ganho de pico 0 dB), 0,5 s,
 | `nivel.rmsGlobal` | 0.1263 |
 | `nivel.rmsGlobalDb` | -17.97 |
 | `nivel.cristaDb` | 11.95 |
+| `nivel.dc` | -0.00005784 |
+| `nivel.fimDb` | -1.536 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -478,6 +498,8 @@ Clique de 1 ms (um ciclo de seno de 1 kHz, amplitude 0,5) seguido de silêncio a
 | `nivel.rmsGlobal` | 0.01579 |
 | `nivel.rmsGlobalDb` | -36.03 |
 | `nivel.cristaDb` | 30.01 |
+| `nivel.dc` | 0 |
+| `nivel.fimDb` | -∞ |
 | `decaimento.ate20dBMs` | 5.805 |
 | `decaimento.ate40dBMs` | 5.805 |
 | `decaimento.ate60dBMs` | 5.805 |
@@ -523,6 +545,8 @@ Seno de 440 Hz com subida linear de 1 ms e decaimento exponencial de constante 1
 | `nivel.rmsGlobal` | 0.1121 |
 | `nivel.rmsGlobalDb` | -19.01 |
 | `nivel.cristaDb` | 12.92 |
+| `nivel.dc` | 0.00004709 |
+| `nivel.fimDb` | -41.75 |
 | `decaimento.ate20dBMs` | 238 |
 | `decaimento.ate40dBMs` | 464.4 |
 | `decaimento.ate60dBMs` | null |
@@ -568,6 +592,8 @@ Seno de 440 Hz com subida linear de 10 ms e decaimento exponencial de constante 
 | `nivel.rmsGlobal` | 0.1155 |
 | `nivel.rmsGlobalDb` | -18.75 |
 | `nivel.cristaDb` | 12.66 |
+| `nivel.dc` | 0.000005773 |
+| `nivel.fimDb` | -41.06 |
 | `decaimento.ate20dBMs` | 238 |
 | `decaimento.ate40dBMs` | 464.4 |
 | `decaimento.ate60dBMs` | null |
@@ -613,6 +639,8 @@ Seno de 440 Hz com subida linear de 50 ms e decaimento exponencial de constante 
 | `nivel.rmsGlobal` | 0.1291 |
 | `nivel.rmsGlobalDb` | -17.78 |
 | `nivel.cristaDb` | 11.71 |
+| `nivel.dc` | -0.000004022 |
+| `nivel.fimDb` | -37.82 |
 | `decaimento.ate20dBMs` | 238 |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -658,6 +686,8 @@ Varredura exponencial de seno de 880 a 220 Hz em 0,3 s, amplitude 0,5, seguida d
 | `nivel.rmsGlobal` | 0.274 |
 | `nivel.rmsGlobalDb` | -11.25 |
 | `nivel.cristaDb` | 5.225 |
+| `nivel.dc` | -0.0001472 |
+| `nivel.fimDb` | -∞ |
 | `decaimento.ate20dBMs` | 75.46 |
 | `decaimento.ate40dBMs` | 75.46 |
 | `decaimento.ate60dBMs` | 75.46 |
@@ -703,6 +733,8 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 20 dB (RMS),
 | `nivel.rmsGlobal` | 0.3166 |
 | `nivel.rmsGlobalDb` | -9.989 |
 | `nivel.cristaDb` | 3.968 |
+| `nivel.dc` | 0.0002686 |
+| `nivel.fimDb` | 0.01824 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -748,6 +780,8 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 0 dB (RMS), 
 | `nivel.rmsGlobal` | 0.2254 |
 | `nivel.rmsGlobalDb` | -12.94 |
 | `nivel.cristaDb` | 6.921 |
+| `nivel.dc` | -0.001522 |
+| `nivel.fimDb` | -0.1785 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
@@ -793,6 +827,8 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de -10 dB (RMS)
 | `nivel.rmsGlobal` | 0.2416 |
 | `nivel.rmsGlobalDb` | -12.34 |
 | `nivel.cristaDb` | 6.317 |
+| `nivel.dc` | -0.0008592 |
+| `nivel.fimDb` | 0.04007 |
 | `decaimento.ate20dBMs` | null |
 | `decaimento.ate40dBMs` | null |
 | `decaimento.ate60dBMs` | null |
