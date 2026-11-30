@@ -1,0 +1,362 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "indice-som"
+  },
+  "sons": [
+    {
+      "arquivo": "receitas/_agua.json",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som"
+        },
+        "meta": {
+          "nome": "_agua",
+          "desc": "lambida de água (ruído grave abafado por passa-baixa) — preset semeado do lambida() do som.js",
+          "finalidade": "agua-movimento",
+          "qualidades": [
+            "abafado"
+          ]
+        },
+        "PARAMS": {
+          "corte": 420,
+          "ataque": 0.05,
+          "pico": 0.7,
+          "decaimento": 0.28,
+          "duracao": 0.35
+        },
+        "PASSOS": [
+          [
+            "ruido",
+            {
+              "id": "agua",
+              "cor": "rosa",
+              "k": 0.02
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "lp",
+              "de": "agua",
+              "tipo": "passa-baixa",
+              "freq": "corte",
+              "q": 1
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "saida",
+              "de": "lp",
+              "ataque": "ataque",
+              "pico": "pico",
+              "decaimento": "decaimento",
+              "duracao": "duracao"
+            }
+          ]
+        ],
+        "semente": 77
+      }
+    },
+    {
+      "arquivo": "receitas/_bolha.json",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som"
+        },
+        "meta": {
+          "nome": "_bolha",
+          "desc": "bolha de água descrita por PASSOS — peça-exemplo do núcleo da Aba Som",
+          "finalidade": "liquido-curto"
+        },
+        "PARAMS": {
+          "freqBase": 380,
+          "freqTopo": 1000,
+          "tempoSweep": 0.1,
+          "ataque": 0.006,
+          "pico": 0.85,
+          "decaimento": 0.16,
+          "duracao": 0.18
+        },
+        "PASSOS": [
+          [
+            "oscilador",
+            {
+              "id": "corpo",
+              "tipo": "seno",
+              "freq": "freqBase"
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "sweep",
+              "de": "corpo",
+              "freq0": "freqBase",
+              "freq1": "freqTopo",
+              "tempo": "tempoSweep"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "saida",
+              "de": "corpo",
+              "ataque": "ataque",
+              "pico": "pico",
+              "decaimento": "decaimento",
+              "duracao": "duracao"
+            }
+          ]
+        ],
+        "semente": 0
+      }
+    },
+    {
+      "arquivo": "receitas/_passo.json",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som"
+        },
+        "meta": {
+          "nome": "_passo",
+          "desc": "passo/pisada (grão de impacto + corpo grave) — preset semeado do PISOS.grama do som.js",
+          "finalidade": "passo",
+          "qualidades": [
+            "macio"
+          ]
+        },
+        "PARAMS": {
+          "corpoFreq": 130,
+          "corpoPico": 0.5,
+          "corpoAtaque": 0.008,
+          "corpoDecai": 0.06,
+          "corpoDur": 0.08,
+          "graoFreq": 1800,
+          "graoQ": 0.7,
+          "graoPico": 0.6,
+          "graoAtaque": 0.015,
+          "graoDecai": 0.045,
+          "graoDur": 0.06
+        },
+        "PASSOS": [
+          [
+            "ruido",
+            {
+              "id": "ruidoCorpo",
+              "cor": "branco",
+              "k": 0.02
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "corpo",
+              "de": "ruidoCorpo",
+              "tipo": "passa-baixa",
+              "freq": "corpoFreq",
+              "q": 1.2
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "envCorpo",
+              "de": "corpo",
+              "ataque": "corpoAtaque",
+              "pico": "corpoPico",
+              "decaimento": "corpoDecai",
+              "duracao": "corpoDur"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "ruidoGrao",
+              "cor": "rosa",
+              "k": 0.1
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "grao",
+              "de": "ruidoGrao",
+              "tipo": "passa-banda",
+              "freq": "graoFreq",
+              "q": "graoQ"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "envGrao",
+              "de": "grao",
+              "ataque": "graoAtaque",
+              "pico": "graoPico",
+              "decaimento": "graoDecai",
+              "duracao": "graoDur"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "saida",
+              "de": [
+                "envCorpo",
+                "envGrao"
+              ]
+            }
+          ]
+        ],
+        "semente": 1337
+      }
+    },
+    {
+      "arquivo": "receitas/_vento.json",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som"
+        },
+        "meta": {
+          "nome": "_vento",
+          "desc": "rajada de vento (ruído filtrado, base larga + ressonância + tremor) — preset semeado do som.js",
+          "finalidade": "ambiente"
+        },
+        "PARAMS": {
+          "corteHP": 150,
+          "corteBase": 1200,
+          "ganhoBase": 0.6,
+          "freqResson": 600,
+          "qResson": 1.8,
+          "ganhoResson": 0.3,
+          "derivaFreq": 0.07,
+          "derivaAmt": 180,
+          "turbFreq": 2,
+          "turbProf": 0.35,
+          "ataque": 1.2,
+          "pico": 0.8,
+          "decaimento": 2.2,
+          "duracao": 4.5
+        },
+        "PASSOS": [
+          [
+            "ruido",
+            {
+              "id": "ar",
+              "cor": "rosa",
+              "k": 0.12
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "hp",
+              "de": "ar",
+              "tipo": "passa-alta",
+              "freq": "corteHP",
+              "q": 0.5
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "base",
+              "de": "hp",
+              "tipo": "passa-baixa",
+              "freq": "corteBase",
+              "q": 0.5
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "gBase",
+              "de": "base",
+              "valor": "ganhoBase"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "resson",
+              "de": "hp",
+              "tipo": "passa-banda",
+              "freq": "freqResson",
+              "q": "qResson"
+            }
+          ],
+          [
+            "lfo",
+            {
+              "id": "deriva",
+              "tipo": "seno",
+              "freq": "derivaFreq",
+              "profundidade": "derivaAmt",
+              "alvo": {
+                "no": "resson",
+                "param": "freq"
+              }
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "gResson",
+              "de": "resson",
+              "valor": "ganhoResson"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "mix",
+              "de": [
+                "gBase",
+                "gResson"
+              ]
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "tremor",
+              "de": "mix",
+              "valor": 1
+            }
+          ],
+          [
+            "lfo",
+            {
+              "id": "turbulencia",
+              "tipo": "seno",
+              "freq": "turbFreq",
+              "profundidade": "turbProf",
+              "alvo": {
+                "no": "tremor",
+                "param": "ganho"
+              }
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rajada",
+              "de": "tremor",
+              "ataque": "ataque",
+              "pico": "pico",
+              "decaimento": "decaimento",
+              "duracao": "duracao"
+            }
+          ]
+        ],
+        "semente": 4242
+      }
+    }
+  ]
+}

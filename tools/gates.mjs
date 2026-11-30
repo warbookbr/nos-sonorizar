@@ -38,6 +38,8 @@ const gates = [
   ['calibração em dia', ['node', 'tools/calibracao.mjs'], ['nucleo/', 'motor/', 'docs/gerado/', 'tools/calibracao.mjs'], 4],
   ['golden dos presets', ['node', 'tools/golden.mjs'], [...NAVEGADOR, 'tests/golden/', 'tools/golden.mjs'], 6],
   ['auditoria técnica dos presets', ['node', 'tools/auditar.mjs', '--presets'], [...NAVEGADOR, 'tools/auditar.mjs'], 4],
+  ['índice da biblioteca em dia', ['node', 'tools/biblioteca.mjs'], ['receitas/', 'biblioteca/indice.json', 'tools/biblioteca.mjs'], 2],
+  ['bancada biblioteca', ['node', 'tools/bancadas/biblioteca.mjs'], [...NAVEGADOR, 'nucleo/', 'biblioteca/', 'biblioteca.html', 'tools/biblioteca.mjs', 'tools/bancadas/biblioteca.mjs'], 8],
   ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
   ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 4],
   ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 8],

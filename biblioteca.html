@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- biblioteca.html — a biblioteca de sons do Sonorizar: escolher, tocar, medir e auditar as receitas,
+     agrupadas por finalidade e filtradas por qualidade. A lógica está em biblioteca/app.js. Servida pelo
+     repositório (npm run servir, depois /biblioteca.html) ou gerada em arquivo único por
+     `npm run biblioteca:pacote`, que é a versão publicada no GitHub Pages. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="icon" href="data:," />
+<title>Biblioteca de sons</title>
+<style>
+  :root {
+    --fundo: #f6f5f1; --painel: #ffffff; --texto: #1d1f26; --fraco: #646a7a; --linha: #dcdbe3;
+    --acento: #6a4fd1; --ok: #2f7d4f; --aviso: #a86a00; --reprova: #b3261e;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --fundo: #0e1016; --painel: #161a24; --texto: #d6d9e6; --fraco: #8b91a8; --linha: #2a3042;
+      --acento: #a88cf6; --ok: #6cc28f; --aviso: #f0b440; --reprova: #ef6f66;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --fundo: #0e1016; --painel: #161a24; --texto: #d6d9e6; --fraco: #8b91a8; --linha: #2a3042;
+    --acento: #a88cf6; --ok: #6cc28f; --aviso: #f0b440; --reprova: #ef6f66;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--fundo); color: var(--texto); font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header.topo { position: sticky; top: 0; z-index: 5; background: var(--fundo); border-bottom: 1px solid var(--linha); padding: 12px 16px; }
+  .linha1 { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+  h1 { font-size: 18px; margin: 0; }
+  h1 small { color: var(--fraco); font-weight: 400; margin-left: 6px; }
+  .controles { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-left: auto; }
+  select, input, button { font: inherit; font-size: 13px; color: var(--texto); background: var(--painel); border: 1px solid var(--linha); border-radius: 8px; padding: 5px 9px; }
+  button { cursor: pointer; }
+  button:hover { border-color: var(--acento); }
+  input[type="search"] { width: 160px; }
+  #filtros { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
+  .rot { color: var(--fraco); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin: 0 2px 0 8px; }
+  .rot:first-child { margin-left: 0; }
+  .chip { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--linha); background: var(--painel); color: var(--fraco); }
+  .chip.on { background: var(--acento); border-color: var(--acento); color: var(--painel); }
+  main { padding: 8px 16px 40px; max-width: 1280px; margin: 0 auto; }
+  #contagem { color: var(--fraco); font-size: 13px; margin: 10px 0 0; }
+  .grupo h2 { font-size: 16px; margin: 24px 0 2px; }
+  .desc-grupo { color: var(--fraco); margin: 0 0 10px; font-size: 13px; }
+  .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+  .cartao { background: var(--painel); border: 1px solid var(--linha); border-radius: 12px; padding: 12px; min-width: 0; }
+  .cartao header { display: flex; align-items: center; gap: 8px; }
+  .cartao h3 { font-size: 15px; margin: 0; }
+  .veredito { margin-left: auto; font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; color: var(--fraco); }
+  .veredito[data-v="ok"] { color: var(--ok); }
+  .veredito[data-v="avisos"] { color: var(--aviso); }
+  .veredito[data-v="reprovado"] { color: var(--reprova); }
+  .desc { color: var(--fraco); font-size: 13px; margin: 4px 0 6px; }
+  .chips { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 6px; }
+  canvas { display: block; width: 100%; border-radius: 6px; background: var(--fundo); }
+  canvas.onda { height: 56px; margin-bottom: 4px; }
+  canvas.espec { height: 72px; }
+  .descritores { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 12px; margin: 8px 0; }
+  .descritores b { color: var(--fraco); font-weight: 500; }
+  .auditoria { font-size: 12px; margin: 0 0 8px; padding-left: 18px; color: var(--fraco); }
+  .acoes { display: flex; gap: 6px; flex-wrap: wrap; }
+  .acoes .tocar { background: var(--acento); border-color: var(--acento); color: var(--painel); }
+  @media (max-width: 560px) { .controles { margin-left: 0; } input[type="search"] { width: 100%; } }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="linha1">
+    <h1>Biblioteca de sons <small id="contagem"></small></h1>
+    <div class="controles">
+      <input id="busca" type="search" placeholder="buscar" aria-label="buscar" />
+      <label>taxa <select id="taxa"></select></label>
+      <label>bits <select id="bits"></select></label>
+    </div>
+  </div>
+  <nav id="filtros"></nav>
+</header>
+<main id="lista"></main>
+<script type="module" src="biblioteca/app.js"></script>
+</body>
+</html>

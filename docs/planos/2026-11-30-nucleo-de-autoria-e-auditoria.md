@@ -32,6 +32,8 @@ A quarta são os perfis de finalidade, em `nucleo/perfis/`. Cada perfil (passo, 
 
 A quinta é a auditoria, `nucleo/auditoria.js`. Ela cruza a receita, o render e o perfil e produz um relatório determinístico em JSON, que diz o que está fora da faixa e por quê. Esta etapa está feita: `nucleo/auditoria.js` produz o relatório e `npm run auditar -- <receita> --finalidade X --qualidade Y` renderiza a receita no Chromium e o imprime. A primeira rodada sobre os presets corrigiu a regra de silêncio inicial, que passou a usar `ataque.silencioMs` (até -60 dB do pico), e deixou dois achados reais: `_bolha` passa 0,08 dB do limite de pico e `_agua` tem deslocamento DC de 0,004, vindo da deriva grave do ruído rosa que o passa-baixa deixa passar.
 
+Fora da ordem original entrou a biblioteca de sons, pedida pela pessoa: `biblioteca.html` com `biblioteca/app.js` agrupa as receitas por finalidade, filtra por qualidade, toca, mede, audita e baixa WAV, com escolha de taxa e de bits. `npm run biblioteca:pacote` gera `dist/biblioteca.html` em arquivo único, que o workflow `pages.yml` publica no GitHub Pages a cada push na main, e a bancada `biblioteca` a confere no Chromium. Está feita.
+
 A sexta é o registro de lacunas, para o que a IA quis fazer e o catálogo não oferece, de modo que isso não vire improviso dentro de uma receita.
 
 A sétima é a porta de entrada, uma CLI única `npm run som -- <comando>` com `catalogo`, `criar`, `auditar` e `comparar`. Um servidor MCP pode vir depois, por cima da mesma CLI.

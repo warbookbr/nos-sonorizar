@@ -8,3 +8,5 @@ scratchpad/
 tmp/
 # cache local da bateria de gates (tools/gates.mjs)
 .cache/
+# pacote da biblioteca (npm run biblioteca:pacote): gerado, nunca versionado
+dist/

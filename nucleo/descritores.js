@@ -379,14 +379,17 @@ function ataqueFino(amostras, sr) {
    "centroide espectral" cru) — a MESMA formatação pra a aba e a bancada. Devolve
    uma lista de { rotulo, valor } pra montar o bloco de leitura. */
 export function frasesDescritores(d) {
+  /* usa as medidas calibradas (docs/gerado/CALIBRACAO.md): tom só quando o som é tonal, brilho pelo
+     centroide por potência, ataque pela subida fina de 10% a 90% e duração até -40 dB do pico */
   const hz = (v) => `${Math.round(v)} Hz`;
-  const p = d.pitch;
-  const temTom = p.quadroInicio >= 0 && p.inicioHz > 0;
+  const t = d.tom;
+  const tonal = t && t.tonal && t.f0InicioHz > 0;
+  const sub = d.ataque ? d.ataque.subidaMs : d.envelope.ataqueMs;
   return [
-    { rotulo: 'tom', valor: temTom ? `${hz(p.inicioHz)} → ${hz(p.fimHz)}` : 'sem tom claro' },
-    { rotulo: 'faixa', valor: temTom ? `${hz(p.minHz)} – ${hz(p.maxHz)}` : '—' },
-    { rotulo: 'brilho', valor: `~${hz(d.brilho.centroideHz)}` },
-    { rotulo: 'ataque', valor: `${Math.round(d.envelope.ataqueMs)} ms` },
-    { rotulo: 'duração', valor: `${d.duracao.toFixed(2)} s` },
+    { rotulo: 'tom', valor: tonal ? hz(t.f0MedianaHz) : 'sem tom claro' },
+    { rotulo: 'faixa', valor: tonal ? `${hz(t.f0InicioHz)} → ${hz(t.f0FimHz)} (${t.inclinacaoSemitons >= 0 ? '+' : ''}${t.inclinacaoSemitons.toFixed(1)} st)` : '—' },
+    { rotulo: 'brilho', valor: `~${hz(d.brilho.centroidePotenciaHz ?? d.brilho.centroideHz)}` },
+    { rotulo: 'ataque', valor: `${sub < 10 ? sub.toFixed(1) : Math.round(sub)} ms` },
+    { rotulo: 'duração', valor: `${(d.decaimento ? d.decaimento.fimAudivelS : d.duracao).toFixed(2)} s` },
   ];
 }

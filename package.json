@@ -32,7 +32,10 @@
     "gates": "node tools/gates.mjs",
     "gates:tudo": "node tools/gates.mjs --tudo",
     "planos": "node tools/planos.mjs",
-    "auditar": "node tools/auditar.mjs"
+    "auditar": "node tools/auditar.mjs",
+    "biblioteca:gerar": "node tools/biblioteca.mjs --gerar",
+    "biblioteca:check": "node tools/biblioteca.mjs",
+    "biblioteca:pacote": "node tools/biblioteca.mjs --pacote"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
