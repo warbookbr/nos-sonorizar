@@ -11,10 +11,10 @@
     "estilo": "estilizado"
   },
   "PARAMS": {
-    "freqBase": 380,
-    "freqTopo": 1000,
+    "freqBase": 950,
+    "freqTopo": 1350,
     "tempoSweep": 0.1,
-    "ataque": 0.006,
+    "ataque": 0.004,
     "pico": 0.85,
     "decaimento": 0.16,
     "duracao": 0.18

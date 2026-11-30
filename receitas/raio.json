@@ -16,6 +16,7 @@
     "brilho": 1100,
     "corteZumbido": 1200,
     "corteTrovao": 420,
+    "corteEstalo": 12000,
     "nivel": 0.5
   },
   "PASSOS": [
@@ -47,10 +48,20 @@
       }
     ],
     [
+      "filtro",
+      {
+        "id": "estaloSuave",
+        "de": "estaloDuro",
+        "tipo": "passa-baixa",
+        "freq": "corteEstalo",
+        "q": 0.7
+      }
+    ],
+    [
       "envelope",
       {
         "id": "estaloEnv",
-        "de": "estaloDuro",
+        "de": "estaloSuave",
         "ataque": 0.001,
         "pico": 0.7,
         "decaimento": 0.14,

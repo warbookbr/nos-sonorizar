@@ -5,12 +5,12 @@
    num Chromium headless (Playwright), passa por `nucleo/descritores.js` (STFT + Hann
    1024/hop 256 + centroide/pitch/envelope) e MEDE, com números que DISCRIMINAM:
      (1) BOLHA: o tom VARRE PRA CIMA (pitch fim > início, a faixa alta chega perto
-         de freqTopo=1000), o brilho/centroide fica na casa dos ~500 Hz, o envelope
+         de freqTopo=1000), o brilho/centroide fica na casa dos ~1100 Hz, o envelope
          tem pico CEDO (< 35 ms), a duração ~0.33 s;
      (2) SENO PURO discrimina: `oscilador seno 440` → o espectrograma é uma LINHA
          horizontal em ~440 e o centroide ~440; `880` sobe a linha e o centroide
          (prova que o eixo de frequência está certo);
-     (3) FILTRO baixa o brilho: a MESMA bolha com um passa-baixa 300 dentro da
+     (3) FILTRO baixa o brilho: a MESMA bolha com um passa-baixa 600 dentro da
          energia → o centroide CAI e o TOPO do sweep some no espectrograma (energia
          acima de 700 Hz despenca) — discrimina "cortou agudo" de "só abaixou volume";
      (4) DETERMINÍSTICO: o mesmo evento → o MESMO espectrograma (hash de pixels) e os
@@ -121,8 +121,8 @@ const R = await page.evaluate(async (SR) => {
     linha440: faixaPitch(an440), linha880: faixaPitch(an880),
   };
 
-  // ===== 3. FILTRO baixa o brilho: a MESMA bolha + passa-baixa 300 =====
-  const P = { fb: 380, ft: 1000, ts: 0.10, at: 0.006, pk: 0.9, dc: 0.16, du: 0.18 };
+  // ===== 3. FILTRO baixa o brilho: a MESMA bolha + passa-baixa 600 =====
+  const P = { fb: 950, ft: 1350, ts: 0.10, at: 0.004, pk: 0.85, dc: 0.16, du: 0.18 };
   const bolhaBase = { PARAMS: {}, semente: 0, PASSOS: [
     ['oscilador', { id: 'corpo', tipo: 'seno', freq: P.fb }],
     ['alturaEnv', { id: 'sweep', de: 'corpo', freq0: P.fb, freq1: P.ft, tempo: P.ts }],
@@ -131,16 +131,16 @@ const R = await page.evaluate(async (SR) => {
   const bolhaLp = { PARAMS: {}, semente: 0, PASSOS: [
     ['oscilador', { id: 'corpo', tipo: 'seno', freq: P.fb }],
     ['alturaEnv', { id: 'sweep', de: 'corpo', freq0: P.fb, freq1: P.ft, tempo: P.ts }],
-    ['filtro', { id: 'lp', de: 'corpo', tipo: 'passa-baixa', freq: 300, q: 1 }],
+    ['filtro', { id: 'lp', de: 'corpo', tipo: 'passa-baixa', freq: 600, q: 1 }],
     ['envelope', { id: 'saida', de: 'lp', ataque: P.at, pico: P.pk, decaimento: P.dc, duracao: P.du }],
   ] };
   const anBase = analisar(await renderarOffline(bolhaBase, { sampleRate: SR }), SR);
   const anLp = analisar(await renderarOffline(bolhaLp, { sampleRate: SR }), SR);
   out.filtro = {
     cBase: anBase.descritores.brilho.centroideHz, cLp: anLp.descritores.brilho.centroideHz,
-    // topo do sweep (700–1100 Hz) some; o grave (300–450) sobrevive mais
-    topoBase: energiaFaixa(anBase.espectrograma, 700, 1100), topoLp: energiaFaixa(anLp.espectrograma, 700, 1100),
-    graveBase: energiaFaixa(anBase.espectrograma, 300, 450), graveLp: energiaFaixa(anLp.espectrograma, 300, 450),
+    // topo do sweep (1250–1500 Hz) some; o grave (850–1000) sobrevive mais
+    topoBase: energiaFaixa(anBase.espectrograma, 1250, 1500), topoLp: energiaFaixa(anLp.espectrograma, 1250, 1500),
+    graveBase: energiaFaixa(anBase.espectrograma, 850, 1000), graveLp: energiaFaixa(anLp.espectrograma, 850, 1000),
     // confirma que a bolha inline bate com a peça _bolha importada
     cBaseVsPeca: Math.abs(anBase.descritores.brilho.centroideHz - anBolha.descritores.brilho.centroideHz),
   };
@@ -207,8 +207,8 @@ console.log('\nbancada analisar — o OUVIDO da Aba Som (espectrograma + descrit
 const B = R.bolha;
 console.log(`[1] bolha (_bolha): ${B.len} amostras · ${B.quadros} quadros × ${B.bins} bins`);
 ok(B.pitchFim > B.pitchIni + 200, 'tom VARRE PRA CIMA: pitch fim >> início', `${f(B.pitchIni)} → ${f(B.pitchFim)} Hz`);
-ok(B.pitchMax > 850, 'a faixa alta chega perto de freqTopo (1000)', `max ${f(B.pitchMax)} Hz`);
-ok(B.centroide > 440 && B.centroide < 650, 'brilho/centroide na casa dos ~500 Hz', `${f(B.centroide)} Hz`);
+ok(B.pitchMax > 1200, 'a faixa alta chega perto de freqTopo (1350)', `max ${f(B.pitchMax)} Hz`);
+ok(B.centroide > 900 && B.centroide < 1300, 'brilho/centroide na casa dos ~1100 Hz', `${f(B.centroide)} Hz`);
 ok(B.ataqueMs < 35, 'envelope: pico CEDO (ataque < 35 ms)', `${f(B.ataqueMs)} ms`);
 ok(B.dur > 0.30 && B.dur < 0.36, 'duração ~0.33 s', `${f(B.dur, 3)} s`);
 
@@ -220,10 +220,10 @@ ok(S.c880 > 840 && S.c880 < 940, 'centroide do 880 ~880 Hz', `${f(S.c880)} Hz`);
 ok(S.c880 > S.c440 * 1.7, '880 SOBE a linha e o centroide vs 440', `${f(S.c440)} → ${f(S.c880)} Hz`);
 
 const F = R.filtro;
-console.log('\n[3] filtro passa-baixa 300 baixa o brilho (corta agudo ≠ abaixa volume)');
+console.log('\n[3] filtro passa-baixa 600 baixa o brilho (corta agudo ≠ abaixa volume)');
 ok(F.cBaseVsPeca < 1, 'a bolha inline bate com a peça _bolha (centroide idêntico)', `dif ${f(F.cBaseVsPeca, 3)} Hz`);
 ok(F.cLp < F.cBase, 'o centroide CAI com o passa-baixa', `${f(F.cBase)} → ${f(F.cLp)} Hz`);
-ok(F.topoLp < F.topoBase * 0.5, 'o TOPO do sweep (700–1100 Hz) some do espectrograma', `energia topo ${f(F.topoBase, 5)} → ${f(F.topoLp, 5)}`);
+ok(F.topoLp < F.topoBase * 0.5, 'o TOPO do sweep (1250–1500 Hz) some do espectrograma', `energia topo ${f(F.topoBase, 5)} → ${f(F.topoLp, 5)}`);
 ok(F.graveLp > F.topoLp, 'o grave sobrevive mais que o agudo (foi passa-BAIXA, não mudo)', `grave ${f(F.graveLp, 5)} vs topo ${f(F.topoLp, 5)}`);
 
 const D = R.deter;
@@ -242,7 +242,7 @@ for (const [k, m] of Object.entries(C)) {
 // (b) PASSO: curto (energia cedo, cauda ~0), ataque bem cedo, LARGO/ruidoso, centroide alto-ish
 const P4 = C._passo;
 ok(P4.rmsIni > P4.rmsFim * 6 && P4.ataqueMs < 40, 'passo: CURTO — energia cedo e cauda ~0 (não sustenta), ataque bem cedo', `ini ${f(P4.rmsIni, 4)} vs fim ${f(P4.rmsFim, 4)} · ataque ${f(P4.ataqueMs, 1)} ms`);
-ok(P4.flatness > 0.4 && P4.centroide > 1500, 'passo: LARGO/ruidoso (energia espalhada) e centroide alto-ish', `flatness ${f(P4.flatness, 3)} · brilho ${f(P4.centroide, 0)} Hz`);
+ok(P4.flatness > 0.3 && P4.centroide > 1500, 'passo: LARGO/ruidoso (energia espalhada) e centroide alto-ish', `flatness ${f(P4.flatness, 3)} · brilho ${f(P4.centroide, 0)} Hz`);
 // (c) VENTO: sustentado (dura + energia lá no fim), LARGO, e ONDULAÇÃO do lfo (turbulência)
 const V4 = C._vento;
 ok(V4.dur > 2.0 && V4.rmsSust > 0.02, 'vento: SUSTENTADO — ainda soa 1–2 s adentro, onde todo curto já morreu (não é estalo)', `dur ${f(V4.dur, 2)} s · rms em [1,2]s ${f(V4.rmsSust, 4)}`);

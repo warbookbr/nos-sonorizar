@@ -12,7 +12,7 @@ export const FORMATO = { v: 1, tipo: 'som', runtime: 4 };
 
 /* dimensionais nomeados: mexer varia o som sem tocar na estrutura dos passos. Os
    números saem via String(double) — reimportar reabre o MESMO bit (não arredonda). */
-export const PARAMS = { n1: 659, n2: 784, n3: 988, n4: 1319, passo: 0.08, ataque: 0.005, pico: 0.28, dec: 0.12, dur: 0.22, durFim: 0.5, decFim: 0.3 };
+export const PARAMS = { n1: 659, n2: 784, n3: 988, n4: 1319, passo: 0.08, ataque: 0.005, pico: 0.22, dec: 0.12, dur: 0.22, durFim: 0.5, decFim: 0.3 };
 
 /* semente do RNG determinístico (o ruído sai dela): reabrir com a mesma semente
    reproduz o mesmo som — sem ela, reabrir mudaria o chiado. */
@@ -29,7 +29,8 @@ export const PASSOS = [
   ['envelope', { id: 'ec', de: 'c', ataque: 'ataque', pico: 'pico', decaimento: 'dec', duracao: 'dur', inicio: 0.16 }],
   ['oscilador', { id: 'd', tipo: 'quadrada', freq: 'n4', inicio: 0.24 }],
   ['oscilador', { id: 'd2', tipo: 'seno', freq: 2638, inicio: 0.24 }],
-  ['soma', { id: 'dsoma', de: ['d', 'd2'] }],
+  ['oscilador', { id: 'd3', tipo: 'seno', freq: 3957, inicio: 0.24 }],
+  ['soma', { id: 'dsoma', de: ['d', 'd2', 'd3'] }],
   ['envelope', { id: 'ed', de: 'dsoma', ataque: 'ataque', pico: 'pico', decaimento: 'decFim', duracao: 'durFim', inicio: 0.24 }],
   ['soma', { id: 'saida', de: ['ea', 'eb', 'ec', 'ed'] }],
 ];

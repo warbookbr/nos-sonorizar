@@ -18,10 +18,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
 /* dimensionais nomeados — mexer varia a bolha sem tocar na estrutura dos passos.
    freqBase->freqTopo é a subida do glissando; a bolha real sobe ~2.6x. */
 export const PARAMS = {
-  freqBase: 380,     // Hz onde a bolha começa
-  freqTopo: 1000,    // Hz onde termina o sweep (~2.6x — a "subida" da bolha)
+  freqBase: 950,     // Hz onde a bolha começa
+  freqTopo: 1350,    // Hz onde termina o sweep (~2.6x — a "subida" da bolha)
   tempoSweep: 0.10,  // s do glissando
-  ataque: 0.006,     // s até o pico (bem rápido — o "ploc")
+  ataque: 0.004,     // s até o pico (bem rápido — o "ploc")
   pico: 0.85,        // ganho de pico (0.9 passava 0,08 dB do limite de -1 dBFS da auditoria)
   decaimento: 0.16,  // s de cauda
   duracao: 0.18,     // s do evento inteiro

@@ -18,7 +18,7 @@
     "n4": 1319,
     "passo": 0.08,
     "ataque": 0.005,
-    "pico": 0.28,
+    "pico": 0.22,
     "dec": 0.12,
     "dur": 0.22,
     "durFim": 0.5,
@@ -105,12 +105,22 @@
       }
     ],
     [
+      "oscilador",
+      {
+        "id": "d3",
+        "tipo": "seno",
+        "freq": 3957,
+        "inicio": 0.24
+      }
+    ],
+    [
       "soma",
       {
         "id": "dsoma",
         "de": [
           "d",
-          "d2"
+          "d2",
+          "d3"
         ]
       }
     ],

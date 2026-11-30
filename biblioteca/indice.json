@@ -77,10 +77,10 @@
           "estilo": "estilizado"
         },
         "PARAMS": {
-          "freqBase": 380,
-          "freqTopo": 1000,
+          "freqBase": 950,
+          "freqTopo": 1350,
           "tempoSweep": 0.1,
-          "ataque": 0.006,
+          "ataque": 0.004,
           "pico": 0.85,
           "decaimento": 0.16,
           "duracao": 0.18
@@ -140,14 +140,14 @@
           "corpoFreq": 130,
           "corpoPico": 0.5,
           "corpoAtaque": 0.008,
-          "corpoDecai": 0.06,
-          "corpoDur": 0.08,
+          "corpoDecai": 0.07,
+          "corpoDur": 0.16,
           "graoFreq": 1800,
           "graoQ": 0.7,
           "graoPico": 0.6,
-          "graoAtaque": 0.015,
-          "graoDecai": 0.045,
-          "graoDur": 0.06
+          "graoAtaque": 0.016,
+          "graoDecai": 0.07,
+          "graoDur": 0.1
         },
         "PASSOS": [
           [
@@ -227,7 +227,8 @@
       "receita": {
         "FORMATO": {
           "v": 1,
-          "tipo": "som"
+          "tipo": "som",
+          "runtime": 3
         },
         "meta": {
           "nome": "_vento",
@@ -246,10 +247,10 @@
           "derivaFreq": 0.07,
           "derivaAmt": 180,
           "turbFreq": 2,
-          "turbProf": 0.35,
-          "ataque": 1.2,
+          "turbProf": 0.25,
+          "ataque": 1,
           "pico": 0.8,
-          "decaimento": 2.2,
+          "decaimento": 1.8,
           "duracao": 4.5
         },
         "PASSOS": [
@@ -331,10 +332,20 @@
             }
           ],
           [
+            "saturacao",
+            {
+              "id": "macio",
+              "de": "mix",
+              "tipo": "tanh",
+              "drive": 6,
+              "nivel": 0.5
+            }
+          ],
+          [
             "ganho",
             {
               "id": "tremor",
-              "de": "mix",
+              "de": "macio",
               "valor": 1
             }
           ],
@@ -467,6 +478,7 @@
           "brilho": 1100,
           "corteZumbido": 1200,
           "corteTrovao": 420,
+          "corteEstalo": 12000,
           "nivel": 0.5
         },
         "PASSOS": [
@@ -498,10 +510,20 @@
             }
           ],
           [
+            "filtro",
+            {
+              "id": "estaloSuave",
+              "de": "estaloDuro",
+              "tipo": "passa-baixa",
+              "freq": "corteEstalo",
+              "q": 0.7
+            }
+          ],
+          [
             "envelope",
             {
               "id": "estaloEnv",
-              "de": "estaloDuro",
+              "de": "estaloSuave",
               "ataque": 0.001,
               "pico": 0.7,
               "decaimento": 0.14,
@@ -641,7 +663,7 @@
           "n4": 1319,
           "passo": 0.08,
           "ataque": 0.005,
-          "pico": 0.28,
+          "pico": 0.22,
           "dec": 0.12,
           "dur": 0.22,
           "durFim": 0.5,
@@ -728,12 +750,22 @@
             }
           ],
           [
+            "oscilador",
+            {
+              "id": "d3",
+              "tipo": "seno",
+              "freq": 3957,
+              "inicio": 0.24
+            }
+          ],
+          [
             "soma",
             {
               "id": "dsoma",
               "de": [
                 "d",
-                "d2"
+                "d2",
+                "d3"
               ]
             }
           ],

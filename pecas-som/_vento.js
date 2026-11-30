@@ -40,11 +40,11 @@ export const PARAMS = {
   derivaFreq: 0.07,   // Hz do LFO lento da deriva (som.js lfoBP1.frequency)
   derivaAmt: 180,     // Hz de profundidade da deriva (som.js lfoBP1Amt)
   turbFreq: 2.0,      // Hz do tremor (representa a turbulência 0.25–7 Hz do som.js)
-  turbProf: 0.35,     // profundidade do tremor (som.js turbProf 0.35 — 0.65..1.35 do volume)
+  turbProf: 0.25,     // profundidade do tremor (som.js turbProf 0.35 — 0.65..1.35 do volume)
   // envelope da rajada (som.js rajada(): subida ~1.2 s, platô, queda ~2.2 s)
-  ataque: 1.2,        // s de subida
+  ataque: 1.0,        // s de subida
   pico: 0.8,          // ganho de pico
-  decaimento: 2.2,    // s de queda (vento sumindo NUNCA de estalo)
+  decaimento: 1.8,    // s de queda (vento sumindo NUNCA de estalo)
   duracao: 4.5,       // s da rajada inteira (SUSTENTADO)
 };
 
@@ -66,7 +66,8 @@ export const PASSOS = [
   ['ganho',    { id: 'gResson', de: 'resson', valor: 'ganhoResson' }],
   // mistura + tremor da turbulência + envelope da rajada
   ['soma',     { id: 'mix', de: ['gBase', 'gResson'] }],
-  ['ganho',    { id: 'tremor', de: 'mix', valor: 1 }],
+  ['saturacao', { id: 'macio', de: 'mix', tipo: 'tanh', drive: 6, nivel: 0.5 }],
+  ['ganho',    { id: 'tremor', de: 'macio', valor: 1 }],
   ['lfo',      { id: 'turbulencia', tipo: 'seno', freq: 'turbFreq', profundidade: 'turbProf', alvo: { no: 'tremor', param: 'ganho' } }],
   ['envelope', { id: 'rajada', de: 'tremor', ataque: 'ataque', pico: 'pico', decaimento: 'decaimento', duracao: 'duracao' }],
 ];

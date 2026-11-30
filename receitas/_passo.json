@@ -17,14 +17,14 @@
     "corpoFreq": 130,
     "corpoPico": 0.5,
     "corpoAtaque": 0.008,
-    "corpoDecai": 0.06,
-    "corpoDur": 0.08,
+    "corpoDecai": 0.07,
+    "corpoDur": 0.16,
     "graoFreq": 1800,
     "graoQ": 0.7,
     "graoPico": 0.6,
-    "graoAtaque": 0.015,
-    "graoDecai": 0.045,
-    "graoDur": 0.06
+    "graoAtaque": 0.016,
+    "graoDecai": 0.07,
+    "graoDur": 0.1
   },
   "PASSOS": [
     [

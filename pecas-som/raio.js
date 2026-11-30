@@ -12,7 +12,7 @@ export const FORMATO = { v: 1, tipo: 'som' };
 
 /* dimensionais nomeados: mexer varia o som sem tocar na estrutura dos passos. Os
    números saem via String(double) — reimportar reabre o MESMO bit (não arredonda). */
-export const PARAMS = { duracao: 0.7, brilho: 1100, corteZumbido: 1200, corteTrovao: 420, nivel: 0.5 };
+export const PARAMS = { duracao: 0.7, brilho: 1100, corteZumbido: 1200, corteTrovao: 420, corteEstalo: 12000, nivel: 0.5 };
 
 /* semente do RNG determinístico (o ruído sai dela): reabrir com a mesma semente
    reproduz o mesmo som — sem ela, reabrir mudaria o chiado. */
@@ -25,7 +25,8 @@ export const PASSOS = [
   ['ruido', { id: 'estalo', cor: 'branco' }],
   ['filtro', { id: 'estaloAgudo', de: 'estalo', tipo: 'passa-alta', freq: 'brilho', q: 0.7 }],
   ['saturacao', { id: 'estaloDuro', de: 'estaloAgudo', tipo: 'dura', drive: 3, nivel: 0.8 }],
-  ['envelope', { id: 'estaloEnv', de: 'estaloDuro', ataque: 0.001, pico: 0.7, decaimento: 0.14, duracao: 0.3 }],
+  ['filtro', { id: 'estaloSuave', de: 'estaloDuro', tipo: 'passa-baixa', freq: 'corteEstalo', q: 0.7 }],
+  ['envelope', { id: 'estaloEnv', de: 'estaloSuave', ataque: 0.001, pico: 0.7, decaimento: 0.14, duracao: 0.3 }],
   /* o zumbido da corrente: serra que cai de agudo a grave, dobrada para ficar metálica */
   ['oscilador', { id: 'corrente', tipo: 'serra', freq: 90 }],
   ['alturaEnv', { id: 'queda', de: 'corrente', freq0: 520, freq1: 70, tempo: 0.3 }],

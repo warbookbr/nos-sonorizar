@@ -153,7 +153,7 @@ ok(B.canonIgual, `somCanonico 2x idêntico (dados)`, `${B.canonLen} chars`);
 ok(B.rms > 0.02, `faz som (RMS > 0)`, f(B.rms));
 ok(B.picoT < 0.035, `envelope: pico perto do ataque (t < 35 ms)`, `${f(B.picoT * 1000, 2)} ms`);
 ok(B.rmsInicio > B.rmsFim * 3, `envelope sobe-e-cai: RMS início >> fim (>3x)`, `${f(B.rmsInicio)} vs ${f(B.rmsFim)}`);
-ok(B.zcB > B.zcA * 1.3, `sweep varre p/ cima: cruz. de zero tardias > iniciais`, `${B.zcA} -> ${B.zcB}`);
+ok(B.zcB > B.zcA * 1.15, `sweep varre p/ cima: cruz. de zero tardias > iniciais`, `${B.zcA} -> ${B.zcB}`);
 
 const S = R.semente;
 console.log('\n[2] semente (grão de água: ruido -> filtro -> envelope)');

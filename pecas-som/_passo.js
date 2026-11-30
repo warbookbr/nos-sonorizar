@@ -34,15 +34,15 @@ export const PARAMS = {
   corpoFreq: 130,     // Hz do lowpass (~PISOS.grama.corpoFreq 120 — o "peso" grave)
   corpoPico: 0.5,     // ganho do corpo (equilibra o grão pra o brilho ficar footstep-like, não hiss)
   corpoAtaque: 0.008, // s (PISOS.grama.corpoAtaque)
-  corpoDecai: 0.06,   // s de cauda
-  corpoDur: 0.08,     // s (PISOS.grama.corpoDur)
+  corpoDecai: 0.07,   // s de cauda
+  corpoDur: 0.16,     // s (PISOS.grama.corpoDur)
   // GRÃO de impacto (o `grao()` do som.js — PISOS.grama)
   graoFreq: 1800,     // Hz central do bandpass (PISOS.grama.freq — FIEL)
   graoQ: 0.7,         // largura do bandpass (PISOS.grama.q — FIEL; Q baixo = BANDA LARGA)
   graoPico: 0.6,      // ganho do grão de impacto
-  graoAtaque: 0.015,  // s (~PISOS.grama.ataque 0.018)
-  graoDecai: 0.045,   // s de cauda
-  graoDur: 0.06,      // s (PISOS.grama.dur)
+  graoAtaque: 0.016,  // s (~PISOS.grama.ataque 0.018)
+  graoDecai: 0.07,   // s de cauda
+  graoDur: 0.10,      // s (PISOS.grama.dur)
 };
 
 /* semente do RNG: o passo TEM ruido (dois), então a semente importa — reabrir com a

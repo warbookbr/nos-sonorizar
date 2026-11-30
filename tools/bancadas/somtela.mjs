@@ -246,8 +246,8 @@ const anRef = await page.evaluate(async () => {
 const bate = (a, b) => Math.abs(a - b) < 1e-6;
 ok(bate(anAba.centroide, anRef.centroide) && bate(anAba.pitchFim, anRef.pitchFim) && bate(anAba.ataqueMs, anRef.ataqueMs) && bate(anAba.duracao, anRef.duracao),
   'os descritores da ABA batem com analisar(renderarOffline(_bolha)) independente', `brilho ${f(anAba.centroide, 1)} Hz · tom→${f(anAba.pitchFim, 0)} Hz · ataque ${f(anAba.ataqueMs, 1)} ms`);
-ok(anRef.pitchFim > anRef.pitchIni + 200 && anRef.pitchMax > 850 && anRef.centroide > 440 && anRef.centroide < 650 && anRef.ataqueMs < 35,
-  'e os NÚMEROS discriminam a bolha: tom sobe →~1000, brilho ~500, ataque cedo', `${f(anRef.pitchIni, 0)}→${f(anRef.pitchFim, 0)} Hz · brilho ${f(anRef.centroide, 0)} Hz · ataque ${f(anRef.ataqueMs, 1)} ms`);
+ok(anRef.pitchFim > anRef.pitchIni + 200 && anRef.pitchMax > 1200 && anRef.centroide > 900 && anRef.centroide < 1300 && anRef.ataqueMs < 35,
+  'e os NÚMEROS discriminam a bolha: tom sobe →~1350, brilho ~1100, ataque cedo', `${f(anRef.pitchIni, 0)}→${f(anRef.pitchFim, 0)} Hz · brilho ${f(anRef.centroide, 0)} Hz · ataque ${f(anRef.ataqueMs, 1)} ms`);
 /* editar o topo do sweep SOBE o brilho na aba — o ouvido segue a edição (não só a onda) */
 const brilhoAntes = (await page.evaluate(() => window.__som.analise())).centroide;
 await P.setParam('sweep', 'freq1', 3000);

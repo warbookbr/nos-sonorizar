@@ -1,7 +1,8 @@
 {
   "FORMATO": {
     "v": 1,
-    "tipo": "som"
+    "tipo": "som",
+    "runtime": 3
   },
   "meta": {
     "nome": "_vento",
@@ -20,10 +21,10 @@
     "derivaFreq": 0.07,
     "derivaAmt": 180,
     "turbFreq": 2,
-    "turbProf": 0.35,
-    "ataque": 1.2,
+    "turbProf": 0.25,
+    "ataque": 1,
     "pico": 0.8,
-    "decaimento": 2.2,
+    "decaimento": 1.8,
     "duracao": 4.5
   },
   "PASSOS": [
@@ -105,10 +106,20 @@
       }
     ],
     [
+      "saturacao",
+      {
+        "id": "macio",
+        "de": "mix",
+        "tipo": "tanh",
+        "drive": 6,
+        "nivel": 0.5
+      }
+    ],
+    [
       "ganho",
       {
         "id": "tremor",
-        "de": "mix",
+        "de": "macio",
         "valor": 1
       }
     ],
