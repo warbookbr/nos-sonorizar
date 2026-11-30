@@ -2,7 +2,7 @@
 /* analisar.mjs — a bancada do OUVIDO da Aba Som (passo S3.5): o "cmp de medida do
    som". O par do `sintetizar.mjs` (que prova o REPLAY), mas aqui a prova é a
    ANÁLISE — renderiza EVENTOS CONHECIDOS pra Float32Array via OfflineAudioContext
-   num Chromium headless (Playwright), passa por `motor/somanalise.js` (STFT + Hann
+   num Chromium headless (Playwright), passa por `nucleo/descritores.js` (STFT + Hann
    1024/hop 256 + centroide/pitch/envelope) e MEDE, com números que DISCRIMINAM:
      (1) BOLHA: o tom VARRE PRA CIMA (pitch fim > início, a faixa alta chega perto
          de freqTopo=1000), o brilho/centroide fica na casa dos ~500 Hz, o envelope
@@ -57,7 +57,7 @@ await page.goto(`${base}/__som.html`, { waitUntil: 'load' });
    moram lá) e volta só NÚMEROS/hashes — nada de despejar Float32Array pela ponte. */
 const R = await page.evaluate(async (SR) => {
   const web = await import('/motor/somweb.js');
-  const ana = await import('/motor/somanalise.js');
+  const ana = { ...(await import('/nucleo/descritores.js')), ...(await import('/nucleo/espectrograma.js')) };
   const bolha = await import('/pecas-som/_bolha.js');
   const { renderarOffline } = web;
   const { analisar, desenharEspectrograma } = ana;

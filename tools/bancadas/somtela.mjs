@@ -237,7 +237,7 @@ const anAba = await page.evaluate(() => window.__som.analise());
 /* referência INDEPENDENTE: analisar(renderarOffline(_bolha)) computado à parte na própria página */
 const anRef = await page.evaluate(async () => {
   const web = await import('./motor/somweb.js');
-  const ana = await import('./motor/somanalise.js');
+  const ana = await import('./nucleo/descritores.js');
   const bolha = await import('./pecas-som/_bolha.js');
   const a = await web.renderarOffline(bolha, { sampleRate: 44100 });
   const r = ana.analisar(a, 44100).descritores;

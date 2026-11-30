@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* somab.mjs — o A/B do SOM (S5b, o FECHO do ouvido da Aba Som): compara o passo
    REAL do jogo (a síntese granular do motor/som.js) com o preset `_passo`
-   (pecas-som/_passo.js) PELO OUVIDO — os descritores de motor/somanalise.js
+   (pecas-som/_passo.js) PELO OUVIDO — os descritores de nucleo/descritores.js
    (`analisar`) sobre renders OFFLINE. O passo real é renderizado SEM tocar no
    som.js: um STUB de window.AudioContext embrulha OfflineAudioContext, então
    `criarSom()->ensure()->passo()` cai no offline e `startRendering()` devolve as
@@ -66,7 +66,7 @@ await page.goto(`${base}/__somab.html`, { waitUntil: 'load' });
 const R = await page.evaluate(async ({ SR, DUR, N }) => {
   const { criarSom } = await import('/__nos/motor/som.js');
   const { renderarOffline } = await import('/motor/somweb.js');
-  const { analisar } = await import('/motor/somanalise.js');
+  const { analisar } = await import('/nucleo/descritores.js');
   const _passo = await import('/pecas-som/_passo.js');
 
   const LEN = Math.ceil(SR * DUR);
@@ -76,7 +76,7 @@ const R = await page.evaluate(async ({ SR, DUR, N }) => {
   const rms = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i]; return Math.sqrt(s / a.length); };
   const maxDelta = (a, b) => { let m = 0; const n = Math.min(a.length, b.length); for (let i = 0; i < n; i++) { const d = Math.abs(a[i] - b[i]); if (d > m) m = d; } return m; };
 
-  /* descritores PELO OUVIDO (somanalise → analisar): os eixos comparáveis do A/B.
+  /* descritores PELO OUVIDO (nucleo/descritores.js → analisar): os eixos comparáveis do A/B.
      - centroide (brilho): centroide espectral global (Hz).
      - ataqueMs: quando o RMS pica (o ataque do envelope).
      - picoRms: amplitude de pico do envelope.

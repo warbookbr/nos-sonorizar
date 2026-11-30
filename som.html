@@ -1,6 +1,6 @@
 <!doctype html>
 <!-- som.html — a ABA SOM. S2 (D-100) foi a CASCA: carregar um evento de pecas-som, DESENHAR a onda e TOCAR ao vivo. S3 transforma o painel direito no EDITOR ao vivo dos blocos. S3.5
-     acrescenta o OUVIDO: abaixo da onda, um ESPECTROGRAMA (tempo × frequência × energia, via motor/somanalise.js) + uma tira de DESCRITORES legíveis (tom/faixa/brilho/ataque/duração),
+     acrescenta o OUVIDO: abaixo da onda, um ESPECTROGRAMA (tempo × frequência × energia, via nucleo/descritores.js) + uma tira de DESCRITORES legíveis (tom/faixa/brilho/ataque/duração),
      que atualizam junto com a onda a cada reexec — os olhos do usuário não-especialista pro que o som FAZ. S3 (aqui) transforma o painel direito, que era LEITURA
      do grafo + placeholder, no EDITOR ao vivo dos BLOCOS: cada nó vira um card com seus params como CONTROLES (slider pra número, dropdown pra enum), mexer re-renderiza a onda NA
      HORA (renderarOffline) e o próximo Play toca a versão editada (tocarEvento) — o "mexeu-ouviu". Adicionar/remover/ligar bloco montam/editam o grafo (a lista de PASSOS É o objeto);
@@ -248,7 +248,8 @@
 import { renderarOffline, tocarEvento } from './motor/somweb.js';
 import { somNucleo, somCanonico } from './motor/somnucleo.js';
 /* S3.5 — o "ouvido": a análise pura (espectrograma + descritores) do render atual. */
-import { analisar, desenharEspectrograma, frasesDescritores } from './motor/somanalise.js';
+import { analisar, frasesDescritores } from './nucleo/descritores.js';
+import { desenharEspectrograma } from './nucleo/espectrograma.js';
 /* S5a — o EXPORTADOR: serializa o evento atual ({meta,PARAMS,PASSOS,semente}) numa
    STRING .js com a anatomia das peças de pecas-som/ (o análogo do passo 10 do 3D). */
 import { serializarEvento } from './motor/somexport.js';
@@ -370,7 +371,7 @@ function desenharOnda(a) {
 }
 
 /* ---- O OUVIDO (S3.5): analisa o render atual e DESENHA o espectrograma + a tira de
-   descritores legíveis. `analisar` é puro/determinístico (motor/somanalise.js); aqui
+   descritores legíveis. `analisar` é puro/determinístico (nucleo/descritores.js); aqui
    só dimensiono o canvas e pinto (x=tempo, y=frequência com o grave embaixo, cor=energia
    em dB), com a trilha de tom por cima e o eixo de frequência rotulado (bônus). Roda
    junto do `desenharOnda` a cada reexec — os OLHOS do usuário pro que o som faz. */

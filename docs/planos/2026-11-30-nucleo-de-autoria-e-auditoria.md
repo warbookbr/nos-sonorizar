@@ -24,7 +24,7 @@ A primeira etapa é a infraestrutura de processo: a regra de planos com inscriç
 
 A segunda é o registro de operações, `nucleo/registro.js`. Ele declara cada operação do vocabulário com parâmetros, unidades, faixas válidas e descrição. Dele sai gerado o catálogo `docs/gerado/CATALOGO.md`, e um gate confere que o catálogo está em dia e que o registro cobre todas as operações que o runtime aceita. Esta etapa está feita: `tests/registro.test.ts` prova pelo comportamento do runtime que operações, padrões, enums e moduláveis do registro batem com ele, e os moduláveis podem ser parâmetros internos do nó (o `ganho` do envelope e da soma) que não aparecem como parâmetro de receita.
 
-A terceira é a separação dos descritores. A medição que hoje está em `motor/somanalise.js` passa para `nucleo/descritores.js`, com os mesmos números, provados pelos testes e pela bancada `analisar`.
+A terceira é a separação dos descritores. A medição que hoje está em `motor/somanalise.js` passa para `nucleo/descritores.js`, com os mesmos números, provados pelos testes e pela bancada `analisar`. Esta etapa está feita: a medição foi para `nucleo/descritores.js` e o desenho do espectrograma para `nucleo/espectrograma.js`, e o hash da saída de `analisar` e `frasesDescritores` sobre sinais sintéticos ficou idêntico antes e depois.
 
 A quarta são os perfis de finalidade, em `nucleo/perfis/`. Cada perfil (passo, ambiente, interface, impacto e outros conforme surgirem) declara as faixas esperadas de descritores como duração, ataque, brilho e tom. Um perfil não aprova se o som soa bem; quem aprova é a pessoa.
 

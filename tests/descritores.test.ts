@@ -1,5 +1,5 @@
 /* Vitest do módulo de ANÁLISE do som (S3.5), SEM browser: prova o "ouvido"
-   (motor/somanalise.js) em sinais SINTÉTICOS gerados aqui na mão (Math.sin), sem
+   (nucleo/descritores.js) em sinais SINTÉTICOS gerados aqui na mão (Math.sin), sem
    Web Audio — a análise é PURA (Float32Array → medida), então roda direto no
    vitest. Cobre o que discrimina: seno puro vira uma LINHA horizontal na sua
    frequência (o eixo de freq está certo), o centroide (brilho) segue a frequência
@@ -9,7 +9,7 @@
    (renderarOffline no browser) é a bancada `analisar.mjs`; aqui é a matemática. */
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error — módulo .js do motor v3 (sem tipos; roda puro no vitest/esbuild)
-import { analisar, frasesDescritores } from '../motor/somanalise.js';
+import { analisar, frasesDescritores } from '../nucleo/descritores.js';
 
 const SR = 44100;
 

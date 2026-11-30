@@ -10,7 +10,7 @@ Depois de `npm ci`, `npm test` roda os testes do núcleo, da análise, do export
 
 ## Estrutura
 
-`motor/` guarda o núcleo (`somnucleo.js`), o adaptador Web Audio (`somweb.js`), a análise (`somanalise.js`), o exportador (`somexport.js`) e o formato de receita (`receita.js`); `somnucleo.js` e `somweb.js` são o runtime que o engine copia. `pecas-som/` e `receitas/` guardam os sons, `tools/` as bancadas e ferramentas, `tests/` os testes e o golden, e `docs/` o contrato e a assinatura do runtime.
+`motor/` guarda o núcleo (`somnucleo.js`), o adaptador Web Audio (`somweb.js`), o exportador (`somexport.js`) e o formato de receita (`receita.js`); `somnucleo.js` e `somweb.js` são o runtime que o engine copia. `nucleo/` é o núcleo de autoria e auditoria, que o engine nunca importa: o registro de operações (`registro.js`, de onde sai `docs/gerado/CATALOGO.md`), os descritores que medem o som (`descritores.js`) e o desenho do espectrograma (`espectrograma.js`). `pecas-som/` e `receitas/` guardam os sons, `tools/` as bancadas e ferramentas, `tests/` os testes e o golden, e `docs/` o contrato, a assinatura do runtime, o catálogo gerado e os planos.
 
 ## Licença
 

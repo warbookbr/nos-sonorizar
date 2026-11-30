@@ -24,7 +24,7 @@ import { join } from 'node:path';
 import { REPO } from './lib/repo.mjs';
 
 const TUDO = process.argv.includes('--tudo');
-const BASE = ['motor/', 'tools/lib/', 'package-lock.json'];
+const BASE = ['motor/', 'nucleo/', 'tools/lib/', 'package-lock.json'];
 const NAVEGADOR = [...BASE, 'pecas-som/', 'receitas/'];
 
 /* [nome, comando, entradas (prefixos de caminho), teto em segundos] ; entradas null = nunca em cache */

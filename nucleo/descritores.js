@@ -1,21 +1,16 @@
-/* somanalise.js — a ANÁLISE do som (passo S3.5 da Aba Som): o "ouvido" que
-   faltava. A IA e o usuário não-especialista não ESCUTAM, então o som se prova
-   por MEDIDA e IMAGEM — este módulo transforma as amostras num ESPECTROGRAMA que
-   dá pra VER (tempo × frequência × energia) e em DESCRITORES numéricos que dá pra
-   comparar (o análogo sonoro de dar Read num PNG do render 3D). PURO e
-   DETERMINÍSTICO: só recebe Float32Array + sample rate, faz STFT (janela Hann de
-   1024, hop 256, magnitude em dB) e mede — SEM Date, SEM Math.random, SEM tocar em
-   Web Audio nem canvas no topo (o helper de desenho só usa o contexto 2D DENTRO da
-   função, então o módulo importa headless no vitest). O par de análise do
-   `renderarOffline` (somweb.js) — ele é a "câmera" (evento → amostras), este é o
-   "ouvido" (amostras → medida + imagem). Ver docs/oficina.md "## Aba Som" (S3.5).
+/* descritores.js — o ouvido do núcleo de autoria. Como a IA e a pessoa não especialista não escutam,
+   o som se prova por medida: este módulo transforma amostras num espectrograma (tempo × frequência ×
+   energia) e em descritores numéricos comparáveis. É puro e determinístico: recebe Float32Array e taxa
+   de amostragem, faz a STFT (janela Hann de 1024, hop 256, magnitude em dB) e mede, sem Date, sem
+   Math.random e sem Web Audio. Veio de motor/somanalise.js sem mudar nenhum número; o desenho do
+   espectrograma em canvas ficou em nucleo/espectrograma.js. O par dele é o `renderarOffline` do
+   runtime (somweb.js), que leva a receita a amostras; este módulo leva as amostras a medida.
 
    analisar(amostras, sr, opts) -> { espectrograma, descritores }
-     espectrograma: matriz quadros×bins de dB (+ metadados de eixo) pra desenhar.
-     descritores:  tom no tempo (pitch = bin de pico por quadro), brilho (centroide
-       espectral), envelope (RMS por quadro → pico e quando), duração.
-   desenharEspectrograma(ctx, W, H, espec, opts): pinta a matriz num canvas 2D.
-   frasesDescritores(descritores): os rótulos amigáveis (linguagem de gente). */
+     espectrograma: matriz quadros×bins de dB, com os metadados de eixo, para desenhar.
+     descritores: tom no tempo (bin de pico por quadro), brilho (centroide espectral), envelope (RMS
+       por quadro, com pico e instante) e duração.
+   frasesDescritores(descritores): os rótulos em linguagem de gente, os mesmos na aba e nas bancadas. */
 
 /* parâmetros PADRÃO da STFT — mexer aqui muda a resolução de tempo×frequência de
    TODO mundo (aba + bancada), então ficam nomeados num lugar só. Hann 1024 @ 44.1k
@@ -200,68 +195,6 @@ export function analisar(amostras, sr, opts = {}) {
     envelope: { picoRms, picoT, picoQuadro, ataqueMs: picoT * 1000, trilha: trilhaRms },
   };
   return { espectrograma, descritores };
-}
-
-/* ----------------------------------------------------------------------------
-   COLORMAP "magma" (preto → roxo → laranja → amarelo): lê bem no fundo escuro do
-   app e o t=0 já quase some no fundo. Interpola linear entre âncoras. Puro.
----------------------------------------------------------------------------- */
-const MAGMA = [
-  [0, 0, 4], [40, 11, 84], [101, 21, 110], [159, 42, 99],
-  [212, 72, 66], [245, 125, 21], [250, 193, 39], [252, 253, 191],
-];
-function cor(t) {
-  if (t <= 0) return MAGMA[0];
-  if (t >= 1) return MAGMA[MAGMA.length - 1];
-  const x = t * (MAGMA.length - 1), i = Math.floor(x), f = x - i;
-  const a = MAGMA[i], b = MAGMA[i + 1];
-  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
-}
-
-/* desenharEspectrograma(ctx, W, H, espec, opts): pinta a matriz de dB num canvas 2D
-   de W×H pixels de dispositivo (x = tempo, y = frequência com o GRAVE embaixo, cor =
-   energia). Amostra a matriz por pixel (nearest) e escreve uma ImageData de uma vez —
-   determinístico (mesma matriz + mesmo W/H → mesmos pixels). opts.trilhaPitch desenha
-   a trilha de tom por cima (bônus). O contexto só é tocado AQUI (headless-safe). */
-export function desenharEspectrograma(ctx, W, H, espec, opts = {}) {
-  W = Math.max(1, Math.round(W)); H = Math.max(1, Math.round(H));
-  const { db, quadros, bins, dbMax, dbMin } = espec;
-  const faixa = (dbMax - dbMin) || 1;
-  const img = ctx.createImageData(W, H);
-  const d = img.data;
-  for (let y = 0; y < H; y++) {
-    // y=0 (topo) = freq MAIS ALTA; y=H-1 (base) = freq mais baixa (grave embaixo)
-    const bin = Math.min(bins - 1, Math.floor((1 - y / H) * bins));
-    for (let x = 0; x < W; x++) {
-      const q = Math.min(quadros - 1, Math.floor(x / W * quadros));
-      const t = (db[q * bins + bin] - dbMin) / faixa;
-      const c = cor(t < 0 ? 0 : t > 1 ? 1 : t);
-      const o = (y * W + x) * 4;
-      d[o] = c[0]; d[o + 1] = c[1]; d[o + 2] = c[2]; d[o + 3] = 255;
-    }
-  }
-  ctx.putImageData(img, 0, 0);
-
-  // bônus: a trilha de PITCH por cima (linha ciano), só nos quadros com tom
-  const tr = opts.trilhaPitch;
-  if (tr && tr.trilha && espec.freqMax > 0) {
-    const fTopo = espec.freqMax;
-    ctx.save();
-    ctx.strokeStyle = opts.corTrilha || 'rgba(120,230,255,0.9)';
-    ctx.lineWidth = Math.max(1, opts.espessura || Math.round(H / 200));
-    ctx.beginPath();
-    let iniciou = false;
-    const q0 = tr.quadroInicio, q1 = tr.quadroFim;
-    for (let q = q0; q >= 0 && q <= q1; q++) {
-      const hz = tr.trilha[q];
-      if (hz <= 0 || hz > fTopo) { iniciou = false; continue; }
-      const x = (q + 0.5) / quadros * W;
-      const y = (1 - hz / fTopo) * H;
-      if (!iniciou) { ctx.moveTo(x, y); iniciou = true; } else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-    ctx.restore();
-  }
 }
 
 /* frasesDescritores(descritores): os RÓTULOS AMIGÁVEIS (linguagem de gente, não
