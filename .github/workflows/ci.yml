@@ -4,10 +4,10 @@ name: CI
 # o quadro completo. O checkout traz o histórico inteiro porque o gate de planos confere os commits do ramo. A bancada somab (A/B contra o jogo)
 # não entra: precisa do repositório do engine e roda à mão com NOS_V3.
 #
-# O golden compara o áudio renderizado num Chromium com o hash gravado. O hash vem de um Chromium
-# específico (anotado em tests/golden/presets.json); o Chromium que o Playwright baixa aqui pode diferir
-# e mudar bits sem que a receita tenha mudado. Se isso acontecer, o relatório do golden mostra as duas
-# versões, e a decisão é regravar o golden a partir do original (`npm run golden:gerar -- <raiz>`).
+# O golden compara o áudio renderizado num Chromium com o gravado em tests/golden/sons.json. Com o mesmo
+# Chromium do golden a comparação é byte a byte; com outro (o que o Playwright baixa aqui pode diferir),
+# vale a impressão digital tolerante do render padrão, que absorve diferença de último bit e ainda
+# acusa mudança audível. O somCanonico bate exato sempre.
 on:
   push:
   pull_request:

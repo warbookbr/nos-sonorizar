@@ -15,8 +15,27 @@ const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 
 export const sha = (buf) => createHash('sha256').update(buf).digest('hex');
 
-/* nomes dos presets (arquivos `_*.js` de pecas-som/) de uma raiz */
-export const presetsDe = (raiz) => readdirSync(join(raiz, 'pecas-som')).filter((f) => /^_.*\.js$/.test(f)).map((f) => f.replace(/\.js$/, '')).sort();
+/* nomes dos presets (arquivos `_*.js` de pecas-som/) de uma raiz; com `todos`, todo som de pecas-som/ */
+export const presetsDe = (raiz, { todos = false } = {}) => readdirSync(join(raiz, 'pecas-som')).filter((f) => (todos ? /\.js$/ : /^_.*\.js$/).test(f)).map((f) => f.replace(/\.js$/, '')).sort();
+
+/* impressão digital tolerante: RMS por bloco de 512 amostras, arredondado. Dois renders do mesmo som
+   em versões diferentes do navegador costumam diferir só no último bit; a impressão absorve isso e
+   ainda acusa qualquer mudança audível */
+export const BLOCO_DIGITAL = 512, TOLERANCIA_DIGITAL = 1e-4;
+export function digital(buf) {
+  const a = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4), out = [];
+  for (let i = 0; i < a.length; i += BLOCO_DIGITAL) {
+    let s = 0; const f = Math.min(a.length, i + BLOCO_DIGITAL);
+    for (let j = i; j < f; j++) s += a[j] * a[j];
+    out.push(Number(Math.sqrt(s / (f - i)).toFixed(6)));
+  }
+  return out;
+}
+export function distanciaDigital(x, y) {
+  if (x.length !== y.length) return Infinity;
+  let m = 0; for (let i = 0; i < x.length; i++) m = Math.max(m, Math.abs(x[i] - y[i]));
+  return m;
+}
 
 /* variações de render que o golden cobre: o padrão e uma taxa/semente diferentes */
 export const VARIACOES = {

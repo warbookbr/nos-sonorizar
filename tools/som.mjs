@@ -104,7 +104,9 @@ const comandos = {
     const r = receitaDe(await import(pathToFileURL(destino).href + `?t=${process.hrtime.bigint()}`));
     writeFileSync(join(REPO, 'receitas', `${nome}.json`), receitaParaJSON(r));
     execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--gerar'], { stdio: 'ignore' });
-    console.log(`criado pecas-som/${nome}.js e receitas/${nome}.json${o.de ? ` a partir de ${o.de}` : ' a partir do modelo'}; biblioteca atualizada`);
+    if (o.sobrescrever) console.log('som sobrescrito: rode npm run golden:gerar e registre a razão no commit');
+    else execFileSync('node', [join(REPO, 'tools/golden.mjs'), '--acrescentar', nome], { stdio: 'ignore' });
+    console.log(`criado pecas-som/${nome}.js e receitas/${nome}.json${o.de ? ` a partir de ${o.de}` : ' a partir do modelo'}; biblioteca e golden atualizados`);
     return comandos.auditar([`receitas/${nome}.json`]);
   },
 
