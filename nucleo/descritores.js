@@ -128,6 +128,10 @@ export function analisar(amostras, sr, opts = {}) {
   const magFrame = new Float64Array(nBinsCompleto);
   // acumuladores dos descritores acrescentados: planicidade por quadro e energia por banda
   const trilhaPlanicidade = new Float64Array(quadros);
+  // fluxo espectral (energia nova que aparece de um quadro para o seguinte) e brilho por potência por
+  // quadro, para achar onde cada evento começa e medir cada trecho em separado
+  const trilhaFluxo = new Float64Array(quadros), trilhaBrilhoPot = new Float64Array(quadros), trilhaNovoHz = new Float64Array(quadros);
+  const magAnterior = new Float64Array(nBinsCompleto);
   // autocorrelação por quadro (via FFT com zero até 2N, sem dobra circular), normalizada pela da janela
   const NA = 2 * N, reA = new Float64Array(NA), imA = new Float64Array(NA);
   const lagMin = Math.max(2, Math.floor(sr / TOM_FMAX)), lagMax = Math.min(N - 2, Math.ceil(sr / TOM_FMIN));
@@ -153,7 +157,7 @@ export function analisar(amostras, sr, opts = {}) {
     fft(re, im);
 
     // magnitude por bin (0..Nyquist) + acumula centroide + acha o pico
-    let picoBin = 1, picoMag = -1, cFMag = 0, cMag = 0, somaP = 0, somaLogP = 0;
+    let picoBin = 1, picoMag = -1, cFMag = 0, cMag = 0, somaP = 0, somaLogP = 0, fluxo = 0, fPot = 0, novoBin = 0, novoMax = 0;
     for (let k = 0; k < nBinsCompleto; k++) {
       const m = Math.sqrt(re[k] * re[k] + im[k] * im[k]) / N;
       magFrame[k] = m;
@@ -163,7 +167,9 @@ export function analisar(amostras, sr, opts = {}) {
         if (m > picoMag) { picoMag = m; picoBin = k; }
         const pot = m * m;
         somaP += pot; somaLogP += Math.log(pot + 1e-24);
-        somaFPot += f * pot;
+        somaFPot += f * pot; fPot += f * pot;
+        const dm = m - magAnterior[k]; if (dm > 0) { fluxo += dm; if (dm > novoMax) { novoMax = dm; novoBin = k; } }
+        magAnterior[k] = m;
         energiaBanda[bandaDe(f)] += pot;
       }
       if (k < bins) { const d = emDb(m); db[q * bins + k] = d; if (d > dbMax) dbMax = d; }
@@ -171,6 +177,11 @@ export function analisar(amostras, sr, opts = {}) {
     somaFMag += cFMag; somaMag += cMag;
     trilhaBrilho[q] = cMag > 0 ? cFMag / cMag : 0;
     somaPot += somaP;
+    trilhaFluxo[q] = cMag > 0 ? fluxo / cMag : 0;
+    trilhaBrilhoPot[q] = somaP > 0 ? fPot / somaP : 0;
+    // frequência da energia que mais cresceu neste quadro (o tom da nota que entra), refinada por parábola
+    trilhaNovoHz[q] = novoBin >= 1 && novoBin < nBinsCompleto - 1
+      ? (novoBin + refinaPico(emDb(magFrame[novoBin - 1]), emDb(magFrame[novoBin]), emDb(magFrame[novoBin + 1]))) * freqPorBin : 0;
     const nb = nBinsCompleto - 1;
     trilhaPlanicidade[q] = somaP > 0 ? Math.exp(somaLogP / nb) / (somaP / nb) : 0;
 
@@ -287,6 +298,10 @@ export function analisar(amostras, sr, opts = {}) {
     trilhaSaliencia, trilhaF0,
   };
 
+  // eventos: onde cada nota ou camada começa, e as medidas de cada trecho
+  const eventos = eventosDe({ fluxo: trilhaFluxo, brilhoPot: trilhaBrilhoPot, novoHz: trilhaNovoHz, rms: trilhaRms, f0: trilhaF0, saliencia: trilhaSaliencia, porta, hop, N, sr },
+    ataqueFino.ultimoEnvelope, decaimento.fimAudivelS, amostras);
+
   const descritores = {
     duracao: dur,
     pitch,
@@ -298,8 +313,132 @@ export function analisar(amostras, sr, opts = {}) {
     bandas,
     ataque,
     tom,
+    eventos,
   };
   return { espectrograma, descritores };
+}
+
+/* ---------------------------------------------------------------------------
+   EVENTOS: onde cada nota ou camada começa. Um início é um quadro em que aparece energia nova no
+   espectro (pico do fluxo espectral acima da mediana local por FLUXO_DELTA) e o volume de fato sobe
+   (SUBIDA_EVENTO_DB em poucos quadros), separado do anterior por EVENTO_MIN_S; o primeiro quadro com
+   energia é sempre um início. Os dois critérios juntos separam a nota que entra por cima de outra
+   (o volume sobe, o espectro muda) da flutuação de um ruído contínuo (o espectro muda, o volume não).
+   O instante sai do quadro (centro da janela) e é refinado pelo envelope fino de 1 ms: o ponto em que
+   ele passa 10% da subida local. Cada trecho, de um início ao seguinte, é medido em separado.
+--------------------------------------------------------------------------- */
+export const FLUXO_DELTA = 0.12, SUBIDA_EVENTO_DB = 1.5, EVENTO_MIN_S = 0.03;
+/* amplitude, ao longo de [i0, i1), só na frequência f: demodula o sinal em f e tira a média móvel de
+   W amostras (largura de banda perto de sr/W). Mede a nota que entra sem a interferência das outras. */
+function amplitudeEmBanda(amostras, sr, f, i0, i1, W) {
+  const n = Math.max(0, i1 - i0), re = new Float64Array(n), im = new Float64Array(n), out = new Float64Array(n);
+  const w = 2 * Math.PI * f / sr;
+  for (let k = 0; k < n; k++) { const x = amostras[i0 + k] || 0; re[k] = x * Math.cos(w * (i0 + k)); im[k] = -x * Math.sin(w * (i0 + k)); }
+  let sr_ = 0, si = 0;
+  for (let k = 0; k < n; k++) {
+    sr_ += re[k]; si += im[k];
+    if (k >= W) { sr_ -= re[k - W]; si -= im[k - W]; }
+    const c = Math.min(k + 1, W);
+    out[k] = 2 * Math.hypot(sr_ / c, si / c);
+  }
+  return out;
+}
+
+/* subida de um evento medida na banda do tom dele: do início até a amplitude chegar a 90% do pico
+   local, menos o tempo que a média móvel de W amostras levaria com um degrau instantâneo (0,9 W).
+   `b` começa `antes` amostras antes do início. */
+function subidaNaBanda(b, W, antes) {
+  const fimBusca = Math.min(b.length, antes + Math.round(5 * W));
+  let alto = 0, iAlto = antes; for (let k = antes; k < fimBusca; k++) if (b[k] > alto) { alto = b[k]; iAlto = k; }
+  let base = alto; for (let k = 0; k <= antes; k++) base = Math.min(base, b[k]);   // vazamento das outras notas
+  let k90 = antes; while (k90 < iAlto && b[k90] < base + 0.9 * (alto - base)) k90++;
+  return Math.max(0, k90 - antes - 0.9 * W);
+}
+
+function eventosDe(t, env, fimAudivelS, amostras) {
+  const { fluxo, rms, porta, hop, N, sr } = t, Q = fluxo.length;
+  const db = (v) => 20 * Math.log10(v + 1e-12);
+  const quadros = [];
+  for (let q = 0; q < Q; q++) {
+    if (rms[q] < porta) continue;
+    const primeiro = !quadros.length && (q === 0 || rms[q - 1] < porta);
+    let pico = true;
+    for (let k = Math.max(0, q - 2); k <= Math.min(Q - 1, q + 2); k++) if (fluxo[k] > fluxo[q]) pico = false;
+    const viz = [];
+    for (let k = Math.max(0, q - 10); k <= Math.min(Q - 1, q + 10); k++) viz.push(fluxo[k]);
+    viz.sort((a, b) => a - b);
+    const antes = Math.min(rms[Math.max(0, q - 1)], rms[Math.max(0, q - 2)], rms[Math.max(0, q - 3)]);
+    const depois = Math.max(rms[q], rms[Math.min(Q - 1, q + 1)], rms[Math.min(Q - 1, q + 2)], rms[Math.min(Q - 1, q + 3)]);
+    if (primeiro || (pico && fluxo[q] - viz[viz.length >> 1] >= FLUXO_DELTA && db(depois) - db(antes) >= SUBIDA_EVENTO_DB)) {
+      const tq = (q * hop + N / 2) / sr;
+      if (!quadros.length || tq - quadros[quadros.length - 1].tq >= EVENTO_MIN_S) quadros.push({ q, tq });
+    }
+  }
+  const len = env.length, eMax = env.eMax || 0;
+  const amostra = (s) => Math.max(0, Math.min(len - 1, Math.round(s * sr)));
+  /* refino: o envelope de 1 ms oscila com o batimento entre notas que soam juntas, então o refino usa
+     o envelope suavizado em 5 ms e só procura a 15 ms do quadro. A linha de base é o mínimo antes do
+     quadro, o pico local é o máximo depois, e o início é onde o envelope passa 10% dessa subida. */
+  const W = Math.max(1, Math.round(0.005 * sr)), suave = new Float64Array(len);
+  let acc = 0;
+  for (let k = 0; k < len; k++) { acc += env[k]; if (k >= W) acc -= env[k - W]; suave[k] = acc / Math.min(k + 1, W); }
+  /* quando o trecho que começa é tonal, o refino usa a amplitude só na frequência do tom novo (10 ms
+     de média, banda de uns 100 Hz), que ignora as notas que já soavam, e toma o cruzamento de 20%
+     da subida acima da linha de base (que absorve o vazamento das notas vizinhas) menos 20% da
+     janela; sem tom, usa o envelope suavizado e o cruzamento de 10% */
+  const WB = Math.round(0.01 * sr);
+  const tonalEm = (q) => { let n = 0; for (let k = q; k < Math.min(Q, q + 4); k++) if (t.saliencia[k] >= LIMIAR_TONAL) n++; return n >= 3; };
+  const bandaDe = (q, i0, i1) => (t.novoHz[q] > 0 && tonalEm(q) ? amplitudeEmBanda(amostras, sr, t.novoHz[q], i0, i1, WB) : null);
+  const cruza = (trilha, desloc, de, ate, base, alto, frac) => { const l = base + frac * (alto - base); let k = de; while (k < ate && trilha[k - desloc] < l) k++; return k; };
+  const inicios = quadros.map(({ q, tq }, i) => {
+    if (i === 0) { let k = 0; while (k < len - 1 && env[k] < 0.001 * eMax) k++; return k; }
+    const a = amostra(tq - 0.025), b = amostra(tq + 0.02);
+    const banda = bandaDe(q, a, b + 1);
+    const trilha = banda ?? suave, desloc = banda ? a : 0, atraso = banda ? Math.round(0.2 * WB) : Math.round(W / 2);
+    let base = Infinity, iBase = a; for (let k = a; k <= amostra(tq); k++) if (trilha[k - desloc] < base) { base = trilha[k - desloc]; iBase = k; }
+    let alto = 0; for (let k = iBase; k <= b; k++) alto = Math.max(alto, trilha[k - desloc]);
+    return Math.max(iBase, cruza(trilha, desloc, iBase, b, base, alto, banda ? 0.2 : 0.1) - atraso);
+  });
+  const fim = Math.max(inicios[inicios.length - 1] ?? 0, amostra(fimAudivelS));
+  const lista = inicios.map((i0, i) => {
+    const i1 = i + 1 < inicios.length ? inicios[i + 1] : fim;
+    let base = env[i0], iPico = i0, alto = env[i0];
+    for (let k = i0; k < Math.max(i0 + 1, i1); k++) if (env[k] > alto) { alto = env[k]; iPico = k; }
+    const subir = (frac) => { const l = base + frac * (alto - base); let k = i0; while (k < iPico && env[k] < l) k++; return k; };
+    /* subida medida na banda do tom novo quando há um, para o batimento com as outras notas não a esticar */
+    const antes = Math.min(i0, Math.round(0.006 * sr));
+    const bandaSub = i > 0 && t.novoHz[quadros[i].q] > 0 && tonalEm(quadros[i].q) ? amplitudeEmBanda(amostras, sr, t.novoHz[quadros[i].q], i0 - antes, Math.min(len, i0 + Math.round(0.08 * sr)), WB) : null;
+    const q0 = Math.floor(i0 / hop), q1 = Math.max(q0 + 1, Math.floor(i1 / hop));
+    let sb = 0, pb = 0, comEnergia = 0, tonais = 0;
+    for (let q = q0; q < Math.min(Q, q1); q++) {
+      const w = rms[q] * rms[q]; sb += t.brilhoPot[q] * w; pb += w;
+      if (rms[q] >= porta) { comEnergia++; if (t.saliencia[q] >= LIMIAR_TONAL) tonais++; }
+    }
+    /* o tom do evento é o da energia nova no quadro do início (numa nota que entra por cima de outra,
+       a periodicidade do trecho é a do acorde), e só conta se a maior parte do trecho é tonal */
+    const qIni = quadros[i].q;
+    let novo = 0, maior = -1;
+    for (let q = qIni; q <= Math.min(Q - 1, qIni + 2); q++) if (t.fluxo[q] > maior) { maior = t.fluxo[q]; novo = t.novoHz[q]; }
+    return {
+      inicioS: i0 / sr, duracaoS: (i1 - i0) / sr,
+      subidaMs: bandaSub && bandaSub.length ? subidaNaBanda(bandaSub, WB, antes) / sr * 1000 : ((subir(0.9) - subir(0.1)) / sr) * 1000,
+      picoDb: eMax > 0 && alto > 0 ? 20 * Math.log10(alto / eMax) : -Infinity,
+      brilhoHz: pb > 0 ? sb / pb : 0,
+      f0Hz: comEnergia && tonais / comEnergia >= 0.5 ? novo : 0,
+    };
+  });
+  const intervalos = lista.slice(1).map((e, i) => (e.inicioS - lista[i].inicioS) * 1000);
+  const media = intervalos.length ? intervalos.reduce((a, b) => a + b, 0) / intervalos.length : 0;
+  const desvio = intervalos.length ? Math.sqrt(intervalos.reduce((a, b) => a + (b - media) ** 2, 0) / intervalos.length) : 0;
+  const tonais = lista.filter((e) => e.f0Hz > 0);
+  return {
+    n: lista.length,
+    subidaMaxMs: lista.reduce((m, e) => Math.max(m, e.subidaMs), 0),
+    intervaloMedioMs: media,
+    intervaloDesvioMs: desvio,
+    passoTonalSemitons: tonais.length >= 2 ? 12 * Math.log2(tonais[tonais.length - 1].f0Hz / tonais[0].f0Hz) : 0,
+    lista,
+  };
 }
 
 const quadrosComEnergia = (trilhaRms, porta) => { let n = 0; for (const v of trilhaRms) if (v >= porta) n++; return n; };
@@ -361,6 +500,8 @@ function ataqueFino(amostras, sr) {
     env[i] = e;
     if (e > eMax) { eMax = e; iMax = i; }
   }
+  Object.defineProperty(env, 'eMax', { value: eMax });
+  ataqueFino.ultimoEnvelope = env;
   if (!(eMax > 0)) return { silencioMs: 0, inicioMs: 0, subidaMs: 0, picoMs: 0, centroideMs: 0 };
   // silêncio inicial: até o envelope passar de -60 dB do pico (o começo de fato, mesmo numa entrada lenta)
   let i60 = 0;

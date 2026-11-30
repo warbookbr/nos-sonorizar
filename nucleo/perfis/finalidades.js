@@ -11,7 +11,7 @@ const E = 'estimativa', F = 'fonte';
 export default [
   perfil('passo', 'Passo em superfície: curto, de início abrupto, queda rápida e sem altura definida.', {
     'decaimento.fimAudivelS': { min: 0.08, max: 0.45, origem: E },
-    'ataque.subidaMs': { max: 15, origem: E, nota: 'Superfície dura fica no piso; macia (grama, terra) arredonda a entrada até perto de 15 ms. Era 5 ms e conflitava com a qualidade macio no preset _passo.' },
+    'eventos.subidaMaxMs': { max: 15, origem: E, nota: 'Superfície dura fica no piso; macia (grama, terra) arredonda a entrada até perto de 15 ms. Era 5 ms e conflitava com a qualidade macio no preset _passo.' },
     'brilho.centroidePotenciaHz': { min: 600, max: 6000, origem: E, nota: 'Macio de 0,6 a 2 kHz, duro de 1,5 a 4 kHz, cascalho de 2 a 6 kHz.' },
     'tom.tonal': { igual: false, origem: E },
     'decaimento.ate40dBMs': { min: 40, max: 250, origem: E },
@@ -19,13 +19,13 @@ export default [
   }, ['Serafin, Turchet e Nordahl 2010', 'Turchet 2016']),
   perfil('impacto', 'Impacto ou colisão: início abrupto; o decaimento é o que separa os materiais.', {
     'decaimento.fimAudivelS': { min: 0.05, max: 3, origem: E, nota: 'Madeira e borracha até 0,3 s, pedra até 0,4 s, vidro até 1 s, metal até 3 s.' },
-    'ataque.subidaMs': { max: 5, origem: E },
+    'eventos.subidaMaxMs': { max: 5, origem: E },
     'brilho.centroidePotenciaHz': { min: 200, max: 6000, origem: E },
     'nivel.cristaDb': { min: 13, max: 27, origem: E },
   }, ['Klatzky, Pai e Krotkov 2000', 'Lakatos e McAdams 1997']),
   perfil('interface-clique', 'Clique de interface: muito curto e nítido, abaixo dos eventos de jogo.', {
     'decaimento.fimAudivelS': { min: 0.01, max: 0.08, origem: E },
-    'ataque.subidaMs': { max: 3, origem: E },
+    'eventos.subidaMaxMs': { max: 3, origem: E },
     'brilho.centroidePotenciaHz': { min: 1000, max: 5000, origem: E },
     'tom.f0MedianaHz': { min: 500, max: 3000, quando: 'tonal', origem: E },
   }, ['Brewster, diretrizes de earcons', 'Microsoft, guia de sons de UX']),
@@ -55,7 +55,7 @@ export default [
   }, ['Microsoft, guia de sons de UX']),
   perfil('coleta', 'Coleta de item: recompensa tonal, brilhante e com altura que sobe.', {
     'decaimento.fimAudivelS': { min: 0.15, max: 0.8, origem: E },
-    'ataque.subidaMs': { max: 30, origem: E },
+    'eventos.subidaMaxMs': { max: 30, origem: E },
     'brilho.centroidePotenciaHz': { min: 2000, max: 5000, origem: E },
     'tom.tonal': { igual: true, origem: E },
     'tom.f0InicioHz': { min: 600, max: 2500, quando: 'tonal', origem: E },
@@ -63,7 +63,7 @@ export default [
   }),
   perfil('alerta', 'Alerta ou alarme: tonal com harmônicos, pulsos com subida suave para não estalar.', {
     'decaimento.fimAudivelS': { min: 0.07, max: 3, origem: E, nota: 'Pulso de 0,07 a 0,25 s, padrão completo de 0,5 a 3 s.' },
-    'ataque.subidaMs': { min: 7.5, max: 100, origem: F, nota: 'Subida de 7,5 a 100 ms por pulso, segundo resumos da IEC 60601-1-8.' },
+    'eventos.subidaMaxMs': { min: 7.5, max: 100, origem: F, nota: 'Subida de 7,5 a 100 ms por pulso, segundo resumos da IEC 60601-1-8.' },
     'tom.tonal': { igual: true, origem: E },
     'tom.f0MedianaHz': { min: 150, max: 1000, quando: 'tonal', origem: F },
     'brilho.centroidePotenciaHz': { min: 800, max: 3000, origem: E },
@@ -75,7 +75,7 @@ export default [
   }, ['Farnell, Designing Sound']),
   perfil('explosao', 'Explosão: transiente, corpo grave, detritos e cauda longa.', {
     'decaimento.fimAudivelS': { min: 0.5, max: 4, origem: E },
-    'ataque.subidaMs': { max: 5, origem: E },
+    'eventos.subidaMaxMs': { max: 5, origem: E },
     'brilho.centroidePotenciaHz': { min: 150, max: 1500, origem: E },
     'tom.tonal': { igual: false, origem: E },
     'bandas.grave': { min: 0.4, origem: E },
@@ -84,25 +84,25 @@ export default [
   }),
   perfil('disparo', 'Disparo de arma: estampido de banda larga com cauda.', {
     'decaimento.fimAudivelS': { min: 0.15, max: 1.5, origem: E },
-    'ataque.subidaMs': { max: 5, origem: E },
+    'eventos.subidaMaxMs': { max: 5, origem: E },
     'brilho.centroidePotenciaHz': { min: 300, max: 3000, origem: E, nota: 'Armas leves de 0,8 a 3 kHz, pesadas de 0,3 a 1,5 kHz.' },
     'tom.tonal': { igual: false, origem: E },
     'decaimento.ate40dBMs': { min: 100, max: 1000, origem: E },
   }, ['tabela indicativa de pico espectral por calibre (arXiv)']),
   perfil('magia', 'Magia ou energia: tonal ou ruído ressonante, com varredura de altura e entrada mais lenta que um impacto.', {
     'decaimento.fimAudivelS': { min: 0.3, max: 2, origem: E },
-    'ataque.subidaMs': { max: 300, origem: E, nota: 'De 20 a 300 ms quando há carga, no piso quando é disparo.' },
+    'eventos.subidaMaxMs': { max: 300, origem: E, nota: 'De 20 a 300 ms quando há carga, no piso quando é disparo.' },
     'brilho.centroidePotenciaHz': { min: 1000, max: 5000, origem: E },
   }),
   perfil('agua-movimento', 'Água em movimento curto (lambida, onda batendo, respingo): ruído filtrado, entrada um pouco mais lenta que um impacto.', {
     'decaimento.fimAudivelS': { min: 0.15, max: 0.8, origem: E },
-    'ataque.subidaMs': { max: 80, origem: E },
+    'eventos.subidaMaxMs': { max: 80, origem: E },
     'brilho.centroidePotenciaHz': { min: 150, max: 2500, origem: E },
     'tom.tonal': { igual: false, origem: E },
   }),
   perfil('liquido-curto', 'Bolha ou gota: quase senoidal, curta, com altura que sobe.', {
     'decaimento.fimAudivelS': { min: 0.02, max: 0.15, origem: E },
-    'ataque.subidaMs': { max: 5, origem: E },
+    'eventos.subidaMaxMs': { max: 5, origem: E },
     'tom.tonal': { igual: true, origem: E },
     'tom.f0MedianaHz': { min: 1000, max: 8000, quando: 'tonal', origem: F, nota: 'Ressonância de Minnaert: bolha de 1 mm perto de 3,3 kHz, de 3 mm perto de 1,1 kHz.' },
     'tom.inclinacaoSemitons': { min: 1.5, max: 7, quando: 'tonal', origem: E, nota: 'Subida de 10% a 50% da frequência inicial.' },

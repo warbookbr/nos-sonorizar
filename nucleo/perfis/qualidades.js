@@ -21,11 +21,11 @@ export default [
     'decaimento.ate40dBMs': { min: 400, origem: E, nota: 'Sala pequena tem RT60 de 0,4 a 0,6 s; -40 dB é dois terços disso.' },
   }, ['tabelas de RT60 de salas']),
   perfil('duro', 'Duro: golpe nítido, com a energia chegando logo.', {
-    'ataque.subidaMs': { max: 3, origem: E },
+    'eventos.subidaMaxMs': { max: 3, origem: E },
     'ataque.centroideMs': { max: 2, origem: E },
   }, ['Lakatos e McAdams 1997', 'meta-análise de espaços de timbre 2021']),
   perfil('macio', 'Macio: entrada arredondada.', {
-    'ataque.subidaMs': { min: 8, origem: E },
+    'eventos.subidaMaxMs': { min: 8, origem: E },
   }, ['meta-análise de espaços de timbre 2021']),
   perfil('metalico', 'Metálico: tonal, brilhante e de decaimento longo.', {
     'decaimento.ate40dBMs': { min: 300, origem: E },
@@ -51,11 +51,11 @@ export default [
   }),
   perfil('amigavel', 'Amigável (interface): fundamental média, sem golpe duro e com pouca energia entre 2 e 5 kHz.', {
     'tom.f0MedianaHz': { min: 400, max: 1500, quando: 'tonal', origem: E },
-    'ataque.subidaMs': { min: 2, origem: E },
+    'eventos.subidaMaxMs': { min: 2, origem: E },
     'bandas.agudo': { max: 0.3, origem: E },
   }, ['Kumar e colegas 2012']),
   perfil('agressivo', 'Agressivo: muita energia entre 2 e 6 kHz e golpe duro.', {
     'bandas.agudo': { min: 0.3, origem: E },
-    'ataque.subidaMs': { max: 3, origem: E },
+    'eventos.subidaMaxMs': { max: 3, origem: E },
   }, ['Kumar e colegas 2012', 'estudo de incômodo e agudeza 2025']),
 ];

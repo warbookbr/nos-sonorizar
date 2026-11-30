@@ -34,7 +34,7 @@ describe('perfis de som', () => {
   it('combinar estreita as faixas e relata conflito sem resolver', () => {
     const c = combinar('passo', ['pesado', 'duro']);
     expect(c.regras['brilho.centroidePotenciaHz']).toMatchObject({ min: 600, max: 800 });
-    expect(c.regras['ataque.subidaMs'].max).toBe(3);
+    expect(c.regras['eventos.subidaMaxMs'].max).toBe(3);
     expect(c.conflitos).toEqual([]);
     const k = combinar('passo', ['leve', 'pesado']);
     expect(k.conflitos.map((x: any) => x.descritor).sort()).toEqual(['bandas.grave', 'brilho.centroidePotenciaHz']);
