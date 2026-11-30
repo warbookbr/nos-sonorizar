@@ -62,6 +62,22 @@ try {
   ok(grupos.length === 1 && grupos[0] === alvo, `filtrar por "${alvo}" deixa só esse grupo`);
   await page.click('#finalidades button:nth-child(1)');
 
+  /* nenhuma coluna pode passar por cima de outra durante a rolagem, em nenhuma das três larguras */
+  for (const [w, h] of [[1400, 700], [1000, 700], [400, 860]]) {
+    await page.setViewportSize({ width: w, height: h });
+    const sobrepoe = [];
+    for (const y of [0, 400, 900, 1600, 3000]) {
+      await page.evaluate((y) => scrollTo(0, y), y);
+      sobrepoe.push(await page.evaluate(() => {
+        const r = (s) => document.querySelector(s).getBoundingClientRect();
+        const cruza = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
+        const n = r('.nav'), l = r('#lista'), d = r('#detalhe');
+        return cruza(n, l) || cruza(n, d) || cruza(l, d);
+      }));
+    }
+    ok(!sobrepoe.some(Boolean), `em ${w} px de largura nenhuma coluna sobrepõe outra ao rolar`);
+  }
+  await page.evaluate(() => scrollTo(0, 0));
   await page.setViewportSize({ width: 400, height: 860 });
   await page.waitForTimeout(100);
   const larg = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);

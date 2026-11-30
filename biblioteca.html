@@ -142,11 +142,11 @@
 
   @media (max-width: 1180px) {
     .app { grid-template-columns: 200px minmax(0, 1fr); }
+    .nav { position: static; }
     .detalhe { grid-column: 1 / -1; position: static; max-height: none; overflow: visible; }
   }
   @media (max-width: 760px) {
     .app { grid-template-columns: minmax(0, 1fr); }
-    .nav { position: static; }
     .lista-fin { display: flex; flex-wrap: wrap; gap: 4px; }
     .lista-fin button { width: auto; border: 1px solid var(--linha); }
     .linha-som { grid-template-columns: 32px minmax(0, 1fr) 84px; }
