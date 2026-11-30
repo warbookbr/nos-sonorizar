@@ -12,7 +12,7 @@
     "freqTopo": 1000,
     "tempoSweep": 0.1,
     "ataque": 0.006,
-    "pico": 0.9,
+    "pico": 0.85,
     "decaimento": 0.16,
     "duracao": 0.18
   },

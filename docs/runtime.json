@@ -4,7 +4,7 @@
     "tipo": "som"
   },
   "arquivos": {
-    "motor/somnucleo.js": "1426006925121de5fc9a08e8f47194deda0db89ab7caa1568f578559708acf7f",
-    "motor/somweb.js": "e4fc2c3565d4dfc66731d498d5203c913d47cf28f5af7b199fc4f43a1af31bd9"
+    "motor/somnucleo.js": "e93e63ce1ab6f929bc65a9bdee5476800afb3c9ca81b4fa82890aca6c9fe66d4",
+    "motor/somweb.js": "71b065f1188b5ddf8ff715b878c76237a3d07cf68d4db7bcaa5e024218af4b4f"
   }
 }

@@ -1,6 +1,6 @@
 {
   "versaoGolden": 1,
-  "origem": "original do nos (prototipos/fps/v3)",
+  "origem": "este repositório",
   "chromium": "158.0.8127.36",
   "taxas": {
     "padrao": {
@@ -21,33 +21,41 @@
       "amostras": {
         "padrao": {
           "n": 16758,
-          "sha": "25c6136bc42a219799ef49b09e3cc42d9770710151c493eda2de9f2cb7b12eaf"
+          "sha": "58a983ef3a652d4c4d10e71d2895ea30e00f284ae0394fcc06c9a703abf74848"
         },
         "sr48k": {
           "n": 18240,
-          "sha": "bb029e6740aa55a700d517f0430bff614ea83a36a16b852825458cfe0d1c2806"
+          "sha": "a61c86f8677275aa2f00843cb8b625f3b2cd2ec5f25cdd38673601bf7f575283"
         },
         "semente": {
           "n": 16758,
-          "sha": "bcb79289b3d4ac652ddba0782f557f9afd47ce0675ea1a0ba6cffa7888111f56"
+          "sha": "af17ea5e97b94fb442ccfb0078d07804ae7bac93cb89dd3a1de0f1c1f01a14a1"
+        },
+        "viaJson": {
+          "n": 16758,
+          "sha": "58a983ef3a652d4c4d10e71d2895ea30e00f284ae0394fcc06c9a703abf74848"
         }
       }
     },
     "_bolha": {
       "duracao": 0.3,
-      "canonSha": "93b5a28f0e2bfd81de040eb794e38a2239b4bab8ae2174d08500d57ecbcaee11",
+      "canonSha": "7abc468d7a3fb37764f6d2c232ec257b7ddeddce4558fc0d1a664a9b91ed8469",
       "amostras": {
         "padrao": {
           "n": 14553,
-          "sha": "ee299f79f20d5d7f9100629c392722cdfe5a950bba6164c587efb004526135fc"
+          "sha": "b9f73e88ba6cd535aa25909f5b7e567d4d98b3741a19db88d954f630acf5c7ce"
         },
         "sr48k": {
           "n": 15840,
-          "sha": "da492b31a59de56af319cf15fa8972b15d699c8c50de7dbfcbd5b178d6382c1d"
+          "sha": "3585a61a40af004bbdeef6605bafca3d714f5b2371ef408cecd124a005ca3fde"
         },
         "semente": {
           "n": 14553,
-          "sha": "ee299f79f20d5d7f9100629c392722cdfe5a950bba6164c587efb004526135fc"
+          "sha": "b9f73e88ba6cd535aa25909f5b7e567d4d98b3741a19db88d954f630acf5c7ce"
+        },
+        "viaJson": {
+          "n": 14553,
+          "sha": "b9f73e88ba6cd535aa25909f5b7e567d4d98b3741a19db88d954f630acf5c7ce"
         }
       }
     },
@@ -57,15 +65,19 @@
       "amostras": {
         "padrao": {
           "n": 14553,
-          "sha": "da2ae3814526211b97c679265680d727fcc19d9ec354665b214c4358a95bc4b8"
+          "sha": "cf149ff177746aa054950aed4259ad1bb1d7e20b82f48117915eab9447dad7dc"
         },
         "sr48k": {
           "n": 15840,
-          "sha": "e5a1053146787639bd05ca625ddffe3054189abac335fdefc3d929c131528747"
+          "sha": "125b4d4f81ef3cbf3ae50d4faf20321d24a9236fe5e7189842b9f366c9e16989"
         },
         "semente": {
           "n": 14553,
-          "sha": "6323a8d69c8ca29836b6fae182f9da10ae174498e65c7d847f000720dcb4a1a9"
+          "sha": "08f79f2544d328e5975f5fc08d7535e421a85102c166d950a59ca441a49aaf76"
+        },
+        "viaJson": {
+          "n": 14553,
+          "sha": "cf149ff177746aa054950aed4259ad1bb1d7e20b82f48117915eab9447dad7dc"
         }
       }
     },
@@ -75,15 +87,19 @@
       "amostras": {
         "padrao": {
           "n": 199773,
-          "sha": "13bc5b6fedb36faa51345c5cbde2ff8f88bb6f84dd319826347440abfb21a753"
+          "sha": "7d878533f54460cb2f6a525fe5556584ff00f1ab93b79f338d6d473c8332db6c"
         },
         "sr48k": {
           "n": 217440,
-          "sha": "2d67ffda2d0987113f55c6e5c407568865e4534ce6759664605da4314845694d"
+          "sha": "16804c3d37aab4442cf10882e099ee0ab0c5da032e21caf76d8ad4b2db8e885f"
         },
         "semente": {
           "n": 199773,
-          "sha": "13bc5b6fedb36faa51345c5cbde2ff8f88bb6f84dd319826347440abfb21a753"
+          "sha": "7d878533f54460cb2f6a525fe5556584ff00f1ab93b79f338d6d473c8332db6c"
+        },
+        "viaJson": {
+          "n": 199773,
+          "sha": "7d878533f54460cb2f6a525fe5556584ff00f1ab93b79f338d6d473c8332db6c"
         }
       }
     }

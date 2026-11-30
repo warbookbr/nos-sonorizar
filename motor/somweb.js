@@ -44,7 +44,7 @@ export function construirGrafo(grafo, ctx, quando = 0) {
       case 'ruido': {
         const n = Math.max(1, Math.floor(sr * (p.dur || dur)));
         const buf = ctx.createBuffer(1, n, sr);
-        const amostras = ruidoAmostras(n, p.cor, p.k, rng(sementeDe(grafo.semente, no.id)));
+        const amostras = ruidoAmostras(n, p.cor, p.k, rng(sementeDe(grafo.semente, no.id)), sr);
         buf.getChannelData(0).set(amostras);
         const src = ctx.createBufferSource();
         src.buffer = buf; src.loop = false;

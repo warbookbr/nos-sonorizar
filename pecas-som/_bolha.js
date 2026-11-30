@@ -22,7 +22,7 @@ export const PARAMS = {
   freqTopo: 1000,    // Hz onde termina o sweep (~2.6x — a "subida" da bolha)
   tempoSweep: 0.10,  // s do glissando
   ataque: 0.006,     // s até o pico (bem rápido — o "ploc")
-  pico: 0.9,         // ganho de pico
+  pico: 0.85,        // ganho de pico (0.9 passava 0,08 dB do limite de -1 dBFS da auditoria)
   decaimento: 0.16,  // s de cauda
   duracao: 0.18,     // s do evento inteiro
 };

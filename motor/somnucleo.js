@@ -45,13 +45,23 @@ export function sementeDe(semente, id) {
    filtro de um polo (média móvel — tira o chiado agudo; `k` é o brilho, ~151 Hz
    em 0.02); `branco` é o ruído cru. Os dois são normalizados pelo MESMO alvo de
    RMS (0.183) do som.js, pra trocar a cor não mudar o volume. Devolve Float32Array. */
-export function ruidoAmostras(n, cor = 'branco', k = 0.02, prox = Math.random) {
+export function ruidoAmostras(n, cor = 'branco', k = 0.02, prox = Math.random, sr = 44100) {
   const d = new Float32Array(n);
   let last = 0, soma = 0;
   for (let i = 0; i < n; i++) {
     const w = prox() * 2 - 1;
     const v = cor === 'rosa' ? (last = (last + k * w) / (1 + k)) : w;
     d[i] = v; soma += v * v;
+  }
+  /* sem deslocamento DC nem infrassom: o rosa é um integrador com vazamento e acumula conteúdo
+     abaixo de 20 Hz, que o passa-baixa deixa passar e a auditoria reprova (nivel.dc em
+     receitas/_agua.json). Um bloqueador de DC de um polo em 20 Hz tira isso; é inaudível e só
+     devolve margem. O branco não tem esse acúmulo e fica como era. */
+  if (cor === 'rosa') {
+    const R = 1 - 2 * Math.PI * 20 / sr;
+    let xa = 0, ya = 0;
+    soma = 0;
+    for (let i = 0; i < n; i++) { const x = d[i]; ya = x - xa + R * ya; xa = x; d[i] = ya; soma += ya * ya; }
   }
   const ganho = 0.183 / (Math.sqrt(soma / n) || 1);   // 0.183 = RMS-alvo do som.js
   for (let i = 0; i < n; i++) d[i] *= ganho;
