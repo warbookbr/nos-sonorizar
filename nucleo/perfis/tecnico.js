@@ -2,6 +2,7 @@
 export default {
   FORMATO: { v: 1, tipo: 'perfil' },
   id: 'tecnico',
+  rotulo: 'Técnico',
   tipo: 'tecnico',
   desc: 'Limites técnicos universais: sem saturação, sem deslocamento DC, sem silêncio inicial e sem corte no fim.',
   regras: {

@@ -1,6 +1,8 @@
 /* qualidades.js — perfis parciais de caráter que cortam as finalidades e se combinam com elas.
    Mesma convenção de medidor de finalidades.js. */
-const perfil = (id, desc, regras, fontes = []) => ({ FORMATO: { v: 1, tipo: 'perfil' }, id, tipo: 'qualidade', desc, regras, fontes });
+/* nome legível de cada perfil, para a biblioteca e os relatórios */
+const ROTULOS = {'pesado': 'pesado', 'leve': 'leve', 'seco': 'seco', 'reverberante': 'reverberante', 'duro': 'duro', 'macio': 'macio', 'metalico': 'metálico', 'madeira': 'madeira', 'abafado': 'abafado', 'brilhante': 'brilhante', 'curto': 'curto', 'sustentado': 'sustentado', 'amigavel': 'amigável', 'agressivo': 'agressivo'};
+const perfil = (id, desc, regras, fontes = []) => ({ FORMATO: { v: 1, tipo: 'perfil' }, id, rotulo: ROTULOS[id], tipo: 'qualidade', desc, regras, fontes });
 const E = 'estimativa';
 
 export default [

@@ -1,42 +1,57 @@
-/* app.js — a biblioteca de sons: lista as receitas agrupadas por finalidade, toca cada uma, desenha a
-   onda e o espectrograma, mostra os descritores e a auditoria, e baixa o WAV. Tudo é renderizado no
-   navegador a partir das receitas (nenhum arquivo de áudio é guardado no repositório).
+/* app.js — a biblioteca de sons. Três partes: a navegação filtra por finalidade, qualidade e busca; a
+   lista mostra cada som numa linha (tocar, nome, qualidades, miniatura da onda, duração, veredito); o
+   detalhe mostra o som escolhido (reprodução com repetição, onda, espectrograma, medidas, energia por
+   banda e auditoria em tabela). Tudo é renderizado no navegador a partir das receitas; nenhum arquivo
+   de áudio é guardado no repositório.
 
-   A qualidade técnica (taxa de amostragem e profundidade de bits) é escolhida na barra do topo: o som
-   é renderizado na taxa pedida e quantizado na profundidade pedida antes de tocar, medir e auditar,
-   para ouvir e medir o que cada qualidade custa. "Outra semente" troca a semente da receita, que é
-   como o engine varia um som entre disparos.
+   A taxa e os bits da barra do topo valem para todos os sons: cada um é renderizado na taxa pedida e
+   quantizado nos bits pedidos antes de tocar, medir e auditar. A repetição toca o som várias vezes no
+   intervalo escolhido, variando a semente a cada vez se pedido, como o engine faz entre disparos.
 
-   O índice vem de `window.__INDICE__` (versão em arquivo único, gerada por tools/biblioteca.mjs) ou de
-   `biblioteca/indice.json` (servida pelo repositório). */
+   O índice vem de `window.__INDICE__` (arquivo único gerado por tools/biblioteca.mjs) ou de
+   `biblioteca/indice.json` (servido pelo repositório). `window.__SEM_DOWNLOAD__` esconde o botão de
+   WAV onde o visualizador bloqueia downloads. */
 import { renderarOffline } from '../motor/somweb.js';
-import { analisar, frasesDescritores } from '../nucleo/descritores.js';
+import { analisar } from '../nucleo/descritores.js';
 import { desenharEspectrograma } from '../nucleo/espectrograma.js';
-import { auditar, frasesAuditoria } from '../nucleo/auditoria.js';
+import { auditar } from '../nucleo/auditoria.js';
 import { PERFIS } from '../nucleo/perfis.js';
+import { rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
 
 const TAXAS = [44100, 22050, 11025, 8000];
 const BITS = [32, 16, 12, 8];
-const REPETICOES = [1, 4, 8, 16];
-const estado = { sr: 44100, bits: 32, filtroFinalidade: null, filtroQualidade: null, busca: '', repetir: 1, intervaloMs: 500, variar: true };
-const $ = (sel, raiz = document) => raiz.querySelector(sel);
-const el = (tag, attrs = {}, ...filhos) => {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(attrs)) { if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v); }
-  for (const f of filhos.flat()) if (f != null) e.append(f);
-  return e;
+const REPETICOES = [1, 2, 4, 8, 16];
+const SEM_FIN = 'sem-finalidade';
+const estado = {
+  sr: 44100, bits: 32, finalidade: null, qualidade: null, busca: '',
+  selecionado: null, repetir: 1, intervaloMs: 500, variar: true,
 };
+const $ = (sel) => document.querySelector(sel);
+function el(tag, attrs = {}, ...filhos) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') e.className = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const f of filhos.flat()) if (f != null && f !== false) e.append(f);
+  return e;
+}
+const SVG_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
+const cor = (nome) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
+const nomeDe = (som) => { const n = (som.receita.meta?.nome ?? som.arquivo).replace(/^_/, ''); return n.charAt(0).toUpperCase() + n.slice(1); };
+const finDe = (som) => som.receita.meta?.finalidade ?? SEM_FIN;
+const qualDe = (som) => som.receita.meta?.qualidades ?? [];
+const rotuloPerfil = (id) => (id === SEM_FIN ? 'Sem finalidade' : PERFIS[id]?.rotulo ?? id);
 
-/* quantiza para `bits` com arredondamento (32 = float, sem mudança) */
+/* ---------------- áudio ---------------- */
 function quantizar(a, bits) {
   if (bits >= 32) return a;
-  const q = 2 ** (bits - 1);
-  const b = new Float32Array(a.length);
+  const q = 2 ** (bits - 1), b = new Float32Array(a.length);
   for (let i = 0; i < a.length; i++) b[i] = Math.max(-q, Math.min(q - 1, Math.round(a[i] * q))) / q;
   return b;
 }
-
-/* WAV mono: PCM inteiro na profundidade pedida (8 sem sinal, 12 guardado em 16) ou float de 32 bits */
 function wav(a, sr, bits) {
   const flutuante = bits >= 32, bps = flutuante ? 4 : bits <= 8 ? 1 : 2;
   const buf = new ArrayBuffer(44 + a.length * bps), v = new DataView(buf);
@@ -53,157 +68,254 @@ function wav(a, sr, bits) {
   }
   return new Blob([buf], { type: 'audio/wav' });
 }
-
 let ctxAudio = null;
 const tocando = new Set();
-function tocar(a, sr, quando = 0) {
+function tocarBuffer(a, sr, atraso = 0) {
   ctxAudio ??= new AudioContext();
   const b = ctxAudio.createBuffer(1, a.length, sr);
   b.getChannelData(0).set(a);
   const src = ctxAudio.createBufferSource();
   src.buffer = b; src.connect(ctxAudio.destination);
-  src.start(quando ? ctxAudio.currentTime + quando : 0);
+  src.start(atraso ? ctxAudio.currentTime + atraso : 0);
   tocando.add(src); src.onended = () => tocando.delete(src);
 }
 function parar() { for (const s of tocando) { try { s.stop(); } catch { /* já parou */ } } tocando.clear(); }
+const proxSemente = (s) => (s * 1664525 + 1013904223) >>> 0;
 
-/* toca o som `estado.repetir` vezes, a cada `estado.intervaloMs`. Com `estado.variar`, cada repetição
-   usa outra semente (como o engine varia um passo entre disparos); todas são renderizadas antes de
-   começar, para o ritmo sair exato. */
-async function tocarSequencia(cartao, som, sementeBase) {
-  const { a, sr } = cartao._som;
-  if (estado.repetir <= 1) return tocar(a, sr);
-  ctxAudio ??= new AudioContext();
-  const passo = estado.intervaloMs / 1000;
-  let s = sementeBase >>> 0;
-  for (let i = 0; i < estado.repetir; i++) {
-    let buf = a;
-    if (estado.variar && i > 0) {
-      s = (s * 1664525 + 1013904223) >>> 0;
-      buf = quantizar(await renderarOffline(som.receita, { sampleRate: estado.sr, semente: s }), estado.bits);
-    }
-    tocar(buf, sr, 0.05 + i * passo);
+/* toca o som `estado.repetir` vezes a cada `estado.intervaloMs`; as variações são renderizadas antes
+   de começar, para o ritmo sair exato */
+async function tocar(som) {
+  if (!som.res) return;
+  parar();
+  const { a, sr } = som.res;
+  if (estado.repetir <= 1) return tocarBuffer(a, sr);
+  const bufs = [a];
+  let s = som.semente;
+  for (let i = 1; i < estado.repetir; i++) {
+    if (!estado.variar) { bufs.push(a); continue; }
+    s = proxSemente(s);
+    bufs.push(quantizar(await renderarOffline(som.receita, { sampleRate: estado.sr, semente: s }), estado.bits));
   }
+  bufs.forEach((b, i) => tocarBuffer(b, sr, 0.03 + i * estado.intervaloMs / 1000));
 }
 
+/* ---------------- processamento ---------------- */
+async function processar(som) {
+  const semente = som.semente === (som.receita.semente ?? 0) ? undefined : som.semente;
+  const cru = await renderarOffline(som.receita, { sampleRate: estado.sr, ...(semente != null ? { semente } : {}) });
+  const a = quantizar(cru, estado.bits);
+  const { espectrograma, descritores } = analisar(a, estado.sr);
+  const rel = auditar(descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som) });
+  som.res = { a, sr: estado.sr, bits: estado.bits, espectrograma, descritores, rel };
+}
+async function processarTodos(sons) {
+  document.body.dataset.pronto = '';
+  $('#estado').textContent = 'medindo…';
+  for (const som of sons) { await processar(som); atualizarLinha(som); if (som.arquivo === estado.selecionado) desenharDetalhe(som); }
+  $('#estado').textContent = '';
+  document.body.dataset.pronto = '1';
+}
+
+/* ---------------- desenho ---------------- */
+function ajustarCanvas(cv) {
+  const dpr = Math.min(2, globalThis.devicePixelRatio || 1);
+  const w = Math.max(1, Math.round(cv.clientWidth * dpr)), h = Math.max(1, Math.round(cv.clientHeight * dpr));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return [w, h];
+}
 function desenharOnda(cv, a) {
-  const W = cv.width, H = cv.height, g = cv.getContext('2d');
-  const css = getComputedStyle(document.documentElement);
+  const [W, H] = ajustarCanvas(cv), g = cv.getContext('2d');
   g.clearRect(0, 0, W, H);
-  g.strokeStyle = css.getPropertyValue('--linha').trim(); g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
-  g.fillStyle = css.getPropertyValue('--acento').trim();
+  g.fillStyle = cor('--acento');
+  /* a onda é desenhada proporcional ao próprio pico, para som baixo também mostrar forma; o nível
+     real está nas medidas */
+  let pico = 0;
+  for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > pico) pico = v; }
+  const k = pico > 0 ? 0.95 / pico : 1;
   const por = a.length / W;
   for (let x = 0; x < W; x++) {
     let mn = 0, mx = 0;
-    for (let i = Math.floor(x * por); i < Math.floor((x + 1) * por); i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
-    g.fillRect(x, H / 2 - mx * H / 2, 1, Math.max(1, (mx - mn) * H / 2));
+    const i1 = Math.min(a.length, Math.floor((x + 1) * por));
+    for (let i = Math.floor(x * por); i < i1; i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
+    g.fillRect(x, H / 2 - mx * k * H / 2, 1, Math.max(1, (mx - mn) * k * H / 2));
+  }
+}
+function pill(rel) {
+  if (!rel) return el('span', { class: 'veredito', 'data-v': '' }, '…');
+  const n = rel.resumo.avisos + rel.resumo.conflitos;
+  const txt = rel.veredito === 'ok' ? 'ok' : rel.veredito === 'reprovado' ? 'reprovado' : `${n} aviso${n > 1 ? 's' : ''}`;
+  return el('span', { class: 'veredito', 'data-v': rel.veredito }, txt);
+}
+
+const linhas = new Map();
+function linhaDe(som) {
+  const l = el('div', { class: 'linha-som', role: 'option', tabindex: '-1', 'data-arquivo': som.arquivo, onclick: () => selecionar(som) },
+    el('button', { class: 'play', type: 'button', 'aria-label': `Tocar ${nomeDe(som)}`, onclick: (e) => { e.stopPropagation(); selecionar(som); tocar(som); } }),
+    el('div', {}, el('div', { class: 'nome' }, nomeDe(som)), el('div', { class: 'sub' }, qualDe(som).map((q) => el('span', { class: 'chip' }, PERFIS[q]?.rotulo ?? q)))),
+    el('canvas', { 'aria-hidden': 'true' }),
+    el('span', { class: 'dur num' }, '–'),
+    pill(null));
+  l.querySelector('.play').innerHTML = SVG_PLAY;
+  linhas.set(som.arquivo, l);
+  return l;
+}
+function atualizarLinha(som) {
+  const l = linhas.get(som.arquivo);
+  if (!l || !som.res) return;
+  l.dataset.pronto = '1';
+  if (l.isConnected) desenharOnda(l.querySelector('canvas'), som.res.a);
+  l.querySelector('.dur').textContent = formatar('decaimento.fimAudivelS', som.res.descritores.decaimento.fimAudivelS);
+  l.querySelector('.veredito').replaceWith(pill(som.res.rel));
+}
+
+const MEDIDAS_DETALHE = ['decaimento.fimAudivelS', 'ataque.subidaMs', 'brilho.centroidePotenciaHz', 'tom.f0MedianaHz', 'tom.inclinacaoSemitons',
+  'decaimento.ate40dBMs', 'nivel.picoAmostraDb', 'nivel.rmsGlobalDb', 'nivel.cristaDb', 'tom.saliencia'];
+const BANDAS = [['grave', '--acento', .95], ['medio', '--acento', .7], ['agudo', '--acento', .45], ['brilho', '--acento', .25]];
+
+function desenharDetalhe(som) {
+  const d = $('#detalhe');
+  if (!som) { d.replaceChildren(el('p', { class: 'vazio' }, 'Escolha um som na lista.')); return; }
+  const r = som.receita, res = som.res, m = r.meta ?? {};
+  const ds = res?.descritores;
+  const val = (cam) => cam.split('.').reduce((o, k) => o?.[k], ds);
+  const tonal = ds?.tom?.tonal;
+  const medidas = MEDIDAS_DETALHE.filter((c) => tonal || !c.startsWith('tom.f0') && c !== 'tom.inclinacaoSemitons');
+
+  const rep = el('select', { id: 'repetir', onchange: (e) => { estado.repetir = Number(e.target.value); } },
+    REPETICOES.map((o) => el('option', { value: o, selected: o === estado.repetir }, o === 1 ? '1 vez' : `${o} vezes`)));
+  const iv = el('input', { id: 'intervalo', type: 'number', min: 30, max: 5000, step: 10, value: estado.intervaloMs, onchange: (e) => {
+    estado.intervaloMs = Math.max(30, Math.min(5000, Number(e.target.value) || 500)); e.target.value = estado.intervaloMs; } });
+  const vr = el('input', { id: 'variar', type: 'checkbox', checked: estado.variar, onchange: (e) => { estado.variar = e.target.checked; } });
+
+  const auditoria = res ? tabelaAuditoria(res.rel) : null;
+  d.replaceChildren(
+    el('div', { class: 'det-cab' },
+      el('h2', {}, nomeDe(som)),
+      el('div', { class: 'meta' }, el('span', { class: 'chip' }, rotuloPerfil(finDe(som))), qualDe(som).map((q) => el('span', { class: 'chip' }, PERFIS[q]?.rotulo ?? q)), pill(res?.rel)),
+      m.desc ? el('p', { class: 'desc' }, m.desc) : null),
+    el('div', { class: 'transporte' },
+      el('button', { class: 'botao primario', id: 'tocar', type: 'button', onclick: () => tocar(som) }, '▶ Tocar'),
+      el('button', { class: 'botao', id: 'parar', type: 'button', onclick: parar }, '■ Parar'),
+      el('button', { class: 'botao', type: 'button', onclick: async () => { som.semente = proxSemente(som.semente); await processar(som); atualizarLinha(som); desenharDetalhe(som); tocar(som); } }, 'Outra semente'),
+      globalThis.__SEM_DOWNLOAD__ ? null : el('button', { class: 'botao', type: 'button', onclick: () => baixar(som) }, 'Baixar WAV')),
+    el('div', { class: 'repeticao' },
+      el('label', {}, 'repetir ', rep), el('label', {}, 'a cada ', iv, ' ms'), el('label', {}, vr, ' variar a cada vez')),
+    el('div', { class: 'visual' },
+      el('canvas', { class: 'onda', 'aria-label': 'forma de onda' }),
+      el('canvas', { class: 'espec', 'aria-label': 'espectrograma' }),
+      el('div', { class: 'eixo num' }, el('span', {}, '0 s'), el('span', {}, res ? `${formatar('duracao', ds.duracao)} · ${res.sr / 1000} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente}` : ''))),
+    ds ? el('div', {},
+      el('p', { class: 'rotulo-sec' }, 'Medidas'),
+      el('dl', { class: 'medidas' }, medidas.map((c) => el('div', {}, el('dt', {}, rotuloDe(c)), el('dd', { class: 'num' }, formatar(c, val(c))))))) : null,
+    ds ? el('div', {},
+      el('p', { class: 'rotulo-sec' }, 'Energia por banda'),
+      el('div', { class: 'bandas', role: 'img', 'aria-label': BANDAS.map(([b]) => `${b} ${formatar(`bandas.${b}`, ds.bandas[b])}`).join(', ') },
+        BANDAS.map(([b, c, op]) => el('span', { style: `width:${(ds.bandas[b] * 100).toFixed(2)}%;background:${cor(c)};opacity:${op}` }))),
+      el('div', { class: 'legenda-bandas' }, BANDAS.map(([b, c, op]) => el('span', {}, el('i', { style: `background:${cor(c)};opacity:${op}` }), `${rotuloDe(`bandas.${b}`).replace('Energia ', '')} ${formatar(`bandas.${b}`, ds.bandas[b])}`)))) : null,
+    auditoria);
+  if (res) {
+    desenharOnda(d.querySelector('.onda'), res.a);
+    const cv = d.querySelector('.espec'), [W, H] = ajustarCanvas(cv);
+    desenharEspectrograma(cv.getContext('2d'), W, H, res.espectrograma, { trilhaPitch: tonal ? res.descritores.pitch : null });
   }
 }
 
-/* renderiza, quantiza, mede e audita um som; guarda o resultado no próprio cartão */
-async function processar(cartao, som, semente) {
-  const r = som.receita;
-  const cru = await renderarOffline(r, { sampleRate: estado.sr, ...(semente != null ? { semente } : {}) });
-  const a = quantizar(cru, estado.bits);
-  const { espectrograma, descritores } = analisar(a, estado.sr);
-  const rel = auditar(descritores, { finalidade: r.meta?.finalidade ?? null, qualidades: r.meta?.qualidades ?? [] });
-  cartao._som = { a, sr: estado.sr, bits: estado.bits };
-  desenharOnda($('.onda', cartao), a);
-  const cv = $('.espec', cartao);
-  desenharEspectrograma(cv.getContext('2d'), cv.width, cv.height, espectrograma, { trilhaPitch: descritores.pitch });
-  $('.descritores', cartao).replaceChildren(...frasesDescritores(descritores).map((f) => el('span', {}, el('b', {}, f.rotulo), ' ', f.valor)));
-  const badge = $('.veredito', cartao);
-  badge.textContent = rel.veredito === 'ok' ? 'ok' : rel.veredito === 'reprovado' ? 'reprovado' : `${rel.resumo.avisos + rel.resumo.conflitos} aviso${rel.resumo.avisos + rel.resumo.conflitos > 1 ? 's' : ''}`;
-  badge.dataset.v = rel.veredito;
-  $('.auditoria', cartao).replaceChildren(...frasesAuditoria(rel).slice(1).map((l) => el('li', {}, l)));
-  $('.auditoria', cartao).hidden = rel.veredito === 'ok';
-  cartao.dataset.pronto = '1';
+function tabelaAuditoria(rel) {
+  const linhasTab = [];
+  const secao = (t) => linhasTab.push(el('tr', { class: 'secao' }, el('td', { colspan: 4 }, t)));
+  const item = (i, tipo) => linhasTab.push(el('tr', { 'data-s': i.situacao, 'data-t': tipo },
+    el('td', {}, rotuloDe(i.descritor), el('span', { class: 'origem' }, tipo === 'tecnico' ? 'limite técnico' : `${i.origem}, de ${i.perfis.map(rotuloPerfil).join(' + ')}`)),
+    el('td', { class: 'num' }, formatar(i.descritor, i.valor)),
+    el('td', { class: 'num' }, formatarRegra(i.descritor, i.regra)),
+    el('td', { class: 'st' }, i.situacao === 'ok' ? 'ok' : i.situacao === 'nao-aplica' ? 'não se aplica' : tipo === 'tecnico' ? 'reprova' : 'aviso')));
+  secao('Limites técnicos');
+  rel.tecnico.forEach((i) => item(i, 'tecnico'));
+  if (rel.carater.length) { secao(`Caráter: ${[rel.perfil.finalidade, ...rel.perfil.qualidades].filter(Boolean).map(rotuloPerfil).join(' + ')}`); rel.carater.forEach((i) => item(i, 'carater')); }
+  return el('div', {},
+    el('p', { class: 'rotulo-sec' }, 'Auditoria'),
+    el('div', { class: 'tabela-rolavel' }, el('table', { class: 'auditoria' },
+      el('thead', {}, el('tr', {}, el('th', {}, 'medida'), el('th', {}, 'medido'), el('th', {}, 'esperado'), el('th', {}, ''))),
+      el('tbody', {}, linhasTab))),
+    rel.conflitos.map((c) => el('p', { class: 'conflito' }, `Conflito em ${rotuloDe(c.descritor)} entre ${c.perfis.map(rotuloPerfil).join(' e ')}: ${c.motivo}.`)));
 }
 
-function cartaoDe(som) {
-  const r = som.receita, m = r.meta ?? {};
-  const c = el('article', { class: 'cartao', 'data-nome': m.nome ?? som.arquivo },
-    el('header', {},
-      el('h3', {}, (m.nome ?? som.arquivo).replace(/^_/, '')),
-      el('span', { class: 'veredito', 'data-v': '' }, '…')),
-    el('p', { class: 'desc' }, m.desc ?? ''),
-    el('div', { class: 'chips' }, (m.qualidades ?? []).map((q) => el('span', { class: 'chip' }, q))),
-    el('canvas', { class: 'onda', width: 600, height: 70 }),
-    el('canvas', { class: 'espec', width: 600, height: 90 }),
-    el('div', { class: 'descritores' }),
-    el('ul', { class: 'auditoria', hidden: '' }),
-    el('div', { class: 'acoes' },
-      el('button', { class: 'tocar', type: 'button', onclick: () => c._som && tocarSequencia(c, som, semente) }, '▶ Tocar'),
-      el('button', { type: 'button', onclick: async () => { semente = (semente * 1664525 + 1013904223) >>> 0; await processar(c, som, semente); tocar(c._som.a, c._som.sr); } }, 'Outra semente'),
-      globalThis.__SEM_DOWNLOAD__ ? null : el('button', { type: 'button', onclick: () => {
-        if (!c._som) return;
-        const url = URL.createObjectURL(wav(c._som.a, c._som.sr, c._som.bits));
-        el('a', { href: url, download: `${(m.nome ?? 'som').replace(/^_/, '')}-${c._som.sr}hz-${c._som.bits}bit.wav` }).click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      } }, 'Baixar WAV')));
-  let semente = r.semente ?? 0;
-  c._processar = () => processar(c, som, semente === (r.semente ?? 0) ? null : semente);
-  return c;
+function baixar(som) {
+  if (!som.res) return;
+  const url = URL.createObjectURL(wav(som.res.a, som.res.sr, som.res.bits));
+  el('a', { href: url, download: `${nomeDe(som).toLowerCase()}-${som.res.sr}hz-${som.res.bits}bit.wav` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/* ---------------- lista, filtros e seleção ---------------- */
+let SONS = [];
+const visiveis = () => SONS.filter((s) => (!estado.finalidade || finDe(s) === estado.finalidade)
+  && (!estado.qualidade || qualDe(s).includes(estado.qualidade))
+  && (!estado.busca || `${nomeDe(s)} ${s.receita.meta?.desc ?? ''} ${rotuloPerfil(finDe(s))}`.toLowerCase().includes(estado.busca)));
+
+function selecionar(som) {
+  estado.selecionado = som?.arquivo ?? null;
+  for (const [arq, l] of linhas) l.setAttribute('aria-selected', String(arq === estado.selecionado));
+  desenharDetalhe(som);
+  linhas.get(estado.selecionado)?.scrollIntoView({ block: 'nearest' });
+}
+
+function desenharNav() {
+  const contar = (f) => SONS.filter((s) => !f || finDe(s) === f).length;
+  const fins = [...new Set(SONS.map(finDe))].sort((a, b) => rotuloPerfil(a).localeCompare(rotuloPerfil(b), 'pt-BR'));
+  const botaoFin = (f, rot) => el('button', { type: 'button', 'aria-pressed': String(estado.finalidade === f), onclick: () => { estado.finalidade = f; desenharTudo(); } },
+    el('span', {}, rot), el('span', { class: 'n' }, contar(f)));
+  $('#finalidades').replaceChildren(botaoFin(null, 'Todas'), ...fins.map((f) => botaoFin(f, rotuloPerfil(f))));
+  const quals = [...new Set(SONS.flatMap(qualDe))].sort();
+  $('#bloco-qualidades').hidden = !quals.length;
+  $('#qualidades').replaceChildren(...quals.map((q) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(estado.qualidade === q),
+    onclick: () => { estado.qualidade = estado.qualidade === q ? null : q; desenharTudo(); } }, PERFIS[q]?.rotulo ?? q)));
+}
+
+function desenharLista() {
+  const vis = visiveis();
+  const lista = $('#lista');
+  lista.setAttribute('role', 'listbox');
+  lista.replaceChildren();
+  if (!vis.length) lista.append(el('p', { class: 'vazio' }, 'Nenhum som com esses filtros.'));
+  const fins = [...new Set(vis.map(finDe))].sort((a, b) => rotuloPerfil(a).localeCompare(rotuloPerfil(b), 'pt-BR'));
+  for (const f of fins) {
+    lista.append(el('div', { class: 'grupo-cab' }, el('h2', {}, rotuloPerfil(f)), el('p', {}, PERFIS[f]?.desc ?? '')));
+    for (const s of vis.filter((x) => finDe(x) === f)) { lista.append(linhas.get(s.arquivo)); atualizarLinha(s); }
+  }
+  $('#contagem').textContent = vis.length === SONS.length ? `${SONS.length} sons` : `${vis.length} de ${SONS.length} sons`;
+  if (!vis.some((s) => s.arquivo === estado.selecionado)) selecionar(vis[0] ?? null);
+  else for (const [arq, l] of linhas) l.setAttribute('aria-selected', String(arq === estado.selecionado));
+}
+
+function desenharTudo() { desenharNav(); desenharLista(); }
+
+function teclado(e) {
+  if (e.target.closest('input, select, textarea')) return;
+  const vis = visiveis(), i = vis.findIndex((s) => s.arquivo === estado.selecionado);
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault();
+    const j = Math.max(0, Math.min(vis.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+    selecionar(vis[j]);
+  } else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); if (vis[i]) tocar(vis[i]); }
+  else if (e.key === 'Escape') parar();
 }
 
 function montar(indice) {
-  const sons = indice.sons;
-  const finalidades = [...new Set(sons.map((s) => s.receita.meta?.finalidade ?? 'sem-finalidade'))].sort();
-  const qualidades = [...new Set(sons.flatMap((s) => s.receita.meta?.qualidades ?? []))].sort();
-  const lista = $('#lista');
-  const cartoes = sons.map((s) => ({ s, c: cartaoDe(s) }));
-  const filtros = $('#filtros');
-  const chip = (rot, ativo, fn) => el('button', { class: `chip${ativo ? ' on' : ''}`, type: 'button', onclick: fn }, rot);
-
-  function desenhar() {
-    filtros.replaceChildren(
-      el('span', { class: 'rot' }, 'finalidade'),
-      chip('todas', !estado.filtroFinalidade, () => { estado.filtroFinalidade = null; desenhar(); }),
-      ...finalidades.map((f) => chip(f, estado.filtroFinalidade === f, () => { estado.filtroFinalidade = f; desenhar(); })),
-      ...(qualidades.length ? [el('span', { class: 'rot' }, 'qualidade'),
-        chip('todas', !estado.filtroQualidade, () => { estado.filtroQualidade = null; desenhar(); }),
-        ...qualidades.map((q) => chip(q, estado.filtroQualidade === q, () => { estado.filtroQualidade = q; desenhar(); }))] : []));
-    lista.replaceChildren();
-    for (const f of finalidades) {
-      if (estado.filtroFinalidade && estado.filtroFinalidade !== f) continue;
-      const doGrupo = cartoes.filter(({ s }) => (s.receita.meta?.finalidade ?? 'sem-finalidade') === f
-        && (!estado.filtroQualidade || (s.receita.meta?.qualidades ?? []).includes(estado.filtroQualidade))
-        && (!estado.busca || JSON.stringify(s.receita.meta ?? {}).toLowerCase().includes(estado.busca)));
-      if (!doGrupo.length) continue;
-      lista.append(el('section', { class: 'grupo' },
-        el('h2', {}, f), el('p', { class: 'desc-grupo' }, PERFIS[f]?.desc ?? ''),
-        el('div', { class: 'grade' }, doGrupo.map(({ c }) => c))));
-    }
-    $('#contagem').textContent = `${lista.querySelectorAll('.cartao').length} de ${sons.length} sons`;
-  }
-
-  async function reprocessar() {
-    document.body.dataset.pronto = '';
-    for (const { c } of cartoes) await c._processar();
-    document.body.dataset.pronto = '1';
-  }
-
+  SONS = indice.sons.map((s) => ({ ...s, semente: s.receita.semente ?? 0, res: null }));
+  SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
     const s = $(id);
     s.replaceChildren(...opcoes.map((o) => el('option', { value: o }, rotulo(o))));
     s.value = estado[chave];
-    s.addEventListener('change', () => { estado[chave] = Number(s.value); reprocessar(); });
+    s.addEventListener('change', () => { estado[chave] = Number(s.value); processarTodos(SONS); });
   };
   sel('#taxa', TAXAS, 'sr', (o) => `${o / 1000} kHz`);
-  sel('#bits', BITS, 'bits', (o) => (o >= 32 ? '32 bits float' : `${o} bits`));
-  const rep = $('#repetir');
-  rep.replaceChildren(...REPETICOES.map((o) => el('option', { value: o }, o === 1 ? '1 vez' : `${o} vezes`)));
-  rep.value = estado.repetir;
-  rep.addEventListener('change', () => { estado.repetir = Number(rep.value); });
-  const iv = $('#intervalo');
-  iv.value = estado.intervaloMs;
-  iv.addEventListener('change', () => { estado.intervaloMs = Math.max(30, Math.min(5000, Number(iv.value) || 500)); iv.value = estado.intervaloMs; });
-  $('#variar').checked = estado.variar;
-  $('#variar').addEventListener('change', (e) => { estado.variar = e.target.checked; });
-  $('#parar').addEventListener('click', parar);
-  $('#busca').addEventListener('input', (e) => { estado.busca = e.target.value.trim().toLowerCase(); desenhar(); });
-  desenhar();
-  reprocessar();
+  sel('#bits', BITS, 'bits', (o) => (o >= 32 ? '32 float' : `${o}`));
+  $('#busca').addEventListener('input', (e) => { estado.busca = e.target.value.trim().toLowerCase(); desenharLista(); });
+  document.addEventListener('keydown', teclado);
+  addEventListener('resize', () => { for (const s of SONS) atualizarLinha(s); desenharDetalhe(SONS.find((s) => s.arquivo === estado.selecionado)); });
+  desenharTudo();
+  processarTodos(SONS);
 }
 
 const indice = globalThis.__INDICE__ ?? await (await fetch(new URL('./indice.json', import.meta.url))).json();

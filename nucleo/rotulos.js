@@ -1,0 +1,58 @@
+/* rotulos.js — nome legível, unidade e formatação de cada medida que os perfis citam, para a
+   biblioteca e os relatórios falarem a língua de quem ouve, e não o caminho interno do descritor.
+   `tests/perfis.test.ts` garante que toda medida citada por um perfil tem rótulo aqui. */
+
+export const MEDIDAS = {
+  'duracao': { rotulo: 'Duração do render', unidade: 's', casas: 2 },
+  'decaimento.fimAudivelS': { rotulo: 'Duração audível', unidade: 's', casas: 2 },
+  'decaimento.ate20dBMs': { rotulo: 'Queda até -20 dB', unidade: 'ms', casas: 0 },
+  'decaimento.ate40dBMs': { rotulo: 'Queda até -40 dB', unidade: 'ms', casas: 0 },
+  'decaimento.ate60dBMs': { rotulo: 'Queda até -60 dB', unidade: 'ms', casas: 0 },
+  'ataque.silencioMs': { rotulo: 'Silêncio inicial', unidade: 'ms', casas: 1 },
+  'ataque.inicioMs': { rotulo: 'Início do ataque', unidade: 'ms', casas: 1 },
+  'ataque.subidaMs': { rotulo: 'Subida do ataque', unidade: 'ms', casas: 1 },
+  'ataque.centroideMs': { rotulo: 'Centro do ataque', unidade: 'ms', casas: 1 },
+  'brilho.centroidePotenciaHz': { rotulo: 'Brilho', unidade: 'Hz', casas: 0 },
+  'brilho.centroideHz': { rotulo: 'Brilho por magnitude', unidade: 'Hz', casas: 0 },
+  'tom.tonal': { rotulo: 'Tonal' },
+  'tom.saliencia': { rotulo: 'Saliência de tom', casas: 2 },
+  'tom.f0MedianaHz': { rotulo: 'Tom', unidade: 'Hz', casas: 0 },
+  'tom.f0InicioHz': { rotulo: 'Tom inicial', unidade: 'Hz', casas: 0 },
+  'tom.f0FimHz': { rotulo: 'Tom final', unidade: 'Hz', casas: 0 },
+  'tom.inclinacaoSemitons': { rotulo: 'Inclinação do tom', unidade: 'st', casas: 1 },
+  'nivel.picoAmostraDb': { rotulo: 'Pico', unidade: 'dBFS', casas: 1 },
+  'nivel.rmsGlobalDb': { rotulo: 'Nível RMS', unidade: 'dBFS', casas: 1 },
+  'nivel.cristaDb': { rotulo: 'Fator de crista', unidade: 'dB', casas: 1 },
+  'nivel.dc': { rotulo: 'Deslocamento DC', casas: 4 },
+  'nivel.fimDb': { rotulo: 'Nível no fim', unidade: 'dB', casas: 0 },
+  'planicidade.media': { rotulo: 'Planicidade', casas: 3 },
+  'bandas.grave': { rotulo: 'Energia grave (< 250 Hz)', unidade: '%', fracao: true },
+  'bandas.medio': { rotulo: 'Energia média (250 Hz a 2 kHz)', unidade: '%', fracao: true },
+  'bandas.agudo': { rotulo: 'Energia aguda (2 a 6 kHz)', unidade: '%', fracao: true },
+  'bandas.brilho': { rotulo: 'Energia de brilho (> 6 kHz)', unidade: '%', fracao: true },
+};
+
+export const rotuloDe = (caminho) => MEDIDAS[caminho]?.rotulo ?? caminho;
+
+/* número formatado com a unidade da medida; booleano vira sim ou não, ausência vira travessão curto */
+export function formatar(caminho, v, comUnidade = true) {
+  const m = MEDIDAS[caminho] ?? {};
+  if (v === null || v === undefined) return '–';
+  if (typeof v === 'boolean') return v ? 'sim' : 'não';
+  if (v === '-inf' || v === -Infinity) return '−∞';
+  if (v === 'inf' || v === Infinity) return '∞';
+  if (typeof v !== 'number') return String(v);
+  const n = m.fracao ? v * 100 : v;
+  const casas = m.fracao ? 0 : m.casas ?? 2;
+  const txt = n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  return comUnidade && m.unidade ? `${txt} ${m.unidade}` : txt;
+}
+
+/* a regra de um perfil em texto: "até 5 ms", "de 80 a 450 ms", "sim" */
+export function formatarRegra(caminho, r) {
+  if ('igual' in r) return formatar(caminho, r.igual);
+  const f = (v) => formatar(caminho, v);
+  if (r.min != null && r.max != null) return `${formatar(caminho, r.min, false)} a ${f(r.max)}`;
+  if (r.min != null) return `≥ ${f(r.min)}`;
+  return `≤ ${f(r.max)}`;
+}

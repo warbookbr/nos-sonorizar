@@ -23,7 +23,7 @@ describe('perfis de som', () => {
   });
 
   it('a validação recusa caminho inexistente, faixa invertida e origem desconhecida', () => {
-    const ruim = { FORMATO: { v: 1, tipo: 'perfil' }, id: 'ruim', tipo: 'qualidade', desc: 'x', regras: {
+    const ruim = { FORMATO: { v: 1, tipo: 'perfil' }, id: 'ruim', rotulo: 'ruim', tipo: 'qualidade', desc: 'x', regras: {
       'nao.existe': { max: 1, origem: 'estimativa' },
       'nivel.cristaDb': { min: 5, max: 1, origem: 'estimativa' },
       'nivel.rmsGlobalDb': { max: 1, origem: 'achismo' },
@@ -54,6 +54,20 @@ describe('classificação dos presets', () => {
       const meta = JSON.parse(readFileSync(new URL(f, pasta), 'utf8')).meta ?? {};
       if (meta.finalidade) expect(P[meta.finalidade]?.tipo, `${f}: ${meta.finalidade}`).toBe('finalidade');
       for (const q of meta.qualidades ?? []) expect(P[q]?.tipo, `${f}: ${q}`).toBe('qualidade');
+    }
+  });
+});
+
+describe('rótulos das medidas', () => {
+  it('toda medida citada por um perfil tem rótulo legível, e todo perfil tem nome', async () => {
+    // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
+    const { MEDIDAS, formatarRegra } = await import('../nucleo/rotulos.js');
+    for (const p of Object.values(P)) {
+      expect(p.rotulo, p.id).toBeTruthy();
+      for (const [cam, r] of Object.entries<any>(p.regras)) {
+        expect(MEDIDAS[cam]?.rotulo, `${p.id}: ${cam}`).toBeTruthy();
+        expect(formatarRegra(cam, r)).toBeTruthy();
+      }
     }
   });
 });

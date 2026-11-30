@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 /* biblioteca.mjs — a bancada da biblioteca de sons. Gera o pacote (dist/biblioteca.html), abre no
-   Chromium sem servidor e confere: todos os sons do índice viram cartão, cada um renderiza, mede e
-   recebe veredito de auditoria, trocar taxa e bits reprocessa, o filtro por finalidade esconde os
-   outros grupos, tocar não dá erro, e o console fica limpo. Grava capturas em scratchpad/biblioteca/. */
+   Chromium sem servidor e confere: todo som do índice vira linha, renderiza, é medido e recebe
+   veredito; o detalhe mostra medidas e auditoria; as setas trocam o som escolhido; tocar, repetir e
+   parar não dão erro; trocar taxa e bits reprocessa; o filtro por finalidade deixa só aquele grupo;
+   no celular a página não rola para o lado; e o console fica limpo. Grava capturas em scratchpad/biblioteca/. */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -27,29 +28,45 @@ try {
   await page.goto(pathToFileURL(join(REPO, 'dist/biblioteca.html')).href);
   await page.waitForSelector('body[data-pronto="1"]', { timeout: 20000 });
 
-  const cartoes = await page.$$eval('.cartao', (cs) => cs.map((c) => ({ pronto: c.dataset.pronto, v: c.querySelector('.veredito').dataset.v, d: c.querySelectorAll('.descritores span').length })));
-  ok(cartoes.length === nSons, `um cartão por som do índice (${cartoes.length} de ${nSons})`);
-  ok(cartoes.every((c) => c.pronto === '1' && c.d === 5), 'todo cartão renderizou e mostra os descritores');
-  ok(cartoes.every((c) => ['ok', 'avisos'].includes(c.v)), `nenhum preset reprovado na qualidade padrão (${cartoes.map((c) => c.v).join(', ')})`);
-  await page.screenshot({ path: join(OUT, 'biblioteca.png'), fullPage: true });
+  const linhas = await page.$$eval('.linha-som', (ls) => ls.map((l) => ({ pronto: l.dataset.pronto, v: l.querySelector('.veredito').dataset.v })));
+  ok(linhas.length === nSons, `uma linha por som do índice (${linhas.length} de ${nSons})`);
+  ok(linhas.every((l) => l.pronto === '1'), 'toda linha renderizou, mediu e auditou');
+  ok(linhas.every((l) => ['ok', 'avisos'].includes(l.v)), `nenhum preset reprovado na qualidade padrão (${linhas.map((l) => l.v).join(', ')})`);
+  const det = await page.$eval('#detalhe', (d) => ({ nome: d.querySelector('h2')?.textContent, medidas: d.querySelectorAll('.medidas div').length, regras: d.querySelectorAll('.auditoria tbody tr:not(.secao)').length }));
+  ok(det.nome && det.medidas >= 6 && det.regras >= 4, `o detalhe mostra o primeiro som com medidas e auditoria (${det.nome}: ${det.medidas} medidas, ${det.regras} regras)`);
+  await page.screenshot({ path: join(OUT, 'biblioteca.png') });
 
-  await page.click('.cartao .tocar');
+  const antes = await page.$eval('.linha-som[aria-selected="true"]', (l) => l.dataset.arquivo);
+  await page.keyboard.press('ArrowDown');
+  const depois = await page.$eval('.linha-som[aria-selected="true"]', (l) => l.dataset.arquivo);
+  ok(antes !== depois, 'a seta para baixo escolhe o próximo som');
+  await page.keyboard.press(' ');
   await page.selectOption('#repetir', '8');
   await page.fill('#intervalo', '250'); await page.dispatchEvent('#intervalo', 'change');
-  await page.click('.cartao:last-of-type .tocar');
+  await page.click('#tocar');
   await page.waitForTimeout(300);
   await page.click('#parar');
+  await page.click('.linha-som:last-of-type .play');
+  await page.keyboard.press('Escape');
+
   await page.selectOption('#taxa', '8000');
   await page.selectOption('#bits', '8');
-  await page.waitForFunction(() => document.body.dataset.pronto === '1' && [...document.querySelectorAll('.cartao')].every((c) => c.dataset.pronto === '1'));
-  const v8 = await page.$$eval('.cartao .veredito', (bs) => bs.map((b) => b.dataset.v));
-  ok(v8.length === nSons, `8 kHz e 8 bits reprocessam todos os sons (${v8.join(', ')})`);
+  await page.waitForFunction(() => document.body.dataset.pronto === '1');
+  const v8 = await page.$$eval('.linha-som .veredito', (bs) => bs.map((b) => b.dataset.v));
+  ok(v8.length === nSons && v8.every(Boolean), `8 kHz e 8 bits reprocessam todos os sons (${v8.join(', ')})`);
   await page.screenshot({ path: join(OUT, 'biblioteca-8k-8bit.png') });
 
-  const primeira = await page.$eval('#filtros .chip:nth-of-type(2)', (b) => b.textContent);
-  await page.click('#filtros .chip:nth-of-type(2)');
-  const grupos = await page.$$eval('.grupo h2', (hs) => hs.map((h) => h.textContent));
-  ok(grupos.length === 1 && grupos[0] === primeira, `filtrar por "${primeira}" deixa só esse grupo`);
+  const alvo = await page.$eval('#finalidades button:nth-child(2) span', (b) => b.textContent);
+  await page.click('#finalidades button:nth-child(2)');
+  const grupos = await page.$$eval('.grupo-cab h2', (hs) => hs.map((h) => h.textContent));
+  ok(grupos.length === 1 && grupos[0] === alvo, `filtrar por "${alvo}" deixa só esse grupo`);
+  await page.click('#finalidades button:nth-child(1)');
+
+  await page.setViewportSize({ width: 400, height: 860 });
+  await page.waitForTimeout(100);
+  const larg = await page.evaluate(() => [document.documentElement.scrollWidth, innerWidth]);
+  ok(larg[0] <= larg[1], `no celular a página não rola para o lado (${larg[0]} <= ${larg[1]})`);
+  await page.screenshot({ path: join(OUT, 'biblioteca-celular.png'), fullPage: true });
   ok(erros.length === 0, `console sem erro${erros.length ? `: ${erros.join(' | ')}` : ''}`);
 } finally { await browser.close(); }
 console.log(`biblioteca: ${falhas ? `${falhas} falha(s)` : 'tudo certo'}; capturas em scratchpad/biblioteca/`);

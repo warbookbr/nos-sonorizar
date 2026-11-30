@@ -28,6 +28,7 @@ export function validarPerfil(p, descritores) {
   if (!/^[a-z][a-z0-9-]*$/.test(p.id ?? '')) e('id inválido');
   if (!['tecnico', 'finalidade', 'qualidade'].includes(p.tipo)) e(`tipo "${p.tipo}" inválido`);
   if (!p.desc) e('sem desc');
+  if (!p.rotulo) e('sem rotulo');
   if (!p.regras || !Object.keys(p.regras).length) e('sem regras');
   for (const [cam, r] of Object.entries(p.regras ?? {})) {
     for (const k of Object.keys(r)) if (!CAMPOS.has(k)) e(`${cam}: campo "${k}" desconhecido`);

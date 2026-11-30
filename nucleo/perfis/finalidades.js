@@ -3,7 +3,9 @@
    para o nosso medidor com docs/gerado/CALIBRACAO.md: o brilho usa o centroide por potência, o ataque
    usa a subida fina de 10% a 90%, e "tonal ou ruidoso" usa a saliência de tom, porque a planicidade
    quase zera em ruído filtrado. "Ataque no piso" da pesquisa vira subida de no máximo 5 ms. */
-const perfil = (id, desc, regras, fontes = []) => ({ FORMATO: { v: 1, tipo: 'perfil' }, id, tipo: 'finalidade', desc, regras, fontes });
+/* nome legível de cada perfil, para a biblioteca e os relatórios */
+const ROTULOS = {'passo': 'Passo', 'impacto': 'Impacto', 'interface-clique': 'Clique de interface', 'interface-hover': 'Hover de interface', 'interface-confirmacao': 'Confirmação', 'interface-erro': 'Erro', 'interface-notificacao': 'Notificação', 'coleta': 'Coleta de item', 'alerta': 'Alerta', 'ambiente': 'Ambiente contínuo', 'explosao': 'Explosão', 'disparo': 'Disparo', 'magia': 'Magia e energia', 'agua-movimento': 'Água em movimento', 'liquido-curto': 'Bolha e gota'};
+const perfil = (id, desc, regras, fontes = []) => ({ FORMATO: { v: 1, tipo: 'perfil' }, id, rotulo: ROTULOS[id], tipo: 'finalidade', desc, regras, fontes });
 const E = 'estimativa', F = 'fonte';
 
 export default [
