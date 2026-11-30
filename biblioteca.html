@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- biblioteca.html — a biblioteca de sons do Sonorizar: navegar pelas finalidades, ouvir, medir e
-     auditar cada receita. Três colunas: navegação (finalidades, qualidades, busca), lista de sons e
-     detalhe do som escolhido; em tela estreita elas se empilham. A lógica está em biblioteca/app.js.
+     auditar cada receita. Duas colunas: a lista de sons à esquerda (busca, filtros, pré-escuta e grupos por
+     finalidade) e o detalhe do som escolhido à direita; em tela estreita a lista vem em cima. A lógica está em biblioteca/app.js.
      Servida pelo repositório (npm run servir, depois /biblioteca.html) ou gerada em arquivo único por
      `npm run biblioteca:pacote`, que é a versão do GitHub Pages e do artefato. -->
 <html lang="pt-BR">
@@ -50,60 +50,66 @@
     background: var(--superficie); border-bottom: 1px solid var(--linha); padding-block: 6px;
     padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .topo h1 { font-size: 13px; margin: 0; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; }
-  .topo .contagem { color: var(--fraco); font-size: 12px; white-space: nowrap; }
-  .topo input[type="search"] { width: 200px; max-width: 100%; background: var(--afundado); border: 1px solid transparent; border-radius: 6px; padding: 4px 8px; }
-  .topo input[type="search"]:focus { border-color: var(--linha); }
   .topo .fim { display: flex; align-items: center; gap: 10px; margin-left: auto; }
   .estado { font-size: 12px; color: var(--fraco); }
   details.pop { position: relative; }
-  details.pop > summary, .ajuda { list-style: none; cursor: pointer; font-size: 12px; color: var(--fraco); padding: 3px 9px; border-radius: 6px; border: 1px solid var(--linha); background: none; }
+  details.pop > summary { list-style: none; cursor: pointer; font-size: 12px; color: var(--fraco); padding: 3px 9px; border-radius: 6px; border: 1px solid var(--linha); background: none; }
   details.pop > summary::-webkit-details-marker { display: none; }
-  details.pop[open] > summary, details.pop > summary:hover, .ajuda:hover { color: var(--texto); border-color: var(--acento); }
+  details.pop[open] > summary, details.pop > summary:hover { color: var(--texto); border-color: var(--acento); }
   .pop-painel { position: absolute; right: 0; top: calc(100% + 6px); z-index: 20; display: grid; gap: 8px; min-width: 190px; padding: 12px;
     background: var(--superficie); border: 1px solid var(--linha); border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); font-size: 12px; color: var(--fraco); }
   .pop-painel label { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .ajuda-painel { width: 320px; max-width: 86vw; gap: 6px; line-height: 1.5; }
+  .ajuda-painel p { margin: 0; }
+  .ajuda-painel .tit { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; margin-top: 4px; }
   .pop-painel select { background: var(--afundado); border: 1px solid var(--linha); border-radius: 6px; padding: 4px 6px; }
 
-  /* ---- três colunas ---- */
-  .app { display: grid; grid-template-columns: 220px minmax(0, 1fr) minmax(0, 440px); gap: 16px; align-items: start;
-    padding-block: 16px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-    max-width: 1480px; margin: 0 auto; }
+  /* ---- duas colunas: lista (busca, filtros, grupos) e detalhe ---- */
+  .app { display: grid; grid-template-columns: clamp(380px, 24vw, 440px) minmax(0, 1fr); gap: 16px; align-items: start;
+    padding-block: 16px 24px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .painel { background: var(--superficie); border-radius: 10px; min-width: 0; }
-
-  /* navegação */
-  .nav { background: none; padding: 4px 0; display: grid; gap: 14px; align-content: start; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px); }
-  .lista-fin { display: grid; gap: 2px; }
-  .lista-fin button { display: flex; justify-content: space-between; gap: 8px; width: 100%; text-align: left; padding: 6px 8px; border: 0; border-radius: 6px; background: none; cursor: pointer; }
-  .lista-fin button:hover { background: var(--afundado); }
-  .lista-fin button[aria-pressed="true"] { background: var(--selecao); color: var(--acento); font-weight: 600; }
-  .lista-fin .n { color: var(--fraco); font-family: var(--mono); font-size: 12px; }
   .chips { display: flex; flex-wrap: wrap; gap: 4px; }
   .chip { font-size: 12px; padding: 2px 9px; border-radius: 999px; border: 1px solid var(--linha); background: var(--superficie); color: var(--fraco); }
   button.chip { cursor: pointer; }
+  button.chip:hover { border-color: var(--acento); }
   button.chip[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); background: var(--selecao); }
-  .atalhos { font-size: 11px; color: var(--fraco); margin: 0; }
-  .filtros > summary { cursor: pointer; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--fraco); padding: 4px 8px; }
-  .filtros[open] > summary { margin-bottom: 8px; }
-  .filtros > div { padding: 0 8px 8px; }
+  button.chip .n { opacity: .7; font-family: var(--mono); font-size: 11px; margin-left: 2px; }
   kbd { font-family: var(--mono); font-size: 10px; border: 1px solid var(--linha); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; }
 
+  /* coluna da lista: cabeçalho fixo (busca + Filtros, contagem + pré-escuta) e a lista que rola */
+  .lista-col { display: flex; flex-direction: column; overflow: hidden; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 56px);
+    height: calc(100vh - env(safe-area-inset-top, 0px) - 72px); }
+  .lista-cab { padding: 10px 12px 6px; display: grid; gap: 6px; border-bottom: 1px solid var(--linha); }
+  .busca-linha { display: flex; gap: 8px; align-items: center; }
+  .busca-linha input[type="search"] { flex: 1; min-width: 0; background: var(--afundado); border: 1px solid transparent; border-radius: 6px; padding: 5px 9px; }
+  .busca-linha input[type="search"]:focus { border-color: var(--linha); }
+  .btn-filtros { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; cursor: pointer; font-size: 12px; color: var(--fraco); background: none; border: 1px solid var(--linha); border-radius: 6px; padding: 4px 10px; }
+  .btn-filtros:hover, .btn-filtros[aria-expanded="true"] { color: var(--texto); border-color: var(--acento); }
+  .btn-filtros .n { min-width: 16px; height: 16px; border-radius: 8px; padding: 0 4px; font-size: 11px; line-height: 16px; text-align: center; background: var(--acento); color: var(--acento-texto); }
+  .meta-linha { display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 12px; color: var(--fraco); }
+  .meta-linha label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+  .meta-linha input { accent-color: var(--acento); margin: 0; }
+  .painel-filtros { display: grid; gap: 10px; padding: 8px 0 6px; max-height: 40vh; overflow-y: auto; }
+  .painel-filtros .rotulo-sec { margin: 0 0 4px; }
+  .painel-filtros .limpar { justify-self: start; }
+  .link { border: 0; background: none; color: var(--acento); cursor: pointer; padding: 0; font-size: 12px; white-space: nowrap; }
+
   /* lista de sons */
-  .lista { overflow: hidden; }
-  .grupo-cab { padding: 12px 14px 4px; }
-  .grupo-cab:first-child { border-top: 0; }
-  .grupo-cab h2 { font-size: 11px; margin: 0; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: var(--fraco); }
-  .linha-som { display: grid; grid-template-columns: 32px minmax(0, 1fr) 120px 56px 44px; align-items: center; gap: 12px;
-    padding: 6px 14px; cursor: pointer; }
+  .lista { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 8px; }
+  .grupo-cab { margin: 0; }
+  .grupo-cab button { display: flex; align-items: center; gap: 6px; width: 100%; border: 0; background: none; cursor: pointer; text-align: left;
+    padding: 12px 14px 4px; font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .08em; color: var(--fraco); }
+  .grupo-cab button:hover { color: var(--texto); }
+  .grupo-cab button::before { content: ""; width: 0; height: 0; border-left: 4px solid currentColor; border-block: 3.5px solid transparent; transition: transform .12s; }
+  .grupo-cab button[aria-expanded="true"]::before { transform: rotate(90deg); }
+  .grupo-cab .n { margin-left: auto; font-family: var(--mono); font-weight: 400; letter-spacing: 0; }
+  .linha-som { display: grid; grid-template-columns: minmax(0, 1fr) 84px 52px 12px; align-items: center; gap: 10px; padding: 6px 14px; cursor: pointer; }
   .linha-som:hover { background: var(--afundado); }
   .linha-som[aria-selected="true"] { background: var(--selecao); }
-  .linha-som .nome { font-weight: 600; }
-  .linha-som .sub { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 2px; }
-  .linha-som canvas { width: 120px; height: 28px; display: block; }
-  .linha-som .dur { text-align: right; color: var(--fraco); font-size: 12px; }
+  .linha-som .nome { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .linha-som canvas { width: 84px; height: 24px; display: block; }
+  .linha-som .dur { white-space: nowrap; text-align: right; color: var(--fraco); font-size: 12px; }
   .vazio { padding: 32px 16px; color: var(--fraco); text-align: center; margin: 0; }
-  .play { width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--acento); background: var(--superficie); color: var(--acento); cursor: pointer; display: grid; place-items: center; padding: 0; }
-  .play:hover { background: var(--acento); color: var(--acento-texto); }
-  .play svg { width: 12px; height: 12px; fill: currentColor; }
   .veredito { justify-self: end; display: inline-flex; align-items: center; gap: 5px; font-size: 11px; color: var(--fraco); white-space: nowrap; }
   .veredito .ponto { width: 9px; height: 9px; border-radius: 50%; background: currentColor; }
   .veredito.texto { font-size: 12px; font-weight: 600; }
@@ -112,15 +118,14 @@
   .veredito[data-v="reprovado"] { color: var(--reprova); }
 
   /* detalhe */
-  .detalhe { padding: 16px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 64px);
-    max-height: calc(100vh - env(safe-area-inset-top, 0px) - 80px); overflow-y: auto; overscroll-behavior: contain; }
+  .detalhe { padding: 16px 20px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 56px);
+    max-height: calc(100vh - env(safe-area-inset-top, 0px) - 72px); overflow-y: auto; overscroll-behavior: contain; }
   .det-cab h2 { font-size: 18px; margin: 0; letter-spacing: -.01em; text-wrap: balance; }
   .det-titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
   .det-cab .meta { margin: 2px 0 0; color: var(--fraco); font-size: 12px; }
   .desc-linha { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; min-width: 0; }
   .det-cab .desc { margin: 0; color: var(--fraco); font-size: 13px; min-width: 0; }
   .det-cab .desc.recolhida { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .link { border: 0; background: none; color: var(--acento); cursor: pointer; padding: 0; font-size: 12px; white-space: nowrap; }
   .botao { border: 1px solid var(--linha); background: var(--superficie); border-radius: 6px; padding: 5px 10px; cursor: pointer; }
   .botao:hover { border-color: var(--acento); }
   .botao.primario { background: var(--acento); border-color: var(--acento); color: var(--acento-texto); font-weight: 600; }
@@ -129,12 +134,16 @@
   .abas-det { justify-self: start; }
   .secoes { display: grid; gap: 18px; }
   .editor { display: grid; gap: 8px; min-width: 0; }
-  .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
-  .barra .grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 12px; color: var(--fraco); }
+  .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+  .barra .grupo { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12px; color: var(--fraco); }
   .barra select { background: var(--afundado); border: 1px solid var(--linha); border-radius: 6px; padding: 3px 6px; }
-  .barra input[type="checkbox"] { accent-color: var(--acento); vertical-align: middle; }
-  .barra input[type="range"] { width: 110px; accent-color: var(--acento); vertical-align: middle; }
-  .relogio { font-size: 13px; color: var(--texto); }
+  .relogio { font-size: 13px; color: var(--texto); margin-left: 4px; white-space: nowrap; }
+  .icone { width: 30px; height: 28px; padding: 0; display: inline-grid; place-items: center; line-height: 1; }
+  .icone svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .icone svg .cheio { fill: currentColor; stroke: none; }
+  .botao.primario.icone { width: 40px; height: 32px; border-radius: 16px; }
+  #modo-sel { display: none; }
+  @media (pointer: coarse) { #modo-sel { display: inline-flex; } }
   details.mais { position: relative; margin-left: auto; }
   details.mais > summary { list-style: none; cursor: pointer; font-size: 12px; color: var(--fraco); }
   details.mais > summary::-webkit-details-marker { display: none; }
@@ -155,10 +164,15 @@
   .selecao { position: absolute; top: 0; bottom: 0; background: var(--acento); opacity: .22; pointer-events: none; border-inline: 1px solid var(--acento); }
   .cabeca { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--cabeca); pointer-events: none; will-change: transform; }
   .cabeca::before { content: ""; position: absolute; top: 0; left: -4px; border-inline: 5px solid transparent; border-top: 7px solid var(--cabeca); }
-  .leitura { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 16px; font-size: 12px; color: var(--fraco); }
-  .leitura input[type="range"] { width: 160px; max-width: 40vw; accent-color: var(--acento); vertical-align: middle; }
-  .selecao-info { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-  .escala { font-size: 11px; color: var(--fraco); margin: 0; }
+  .leitura { display: flex; align-items: center; gap: 12px; font-size: 12px; color: var(--fraco); }
+  .leitura input[type="range"] { flex: 1; min-width: 0; height: 12px; margin: 0; appearance: none; -webkit-appearance: none; background: none; cursor: pointer; }
+  .leitura input[type="range"]::-webkit-slider-runnable-track { height: 3px; border-radius: 2px; background: var(--linha); }
+  .leitura input[type="range"]::-moz-range-track { height: 3px; border-radius: 2px; background: var(--linha); }
+  .leitura input[type="range"]::-webkit-slider-thumb { appearance: none; -webkit-appearance: none; width: 28px; height: 9px; margin-top: -3px; border-radius: 4px; background: var(--fraco); }
+  .leitura input[type="range"]::-moz-range-thumb { width: 28px; height: 9px; border: 0; border-radius: 4px; background: var(--fraco); }
+  .leitura input[type="range"]:disabled { opacity: .35; }
+  .selecao-info { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  .escala { font-size: 11px; color: var(--fraco); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .medidas { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin: 0; }
   .medidas div { min-width: 0; }
   .medidas dt { font-size: 11px; color: var(--fraco); }
@@ -186,7 +200,6 @@
   .topo .vistas { padding: 1px; }
   .vistas button { border: 0; background: none; padding: 4px 12px; border-radius: 6px; cursor: pointer; color: var(--fraco); }
   .vistas button[aria-selected="true"] { background: var(--superficie); color: var(--texto); font-weight: 600; box-shadow: 0 0 0 1px var(--linha); }
-  .chip.estilo { border-style: dashed; }
 
   /* cobertura */
   .cobertura { display: grid; gap: 16px; padding-block: 16px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); max-width: 1480px; margin: 0 auto; }
@@ -212,20 +225,12 @@
   button.estado-alvo { background: none; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; }
   .chip.cap { font-size: 11px; color: var(--aviso); border-color: currentColor; }
 
-  @media (max-width: 1180px) {
-    .app { grid-template-columns: 200px minmax(0, 1fr); }
-    .nav { position: static; }
-    .detalhe { grid-column: 1 / -1; position: static; max-height: none; overflow: visible; }
-  }
   @media (max-width: 760px) {
-    .app { grid-template-columns: minmax(0, 1fr); }
-    .lista-fin { display: flex; flex-wrap: wrap; gap: 4px; }
-    .lista-fin button { width: auto; border: 1px solid var(--linha); }
-    .linha-som { grid-template-columns: 32px minmax(0, 1fr) 44px; }
+    .app { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .lista-col { position: static; height: auto; max-height: 56vh; }
+    .detalhe { position: static; max-height: none; overflow: visible; padding: 14px; }
     .topo .fim { margin-left: 0; }
-    .topo input[type="search"] { width: 140px; }
     .pop-painel { right: auto; left: 0; }
-    .linha-som canvas, .linha-som .dur { display: none; }
     .render { margin-left: 0; }
   }
 </style>
@@ -237,8 +242,6 @@
     <button id="aba-sons" role="tab" type="button" aria-selected="true">Sons</button>
     <button id="aba-cobertura" role="tab" type="button" aria-selected="false">Cobertura</button>
   </div>
-  <input id="busca" type="search" placeholder="Buscar som" aria-label="Buscar som" />
-  <span class="contagem" id="contagem"></span>
   <div class="fim">
     <span class="estado" id="estado" aria-live="polite"></span>
     <details class="pop" id="render">
@@ -248,28 +251,39 @@
         <label for="bits">bits <select id="bits"></select></label>
       </div>
     </details>
-    <button class="ajuda" id="ajuda" type="button" aria-label="Atalhos de teclado" title="Atalhos: ↑ ↓ escolhem o som; espaço toca e pausa; Home volta ao início; + e − dão zoom; Esc para. Na linha do tempo: roda dá zoom no cursor, Shift + roda ou botão do meio rolam, Shift + arrastar seleciona.">?</button>
+    <details class="pop" id="ajuda">
+      <summary aria-label="Ajuda e atalhos">?</summary>
+      <div class="pop-painel ajuda-painel">
+        <p class="tit">Lista</p>
+        <p><kbd>↑</kbd> <kbd>↓</kbd> escolhem o som e, com a pré-escuta ligada, tocam. Clicar numa linha escolhe o som e toca a prévia. Clicar no título de um grupo recolhe ou expande.</p>
+        <p class="tit">Reprodução</p>
+        <p><kbd>espaço</kbd> toca e pausa, <kbd>Esc</kbd> para, <kbd>Home</kbd> volta ao início, <kbd>+</kbd> <kbd>-</kbd> dão zoom.</p>
+        <p class="tit">Linha do tempo</p>
+        <p>A roda dá zoom no cursor; Shift + roda ou o botão do meio rolam a vista; clicar ou arrastar move a cabeça; Shift + arrastar seleciona um trecho (em telas de toque, use o botão selecionar); Shift + clicar limpa a seleção.</p>
+      </div>
+    </details>
   </div>
 </header>
 <div class="app" id="app">
-  <nav class="nav" aria-label="Filtros">
-    <div>
-      <p class="rotulo-sec">Finalidade</p>
-      <div class="lista-fin" id="finalidades"></div>
+  <aside class="painel lista-col" aria-label="Lista de sons">
+    <div class="lista-cab">
+      <div class="busca-linha">
+        <input id="busca" type="search" placeholder="Buscar som" aria-label="Buscar som" />
+        <button class="btn-filtros" id="btn-filtros" type="button" aria-expanded="false" aria-controls="painel-filtros">Filtros <span class="n num" id="filtros-n" hidden></span></button>
+      </div>
+      <div class="painel-filtros" id="painel-filtros" hidden>
+        <div><p class="rotulo-sec">Finalidade</p><div class="chips" id="finalidades"></div></div>
+        <div><p class="rotulo-sec">Estilo</p><div class="chips" id="estilos"></div></div>
+        <div id="bloco-qualidades"><p class="rotulo-sec">Qualidade</p><div class="chips" id="qualidades"></div></div>
+        <button class="link limpar" id="limpar-filtros" type="button" hidden>limpar filtros</button>
+      </div>
+      <div class="meta-linha">
+        <span id="contagem"></span>
+        <label title="tocar uma prévia ao escolher um som na lista"><input id="preescuta" type="checkbox" checked /> pré-escuta</label>
+      </div>
     </div>
-    <details class="filtros" id="filtros">
-      <summary>Filtros</summary>
-      <div id="bloco-estilos">
-        <p class="rotulo-sec">Estilo</p>
-        <div class="chips" id="estilos"></div>
-      </div>
-      <div id="bloco-qualidades">
-        <p class="rotulo-sec">Qualidade</p>
-        <div class="chips" id="qualidades"></div>
-      </div>
-    </details>
-  </nav>
-  <main class="painel lista" id="lista" aria-label="Sons"></main>
+    <div class="lista" id="lista" aria-label="Sons"></div>
+  </aside>
   <section class="painel detalhe" id="detalhe" aria-label="Som escolhido"></section>
 </div>
 <section class="cobertura" id="cobertura" aria-label="Mapa de cobertura" hidden></section>

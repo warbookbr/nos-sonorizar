@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 /* biblioteca.mjs — a bancada da biblioteca de sons (inclui o editor de linha do tempo do detalhe). Gera o pacote (dist/biblioteca.html), abre no
    Chromium sem servidor e confere: todo som do índice vira linha, renderiza, é medido e recebe
-   veredito; o detalhe mostra medidas e auditoria; as setas trocam o som escolhido; tocar, repetir e
-   parar não dão erro; trocar taxa e bits reprocessa; o filtro por finalidade deixa só aquele grupo;
-   no celular a página não rola para o lado; e o console fica limpo. Grava capturas em scratchpad/biblioteca/. */
+   veredito; o detalhe mostra medidas e auditoria; as setas trocam o som escolhido; a lista não tem
+   botão de play, clicar numa linha toca a prévia e a pré-escuta desligada impede isso; tocar, repetir e
+   parar não dão erro; trocar taxa e bits reprocessa; o painel Filtros filtra e conta, e recolher um
+   grupo esconde as linhas dele; no celular a página não rola para o lado; e o console fica limpo. Grava capturas em scratchpad/biblioteca/. */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -23,7 +24,7 @@ async function bancadaEditor(page) {
   await page.selectOption('#taxa', '0'); await page.selectOption('#bits', '0');
   await page.click('#render summary');
   await page.waitForFunction(() => document.body.dataset.pronto === '1');
-  await page.click('#finalidades button:nth-child(1)');
+  await page.setChecked('#preescuta', false);
   await page.click('.linha-som[data-arquivo$="subir-nivel.json"]');
   await page.click('#aba-ouvir');
   const LT = '#linha-tempo';
@@ -32,7 +33,7 @@ async function bancadaEditor(page) {
   const caixa = (sel) => page.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
   const v0 = await vista();
   ok(v0.div >= 4 && v0.div <= 13, `a régua mostra divisões com o som inteiro (${v0.div} de ${v0.passo} ms em ${v0.vistaMs} ms)`);
-  await page.$eval('#zoom', (z) => { z.value = 700; z.dispatchEvent(new Event('input', { bubbles: true })); });
+  for (let i = 0; i < 4; i++) await page.click('#zoom-mais');
   const v1 = await vista();
   ok(v1.passo < v0.passo && v1.vistaMs < v0.vistaMs && v1.div >= 4 && v1.div <= 13, `com zoom o passo da régua diminui (${v0.passo} para ${v1.passo} ms, ${v1.div} divisões)`);
   await page.click('#ajustar');
@@ -56,13 +57,21 @@ async function bancadaEditor(page) {
   await page.waitForTimeout(150);
   const meio = await cabeca();
   ok(meio > antes + 0.05, `tocar faz a cabeça avançar (${antes.toFixed(3)} para ${meio.toFixed(3)} s)`);
+  ok((await page.$eval('#tocar', (b) => b.getAttribute('aria-label'))) === 'Pausar', 'tocando, o botão único vira pausar');
   await page.click('#parar');
-  ok((await cabeca()) === 0, 'parar leva a cabeça de volta ao início');
+  ok((await cabeca()) === 0 && (await page.$eval('#tocar', (b) => b.getAttribute('aria-label'))) === 'Tocar', 'parar leva a cabeça de volta ao início e o botão volta a tocar');
+  await page.click('#tocar');
+  await page.waitForTimeout(120);
+  await page.click('#tocar');
+  const pausada = await cabeca();
+  await page.waitForTimeout(120);
+  ok(pausada > 0 && (await cabeca()) === pausada, `o mesmo botão pausa e a cabeça fica onde parou (${pausada.toFixed(3)} s)`);
+  await page.click('#parar');
+  ok(!(await page.$eval('#modo-sel', (b) => getComputedStyle(b).display !== 'none')), 'o botão selecionar não aparece fora de telas de toque');
 
   /* a 0,5x a cabeça anda perto de metade do tempo real, com e sem "manter o tom" */
   for (const manter of [false, true]) {
-    await page.setChecked('#manter-tom', manter);
-    await page.selectOption('#velocidade', '0.5');
+    await page.selectOption('#velocidade', manter ? '0.5t' : '0.5');
     await page.click('#parar');
     await page.click('#tocar');
     await page.waitForTimeout(120);
@@ -74,7 +83,6 @@ async function bancadaEditor(page) {
     ok(razao > 0.3 && razao < 0.7, `a 0,5x${manter ? ' mantendo o tom' : ''} a cabeça anda ${razao.toFixed(2)} do tempo real`);
     await page.click('#parar');
   }
-  await page.setChecked('#manter-tom', false);
   await page.selectOption('#velocidade', '1');
 
   /* seleção com Shift + arrastar, laço dentro dela e captura com zoom */
@@ -88,7 +96,8 @@ async function bancadaEditor(page) {
   const m = info.match(/início (\d+) ms · fim (\d+) ms · duração (\d+) ms/);
   ok(m && Math.abs(Number(m[1]) - dur * 200) < dur * 30 + 3 && Math.abs(Number(m[2]) - dur * 600) < dur * 30 + 3 && Number(m[3]) === Number(m[2]) - Number(m[1]), `a seleção mostra início, fim e duração (${info})`);
   ok(await page.$eval('.selecao', (s) => !s.hidden), 'a seleção aparece sombreada');
-  await page.setChecked('#laco', true);
+  await page.click('#laco');
+  ok((await page.$eval('#laco', (b) => b.getAttribute('aria-pressed'))) === 'true', 'o laço é um botão de alternar');
   await page.click('#tocar');
   await page.waitForTimeout(dur * 1000 * 1.3 + 400);
   const noLaco = await page.$eval('#tocar', (b) => b.getAttribute('aria-pressed'));
@@ -96,7 +105,7 @@ async function bancadaEditor(page) {
   ok(noLaco === 'true' && cl >= Number(m[1]) / 1000 - 0.01 && cl <= Number(m[2]) / 1000 + 0.01, `com laço o som segue tocando só dentro do trecho (cabeça em ${cl.toFixed(3)} s)`);
   await page.keyboard.press('Escape');
   ok((await page.$eval('#tocar', (b) => b.getAttribute('aria-pressed'))) === 'false', 'Esc para a reprodução');
-  await page.setChecked('#laco', false);
+  await page.click('#laco');
   await page.keyboard.press('+');
   const vz = await vista();
   ok(vz.vistaMs < v0.vistaMs, `a tecla + dá zoom (${v0.vistaMs} para ${vz.vistaMs} ms)`);
@@ -109,6 +118,7 @@ async function bancadaEditor(page) {
   await page.keyboard.press('Home');
   ok((await cabeca()) === 0, 'Home volta ao início');
   await page.click('.linha-som[data-arquivo$="subir-nivel.json"]'); // restaura a seleção do som
+  await page.setChecked('#preescuta', true);
 }
 
 const ok = (c, m) => { console.log(`  ${c ? 'ok  ' : 'FALHA'} ${m}`); if (!c) falhas++; };
@@ -135,6 +145,58 @@ try {
   ok(det.nome && det.medidas >= 6 && det.regras >= 4, `o detalhe mostra o primeiro som com medidas e auditoria (${det.nome}: ${det.medidas} medidas, ${det.regras} regras)`);
   await page.screenshot({ path: join(OUT, 'biblioteca.png') });
 
+  /* um só lugar para tocar: a lista não tem botão, e clicar numa linha toca a prévia */
+  ok((await page.$$eval('.linha-som button, .linha-som .play', (b) => b.length)) === 0, 'as linhas da lista não têm botão de play');
+  const maxCabeca = (ms) => page.evaluate((ms) => new Promise((res) => {
+    let m = 0; const t0 = performance.now();
+    const f = () => { m = Math.max(m, Number(document.getElementById('cabeca')?.dataset.t ?? 0)); if (performance.now() - t0 < ms) requestAnimationFrame(f); else res(m); };
+    f();
+  }), ms);
+  ok(await page.$eval('#preescuta', (c) => c.checked), 'a pré-escuta vem ligada');
+  await page.click('.linha-som[data-arquivo$="moeda.json"]');
+  await page.evaluate(() => document.getElementById('parar').click());
+  await page.click('.linha-som[data-arquivo$="subir-nivel.json"]');
+  const previa = await maxCabeca(400);
+  ok(previa > 0.05, `clicar numa linha toca a prévia: a cabeça avança (${previa.toFixed(3)} s)`);
+  await page.keyboard.press('Escape');
+  await page.setChecked('#preescuta', false);
+  await page.click('.linha-som[data-arquivo$="moeda.json"]');
+  ok((await maxCabeca(400)) === 0 && (await page.$eval('#tocar', (b) => b.getAttribute('aria-pressed'))) === 'false', 'com a pré-escuta desligada clicar numa linha só escolhe, sem tocar');
+  await page.keyboard.press('ArrowDown');
+  ok((await maxCabeca(300)) === 0, 'com a pré-escuta desligada as setas também não tocam');
+  await page.setChecked('#preescuta', true);
+  await page.keyboard.press('ArrowUp');
+  ok((await maxCabeca(400)) > 0.02, 'com a pré-escuta ligada as setas escolhem e tocam');
+  await page.keyboard.press('Escape');
+
+  /* painel de filtros: filtra e mostra a contagem */
+  ok(await page.$eval('#painel-filtros', (p) => p.hidden), 'o painel de filtros começa fechado');
+  ok(await page.$eval('#filtros-n', (n) => n.hidden), 'sem filtro ativo o botão não mostra contagem');
+  await page.click('#btn-filtros');
+  const alvo = await page.$eval('#finalidades button:nth-child(2)', (b) => b.firstChild.textContent);
+  await page.click('#finalidades button:nth-child(2)');
+  const grupos = await page.$$eval('.grupo-cab .nome-grupo', (hs) => hs.map((h) => h.textContent));
+  ok(grupos.length === 1 && grupos[0] === alvo, `filtrar por "${alvo}" deixa só esse grupo`);
+  ok((await page.$eval('#filtros-n', (n) => n.textContent)) === '1', 'o botão Filtros mostra 1 filtro ativo');
+  await page.click('#estilos button:nth-child(1)');
+  ok((await page.$eval('#filtros-n', (n) => n.textContent)) === '2', 'com finalidade e estilo o botão mostra 2 filtros ativos');
+  await page.click('#limpar-filtros');
+  ok((await page.$eval('#filtros-n', (n) => n.hidden)) && (await page.$$eval('#lista .linha-som', (l) => l.length)) === nSons, 'limpar tira os filtros e devolve todos os sons');
+  await page.screenshot({ path: join(OUT, 'biblioteca-filtros.png') });
+  await page.click('#btn-filtros');
+
+  /* recolher um grupo esconde as linhas dele */
+  const g = await page.evaluate(() => {
+    const cab = document.querySelector('.grupo-cab'), arqs = [];
+    for (let n = cab.nextElementSibling; n && n.classList.contains('linha-som'); n = n.nextElementSibling) arqs.push(n.dataset.arquivo);
+    return { arqs, total: document.querySelectorAll('#lista .linha-som').length };
+  });
+  await page.click('.grupo-cab button');
+  const rec = await page.evaluate((arqs) => ({ total: document.querySelectorAll('#lista .linha-som').length, ainda: arqs.filter((a) => document.querySelector(`#lista .linha-som[data-arquivo="${a}"]`)).length, exp: document.querySelector('.grupo-cab button').getAttribute('aria-expanded') }), g.arqs);
+  ok(g.arqs.length > 0 && rec.ainda === 0 && rec.total === g.total - g.arqs.length && rec.exp === 'false', `recolher o primeiro grupo esconde as ${g.arqs.length} linhas dele`);
+  await page.click('.grupo-cab button');
+  ok((await page.$$eval('#lista .linha-som', (l) => l.length)) === g.total, 'expandir o grupo traz as linhas de volta');
+
   const antes = await page.$eval('.linha-som[aria-selected="true"]', (l) => l.dataset.arquivo);
   await page.keyboard.press('ArrowDown');
   const depois = await page.$eval('.linha-som[aria-selected="true"]', (l) => l.dataset.arquivo);
@@ -148,7 +210,6 @@ try {
   await page.click('#parar');
   await page.selectOption('#repetir', '1');
   await page.click('#mais summary');
-  await page.click('.linha-som:last-of-type .play');
   await page.keyboard.press('Escape');
 
   await page.click('#render summary');
@@ -159,12 +220,6 @@ try {
   const v8 = await page.$$eval('.linha-som .veredito', (bs) => bs.map((b) => b.dataset.v));
   ok(v8.length === nSons && v8.every(Boolean), `8 kHz e 8 bits reprocessam todos os sons (${v8.join(', ')})`);
   await page.screenshot({ path: join(OUT, 'biblioteca-8k-8bit.png') });
-
-  const alvo = await page.$eval('#finalidades button:nth-child(2) span', (b) => b.textContent);
-  await page.click('#finalidades button:nth-child(2)');
-  const grupos = await page.$$eval('.grupo-cab h2', (hs) => hs.map((h) => h.textContent));
-  ok(grupos.length === 1 && grupos[0] === alvo, `filtrar por "${alvo}" deixa só esse grupo`);
-  await page.click('#finalidades button:nth-child(1)');
 
   await bancadaEditor(page);
   await page.click('#aba-cobertura');
@@ -191,11 +246,13 @@ try {
     await p2.waitForSelector('body[data-pronto="1"]', { timeout: 20000 });
     const a = await p2.evaluate(() => { const r = document.querySelector('.topo').getBoundingClientRect(); return { h: r.height, h1: getComputedStyle(document.querySelector('.topo h1')).fontSize, tag: document.querySelector('.topo').tagName }; });
     ok(a.tag === 'HEADER' && a.h < 52 && a.h1 === '13px', `na versão de artefato a barra do topo mantém o layout em 2000 px (${a.tag}, ${a.h.toFixed(0)} px)`);
+    await p2.waitForTimeout(150);
+    await p2.screenshot({ path: join(OUT, 'biblioteca-artefato-2000.png') });
     await p2.close();
   }
   await page.setViewportSize({ width: 1280, height: 900 });
 
-  /* nenhuma coluna pode passar por cima de outra durante a rolagem, em nenhuma das três larguras */
+  /* a lista e o detalhe não podem se sobrepor durante a rolagem, nas três larguras */
   for (const [w, h] of [[1400, 700], [1000, 700], [400, 860]]) {
     await page.setViewportSize({ width: w, height: h });
     const sobrepoe = [];
@@ -204,11 +261,11 @@ try {
       sobrepoe.push(await page.evaluate(() => {
         const r = (s) => document.querySelector(s).getBoundingClientRect();
         const cruza = (a, b) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-        const n = r('.nav'), l = r('#lista'), d = r('#detalhe');
-        return cruza(n, l) || cruza(n, d) || cruza(l, d);
+        const l = r('.lista-col'), d = r('#detalhe');
+        return cruza(l, d);
       }));
     }
-    ok(!sobrepoe.some(Boolean), `em ${w} px de largura nenhuma coluna sobrepõe outra ao rolar`);
+    ok(!sobrepoe.some(Boolean), `em ${w} px de largura a lista e o detalhe não se sobrepõem ao rolar`);
   }
   await page.evaluate(() => scrollTo(0, 0));
   await page.setViewportSize({ width: 400, height: 860 });

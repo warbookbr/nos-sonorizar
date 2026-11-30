@@ -1,5 +1,6 @@
-/* app.js — a biblioteca de sons. Três partes: a navegação filtra por finalidade, qualidade e busca; a
-   lista mostra cada som numa linha (tocar, nome, qualidades, miniatura da onda, duração, veredito); o
+/* app.js — a biblioteca de sons. Duas colunas: a lista (busca, painel de Filtros por finalidade, estilo
+   e qualidade, pré-escuta e grupos por finalidade que recolhem) mostra cada som numa linha (nome,
+   miniatura da onda, duração, ponto do veredito) e clicar nela escolhe e toca a prévia; o
    detalhe mostra o som escolhido (reprodução com repetição, onda, espectrograma, medidas, energia por
    banda e auditoria em tabela). Tudo é renderizado no navegador a partir das receitas; nenhum arquivo
    de áudio é guardado no repositório.
@@ -28,6 +29,7 @@ const estado = {
   sr: 0, bits: 0, finalidade: null, qualidade: null, estilo: null, busca: '', vista: 'sons',
   selecionado: null, repetir: 1, intervaloMs: 500, variar: true,
   vel: 1, tom: false, laco: false, modoSel: false, abaDet: 'ouvir',
+  preescuta: true, filtrosAbertos: false, fechados: new Set(),
 };
 const $ = (sel) => document.querySelector(sel);
 function el(tag, attrs = {}, ...filhos) {
@@ -41,7 +43,13 @@ function el(tag, attrs = {}, ...filhos) {
   for (const f of filhos.flat(Infinity)) if (f != null && f !== false) e.append(f);
   return e;
 }
-const SVG_PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>';
+const svg = (corpo) => `<svg viewBox="0 0 16 16" aria-hidden="true">${corpo}</svg>`;
+const ICONE = {
+  play: svg('<path class="cheio" d="M4 2l10 6-10 6z"/>'), pausa: svg('<path class="cheio" d="M3.5 2h3.5v12H3.5zM9 2h3.5v12H9z"/>'),
+  parar: svg('<path class="cheio" d="M3 3h10v10H3z"/>'), laco: svg('<path d="M3 7V6a2 2 0 0 1 2-2h7m0 0l-2-2m2 2l-2 2M13 9v1a2 2 0 0 1-2 2H4m0 0l2 2m-2-2l2-2"/>'),
+  menos: svg('<path d="M3 8h10"/>'), mais: svg('<path d="M3 8h10M8 3v10"/>'), ajustar: svg('<path d="M2 3v10M14 3v10M5 8h6M5 8l2-2M5 8l2 2M11 8l-2-2M11 8l-2 2"/>'),
+};
+const icone = (id, attrs, onclick) => { const b = el('button', { type: 'button', ...attrs, onclick }); b.innerHTML = ICONE[id]; return b; };
 const cor = (nome) => getComputedStyle(document.documentElement).getPropertyValue(nome).trim();
 const nomeDe = (som) => { const n = (som.receita.meta?.nome ?? som.arquivo).replace(/^_/, ''); return n.charAt(0).toUpperCase() + n.slice(1); };
 const finDe = (som) => som.receita.meta?.finalidade ?? SEM_FIN;
@@ -157,18 +165,16 @@ function pill(rel, texto = false) {
   const n = rel.resumo.avisos + rel.resumo.conflitos;
   const txt = rel.veredito === 'ok' ? 'ok' : rel.veredito === 'reprovado' ? 'reprovado' : `${n} aviso${n > 1 ? 's' : ''}`;
   if (texto) return el('span', { class: 'veredito texto', 'data-v': rel.veredito }, el('i', { class: 'ponto' }), txt);
-  return el('span', { class: 'veredito', 'data-v': rel.veredito, title: txt, 'aria-label': txt }, el('i', { class: 'ponto' }), n ? el('span', { class: 'n num' }, n) : null);
+  return el('span', { class: 'veredito', 'data-v': rel.veredito, title: txt, 'aria-label': txt }, el('i', { class: 'ponto' }));
 }
 
 const linhas = new Map();
 function linhaDe(som) {
-  const l = el('div', { class: 'linha-som', role: 'option', tabindex: '-1', 'data-arquivo': som.arquivo, onclick: () => selecionar(som) },
-    el('button', { class: 'play', type: 'button', 'aria-label': `Tocar ${nomeDe(som)}`, onclick: (e) => { e.stopPropagation(); selecionar(som); tocar(som); } }),
-    el('div', { class: 'nome' }, nomeDe(som)),
+  const l = el('div', { class: 'linha-som', role: 'option', tabindex: '-1', 'data-arquivo': som.arquivo, onclick: () => selecionar(som, { previa: estado.preescuta }) },
+    el('div', { class: 'nome', title: nomeDe(som) }, nomeDe(som)),
     el('canvas', { 'aria-hidden': 'true' }),
     el('span', { class: 'dur num' }, '–'),
     pill(null));
-  l.querySelector('.play').innerHTML = SVG_PLAY;
   linhas.set(som.arquivo, l);
   return l;
 }
@@ -281,7 +287,7 @@ function ticksDaVista() {
 
 function redesenharEditor() {
   if (!ed?.dom) return;
-  const { regua, onda, espec, area, marcadores, zoom, rolar } = ed.dom;
+  const { regua, onda, espec, area, marcadores, rolar } = ed.dom;
   limitarVista();
   const { passo, ticks } = ticksDaVista();
   ajustarCanvas(regua);
@@ -294,8 +300,6 @@ function redesenharEditor() {
   area.dataset.vistaMs = String(Math.round(ed.vd * 1000));
   const W = area.clientWidth;
   for (const m of marcadores.children) m.style.left = `${(Number(m.dataset.t) - ed.vi) / ed.vd * W}px`;
-  zoom.disabled = ed.fmax <= 1;
-  zoom.value = ed.fmax > 1 ? Math.round(Math.log(ed.dur / ed.vd) / Math.log(ed.fmax) * 1000) : 0;
   rolar.disabled = ed.vd >= ed.dur - 1e-9;
   rolar.value = rolar.disabled ? 0 : Math.round(ed.vi / (ed.dur - ed.vd) * 1000);
   posicionarSelecao(); posicionarCabeca();
@@ -303,6 +307,8 @@ function redesenharEditor() {
 function posicionarSelecao() {
   if (!ed?.dom) return;
   const { selecao, selinfo, area } = ed.dom, W = area.clientWidth;
+  const lim = document.getElementById('limpar-sel');
+  if (lim) lim.hidden = !ed.sel;
   if (!ed.sel) { selecao.hidden = true; selinfo.textContent = 'sem seleção'; return; }
   const { a, b } = ed.sel;
   const x0 = (a - ed.vi) / ed.vd * W, x1 = (b - ed.vi) / ed.vd * W;
@@ -321,7 +327,11 @@ function posicionarCabeca() {
 }
 function marcarTransporte() {
   const b = ed?.dom?.tocar;
-  if (b) b.setAttribute('aria-pressed', String(!!ed.pb));
+  if (!b) return;
+  b.setAttribute('aria-pressed', String(!!ed.pb));
+  b.setAttribute('aria-label', ed.pb ? 'Pausar' : 'Tocar');
+  b.title = ed.pb ? 'Pausar (espaço)' : 'Tocar (espaço)';
+  b.innerHTML = ed.pb ? ICONE.pausa : ICONE.play;
 }
 
 /* reprodução: sem "manter o tom", um AudioBufferSourceNode com playbackRate (o tom muda, como numa
@@ -427,19 +437,23 @@ function camposRepeticao() {
 function montarEditor(som, e) {
   const res = som.res, ds = res.descritores;
   const blur = (ev) => ev.target.blur();
-  const tocarBtn = el('button', { class: 'botao primario', id: 'tocar', type: 'button', 'aria-pressed': 'false', onclick: () => tocar(som) }, '▶ Tocar');
+  const tocarBtn = icone('play', { class: 'botao primario icone', id: 'tocar', 'aria-pressed': 'false', 'aria-label': 'Tocar', title: 'Tocar (espaço)' }, () => alternarReproducao(som));
+  const pararBtn = icone('parar', { class: 'botao icone', id: 'parar', 'aria-label': 'Parar', title: 'Parar (Esc)' }, () => pararTudo());
   const pos = el('span', { class: 'num', id: 'pos' }, fmtPos(e.cabeca));
-  const vel = el('select', { id: 'velocidade', 'aria-label': 'velocidade', onchange: (ev) => { estado.vel = Number(ev.target.value); reiniciarSeTocando(); blur(ev); } },
-    VELOCIDADES.map((v) => el('option', { value: v, selected: v === estado.vel }, `${String(v).replace('.', ',')}x`)));
-  const manter = el('input', { id: 'manter-tom', type: 'checkbox', checked: estado.tom, onchange: (ev) => { estado.tom = ev.target.checked; reiniciarSeTocando(); blur(ev); } });
-  const laco = el('input', { id: 'laco', type: 'checkbox', checked: estado.laco, onchange: (ev) => { estado.laco = ev.target.checked; reiniciarSeTocando(); blur(ev); } });
+  /* velocidade e "manter o tom" num só seletor: o sufixo "t" nas opções do segundo grupo liga o tom */
+  const opVel = (v, t) => el('option', { value: `${v}${t ? 't' : ''}`, selected: v === estado.vel && t === estado.tom }, `${String(v).replace('.', ',')}x`);
+  const vel = el('select', { id: 'velocidade', 'aria-label': 'velocidade', title: 'velocidade; no segundo grupo o tom é mantido', onchange: (ev) => {
+    estado.tom = ev.target.value.endsWith('t'); estado.vel = parseFloat(ev.target.value); reiniciarSeTocando(); blur(ev); } },
+    VELOCIDADES.map((v) => opVel(v, false)), el('optgroup', { label: 'mantendo o tom' }, VELOCIDADES.filter((v) => v !== 1).map((v) => opVel(v, true))));
+  const laco = icone('laco', { class: 'botao icone', id: 'laco', 'aria-pressed': String(estado.laco), 'aria-label': 'Laço', title: 'Laço: repete só o trecho selecionado, ou o som inteiro sem seleção' }, (ev) => {
+    estado.laco = !estado.laco; ev.currentTarget.setAttribute('aria-pressed', String(estado.laco)); reiniciarSeTocando(); ev.currentTarget.blur(); });
   const modoSel = el('button', { class: 'botao', id: 'modo-sel', type: 'button', 'aria-pressed': String(estado.modoSel), title: 'arrastar passa a selecionar um trecho (o mesmo que Shift + arrastar)',
     onclick: (ev) => { estado.modoSel = !estado.modoSel; ev.currentTarget.setAttribute('aria-pressed', String(estado.modoSel)); ev.currentTarget.blur(); } }, 'selecionar');
-  const zoom = el('input', { id: 'zoom', type: 'range', min: 0, max: 1000, step: 1, value: 0, 'aria-label': 'zoom horizontal',
-    oninput: (ev) => { const f = e.fmax ** (Number(ev.target.value) / 1000); zoomEm(f * e.vd / e.dur, e.vi + e.vd / 2, 0.5); }, onpointerup: blur });
+  const zMenos = icone('menos', { class: 'botao icone', id: 'zoom-menos', 'aria-label': 'Menos zoom', title: 'Menos zoom (-)' }, (ev) => { zoomTecla(1 / 1.5); ev.currentTarget.blur(); });
+  const zMais = icone('mais', { class: 'botao icone', id: 'zoom-mais', 'aria-label': 'Mais zoom', title: 'Mais zoom (+)' }, (ev) => { zoomTecla(1.5); ev.currentTarget.blur(); });
+  const ajustar = icone('ajustar', { class: 'botao icone', id: 'ajustar', 'aria-label': 'Ajustar ao som inteiro', title: 'ver o som inteiro' }, (ev) => { e.vi = 0; e.vd = e.dur; redesenharEditor(); ev.currentTarget.blur(); });
   const rolar = el('input', { id: 'rolar', type: 'range', min: 0, max: 1000, step: 1, value: 0, 'aria-label': 'rolar a vista',
     oninput: (ev) => { e.vi = Number(ev.target.value) / 1000 * (e.dur - e.vd); redesenharEditor(); }, onpointerup: blur });
-  const ajustar = el('button', { class: 'botao', id: 'ajustar', type: 'button', title: 'ver o som inteiro', onclick: (ev) => { e.vi = 0; e.vd = e.dur; redesenharEditor(); ev.currentTarget.blur(); } }, 'ajustar');
   const selinfo = el('span', { class: 'num', id: 'selinfo' }, 'sem seleção');
   const limpar = el('button', { class: 'botao pequeno', id: 'limpar-sel', type: 'button', onclick: (ev) => { limparSelecao(); ev.currentTarget.blur(); } }, 'limpar');
 
@@ -452,7 +466,7 @@ function montarEditor(som, e) {
   const selecao = el('div', { class: 'selecao', hidden: true });
   const cabecaEl = el('div', { class: 'cabeca', id: 'cabeca', 'data-t': '0' });
   const area = el('div', { class: 'linha-tempo', id: 'linha-tempo' }, regua, onda, espec, selecao, marcadores, cabecaEl);
-  e.dom = { regua, onda, espec, area, marcadores, zoom, rolar, selecao, selinfo, cabecaEl, pos, tocar: tocarBtn };
+  e.dom = { regua, onda, espec, area, marcadores, rolar, selecao, selinfo, cabecaEl, pos, tocar: tocarBtn };
 
   /* ponteiro: o botão do meio rola, Shift (ou o modo selecionar) seleciona, o resto move a cabeça */
   let arr = null;
@@ -497,14 +511,13 @@ function montarEditor(som, e) {
 
   return el('div', { class: 'editor' },
     el('div', { class: 'barra' },
-      el('div', { class: 'grupo' }, tocarBtn, el('button', { class: 'botao', id: 'parar', type: 'button', onclick: () => pararTudo() }, '■ Parar'),
-        el('span', { class: 'relogio' }, pos, ' / ', el('span', { class: 'num', id: 'duracao' }, fmtPos(e.dur)))),
-      el('div', { class: 'grupo' }, el('label', {}, 'velocidade ', vel), el('label', { title: 'mantém o tom ao mudar a velocidade' }, manter, ' manter o tom'), el('label', { title: 'repete só o trecho selecionado, ou o som inteiro sem seleção' }, laco, ' laço')),
-      el('div', { class: 'grupo' }, el('label', {}, 'zoom ', zoom), ajustar, modoSel),
+      el('div', { class: 'grupo' }, tocarBtn, pararBtn, el('span', { class: 'relogio' }, pos, ' / ', el('span', { class: 'num', id: 'duracao' }, fmtPos(e.dur)))),
+      el('div', { class: 'grupo' }, vel, laco),
+      el('div', { class: 'grupo' }, zMenos, zMais, ajustar, modoSel),
       mais),
     area,
-    el('div', { class: 'leitura' }, el('label', { class: 'rolagem' }, 'vista ', rolar), el('span', { class: 'selecao-info' }, selinfo, limpar)),
-    el('p', { class: 'escala' }, `${res.sr / 1000} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente} · roda: zoom no cursor; Shift + roda ou botão do meio: rolar; Shift + arrastar: selecionar`));
+    el('div', { class: 'leitura' }, rolar, el('span', { class: 'selecao-info' }, selinfo, limpar)),
+    el('p', { class: 'escala num' }, `${pt(res.sr / 1000, res.sr % 1000 ? 1 : 0)} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente}`));
 }
 
 const ABAS_DET = [['ouvir', 'Ouvir'], ['medidas', 'Medidas'], ['auditoria', 'Auditoria']];
@@ -547,10 +560,8 @@ function desenharDetalhe(som) {
     el('div', { class: 'vistas abas-det', role: 'tablist', 'aria-label': 'Seções do som' },
       ABAS_DET.map(([id, rot]) => el('button', { id: `aba-${id}`, role: 'tab', type: 'button', 'aria-selected': String(aba === id),
         onclick: () => { estado.abaDet = id; desenharDetalhe(som); } }, rot))),
-    corpo,
-    el('p', { class: 'atalhos' }, 'Atalhos: ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' escolhe o som, ', el('kbd', {}, 'espaço'), ' toca e pausa, ', el('kbd', {}, 'Home'), ' volta ao início, ',
-      el('kbd', {}, '+'), ' ', el('kbd', {}, '-'), ' zoom, ', el('kbd', {}, 'Esc'), ' para.'));
-  if (res && aba === 'ouvir') redesenharEditor();
+    corpo);
+  if (res && aba === 'ouvir') { redesenharEditor(); marcarTransporte(); }
 }
 
 function tabelaAuditoria(rel) {
@@ -586,26 +597,40 @@ const visiveis = () => SONS.filter((s) => (!estado.finalidade || finDe(s) === es
   && (!estado.estilo || estDe(s) === estado.estilo)
   && (!estado.busca || `${nomeDe(s)} ${s.receita.meta?.desc ?? ''} ${rotuloPerfil(finDe(s))}`.toLowerCase().includes(estado.busca)));
 
-function selecionar(som) {
+/* sons navegáveis: os visíveis nos filtros que não estão em grupo recolhido */
+const navegaveis = () => visiveis().filter((s) => !estado.fechados.has(finDe(s)));
+const nFiltros = () => [estado.finalidade, estado.estilo, estado.qualidade].filter(Boolean).length;
+
+/* escolhe o som; com `previa` toca a pré-escuta desde o início (clicar de novo no som escolhido toca outra vez) */
+function selecionar(som, { previa = false } = {}) {
   estado.selecionado = som?.arquivo ?? null;
+  if (som && estado.fechados.delete(finDe(som))) desenharLista();
   for (const [arq, l] of linhas) l.setAttribute('aria-selected', String(arq === estado.selecionado));
   desenharDetalhe(som);
   linhas.get(estado.selecionado)?.scrollIntoView({ block: 'nearest' });
+  if (previa && som?.res) {
+    pararSequencia();
+    if (editorDe(som)) iniciarEd(0);
+  }
 }
 
-function desenharNav() {
-  const contar = (f) => SONS.filter((s) => !f || finDe(s) === f).length;
+function desenharFiltros() {
+  const chip = (rot, ativo, n, aoClicar, title) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(ativo), title, onclick: aoClicar }, rot, n != null ? el('span', { class: 'n' }, n) : null);
   const fins = [...new Set(SONS.map(finDe))].sort((a, b) => rotuloPerfil(a).localeCompare(rotuloPerfil(b), 'pt-BR'));
-  const botaoFin = (f, rot) => el('button', { type: 'button', 'aria-pressed': String(estado.finalidade === f), onclick: () => { estado.finalidade = f; desenharTudo(); } },
-    el('span', {}, rot), el('span', { class: 'n' }, contar(f)));
-  $('#finalidades').replaceChildren(botaoFin(null, 'Todas'), ...fins.map((f) => botaoFin(f, rotuloPerfil(f))));
+  $('#finalidades').replaceChildren(...fins.map((f) => chip(rotuloPerfil(f), estado.finalidade === f, SONS.filter((s) => finDe(s) === f).length,
+    () => { estado.finalidade = estado.finalidade === f ? null : f; desenharTudo(); }, PERFIS[f]?.desc)));
   const ests = Object.values(PERFIS).filter((p) => p.tipo === 'estilo');
-  $('#estilos').replaceChildren(...ests.map((p) => el('button', { class: 'chip estilo', type: 'button', 'aria-pressed': String(estado.estilo === p.id), title: p.desc,
-    onclick: () => { estado.estilo = estado.estilo === p.id ? null : p.id; desenharTudo(); } }, p.rotulo, ' ', el('span', { class: 'n' }, SONS.filter((s) => estDe(s) === p.id).length))));
+  $('#estilos').replaceChildren(...ests.map((p) => chip(p.rotulo, estado.estilo === p.id, SONS.filter((s) => estDe(s) === p.id).length,
+    () => { estado.estilo = estado.estilo === p.id ? null : p.id; desenharTudo(); }, p.desc)));
   const quals = [...new Set(SONS.flatMap(qualDe))].sort();
   $('#bloco-qualidades').hidden = !quals.length;
-  $('#qualidades').replaceChildren(...quals.map((q) => el('button', { class: 'chip', type: 'button', 'aria-pressed': String(estado.qualidade === q),
-    onclick: () => { estado.qualidade = estado.qualidade === q ? null : q; desenharTudo(); } }, PERFIS[q]?.rotulo ?? q)));
+  $('#qualidades').replaceChildren(...quals.map((q) => chip(PERFIS[q]?.rotulo ?? q, estado.qualidade === q, null,
+    () => { estado.qualidade = estado.qualidade === q ? null : q; desenharTudo(); })));
+  const n = nFiltros();
+  $('#filtros-n').hidden = !n; $('#filtros-n').textContent = n;
+  $('#limpar-filtros').hidden = !n;
+  $('#painel-filtros').hidden = !estado.filtrosAbertos;
+  $('#btn-filtros').setAttribute('aria-expanded', String(estado.filtrosAbertos));
 }
 
 function desenharLista() {
@@ -616,23 +641,27 @@ function desenharLista() {
   if (!vis.length) lista.append(el('p', { class: 'vazio' }, 'Nenhum som com esses filtros.'));
   const fins = [...new Set(vis.map(finDe))].sort((a, b) => rotuloPerfil(a).localeCompare(rotuloPerfil(b), 'pt-BR'));
   for (const f of fins) {
-    lista.append(el('div', { class: 'grupo-cab', title: PERFIS[f]?.desc ?? '' }, el('h2', {}, rotuloPerfil(f))));
-    for (const s of vis.filter((x) => finDe(x) === f)) { lista.append(linhas.get(s.arquivo)); atualizarLinha(s); }
+    const doGrupo = vis.filter((x) => finDe(x) === f), aberto = !estado.fechados.has(f);
+    lista.append(el('div', { class: 'grupo-cab', title: PERFIS[f]?.desc ?? '' },
+      el('button', { type: 'button', 'aria-expanded': String(aberto), 'data-grupo': f, onclick: () => { if (aberto) estado.fechados.add(f); else estado.fechados.delete(f); desenharLista(); } },
+        el('span', { class: 'nome-grupo' }, rotuloPerfil(f)), el('span', { class: 'n' }, doGrupo.length))));
+    if (aberto) for (const s of doGrupo) { lista.append(linhas.get(s.arquivo)); atualizarLinha(s); }
   }
   $('#contagem').textContent = vis.length === SONS.length ? `${SONS.length} sons` : `${vis.length} de ${SONS.length} sons`;
-  if (!vis.some((s) => s.arquivo === estado.selecionado)) selecionar(vis[0] ?? null);
+  if (!vis.some((s) => s.arquivo === estado.selecionado)) selecionar(navegaveis()[0] ?? vis[0] ?? null);
   else for (const [arq, l] of linhas) l.setAttribute('aria-selected', String(arq === estado.selecionado));
 }
 
-function desenharTudo() { desenharNav(); desenharLista(); }
+function desenharTudo() { desenharFiltros(); desenharLista(); }
 
 function teclado(e) {
   if (e.target.closest('input, select, textarea') || estado.vista !== 'sons' || e.ctrlKey || e.metaKey || e.altKey) return;
-  const vis = visiveis(), i = vis.findIndex((s) => s.arquivo === estado.selecionado), som = vis[i];
+  const vis = navegaveis(), i = vis.findIndex((s) => s.arquivo === estado.selecionado), som = vis[i];
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
-    const j = Math.max(0, Math.min(vis.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
-    selecionar(vis[j]);
+    if (!vis.length) return;
+    const j = i < 0 ? 0 : Math.max(0, Math.min(vis.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
+    selecionar(vis[j], { previa: estado.preescuta });
   } else if (e.key === ' ' && !e.target.closest('button, summary')) { e.preventDefault(); if (som) alternarReproducao(som); }
   else if (e.key === 'Escape') { if (ed?.pb || tocando.size) pararTudo(); else limparSelecao(); }
   else if (e.key === 'Home' && ed?.som === som) { e.preventDefault(); const tocava = !!ed.pb; moverCabeca(0, true); if (tocava) iniciarEd(0); }
@@ -697,6 +726,9 @@ function montar(indice) {
   sel('#bits', BITS, 'bits', (o) => (!o ? 'do estilo' : o >= 32 ? '32 float' : `${o}`));
   $('#aba-sons').addEventListener('click', () => mostrarVista('sons'));
   $('#aba-cobertura').addEventListener('click', () => mostrarVista('cobertura'));
+  $('#btn-filtros').addEventListener('click', () => { estado.filtrosAbertos = !estado.filtrosAbertos; desenharFiltros(); });
+  $('#limpar-filtros').addEventListener('click', () => { estado.finalidade = estado.estilo = estado.qualidade = null; desenharTudo(); });
+  $('#preescuta').addEventListener('change', (e) => { estado.preescuta = e.target.checked; e.target.blur(); });
   $('#busca').addEventListener('input', (e) => { estado.busca = e.target.value.trim().toLowerCase(); desenharLista(); });
   document.addEventListener('keydown', teclado);
   let larg = innerWidth;
