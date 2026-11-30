@@ -26,7 +26,7 @@ export const FREQ_MAX = 4000; // topo do eixo de frequência MOSTRADO no espectr
 const LIMIAR_ENERGIA = 0.005; // -46 dB do pico
 /* saliência de tom: faixa de f0 procurada pela autocorrelação, o limiar a partir do qual um quadro
    conta como tonal e a janela do envelope fino do ataque */
-export const TOM_FMIN = 60, TOM_FMAX = 5000, LIMIAR_TONAL = 0.6, JANELA_ATAQUE_S = 0.001;
+export const TOM_FMIN = 60, TOM_FMAX = 12000, LIMIAR_TONAL = 0.6, JANELA_ATAQUE_S = 0.001;
 /* bandas da energia por banda: [nome, limite superior em Hz]; a última vai até Nyquist */
 export const BANDAS = [['grave', 250], ['medio', 2000], ['agudo', 6000], ['brilho', Infinity]];
 const bandaDe = (f) => { for (let i = 0; i < BANDAS.length; i++) if (f < BANDAS[i][1]) return i; return BANDAS.length - 1; };
@@ -121,6 +121,8 @@ export function analisar(amostras, sr, opts = {}) {
 
   // acumuladores do CENTROIDE global (ponderado por magnitude — quadro mais alto pesa mais)
   let somaFMag = 0, somaMag = 0;
+  // e do centroide por POTÊNCIA (acrescentado): pesa menos o chão de ruído largo que puxa o de magnitude
+  let somaFPot = 0, somaPot = 0;
 
   const re = new Float64Array(N), im = new Float64Array(N);
   const magFrame = new Float64Array(nBinsCompleto);
@@ -161,12 +163,14 @@ export function analisar(amostras, sr, opts = {}) {
         if (m > picoMag) { picoMag = m; picoBin = k; }
         const pot = m * m;
         somaP += pot; somaLogP += Math.log(pot + 1e-24);
+        somaFPot += f * pot;
         energiaBanda[bandaDe(f)] += pot;
       }
       if (k < bins) { const d = emDb(m); db[q * bins + k] = d; if (d > dbMax) dbMax = d; }
     }
     somaFMag += cFMag; somaMag += cMag;
     trilhaBrilho[q] = cMag > 0 ? cFMag / cMag : 0;
+    somaPot += somaP;
     const nb = nBinsCompleto - 1;
     trilhaPlanicidade[q] = somaP > 0 ? Math.exp(somaLogP / nb) / (somaP / nb) : 0;
 
@@ -257,11 +261,15 @@ export function analisar(amostras, sr, opts = {}) {
     if (trilhaSaliencia[q] >= LIMIAR_TONAL && trilhaF0[q] > 0) { if (!f0s.length) f0Ini = trilhaF0[q]; f0Fim = trilhaF0[q]; f0s.push(trilhaF0[q]); }
   }
   const saliencia = pesoSal > 0 ? somaSal / pesoSal : 0;
+  const tonal = saliencia >= LIMIAR_TONAL;
+  const fracaoTonal = quadrosComEnergia(trilhaRms, porta) ? f0s.length / quadrosComEnergia(trilhaRms, porta) : 0;
+  // som que não é tonal no todo não tem f0: os poucos quadros "tonais" de um ruído não significam altura
+  if (!tonal) { f0s.length = 0; f0Ini = 0; f0Fim = 0; }
   f0s.sort((a, b) => a - b);
   const tom = {
     saliencia,
-    tonal: saliencia >= LIMIAR_TONAL,
-    fracaoTonal: quadrosComEnergia(trilhaRms, porta) ? f0s.length / quadrosComEnergia(trilhaRms, porta) : 0,
+    tonal,
+    fracaoTonal,
     f0InicioHz: f0Ini, f0FimHz: f0Fim,
     f0MedianaHz: f0s.length ? f0s[f0s.length >> 1] : 0,
     inclinacaoSemitons: f0Ini > 0 && f0Fim > 0 ? 12 * Math.log2(f0Fim / f0Ini) : 0,
@@ -271,7 +279,7 @@ export function analisar(amostras, sr, opts = {}) {
   const descritores = {
     duracao: dur,
     pitch,
-    brilho: { centroideHz, trilha: trilhaBrilho },
+    brilho: { centroideHz, centroidePotenciaHz: somaPot > 0 ? somaFPot / somaPot : 0, trilha: trilhaBrilho },
     envelope: { picoRms, picoT, picoQuadro, ataqueMs: picoT * 1000, trilha: trilhaRms },
     nivel,
     decaimento,
@@ -314,14 +322,19 @@ function salienciaQuadro(reA, imA, N, nr, autoJan, lagMin, lagMax, sr) {
   let maior = -Infinity;
   for (let L = de; L <= lagMax; L++) if (nr[L] > maior) maior = nr[L];
   if (!(maior > 0)) return [0, 0];
-  let lag = -1;
+  // em frequência alta o período não cai numa amostra inteira e o pico amostrado fica abaixo do real;
+  // por isso cada pico é comparado pelo valor interpolado por parábola
+  const interp = (L) => {
+    const a = nr[L - 1], b = nr[L], c = nr[L + 1], den = a - 2 * b + c;
+    const d = den !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0;
+    return [b - 0.25 * (a - c) * d, d];
+  };
   for (let L = Math.max(de, 1); L <= lagMax; L++) {
-    if (nr[L] >= 0.9 * maior && nr[L] >= nr[L - 1] && nr[L] >= nr[L + 1]) { lag = L; break; }
+    if (!(nr[L] >= nr[L - 1] && nr[L] >= nr[L + 1])) continue;
+    const [v, d] = interp(L);
+    if (v >= 0.9 * maior) return [Math.min(1, v), sr / (L + d)];
   }
-  if (lag < 0) return [0, 0];
-  const a = nr[lag - 1], b = nr[lag], c = nr[lag + 1], den = a - 2 * b + c;
-  const d = den !== 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0;
-  return [Math.min(1, b), sr / (lag + d)];
+  return [0, 0];
 }
 
 /* ataque fino em resolução de amostra (o RMS por quadro tem piso de ~11,6 ms) */

@@ -26,6 +26,8 @@ A segunda é o registro de operações, `nucleo/registro.js`. Ele declara cada o
 
 A terceira é a separação dos descritores. A medição que hoje está em `motor/somanalise.js` passa para `nucleo/descritores.js`, com os mesmos números, provados pelos testes e pela bancada `analisar`. Esta etapa está feita: a medição foi para `nucleo/descritores.js` e o desenho do espectrograma para `nucleo/espectrograma.js`, e o hash da saída de `analisar` e `frasesDescritores` sobre sinais sintéticos ficou idêntico antes e depois.
 
+Entre a terceira e a quarta entrou a calibração, pedida pela pesquisa em `docs/pesquisa/2026-11-30-perfis-de-som.md`, e está feita. Os descritores ganharam nível, decaimento, planicidade, energia por banda, ataque fino em resolução de amostra, saliência de tom com f0 e inclinação, e centroide por potência. `nucleo/referencias.js` gera sinais de referência conhecidos e `docs/gerado/CALIBRACAO.md` mostra o que o medidor devolve para cada um, com gate que o mantém em dia. Os perfis devem usar `ataque.*` em vez de `envelope.ataqueMs`, que tem piso de 11,6 ms e não significa nada em som estacionário, e `brilho.centroidePotenciaHz` em vez do centroide por magnitude, que o chão de ruído puxa para cima.
+
 A quarta são os perfis de finalidade, em `nucleo/perfis/`. Cada perfil (passo, ambiente, interface, impacto e outros conforme surgirem) declara as faixas esperadas de descritores como duração, ataque, brilho e tom. Um perfil não aprova se o som soa bem; quem aprova é a pessoa.
 
 A quinta é a auditoria, `nucleo/auditoria.js`. Ela cruza a receita, o render e o perfil e produz um relatório determinístico em JSON, que diz o que está fora da faixa e por quê.

@@ -220,3 +220,25 @@ describe('ataque fino e saliência de tom', () => {
     expect(tom.inclinacaoSemitons).toBeGreaterThan(-25);
   });
 });
+
+describe('correções vindas da calibração', () => {
+  it('o tom de um seno de 10 kHz sai sem erro de oitava', () => {
+    const { tom } = analisar(seno(10000, 0.4, 0.5), SR).descritores;
+    expect(tom.tonal).toBe(true);
+    expect(Math.abs(tom.f0MedianaHz - 10000)).toBeLessThan(150);
+  });
+
+  it('som não tonal não tem f0', () => {
+    const { tom } = analisar(ruidoBranco(0.4), SR).descritores;
+    expect(tom.f0MedianaHz).toBe(0);
+    expect(tom.f0InicioHz).toBe(0);
+  });
+
+  it('o centroide por potência pesa menos o chão de ruído do que o de magnitude', () => {
+    const a = seno(440, 0.4, 0.5), r = ruidoBranco(0.4, 0.05);
+    for (let i = 0; i < a.length; i++) a[i] += r[i];
+    const { brilho } = analisar(a, SR).descritores;
+    expect(brilho.centroidePotenciaHz).toBeLessThan(brilho.centroideHz);
+    expect(brilho.centroidePotenciaHz).toBeLessThan(2000);
+  });
+});

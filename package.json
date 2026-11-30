@@ -27,6 +27,8 @@
     "runtime:gerar": "node tools/runtime.mjs --gerar",
     "catalogo:gerar": "node tools/catalogo.mjs --gerar",
     "catalogo:check": "node tools/catalogo.mjs",
+    "calibracao:gerar": "node tools/calibracao.mjs --gerar",
+    "calibracao:check": "node tools/calibracao.mjs",
     "gates": "node tools/gates.mjs",
     "gates:tudo": "node tools/gates.mjs --tudo",
     "planos": "node tools/planos.mjs"
