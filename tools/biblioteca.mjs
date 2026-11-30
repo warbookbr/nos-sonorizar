@@ -45,7 +45,7 @@ if (args.includes('--gerar')) {
      bloqueia downloads, então sai sem doctype/html/head/body e sem o botão de WAV */
   const artefato = html
     .replace(/<!doctype html>\s*/i, '').replace(/<!--[\s\S]*?-->\s*/, '')
-    .replace(/<\/?(html|head|body)[^>]*>\s*/gi, '')
+    .replace(/<\/?(html|head|body)\b[^>]*>\s*/gi, '')
     .replace(/<meta charset[^>]*>\s*/i, '').replace(/<meta name="viewport"[^>]*>\s*/i, '').replace(/<link rel="icon"[^>]*>\s*/i, '')
     .replace('globalThis.__INDICE__ =', 'globalThis.__SEM_DOWNLOAD__ = true; globalThis.__INDICE__ =');
   writeFileSync(join(REPO, 'dist/biblioteca-artefato.html'), artefato);

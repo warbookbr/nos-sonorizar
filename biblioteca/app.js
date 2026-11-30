@@ -27,6 +27,7 @@ const SEM_FIN = 'sem-finalidade';
 const estado = {
   sr: 0, bits: 0, finalidade: null, qualidade: null, estilo: null, busca: '', vista: 'sons',
   selecionado: null, repetir: 1, intervaloMs: 500, variar: true,
+  vel: 1, tom: false, laco: false, modoSel: false, abaDet: 'ouvir',
 };
 const $ = (sel) => document.querySelector(sel);
 function el(tag, attrs = {}, ...filhos) {
@@ -87,16 +88,17 @@ function tocarBuffer(a, sr, atraso = 0) {
   src.start(atraso ? ctxAudio.currentTime + atraso : 0);
   tocando.add(src); src.onended = () => tocando.delete(src);
 }
-function parar() { for (const s of tocando) { try { s.stop(); } catch { /* já parou */ } } tocando.clear(); }
+function pararSequencia() { for (const s of tocando) { try { s.stop(); } catch { /* já parou */ } } tocando.clear(); }
 const proxSemente = (s) => (s * 1664525 + 1013904223) >>> 0;
 
 /* toca o som `estado.repetir` vezes a cada `estado.intervaloMs`; as variações são renderizadas antes
    de começar, para o ritmo sair exato */
 async function tocar(som) {
   if (!som.res) return;
-  parar();
+  pararSequencia();
   const { a, sr } = som.res;
-  if (estado.repetir <= 1) return tocarBuffer(a, sr);
+  if (estado.repetir <= 1) { if (editorDe(som)) iniciarEd(); return; }
+  pararEd(false);
   const bufs = [a];
   let s = som.semente;
   for (let i = 1; i < estado.repetir; i++) {
@@ -115,6 +117,7 @@ async function processar(som) {
   const a = quantizar(cru, bits);
   const { espectrograma, descritores } = analisar(a, sr);
   const rel = auditar(descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som), estilo: estDe(som) });
+  if (som.res?.urlWav) URL.revokeObjectURL(som.res.urlWav);
   som.res = { a, sr, bits, espectrograma, descritores, rel };
 }
 async function processarTodos(sons) {
@@ -149,18 +152,19 @@ function desenharOnda(cv, a) {
     g.fillRect(x, H / 2 - mx * k * H / 2, 1, Math.max(1, (mx - mn) * k * H / 2));
   }
 }
-function pill(rel) {
+function pill(rel, texto = false) {
   if (!rel) return el('span', { class: 'veredito', 'data-v': '' }, '…');
   const n = rel.resumo.avisos + rel.resumo.conflitos;
   const txt = rel.veredito === 'ok' ? 'ok' : rel.veredito === 'reprovado' ? 'reprovado' : `${n} aviso${n > 1 ? 's' : ''}`;
-  return el('span', { class: 'veredito', 'data-v': rel.veredito }, txt);
+  if (texto) return el('span', { class: 'veredito texto', 'data-v': rel.veredito }, el('i', { class: 'ponto' }), txt);
+  return el('span', { class: 'veredito', 'data-v': rel.veredito, title: txt, 'aria-label': txt }, el('i', { class: 'ponto' }), n ? el('span', { class: 'n num' }, n) : null);
 }
 
 const linhas = new Map();
 function linhaDe(som) {
   const l = el('div', { class: 'linha-som', role: 'option', tabindex: '-1', 'data-arquivo': som.arquivo, onclick: () => selecionar(som) },
     el('button', { class: 'play', type: 'button', 'aria-label': `Tocar ${nomeDe(som)}`, onclick: (e) => { e.stopPropagation(); selecionar(som); tocar(som); } }),
-    el('div', {}, el('div', { class: 'nome' }, nomeDe(som)), el('div', { class: 'sub' }, estDe(som) ? el('span', { class: 'chip estilo' }, PERFIS[estDe(som)]?.rotulo ?? estDe(som)) : null, qualDe(som).map((q) => el('span', { class: 'chip' }, PERFIS[q]?.rotulo ?? q)))),
+    el('div', { class: 'nome' }, nomeDe(som)),
     el('canvas', { 'aria-hidden': 'true' }),
     el('span', { class: 'dur num' }, '–'),
     pill(null));
@@ -181,52 +185,372 @@ const MEDIDAS_DETALHE = ['decaimento.fimAudivelS', 'eventos.n', 'eventos.subidaM
   'decaimento.ate40dBMs', 'nivel.picoAmostraDb', 'nivel.rmsGlobalDb', 'nivel.cristaDb', 'tom.saliencia'];
 const BANDAS = [['grave', '--acento', .95], ['medio', '--acento', .7], ['agudo', '--acento', .45], ['brilho', '--acento', .25]];
 
+/* ---------------- editor de linha do tempo ----------------
+   A aba "Ouvir" do detalhe é um pequeno editor: barra de transporte, régua com grade, onda e
+   espectrograma no mesmo eixo e no mesmo zoom, cabeça de reprodução, seleção e marcadores dos eventos
+   detectados. Interações: a roda do mouse dá zoom centrado no cursor (com ou sem Ctrl; Shift + roda ou
+   roda horizontal rolam a vista); arrastar com o botão do meio rola; clicar ou arrastar na régua, na
+   onda ou no espectrograma move a cabeça; Shift + arrastar (ou o botão "selecionar", que serve para
+   toque) seleciona um trecho; Shift + clicar sem arrastar limpa a seleção. A vista é a janela
+   [vi, vi + vd] em segundos, e só ela é desenhada. */
+const VELOCIDADES = [0.25, 0.5, 0.75, 1, 1.5, 2];
+const PASSOS_S = [0.001, 0.002, 0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50];
+const MAX_DIV = 12;
+const NOTAS = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+const notaDe = (hz) => { const n = Math.round(69 + 12 * Math.log2(hz / 440)); return NOTAS[((n % 12) + 12) % 12] + (Math.floor(n / 12) - 1); };
+const pt = (n, c) => n.toFixed(c).replace('.', ',');
+const fmtPos = (t) => `${pt(t, 3)} s`;
+const fmtMs = (t) => `${Math.round(t * 1000)} ms`;
+const rotuloTempo = (t) => (t < 1 - 1e-9 ? `${Math.round(t * 1000)} ms` : `${pt(t, 3).replace(/,?0+$/, '')} s`);
+const passoDe = (vd) => PASSOS_S.find((p) => vd / p <= MAX_DIV) ?? PASSOS_S[PASSOS_S.length - 1];
+const preso = (x, a, b) => Math.max(a, Math.min(b, x));
+
+let ed = null;
+function editorDe(som) {
+  if (!som?.res) return null;
+  if (!ed || ed.som !== som || ed.res !== som.res) {
+    pararEd(false);
+    const dur = som.res.a.length / som.res.sr;
+    let pico = 0;
+    for (let i = 0; i < som.res.a.length; i++) { const v = Math.abs(som.res.a[i]); if (v > pico) pico = v; }
+    ed = { som, res: som.res, dur, pico, vi: 0, vd: dur, fmax: Math.max(1, Math.min(256, dur / 0.004)), cabeca: 0, sel: null, pb: null, raf: 0, dom: null };
+  }
+  return ed;
+}
+function limitarVista() {
+  ed.vd = preso(ed.vd, ed.dur / ed.fmax, ed.dur);
+  ed.vi = preso(ed.vi, 0, ed.dur - ed.vd);
+}
+function imagemEspec(res) {
+  if (res.espImg) return res.espImg;
+  const cv = document.createElement('canvas'), q = res.espectrograma.quadros;
+  cv.width = Math.min(4096, Math.max(q, q * 4)); cv.height = 256;
+  const tonal = res.descritores.tom?.tonal;
+  desenharEspectrograma(cv.getContext('2d'), cv.width, cv.height, res.espectrograma, { trilhaPitch: tonal ? res.descritores.pitch : null });
+  return (res.espImg = cv);
+}
+
+function desenharOndaJanela(cv) {
+  const [W, H] = ajustarCanvas(cv), g = cv.getContext('2d'), { a, sr } = ed.res;
+  const dpr = W / Math.max(1, cv.clientWidth), k = ed.pico > 0 ? 0.95 / ed.pico : 1;
+  const s0 = ed.vi * sr, por = (ed.vd * sr) / W;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = cor('--acento'); g.strokeStyle = cor('--acento');
+  g.globalAlpha = 0.35; g.fillRect(0, Math.round(H / 2), W, 1); g.globalAlpha = 1;
+  if (por < 1) {
+    g.lineWidth = dpr; g.beginPath();
+    let primeiro = true;
+    for (let i = Math.max(0, Math.floor(s0)); i <= Math.min(a.length - 1, Math.ceil(s0 + W * por)); i++) {
+      const x = (i - s0) / por, y = H / 2 - a[i] * k * H / 2;
+      if (primeiro) { g.moveTo(x, y); primeiro = false; } else g.lineTo(x, y);
+    }
+    g.stroke();
+  } else {
+    for (let x = 0; x < W; x++) {
+      const i0 = Math.floor(s0 + x * por), i1 = Math.min(a.length, Math.max(i0 + 1, Math.floor(s0 + (x + 1) * por)));
+      let mn = 0, mx = 0;
+      for (let i = i0; i < i1; i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
+      g.fillRect(x, H / 2 - mx * k * H / 2, 1, Math.max(1, (mx - mn) * k * H / 2));
+    }
+  }
+}
+function desenharEspecJanela(cv) {
+  const [W, H] = ajustarCanvas(cv), g = cv.getContext('2d'), img = imagemEspec(ed.res);
+  g.clearRect(0, 0, W, H);
+  g.imageSmoothingEnabled = true;
+  g.drawImage(img, ed.vi / ed.dur * img.width, 0, ed.vd / ed.dur * img.width, img.height, 0, 0, W, H);
+}
+function desenharGrade(cv, ticks, comRotulo) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, dpr = W / Math.max(1, cv.clientWidth);
+  g.save();
+  g.fillStyle = cor('--fraco'); g.font = `${10 * dpr}px ${cor('--mono') || 'monospace'}`; g.textBaseline = 'top';
+  for (const t of ticks) {
+    const x = Math.round((t - ed.vi) / ed.vd * W);
+    if (comRotulo) {
+      g.globalAlpha = 0.8; g.fillRect(x, H - 6 * dpr, Math.max(1, Math.round(dpr)), 6 * dpr);
+      g.globalAlpha = 1; g.fillText(rotuloTempo(t), x + 4 * dpr, 3 * dpr);
+    } else { g.globalAlpha = 0.3; g.fillRect(x, 0, Math.max(1, Math.round(dpr)), H); }
+  }
+  g.restore();
+}
+function ticksDaVista() {
+  const passo = passoDe(ed.vd), ticks = [];
+  for (let k = Math.ceil(ed.vi / passo - 1e-9); k * passo <= ed.vi + ed.vd + 1e-9; k++) ticks.push(k * passo);
+  return { passo, ticks };
+}
+
+function redesenharEditor() {
+  if (!ed?.dom) return;
+  const { regua, onda, espec, area, marcadores, zoom, rolar } = ed.dom;
+  limitarVista();
+  const { passo, ticks } = ticksDaVista();
+  ajustarCanvas(regua);
+  regua.getContext('2d').clearRect(0, 0, regua.width, regua.height);
+  desenharGrade(regua, ticks, true);
+  desenharOndaJanela(onda); desenharGrade(onda, ticks, false);
+  desenharEspecJanela(espec); desenharGrade(espec, ticks, false);
+  area.dataset.passoMs = String(passo * 1000);
+  area.dataset.divisoes = String(ticks.length);
+  area.dataset.vistaMs = String(Math.round(ed.vd * 1000));
+  const W = area.clientWidth;
+  for (const m of marcadores.children) m.style.left = `${(Number(m.dataset.t) - ed.vi) / ed.vd * W}px`;
+  zoom.disabled = ed.fmax <= 1;
+  zoom.value = ed.fmax > 1 ? Math.round(Math.log(ed.dur / ed.vd) / Math.log(ed.fmax) * 1000) : 0;
+  rolar.disabled = ed.vd >= ed.dur - 1e-9;
+  rolar.value = rolar.disabled ? 0 : Math.round(ed.vi / (ed.dur - ed.vd) * 1000);
+  posicionarSelecao(); posicionarCabeca();
+}
+function posicionarSelecao() {
+  if (!ed?.dom) return;
+  const { selecao, selinfo, area } = ed.dom, W = area.clientWidth;
+  if (!ed.sel) { selecao.hidden = true; selinfo.textContent = 'sem seleção'; return; }
+  const { a, b } = ed.sel;
+  const x0 = (a - ed.vi) / ed.vd * W, x1 = (b - ed.vi) / ed.vd * W;
+  selecao.hidden = false;
+  selecao.style.left = `${x0}px`; selecao.style.width = `${Math.max(1, x1 - x0)}px`;
+  selinfo.textContent = `início ${fmtMs(a)} · fim ${fmtMs(b)} · duração ${fmtMs(b - a)}`;
+}
+function posicionarCabeca() {
+  if (!ed?.dom) return;
+  const { cabecaEl, area, pos } = ed.dom, W = area.clientWidth;
+  const x = (ed.cabeca - ed.vi) / ed.vd * W;
+  cabecaEl.hidden = x < -1 || x > W + 1;
+  cabecaEl.style.transform = `translateX(${x}px)`;
+  cabecaEl.dataset.t = ed.cabeca.toFixed(4);
+  pos.textContent = fmtPos(ed.cabeca);
+}
+function marcarTransporte() {
+  const b = ed?.dom?.tocar;
+  if (b) b.setAttribute('aria-pressed', String(!!ed.pb));
+}
+
+/* reprodução: sem "manter o tom", um AudioBufferSourceNode com playbackRate (o tom muda, como numa
+   fita) e a posição lida do relógio do AudioContext; com "manter o tom" e velocidade diferente de 1,
+   um <audio> com preservesPitch alimentado por um WAV de 16 bits em blob */
+function posicaoAtual() {
+  const p = ed.pb;
+  let t = p.audio ? p.audio.currentTime : p.ini + Math.max(0, ctxAudio.currentTime - p.t0) * p.vel;
+  if (p.laco) {
+    const L = p.b - p.a;
+    if (L > 0 && t >= p.b) {
+      t = p.a + ((t - p.a) % L);
+      if (p.audio) p.audio.currentTime = t;
+    }
+  }
+  return Math.min(t, p.b);
+}
+function quadroCabeca() {
+  if (!ed?.pb) return;
+  ed.cabeca = posicaoAtual();
+  if (!ed.pb.laco && ed.cabeca >= ed.pb.b - 1e-4) { pararEd(true); return; }
+  if (ed.dom && ed.vd < ed.dur && (ed.cabeca > ed.vi + ed.vd || ed.cabeca < ed.vi)) { ed.vi = ed.cabeca; redesenharEditor(); }
+  else posicionarCabeca();
+  ed.raf = requestAnimationFrame(quadroCabeca);
+}
+function pararEd(voltar) {
+  const p = ed?.pb;
+  if (!p) return;
+  cancelAnimationFrame(ed.raf);
+  ed.pb = null;
+  if (p.src) { p.src.onended = null; try { p.src.stop(); } catch { /* já parou */ } }
+  if (p.audio) { p.audio.onended = null; p.audio.pause(); }
+  if (voltar) ed.cabeca = ed.sel ? ed.sel.a : 0;
+  posicionarCabeca(); marcarTransporte();
+}
+function iniciarEd(de) {
+  const { res } = ed;
+  pararEd(false);
+  let a = 0, b = ed.dur;
+  if (ed.sel) { a = ed.sel.a; b = ed.sel.b; }
+  let ini = de ?? ed.cabeca;
+  if (ini < a || ini >= b - 0.002) ini = a;
+  const vel = estado.vel, laco = estado.laco;
+  const p = { ini, a, b, vel, laco, src: null, audio: null, t0: 0 };
+  if (estado.tom && vel !== 1) {
+    res.urlWav ??= URL.createObjectURL(wav(res.a, res.sr, 16));
+    const au = new Audio(res.urlWav);
+    au.preservesPitch = true; au.mozPreservesPitch = true; au.webkitPreservesPitch = true;
+    au.playbackRate = vel;
+    au.currentTime = ini;
+    au.onended = () => { if (ed?.pb?.audio !== au) return; if (laco) { au.currentTime = a; au.play().catch(() => {}); } else pararEd(true); };
+    p.audio = au;
+    au.play().catch(() => pararEd(true));
+  } else {
+    ctxAudio ??= new AudioContext();
+    if (ctxAudio.state === 'suspended') ctxAudio.resume();
+    if (!res.buf || res.buf.sampleRate !== res.sr) { res.buf = ctxAudio.createBuffer(1, res.a.length, res.sr); res.buf.getChannelData(0).set(res.a); }
+    const src = ctxAudio.createBufferSource();
+    src.buffer = res.buf; src.playbackRate.value = vel; src.connect(ctxAudio.destination);
+    p.t0 = ctxAudio.currentTime + 0.01;
+    if (laco) { src.loop = true; src.loopStart = a; src.loopEnd = b; src.start(p.t0, ini); }
+    else src.start(p.t0, ini, b - ini);
+    src.onended = () => { if (ed?.pb?.src === src) pararEd(true); };
+    p.src = src;
+  }
+  ed.pb = p;
+  marcarTransporte();
+  ed.raf = requestAnimationFrame(quadroCabeca);
+}
+function reiniciarSeTocando() { if (ed?.pb) iniciarEd(posicaoAtual()); }
+function alternarReproducao(som) {
+  if (!editorDe(som)) return;
+  if (ed.pb) { const t = posicaoAtual(); pararEd(false); ed.cabeca = t; posicionarCabeca(); } else tocar(som);
+}
+function pararTudo() { pararSequencia(); pararEd(true); }
+function moverCabeca(t, rolarVista = false) {
+  ed.cabeca = preso(t, 0, ed.dur);
+  if (rolarVista && ed.dom && (ed.cabeca < ed.vi || ed.cabeca > ed.vi + ed.vd)) { ed.vi = ed.cabeca - ed.vd / 2; redesenharEditor(); } else posicionarCabeca();
+}
+function zoomEm(fator, t, frac) {
+  if (!ed?.dom) return;
+  const vd = preso(ed.vd / fator, ed.dur / ed.fmax, ed.dur);
+  ed.vd = vd; ed.vi = t - frac * vd;
+  redesenharEditor();
+}
+function zoomTecla(fator) {
+  if (!ed?.dom) return;
+  const naVista = ed.cabeca >= ed.vi && ed.cabeca <= ed.vi + ed.vd;
+  const t = naVista ? ed.cabeca : ed.vi + ed.vd / 2;
+  zoomEm(fator, t, (t - ed.vi) / ed.vd);
+}
+function limparSelecao() { if (ed?.sel) { ed.sel = null; posicionarSelecao(); } }
+
+function camposRepeticao() {
+  const rep = el('select', { id: 'repetir', onchange: (e) => { estado.repetir = Number(e.target.value); e.target.blur(); } },
+    REPETICOES.map((o) => el('option', { value: o, selected: o === estado.repetir }, o === 1 ? '1 vez' : `${o} vezes`)));
+  const iv = el('input', { id: 'intervalo', type: 'number', min: 30, max: 5000, step: 10, value: estado.intervaloMs, onchange: (e) => {
+    estado.intervaloMs = Math.max(30, Math.min(5000, Number(e.target.value) || 500)); e.target.value = estado.intervaloMs; } });
+  const vr = el('input', { id: 'variar', type: 'checkbox', checked: estado.variar, onchange: (e) => { estado.variar = e.target.checked; } });
+  return [el('label', {}, 'repetir ', rep), el('label', {}, 'a cada ', iv, ' ms'), el('label', {}, vr, ' variar a cada vez')];
+}
+
+function montarEditor(som, e) {
+  const res = som.res, ds = res.descritores;
+  const blur = (ev) => ev.target.blur();
+  const tocarBtn = el('button', { class: 'botao primario', id: 'tocar', type: 'button', 'aria-pressed': 'false', onclick: () => tocar(som) }, '▶ Tocar');
+  const pos = el('span', { class: 'num', id: 'pos' }, fmtPos(e.cabeca));
+  const vel = el('select', { id: 'velocidade', 'aria-label': 'velocidade', onchange: (ev) => { estado.vel = Number(ev.target.value); reiniciarSeTocando(); blur(ev); } },
+    VELOCIDADES.map((v) => el('option', { value: v, selected: v === estado.vel }, `${String(v).replace('.', ',')}x`)));
+  const manter = el('input', { id: 'manter-tom', type: 'checkbox', checked: estado.tom, onchange: (ev) => { estado.tom = ev.target.checked; reiniciarSeTocando(); blur(ev); } });
+  const laco = el('input', { id: 'laco', type: 'checkbox', checked: estado.laco, onchange: (ev) => { estado.laco = ev.target.checked; reiniciarSeTocando(); blur(ev); } });
+  const modoSel = el('button', { class: 'botao', id: 'modo-sel', type: 'button', 'aria-pressed': String(estado.modoSel), title: 'arrastar passa a selecionar um trecho (o mesmo que Shift + arrastar)',
+    onclick: (ev) => { estado.modoSel = !estado.modoSel; ev.currentTarget.setAttribute('aria-pressed', String(estado.modoSel)); ev.currentTarget.blur(); } }, 'selecionar');
+  const zoom = el('input', { id: 'zoom', type: 'range', min: 0, max: 1000, step: 1, value: 0, 'aria-label': 'zoom horizontal',
+    oninput: (ev) => { const f = e.fmax ** (Number(ev.target.value) / 1000); zoomEm(f * e.vd / e.dur, e.vi + e.vd / 2, 0.5); }, onpointerup: blur });
+  const rolar = el('input', { id: 'rolar', type: 'range', min: 0, max: 1000, step: 1, value: 0, 'aria-label': 'rolar a vista',
+    oninput: (ev) => { e.vi = Number(ev.target.value) / 1000 * (e.dur - e.vd); redesenharEditor(); }, onpointerup: blur });
+  const ajustar = el('button', { class: 'botao', id: 'ajustar', type: 'button', title: 'ver o som inteiro', onclick: (ev) => { e.vi = 0; e.vd = e.dur; redesenharEditor(); ev.currentTarget.blur(); } }, 'ajustar');
+  const selinfo = el('span', { class: 'num', id: 'selinfo' }, 'sem seleção');
+  const limpar = el('button', { class: 'botao pequeno', id: 'limpar-sel', type: 'button', onclick: (ev) => { limparSelecao(); ev.currentTarget.blur(); } }, 'limpar');
+
+  const regua = el('canvas', { class: 'regua', 'aria-label': 'régua de tempo' });
+  const onda = el('canvas', { class: 'onda', 'aria-label': 'forma de onda' });
+  const espec = el('canvas', { class: 'espec', 'aria-label': 'espectrograma' });
+  const marcadores = el('div', { class: 'marcadores' },
+    (ds.eventos?.lista ?? []).map((ev, i) => el('i', { class: 'marcador', 'data-t': ev.inicioS,
+      title: `evento ${i + 1}: ${fmtMs(ev.inicioS)}${ev.f0Hz > 0 ? ` · ${Math.round(ev.f0Hz)} Hz (${notaDe(ev.f0Hz)})` : ''}` })));
+  const selecao = el('div', { class: 'selecao', hidden: true });
+  const cabecaEl = el('div', { class: 'cabeca', id: 'cabeca', 'data-t': '0' });
+  const area = el('div', { class: 'linha-tempo', id: 'linha-tempo' }, regua, onda, espec, selecao, marcadores, cabecaEl);
+  e.dom = { regua, onda, espec, area, marcadores, zoom, rolar, selecao, selinfo, cabecaEl, pos, tocar: tocarBtn };
+
+  /* ponteiro: o botão do meio rola, Shift (ou o modo selecionar) seleciona, o resto move a cabeça */
+  let arr = null;
+  const tempoDe = (ev) => { const r = area.getBoundingClientRect(); return e.vi + preso((ev.clientX - r.left) / r.width, 0, 1) * e.vd; };
+  area.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 && ev.button !== 1) return;
+    ev.preventDefault();
+    area.setPointerCapture(ev.pointerId);
+    if (ev.button === 1) arr = { modo: 'rolar', x0: ev.clientX, vi0: e.vi };
+    else if (ev.shiftKey || estado.modoSel) arr = { modo: 'sel', t0: tempoDe(ev), arrastou: false };
+    else { arr = { modo: 'cabeca', tocava: !!e.pb }; if (e.pb) pararEd(false); moverCabeca(tempoDe(ev)); }
+  });
+  area.addEventListener('pointermove', (ev) => {
+    if (!arr) return;
+    if (arr.modo === 'rolar') { e.vi = arr.vi0 - (ev.clientX - arr.x0) / area.clientWidth * e.vd; redesenharEditor(); }
+    else if (arr.modo === 'cabeca') moverCabeca(tempoDe(ev));
+    else { const t = tempoDe(ev); arr.arrastou = arr.arrastou || Math.abs(t - arr.t0) > 0.0005; if (arr.arrastou) { e.sel = { a: Math.min(arr.t0, t), b: Math.max(arr.t0, t) }; posicionarSelecao(); } }
+  });
+  const soltar = () => {
+    if (!arr) return;
+    const a = arr; arr = null;
+    if (a.modo === 'sel' && !a.arrastou) limparSelecao();
+    if (a.modo === 'cabeca' && a.tocava) iniciarEd(e.cabeca);
+  };
+  area.addEventListener('pointerup', soltar);
+  area.addEventListener('pointercancel', soltar);
+  area.addEventListener('wheel', (ev) => {
+    ev.preventDefault();
+    const r = area.getBoundingClientRect(), frac = preso((ev.clientX - r.left) / r.width, 0, 1);
+    if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { e.vi += (ev.deltaX || ev.deltaY) / r.width * e.vd * 0.5; redesenharEditor(); }
+    else zoomEm(Math.exp(-ev.deltaY * 0.0015), e.vi + frac * e.vd, frac);
+  }, { passive: false });
+  area.addEventListener('auxclick', (ev) => ev.preventDefault());
+
+  const mais = el('details', { class: 'mais', id: 'mais' },
+    el('summary', { class: 'botao' }, 'Mais'),
+    el('div', { class: 'menu' },
+      el('div', { class: 'repeticao' }, ...camposRepeticao()),
+      el('div', { class: 'acoes' },
+        el('button', { class: 'botao', type: 'button', onclick: async () => { som.semente = proxSemente(som.semente); await processar(som); atualizarLinha(som); desenharDetalhe(som); tocar(som); } }, 'Outra semente'),
+        globalThis.__SEM_DOWNLOAD__ ? null : el('button', { class: 'botao', type: 'button', onclick: () => baixar(som) }, 'Baixar WAV'))));
+
+  return el('div', { class: 'editor' },
+    el('div', { class: 'barra' },
+      el('div', { class: 'grupo' }, tocarBtn, el('button', { class: 'botao', id: 'parar', type: 'button', onclick: () => pararTudo() }, '■ Parar'),
+        el('span', { class: 'relogio' }, pos, ' / ', el('span', { class: 'num', id: 'duracao' }, fmtPos(e.dur)))),
+      el('div', { class: 'grupo' }, el('label', {}, 'velocidade ', vel), el('label', { title: 'mantém o tom ao mudar a velocidade' }, manter, ' manter o tom'), el('label', { title: 'repete só o trecho selecionado, ou o som inteiro sem seleção' }, laco, ' laço')),
+      el('div', { class: 'grupo' }, el('label', {}, 'zoom ', zoom), ajustar, modoSel),
+      mais),
+    area,
+    el('div', { class: 'leitura' }, el('label', { class: 'rolagem' }, 'vista ', rolar), el('span', { class: 'selecao-info' }, selinfo, limpar)),
+    el('p', { class: 'escala' }, `${res.sr / 1000} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente} · roda: zoom no cursor; Shift + roda ou botão do meio: rolar; Shift + arrastar: selecionar`));
+}
+
+const ABAS_DET = [['ouvir', 'Ouvir'], ['medidas', 'Medidas'], ['auditoria', 'Auditoria']];
+
 function desenharDetalhe(som) {
   const d = $('#detalhe');
+  if (ed) ed.dom = null;
   if (!som) { d.replaceChildren(el('p', { class: 'vazio' }, 'Escolha um som na lista.')); return; }
   const r = som.receita, res = som.res, m = r.meta ?? {};
   const ds = res?.descritores;
   const val = (cam) => cam.split('.').reduce((o, k) => o?.[k], ds);
   const tonal = ds?.tom?.tonal;
   const medidas = MEDIDAS_DETALHE.filter((c) => tonal || !c.startsWith('tom.f0') && c !== 'tom.inclinacaoSemitons');
+  const e = res ? editorDe(som) : null;
+  const aba = res ? estado.abaDet : 'ouvir';
 
-  const rep = el('select', { id: 'repetir', onchange: (e) => { estado.repetir = Number(e.target.value); } },
-    REPETICOES.map((o) => el('option', { value: o, selected: o === estado.repetir }, o === 1 ? '1 vez' : `${o} vezes`)));
-  const iv = el('input', { id: 'intervalo', type: 'number', min: 30, max: 5000, step: 10, value: estado.intervaloMs, onchange: (e) => {
-    estado.intervaloMs = Math.max(30, Math.min(5000, Number(e.target.value) || 500)); e.target.value = estado.intervaloMs; } });
-  const vr = el('input', { id: 'variar', type: 'checkbox', checked: estado.variar, onchange: (e) => { estado.variar = e.target.checked; } });
+  const desc = m.desc ? el('p', { class: 'desc recolhida' }, m.desc) : null;
+  const mais = desc ? el('button', { class: 'link', type: 'button', onclick: (ev) => {
+    const aberta = desc.classList.toggle('recolhida'); ev.currentTarget.textContent = aberta ? 'mais' : 'menos'; } }, 'mais') : null;
 
-  const auditoria = res ? tabelaAuditoria(res.rel) : null;
+  let corpo;
+  if (!res) corpo = el('p', { class: 'vazio' }, 'Medindo…');
+  else if (aba === 'ouvir') corpo = montarEditor(som, e);
+  else if (aba === 'medidas') {
+    corpo = el('div', { class: 'secoes' },
+      qualDe(som).length ? el('div', { class: 'chips' }, qualDe(som).map((q) => el('span', { class: 'chip' }, PERFIS[q]?.rotulo ?? q))) : null,
+      el('dl', { class: 'medidas' }, medidas.map((c) => el('div', {}, el('dt', {}, rotuloDe(c)), el('dd', { class: 'num' }, formatar(c, val(c)))))),
+      el('div', {},
+        el('p', { class: 'rotulo-sec' }, 'Energia por banda'),
+        el('div', { class: 'bandas', role: 'img', 'aria-label': BANDAS.map(([b]) => `${b} ${formatar(`bandas.${b}`, ds.bandas[b])}`).join(', ') },
+          BANDAS.map(([b, c, op]) => el('span', { style: `width:${(ds.bandas[b] * 100).toFixed(2)}%;background:${cor(c)};opacity:${op}` }))),
+        el('div', { class: 'legenda-bandas' }, BANDAS.map(([b, c, op]) => el('span', {}, el('i', { style: `background:${cor(c)};opacity:${op}` }), `${rotuloDe(`bandas.${b}`).replace('Energia ', '')} ${formatar(`bandas.${b}`, ds.bandas[b])}`)))));
+  } else corpo = tabelaAuditoria(res.rel);
+
   d.replaceChildren(
     el('div', { class: 'det-cab' },
-      el('h2', {}, nomeDe(som)),
-      el('div', { class: 'meta' }, el('span', { class: 'chip' }, rotuloPerfil(finDe(som))), estDe(som) ? el('span', { class: 'chip estilo' }, PERFIS[estDe(som)]?.rotulo) : null, qualDe(som).map((q) => el('span', { class: 'chip' }, PERFIS[q]?.rotulo ?? q)), pill(res?.rel)),
-      m.desc ? el('p', { class: 'desc' }, m.desc) : null),
-    el('div', { class: 'transporte' },
-      el('button', { class: 'botao primario', id: 'tocar', type: 'button', onclick: () => tocar(som) }, '▶ Tocar'),
-      el('button', { class: 'botao', id: 'parar', type: 'button', onclick: parar }, '■ Parar'),
-      el('button', { class: 'botao', type: 'button', onclick: async () => { som.semente = proxSemente(som.semente); await processar(som); atualizarLinha(som); desenharDetalhe(som); tocar(som); } }, 'Outra semente'),
-      globalThis.__SEM_DOWNLOAD__ ? null : el('button', { class: 'botao', type: 'button', onclick: () => baixar(som) }, 'Baixar WAV')),
-    el('div', { class: 'repeticao' },
-      el('label', {}, 'repetir ', rep), el('label', {}, 'a cada ', iv, ' ms'), el('label', {}, vr, ' variar a cada vez')),
-    el('div', { class: 'visual' },
-      el('canvas', { class: 'onda', 'aria-label': 'forma de onda' }),
-      el('canvas', { class: 'espec', 'aria-label': 'espectrograma' }),
-      el('div', { class: 'eixo num' }, el('span', {}, '0 s'), el('span', {}, res ? `${formatar('duracao', ds.duracao)} · ${res.sr / 1000} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente}` : ''))),
-    ds ? el('div', {},
-      el('p', { class: 'rotulo-sec' }, 'Medidas'),
-      el('dl', { class: 'medidas' }, medidas.map((c) => el('div', {}, el('dt', {}, rotuloDe(c)), el('dd', { class: 'num' }, formatar(c, val(c))))))) : null,
-    ds ? el('div', {},
-      el('p', { class: 'rotulo-sec' }, 'Energia por banda'),
-      el('div', { class: 'bandas', role: 'img', 'aria-label': BANDAS.map(([b]) => `${b} ${formatar(`bandas.${b}`, ds.bandas[b])}`).join(', ') },
-        BANDAS.map(([b, c, op]) => el('span', { style: `width:${(ds.bandas[b] * 100).toFixed(2)}%;background:${cor(c)};opacity:${op}` }))),
-      el('div', { class: 'legenda-bandas' }, BANDAS.map(([b, c, op]) => el('span', {}, el('i', { style: `background:${cor(c)};opacity:${op}` }), `${rotuloDe(`bandas.${b}`).replace('Energia ', '')} ${formatar(`bandas.${b}`, ds.bandas[b])}`)))) : null,
-    auditoria);
-  if (res) {
-    desenharOnda(d.querySelector('.onda'), res.a);
-    const cv = d.querySelector('.espec'), [W, H] = ajustarCanvas(cv);
-    desenharEspectrograma(cv.getContext('2d'), W, H, res.espectrograma, { trilhaPitch: tonal ? res.descritores.pitch : null });
-  }
+      el('div', { class: 'det-titulo' }, el('h2', {}, nomeDe(som)), pill(res?.rel, true)),
+      el('p', { class: 'meta' }, rotuloPerfil(finDe(som)), estDe(som) ? ` · ${PERFIS[estDe(som)]?.rotulo ?? estDe(som)}` : ''),
+      desc ? el('div', { class: 'desc-linha' }, desc, mais) : null),
+    el('div', { class: 'vistas abas-det', role: 'tablist', 'aria-label': 'Seções do som' },
+      ABAS_DET.map(([id, rot]) => el('button', { id: `aba-${id}`, role: 'tab', type: 'button', 'aria-selected': String(aba === id),
+        onclick: () => { estado.abaDet = id; desenharDetalhe(som); } }, rot))),
+    corpo,
+    el('p', { class: 'atalhos' }, 'Atalhos: ', el('kbd', {}, '↑'), ' ', el('kbd', {}, '↓'), ' escolhe o som, ', el('kbd', {}, 'espaço'), ' toca e pausa, ', el('kbd', {}, 'Home'), ' volta ao início, ',
+      el('kbd', {}, '+'), ' ', el('kbd', {}, '-'), ' zoom, ', el('kbd', {}, 'Esc'), ' para.'));
+  if (res && aba === 'ouvir') redesenharEditor();
 }
 
 function tabelaAuditoria(rel) {
@@ -292,7 +616,7 @@ function desenharLista() {
   if (!vis.length) lista.append(el('p', { class: 'vazio' }, 'Nenhum som com esses filtros.'));
   const fins = [...new Set(vis.map(finDe))].sort((a, b) => rotuloPerfil(a).localeCompare(rotuloPerfil(b), 'pt-BR'));
   for (const f of fins) {
-    lista.append(el('div', { class: 'grupo-cab' }, el('h2', {}, rotuloPerfil(f)), el('p', {}, PERFIS[f]?.desc ?? '')));
+    lista.append(el('div', { class: 'grupo-cab', title: PERFIS[f]?.desc ?? '' }, el('h2', {}, rotuloPerfil(f))));
     for (const s of vis.filter((x) => finDe(x) === f)) { lista.append(linhas.get(s.arquivo)); atualizarLinha(s); }
   }
   $('#contagem').textContent = vis.length === SONS.length ? `${SONS.length} sons` : `${vis.length} de ${SONS.length} sons`;
@@ -303,14 +627,17 @@ function desenharLista() {
 function desenharTudo() { desenharNav(); desenharLista(); }
 
 function teclado(e) {
-  if (e.target.closest('input, select, textarea') || estado.vista !== 'sons') return;
-  const vis = visiveis(), i = vis.findIndex((s) => s.arquivo === estado.selecionado);
+  if (e.target.closest('input, select, textarea') || estado.vista !== 'sons' || e.ctrlKey || e.metaKey || e.altKey) return;
+  const vis = visiveis(), i = vis.findIndex((s) => s.arquivo === estado.selecionado), som = vis[i];
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
     const j = Math.max(0, Math.min(vis.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
     selecionar(vis[j]);
-  } else if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); if (vis[i]) tocar(vis[i]); }
-  else if (e.key === 'Escape') parar();
+  } else if (e.key === ' ' && !e.target.closest('button, summary')) { e.preventDefault(); if (som) alternarReproducao(som); }
+  else if (e.key === 'Escape') { if (ed?.pb || tocando.size) pararTudo(); else limparSelecao(); }
+  else if (e.key === 'Home' && ed?.som === som) { e.preventDefault(); const tocava = !!ed.pb; moverCabeca(0, true); if (tocava) iniciarEd(0); }
+  else if (e.key === '+' || e.key === '=') { e.preventDefault(); zoomTecla(1.5); }
+  else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomTecla(1 / 1.5); }
 }
 
 /* ---------------- cobertura ---------------- */
@@ -372,7 +699,8 @@ function montar(indice) {
   $('#aba-cobertura').addEventListener('click', () => mostrarVista('cobertura'));
   $('#busca').addEventListener('input', (e) => { estado.busca = e.target.value.trim().toLowerCase(); desenharLista(); });
   document.addEventListener('keydown', teclado);
-  addEventListener('resize', () => { for (const s of SONS) atualizarLinha(s); desenharDetalhe(SONS.find((s) => s.arquivo === estado.selecionado)); });
+  let larg = innerWidth;
+  addEventListener('resize', () => { if (innerWidth === larg) return; larg = innerWidth; for (const s of SONS) atualizarLinha(s); desenharDetalhe(SONS.find((s) => s.arquivo === estado.selecionado)); });
   desenharTudo();
   processarTodos(SONS);
 }
