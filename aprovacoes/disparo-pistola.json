@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "disparo-pistola",
+  "veredictos": [
+    {
+      "data": "2026-11-30",
+      "canonSha": "5880b1eb604b0edf6d7dc88d289b84a6da8342c6c82789283c628cde1968af4b",
+      "veredito": "reprovado",
+      "nota": "o tiro está bem fraquinho"
+    }
+  ]
+}

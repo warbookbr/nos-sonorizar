@@ -20,6 +20,7 @@ import { auditar, quantizar } from '../nucleo/auditoria.js';
 import { PERFIS } from '../nucleo/perfis.js';
 import { rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
 import { cobertura } from '../nucleo/cobertura.js';
+import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
 
 /* 0 = o render recomendado pelo estilo do som (nucleo/perfis/estilos.js) */
 const TAXAS = [0, 44100, 22050, 11025, 8000];
@@ -572,13 +573,24 @@ function desenharDetalhe(som) {
   d.replaceChildren(
     el('div', { class: 'det-cab' },
       el('div', { class: 'det-titulo' }, el('h2', {}, nomeDe(som)), pill(res?.rel, true)),
-      el('p', { class: 'meta' }, rotuloPerfil(finDe(som)), estDe(som) ? ` · ${PERFIS[estDe(som)]?.rotulo ?? estDe(som)}` : ''),
+      el('p', { class: 'meta' }, rotuloPerfil(finDe(som)), estDe(som) ? ` · ${PERFIS[estDe(som)]?.rotulo ?? estDe(som)}` : '', aprovacaoDe(som)),
       desc ? el('div', { class: 'desc-linha' }, desc, mais) : null),
     el('div', { class: 'vistas abas-det', role: 'tablist', 'aria-label': 'Seções do som' },
       ABAS_DET.map(([id, rot]) => el('button', { id: `aba-${id}`, role: 'tab', type: 'button', 'aria-selected': String(aba === id),
         onclick: () => { estado.abaDet = id; desenharDetalhe(som); } }, rot))),
     corpo);
   if (res && aba === 'ouvir') { redesenharEditor(); marcarTransporte(); }
+}
+
+/* o último veredicto da pessoa sobre esta versão do som (aprovacoes/), discreto no cabeçalho; uma versão
+   nova fica sem veredicto até a pessoa julgá-la, e a nota do veredicto anterior fica no título */
+const dataBr = (d) => d.split('-').reverse().join('/');
+function aprovacaoDe(som) {
+  const { situacao, ultimo, anterior } = situacaoAprovacao(APROVACOES[som.receita.meta?.nome], som.canonSha);
+  const texto = situacao === 'sem-veredito' ? (anterior ? `sem veredito desta versão (a anterior foi ${anterior.veredito} em ${dataBr(anterior.data)})` : 'sem veredito')
+    : `${situacao} pela pessoa em ${dataBr(ultimo.data)}`;
+  const nota = (ultimo ?? anterior)?.nota;
+  return el('span', { class: 'aprovacao', 'data-a': situacao, ...(nota ? { title: `“${nota}”` } : {}) }, ` · ${texto}`);
 }
 
 function tabelaAuditoria(rel) {
@@ -688,6 +700,7 @@ function teclado(e) {
 
 /* ---------------- cobertura ---------------- */
 let CAPACIDADES = {};
+let APROVACOES = {};
 function mostrarVista(v) {
   estado.vista = v;
   $('#app').hidden = v !== 'sons';
@@ -731,6 +744,7 @@ function desenharCobertura() {
 
 function montar(indice) {
   CAPACIDADES = indice.capacidades ?? {};
+  APROVACOES = indice.aprovacoes ?? {};
   SONS = indice.sons.map((s) => ({ ...s, semente: s.receita.semente ?? 0, res: null, envios: grafoDaReceita(s.receita).envios }));
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {

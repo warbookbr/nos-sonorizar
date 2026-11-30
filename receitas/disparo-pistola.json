@@ -6,7 +6,7 @@
   },
   "meta": {
     "nome": "disparo-pistola",
-    "desc": "Disparo de pistola realista: estampido curto de banda larga cortado por saturação dura, impulso grave da câmara e sopro de gás, com envio para a sala",
+    "desc": "Disparo de pistola realista e alto: estampido de banda larga cortado em degrau, punch grave que cai de altura, corpo de ruído denso e cauda de gás, sob uma saturação mestra que segura o pico no teto, com envio para a sala",
     "alvo": "disparo-pistola",
     "finalidade": "disparo",
     "estilo": "realista",
@@ -16,16 +16,18 @@
     ]
   },
   "PARAMS": {
-    "cortePassaAlta": 700,
-    "driveEstampido": 3,
-    "forcaEstampido": 4,
-    "thump": 190,
-    "thumpFim": 70,
-    "quedaThump": 0.03,
-    "driveThump": 3,
-    "corteSopro": 2800,
-    "envioSala": 0.4,
-    "nivel": 0.8
+    "corteEstampido": 900,
+    "driveEstampido": 6,
+    "punch": 160,
+    "punchFim": 60,
+    "quedaPunch": 0.045,
+    "drivePunch": 5,
+    "corteCorpo": 5000,
+    "driveCorpo": 3,
+    "corteCauda": 1400,
+    "driveMestre": 3.5,
+    "envioSala": 0.35,
+    "nivel": 0.86
   },
   "PASSOS": [
     [
@@ -33,7 +35,7 @@
       {
         "id": "estampido",
         "cor": "branco",
-        "dur": 0.03
+        "dur": 0.014
       }
     ],
     [
@@ -42,7 +44,7 @@
         "id": "estampidoAgudo",
         "de": "estampido",
         "tipo": "passa-alta",
-        "freq": "cortePassaAlta",
+        "freq": "corteEstampido",
         "q": 0.7
       }
     ],
@@ -51,97 +53,131 @@
       {
         "id": "estampidoEnv",
         "de": "estampidoAgudo",
-        "ataque": 0.0002,
+        "ataque": 0.0001,
         "pico": 1,
-        "decaimento": 0.02,
-        "duracao": 0.02
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "estampidoForte",
-        "de": "estampidoEnv",
-        "valor": "forcaEstampido"
+        "decaimento": 0.011,
+        "duracao": 0.012
       }
     ],
     [
       "saturacao",
       {
         "id": "estampidoDuro",
-        "de": "estampidoForte",
+        "de": "estampidoEnv",
         "tipo": "dura",
         "drive": "driveEstampido",
-        "nivel": 0.5
+        "nivel": 1.4
       }
     ],
     [
       "oscilador",
       {
-        "id": "thump",
+        "id": "punch",
         "tipo": "seno",
-        "freq": "thump"
+        "freq": "punch"
       }
     ],
     [
       "alturaEnv",
       {
-        "id": "thumpQueda",
-        "de": "thump",
-        "freq0": "thump",
-        "freq1": "thumpFim",
-        "tempo": "quedaThump"
+        "id": "punchQueda",
+        "de": "punch",
+        "freq0": "punch",
+        "freq1": "punchFim",
+        "tempo": "quedaPunch"
       }
     ],
     [
       "envelope",
       {
-        "id": "thumpEnv",
-        "de": "thump",
-        "ataque": 0.0008,
+        "id": "punchEnv",
+        "de": "punch",
+        "ataque": 0.0006,
         "pico": 1,
-        "decaimento": 0.09,
-        "duracao": 0.09
+        "decaimento": 0.07,
+        "duracao": 0.08
       }
     ],
     [
       "saturacao",
       {
-        "id": "thumpSat",
-        "de": "thumpEnv",
+        "id": "punchSat",
+        "de": "punchEnv",
         "tipo": "tanh",
-        "drive": "driveThump",
-        "nivel": 0.28
+        "drive": "drivePunch",
+        "nivel": 0.4
       }
     ],
     [
       "ruido",
       {
-        "id": "sopro",
+        "id": "corpo",
         "cor": "rosa",
-        "k": 0.25,
-        "dur": 0.55
+        "k": 0.5,
+        "dur": 0.3
       }
     ],
     [
       "filtro",
       {
-        "id": "soproCor",
-        "de": "sopro",
+        "id": "corpoCor",
+        "de": "corpo",
         "tipo": "passa-baixa",
-        "freq": "corteSopro",
+        "freq": "corteCorpo",
         "q": 0.7
       }
     ],
     [
       "envelope",
       {
-        "id": "soproEnv",
-        "de": "soproCor",
-        "ataque": 0.0005,
+        "id": "corpoEnv",
+        "de": "corpoCor",
+        "ataque": 0.0004,
         "pico": 1,
+        "decaimento": 0.28,
+        "duracao": 0.28
+      }
+    ],
+    [
+      "saturacao",
+      {
+        "id": "corpoSat",
+        "de": "corpoEnv",
+        "tipo": "tanh",
+        "drive": "driveCorpo",
+        "nivel": 0.9
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "cauda",
+        "cor": "rosa",
+        "k": 0.12,
+        "dur": 0.6,
+        "inicio": 0.01
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "caudaCor",
+        "de": "cauda",
+        "tipo": "passa-baixa",
+        "freq": "corteCauda",
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "caudaEnv",
+        "de": "caudaCor",
+        "ataque": 0.004,
+        "pico": 0.5,
         "decaimento": 0.5,
-        "duracao": 0.5
+        "duracao": 0.55,
+        "inicio": 0.01
       }
     ],
     [
@@ -150,8 +186,9 @@
         "id": "mistura",
         "de": [
           "estampidoDuro",
-          "thumpSat",
-          "soproEnv"
+          "punchSat",
+          "corpoSat",
+          "caudaEnv"
         ]
       }
     ],
@@ -161,15 +198,25 @@
         "id": "limpo",
         "de": "mistura",
         "tipo": "passa-alta",
-        "freq": 40,
+        "freq": 50,
         "q": 0.7
+      }
+    ],
+    [
+      "saturacao",
+      {
+        "id": "mestre",
+        "de": "limpo",
+        "tipo": "tanh",
+        "drive": "driveMestre",
+        "nivel": 1
       }
     ],
     [
       "ganho",
       {
         "id": "saida",
-        "de": "limpo",
+        "de": "mestre",
         "valor": "nivel"
       }
     ],

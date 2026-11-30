@@ -6,6 +6,7 @@
   "sons": [
     {
       "arquivo": "receitas/_agua.json",
+      "canonSha": "bffcf1b904f96491313a393f64d1cca164dabbb173267b84a31e540c5c4e6015",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -64,6 +65,7 @@
     },
     {
       "arquivo": "receitas/_bolha.json",
+      "canonSha": "7835079dd05cd591db9c45b6a6c4cbc10058a08af803c4bf6389b58187ab81ba",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -121,6 +123,7 @@
     },
     {
       "arquivo": "receitas/_passo.json",
+      "canonSha": "da1c092405340d114cc04fe3eb969fee6e1c4924f4c5698ce626081734cd33b7",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -224,6 +227,7 @@
     },
     {
       "arquivo": "receitas/_vento.json",
+      "canonSha": "f25ac34f621205b6f8d4a594cda0d8f52a3efd9c946b0966f30fe2e35dfb42d2",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -379,6 +383,7 @@
     },
     {
       "arquivo": "receitas/disparo-pistola.json",
+      "canonSha": "5127ee3d5f2dca2de3f1128136b23d43652e2ec03dbbb1eef612ccea2e3bf79d",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -387,7 +392,7 @@
         },
         "meta": {
           "nome": "disparo-pistola",
-          "desc": "Disparo de pistola realista: estampido curto de banda larga cortado por saturação dura, impulso grave da câmara e sopro de gás, com envio para a sala",
+          "desc": "Disparo de pistola realista e alto: estampido de banda larga cortado em degrau, punch grave que cai de altura, corpo de ruído denso e cauda de gás, sob uma saturação mestra que segura o pico no teto, com envio para a sala",
           "alvo": "disparo-pistola",
           "finalidade": "disparo",
           "estilo": "realista",
@@ -397,16 +402,18 @@
           ]
         },
         "PARAMS": {
-          "cortePassaAlta": 700,
-          "driveEstampido": 3,
-          "forcaEstampido": 4,
-          "thump": 190,
-          "thumpFim": 70,
-          "quedaThump": 0.03,
-          "driveThump": 3,
-          "corteSopro": 2800,
-          "envioSala": 0.4,
-          "nivel": 0.8
+          "corteEstampido": 900,
+          "driveEstampido": 6,
+          "punch": 160,
+          "punchFim": 60,
+          "quedaPunch": 0.045,
+          "drivePunch": 5,
+          "corteCorpo": 5000,
+          "driveCorpo": 3,
+          "corteCauda": 1400,
+          "driveMestre": 3.5,
+          "envioSala": 0.35,
+          "nivel": 0.86
         },
         "PASSOS": [
           [
@@ -414,7 +421,7 @@
             {
               "id": "estampido",
               "cor": "branco",
-              "dur": 0.03
+              "dur": 0.014
             }
           ],
           [
@@ -423,7 +430,7 @@
               "id": "estampidoAgudo",
               "de": "estampido",
               "tipo": "passa-alta",
-              "freq": "cortePassaAlta",
+              "freq": "corteEstampido",
               "q": 0.7
             }
           ],
@@ -432,97 +439,131 @@
             {
               "id": "estampidoEnv",
               "de": "estampidoAgudo",
-              "ataque": 0.0002,
+              "ataque": 0.0001,
               "pico": 1,
-              "decaimento": 0.02,
-              "duracao": 0.02
-            }
-          ],
-          [
-            "ganho",
-            {
-              "id": "estampidoForte",
-              "de": "estampidoEnv",
-              "valor": "forcaEstampido"
+              "decaimento": 0.011,
+              "duracao": 0.012
             }
           ],
           [
             "saturacao",
             {
               "id": "estampidoDuro",
-              "de": "estampidoForte",
+              "de": "estampidoEnv",
               "tipo": "dura",
               "drive": "driveEstampido",
-              "nivel": 0.5
+              "nivel": 1.4
             }
           ],
           [
             "oscilador",
             {
-              "id": "thump",
+              "id": "punch",
               "tipo": "seno",
-              "freq": "thump"
+              "freq": "punch"
             }
           ],
           [
             "alturaEnv",
             {
-              "id": "thumpQueda",
-              "de": "thump",
-              "freq0": "thump",
-              "freq1": "thumpFim",
-              "tempo": "quedaThump"
+              "id": "punchQueda",
+              "de": "punch",
+              "freq0": "punch",
+              "freq1": "punchFim",
+              "tempo": "quedaPunch"
             }
           ],
           [
             "envelope",
             {
-              "id": "thumpEnv",
-              "de": "thump",
-              "ataque": 0.0008,
+              "id": "punchEnv",
+              "de": "punch",
+              "ataque": 0.0006,
               "pico": 1,
-              "decaimento": 0.09,
-              "duracao": 0.09
+              "decaimento": 0.07,
+              "duracao": 0.08
             }
           ],
           [
             "saturacao",
             {
-              "id": "thumpSat",
-              "de": "thumpEnv",
+              "id": "punchSat",
+              "de": "punchEnv",
               "tipo": "tanh",
-              "drive": "driveThump",
-              "nivel": 0.28
+              "drive": "drivePunch",
+              "nivel": 0.4
             }
           ],
           [
             "ruido",
             {
-              "id": "sopro",
+              "id": "corpo",
               "cor": "rosa",
-              "k": 0.25,
-              "dur": 0.55
+              "k": 0.5,
+              "dur": 0.3
             }
           ],
           [
             "filtro",
             {
-              "id": "soproCor",
-              "de": "sopro",
+              "id": "corpoCor",
+              "de": "corpo",
               "tipo": "passa-baixa",
-              "freq": "corteSopro",
+              "freq": "corteCorpo",
               "q": 0.7
             }
           ],
           [
             "envelope",
             {
-              "id": "soproEnv",
-              "de": "soproCor",
-              "ataque": 0.0005,
+              "id": "corpoEnv",
+              "de": "corpoCor",
+              "ataque": 0.0004,
               "pico": 1,
+              "decaimento": 0.28,
+              "duracao": 0.28
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "corpoSat",
+              "de": "corpoEnv",
+              "tipo": "tanh",
+              "drive": "driveCorpo",
+              "nivel": 0.9
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "cauda",
+              "cor": "rosa",
+              "k": 0.12,
+              "dur": 0.6,
+              "inicio": 0.01
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "caudaCor",
+              "de": "cauda",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "caudaEnv",
+              "de": "caudaCor",
+              "ataque": 0.004,
+              "pico": 0.5,
               "decaimento": 0.5,
-              "duracao": 0.5
+              "duracao": 0.55,
+              "inicio": 0.01
             }
           ],
           [
@@ -531,8 +572,9 @@
               "id": "mistura",
               "de": [
                 "estampidoDuro",
-                "thumpSat",
-                "soproEnv"
+                "punchSat",
+                "corpoSat",
+                "caudaEnv"
               ]
             }
           ],
@@ -542,15 +584,25 @@
               "id": "limpo",
               "de": "mistura",
               "tipo": "passa-alta",
-              "freq": 40,
+              "freq": 50,
               "q": 0.7
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "mestre",
+              "de": "limpo",
+              "tipo": "tanh",
+              "drive": "driveMestre",
+              "nivel": 1
             }
           ],
           [
             "ganho",
             {
               "id": "saida",
-              "de": "limpo",
+              "de": "mestre",
               "valor": "nivel"
             }
           ],
@@ -568,6 +620,7 @@
     },
     {
       "arquivo": "receitas/explosao.json",
+      "canonSha": "efe851987aaeb608231eb53fa603452a8f121b9a65fcc1b9d9d7daac3c8f55b5",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -576,7 +629,7 @@
         },
         "meta": {
           "nome": "explosao",
-          "desc": "Explosão realista: estalo de ruído, corpo grave saturado que cai de altura, rugido e seis pedaços de detritos, com envio para o ar livre",
+          "desc": "Explosão realista e alta: estalo de choque, onda de pressão grave que cai de altura, estouro médio, rugido grave longo e saturado e grãos de detritos irregulares por baixo dele, sob uma saturação mestra, com envio para o ar livre",
           "alvo": "explosao",
           "finalidade": "explosao",
           "estilo": "realista",
@@ -586,16 +639,18 @@
           ]
         },
         "PARAMS": {
-          "corteEstalo": 6000,
-          "forcaEstalo": 8,
-          "grave": 110,
-          "graveFim": 40,
-          "quedaGrave": 0.3,
-          "drive": 4,
-          "nivelCorpo": 0.2,
-          "corteRugido": 650,
-          "envioAr": 0.5,
-          "nivel": 0.5
+          "corteEstalo": 7000,
+          "driveEstalo": 5,
+          "pressao": 95,
+          "pressaoFim": 32,
+          "quedaPressao": 0.22,
+          "drivePressao": 4,
+          "corteRugido": 450,
+          "driveRugido": 1.5,
+          "corteBlast": 2600,
+          "envioAr": 0.4,
+          "driveMestre": 2.5,
+          "nivel": 0.86
         },
         "PASSOS": [
           [
@@ -603,7 +658,7 @@
             {
               "id": "estalo",
               "cor": "branco",
-              "dur": 0.03
+              "dur": 0.02
             }
           ],
           [
@@ -621,57 +676,99 @@
             {
               "id": "estaloEnv",
               "de": "estaloFiltrado",
-              "ataque": 0.0003,
+              "ataque": 0.0002,
               "pico": 1,
-              "decaimento": 0.025,
-              "duracao": 0.025
-            }
-          ],
-          [
-            "ganho",
-            {
-              "id": "estaloForte",
-              "de": "estaloEnv",
-              "valor": "forcaEstalo"
-            }
-          ],
-          [
-            "oscilador",
-            {
-              "id": "corpo",
-              "tipo": "seno",
-              "freq": "grave"
-            }
-          ],
-          [
-            "alturaEnv",
-            {
-              "id": "corpoQueda",
-              "de": "corpo",
-              "freq0": "grave",
-              "freq1": "graveFim",
-              "tempo": "quedaGrave"
-            }
-          ],
-          [
-            "envelope",
-            {
-              "id": "corpoEnv",
-              "de": "corpo",
-              "ataque": 0.002,
-              "pico": 1,
-              "decaimento": 1.3,
-              "duracao": 1.3
+              "decaimento": 0.018,
+              "duracao": 0.02
             }
           ],
           [
             "saturacao",
             {
-              "id": "corpoSat",
-              "de": "corpoEnv",
+              "id": "estaloDuro",
+              "de": "estaloEnv",
+              "tipo": "dura",
+              "drive": "driveEstalo",
+              "nivel": 2
+            }
+          ],
+          [
+            "oscilador",
+            {
+              "id": "pressao",
+              "tipo": "seno",
+              "freq": "pressao"
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "pressaoQueda",
+              "de": "pressao",
+              "freq0": "pressao",
+              "freq1": "pressaoFim",
+              "tempo": "quedaPressao"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "pressaoEnv",
+              "de": "pressao",
+              "ataque": 0.002,
+              "pico": 1,
+              "decaimento": 0.25,
+              "duracao": 0.28
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "pressaoSat",
+              "de": "pressaoEnv",
               "tipo": "tanh",
-              "drive": "drive",
-              "nivel": "nivelCorpo"
+              "drive": "drivePressao",
+              "nivel": 0.35
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "blast",
+              "cor": "rosa",
+              "k": 0.25,
+              "dur": 0.8
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "blastCor",
+              "de": "blast",
+              "tipo": "passa-baixa",
+              "freq": "corteBlast",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "blastEnv",
+              "de": "blastCor",
+              "ataque": 0.001,
+              "pico": 1,
+              "decaimento": 0.7,
+              "duracao": 0.75
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "blastSat",
+              "de": "blastEnv",
+              "tipo": "tanh",
+              "drive": 3,
+              "nivel": 0.6
             }
           ],
           [
@@ -679,8 +776,8 @@
             {
               "id": "rugido",
               "cor": "rosa",
-              "k": 0.08,
-              "dur": 1.4
+              "k": 0.1,
+              "dur": 3.5
             }
           ],
           [
@@ -698,20 +795,29 @@
             {
               "id": "rugidoEnv",
               "de": "rugidoGrave",
-              "ataque": 0.002,
-              "pico": 2.2,
-              "decaimento": 1.3,
-              "duracao": 1.3
+              "ataque": 0.03,
+              "pico": 1,
+              "decaimento": 3,
+              "duracao": 3.4
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "rugidoSat",
+              "de": "rugidoEnv",
+              "tipo": "tanh",
+              "drive": "driveRugido",
+              "nivel": 0.9
             }
           ],
           [
             "ruido",
             {
               "id": "detrito1",
-              "cor": "rosa",
-              "k": 0.3,
-              "dur": 0.05,
-              "inicio": 0.4
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 0.13
             }
           ],
           [
@@ -719,9 +825,9 @@
             {
               "id": "detrito1Cor",
               "de": "detrito1",
-              "tipo": "passa-banda",
-              "freq": 1200,
-              "q": 0.9
+              "tipo": "passa-alta",
+              "freq": 2600,
+              "q": 0.5
             }
           ],
           [
@@ -729,21 +835,20 @@
             {
               "id": "detrito1Env",
               "de": "detrito1Cor",
-              "ataque": 0.0003,
-              "pico": 6,
-              "decaimento": 0.045,
-              "duracao": 0.045,
-              "inicio": 0.4
+              "ataque": 0.0005,
+              "pico": 0.35,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 0.13
             }
           ],
           [
             "ruido",
             {
               "id": "detrito2",
-              "cor": "rosa",
-              "k": 0.3,
-              "dur": 0.05,
-              "inicio": 0.48
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 0.21
             }
           ],
           [
@@ -751,9 +856,9 @@
             {
               "id": "detrito2Cor",
               "de": "detrito2",
-              "tipo": "passa-banda",
-              "freq": 900,
-              "q": 0.9
+              "tipo": "passa-alta",
+              "freq": 3400,
+              "q": 0.5
             }
           ],
           [
@@ -761,21 +866,20 @@
             {
               "id": "detrito2Env",
               "de": "detrito2Cor",
-              "ataque": 0.0003,
-              "pico": 2.4,
-              "decaimento": 0.045,
-              "duracao": 0.045,
-              "inicio": 0.48
+              "ataque": 0.0005,
+              "pico": 0.22,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 0.21
             }
           ],
           [
             "ruido",
             {
               "id": "detrito3",
-              "cor": "rosa",
-              "k": 0.3,
-              "dur": 0.05,
-              "inicio": 0.6
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 0.27
             }
           ],
           [
@@ -783,9 +887,9 @@
             {
               "id": "detrito3Cor",
               "de": "detrito3",
-              "tipo": "passa-banda",
-              "freq": 1400,
-              "q": 0.9
+              "tipo": "passa-alta",
+              "freq": 1900,
+              "q": 0.5
             }
           ],
           [
@@ -793,21 +897,20 @@
             {
               "id": "detrito3Env",
               "de": "detrito3Cor",
-              "ataque": 0.0003,
-              "pico": 2.1,
-              "decaimento": 0.045,
-              "duracao": 0.045,
-              "inicio": 0.6
+              "ataque": 0.0005,
+              "pico": 0.4,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 0.27
             }
           ],
           [
             "ruido",
             {
               "id": "detrito4",
-              "cor": "rosa",
-              "k": 0.3,
-              "dur": 0.05,
-              "inicio": 0.74
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 0.36
             }
           ],
           [
@@ -815,9 +918,9 @@
             {
               "id": "detrito4Cor",
               "de": "detrito4",
-              "tipo": "passa-banda",
-              "freq": 800,
-              "q": 0.9
+              "tipo": "passa-alta",
+              "freq": 4200,
+              "q": 0.5
             }
           ],
           [
@@ -825,21 +928,20 @@
             {
               "id": "detrito4Env",
               "de": "detrito4Cor",
-              "ataque": 0.0003,
-              "pico": 1.5,
-              "decaimento": 0.045,
-              "duracao": 0.045,
-              "inicio": 0.74
+              "ataque": 0.0005,
+              "pico": 0.18,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 0.36
             }
           ],
           [
             "ruido",
             {
               "id": "detrito5",
-              "cor": "rosa",
-              "k": 0.3,
-              "dur": 0.05,
-              "inicio": 0.9
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 0.44
             }
           ],
           [
@@ -847,9 +949,9 @@
             {
               "id": "detrito5Cor",
               "de": "detrito5",
-              "tipo": "passa-banda",
-              "freq": 1100,
-              "q": 0.9
+              "tipo": "passa-alta",
+              "freq": 2300,
+              "q": 0.5
             }
           ],
           [
@@ -857,21 +959,20 @@
             {
               "id": "detrito5Env",
               "de": "detrito5Cor",
-              "ataque": 0.0003,
-              "pico": 1.2,
-              "decaimento": 0.045,
-              "duracao": 0.045,
-              "inicio": 0.9
+              "ataque": 0.0005,
+              "pico": 0.3,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 0.44
             }
           ],
           [
             "ruido",
             {
               "id": "detrito6",
-              "cor": "rosa",
-              "k": 0.3,
-              "dur": 0.05,
-              "inicio": 1.06
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 0.5
             }
           ],
           [
@@ -879,9 +980,9 @@
             {
               "id": "detrito6Cor",
               "de": "detrito6",
-              "tipo": "passa-banda",
-              "freq": 700,
-              "q": 0.9
+              "tipo": "passa-alta",
+              "freq": 3000,
+              "q": 0.5
             }
           ],
           [
@@ -889,11 +990,135 @@
             {
               "id": "detrito6Env",
               "de": "detrito6Cor",
-              "ataque": 0.0003,
-              "pico": 0.9,
-              "decaimento": 0.045,
-              "duracao": 0.045,
-              "inicio": 1.06
+              "ataque": 0.0005,
+              "pico": 0.14,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 0.5
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "detrito7",
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 0.63
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "detrito7Cor",
+              "de": "detrito7",
+              "tipo": "passa-alta",
+              "freq": 2000,
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "detrito7Env",
+              "de": "detrito7Cor",
+              "ataque": 0.0005,
+              "pico": 0.25,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 0.63
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "detrito8",
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 0.71
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "detrito8Cor",
+              "de": "detrito8",
+              "tipo": "passa-alta",
+              "freq": 3800,
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "detrito8Env",
+              "de": "detrito8Cor",
+              "ataque": 0.0005,
+              "pico": 0.12,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 0.71
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "detrito9",
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 0.86
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "detrito9Cor",
+              "de": "detrito9",
+              "tipo": "passa-alta",
+              "freq": 2500,
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "detrito9Env",
+              "de": "detrito9Cor",
+              "ataque": 0.0005,
+              "pico": 0.17,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 0.86
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "detrito10",
+              "cor": "branco",
+              "dur": 0.03,
+              "inicio": 1.02
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "detrito10Cor",
+              "de": "detrito10",
+              "tipo": "passa-alta",
+              "freq": 3200,
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "detrito10Env",
+              "de": "detrito10Cor",
+              "ataque": 0.0005,
+              "pico": 0.09,
+              "decaimento": 0.025,
+              "duracao": 0.025,
+              "inicio": 1.02
             }
           ],
           [
@@ -901,15 +1126,20 @@
             {
               "id": "mistura",
               "de": [
-                "estaloForte",
-                "corpoSat",
-                "rugidoEnv",
+                "estaloDuro",
+                "pressaoSat",
+                "blastSat",
+                "rugidoSat",
                 "detrito1Env",
                 "detrito2Env",
                 "detrito3Env",
                 "detrito4Env",
                 "detrito5Env",
-                "detrito6Env"
+                "detrito6Env",
+                "detrito7Env",
+                "detrito8Env",
+                "detrito9Env",
+                "detrito10Env"
               ]
             }
           ],
@@ -924,10 +1154,20 @@
             }
           ],
           [
+            "saturacao",
+            {
+              "id": "mestre",
+              "de": "limpo",
+              "tipo": "tanh",
+              "drive": "driveMestre",
+              "nivel": 1
+            }
+          ],
+          [
             "ganho",
             {
               "id": "saida",
-              "de": "limpo",
+              "de": "mestre",
               "valor": "nivel"
             }
           ],
@@ -945,6 +1185,7 @@
     },
     {
       "arquivo": "receitas/impacto-madeira.json",
+      "canonSha": "e4a86597dc34e2f9c1bccb19466873941510c966bc15eb1f1abe83e940219f69",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -1071,6 +1312,7 @@
     },
     {
       "arquivo": "receitas/impacto-metal.json",
+      "canonSha": "e047cdfba19ba25ad3d3a0c9f4b47dcee66498aea65e5a249dd47c5779b99222",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -1197,6 +1439,7 @@
     },
     {
       "arquivo": "receitas/madeira-caindo.json",
+      "canonSha": "9c4b9e6a22be5687ffb8b5626e354759e020c50238c91d8b421022386c25adca",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -1434,6 +1677,7 @@
     },
     {
       "arquivo": "receitas/moeda.json",
+      "canonSha": "27182d9a3e4b0d6c27b9dcec7ad503003d8048a8e5bb2d73f713dcca674918b7",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -1515,6 +1759,7 @@
     },
     {
       "arquivo": "receitas/raio.json",
+      "canonSha": "2aa5b58dbf58a907e73635af1092d13b5e29dc7b6e8f2dc6ea8781eb62a5c382",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -1698,6 +1943,7 @@
     },
     {
       "arquivo": "receitas/soco.json",
+      "canonSha": "3ef4ea74c1d3733b1f28e451c1375c8540803e16de17f8fd15f2154df4dd02a2",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -1897,6 +2143,7 @@
     },
     {
       "arquivo": "receitas/subir-nivel.json",
+      "canonSha": "3d53454a24505eec6da14313344f5f1a65c353734042f27c8c86875fe11219c6",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -2053,6 +2300,7 @@
     },
     {
       "arquivo": "receitas/trovao.json",
+      "canonSha": "d6bb09e06ed69c3524a7e1064fdee6f1ed9669669d99d45c7761349e39ca0a60",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -2061,9 +2309,9 @@
         },
         "meta": {
           "nome": "trovao",
-          "desc": "Trovão realista: estalo seco de ruído e rugido longo em duas ondas graves que chegam em instantes diferentes, com envio para o ar livre",
+          "desc": "Trovão realista e próximo: estalo agudo em N, rasgo de chiado, estrondo grave e um ronco que rola em dez rajadas graves irregulares ao longo de quatro segundos, com envio para o ar livre",
           "alvo": "trovao",
-          "finalidade": "explosao",
+          "finalidade": "trovao",
           "estilo": "realista",
           "qualidades": [
             "pesado",
@@ -2071,15 +2319,14 @@
           ]
         },
         "PARAMS": {
-          "corteEstalo": 5000,
-          "forcaEstalo": 8,
-          "corteRugido": 900,
-          "corteMedio": 450,
-          "sub": 46,
-          "driveRugido": 2.5,
-          "nivelRugido": 0.6,
+          "corteEstalo": 2000,
+          "driveEstalo": 6,
+          "corteRasgo": 3000,
+          "corteBoom": 380,
+          "driveRolar": 2,
           "envioAr": 0.45,
-          "nivel": 0.42
+          "driveMestre": 2.2,
+          "nivel": 0.86
         },
         "PASSOS": [
           [
@@ -2087,15 +2334,15 @@
             {
               "id": "estalo",
               "cor": "branco",
-              "dur": 0.05
+              "dur": 0.015
             }
           ],
           [
             "filtro",
             {
-              "id": "estaloFiltrado",
+              "id": "estaloAgudo",
               "de": "estalo",
-              "tipo": "passa-baixa",
+              "tipo": "passa-alta",
               "freq": "corteEstalo",
               "q": 0.7
             }
@@ -2104,172 +2351,460 @@
             "envelope",
             {
               "id": "estaloEnv",
-              "de": "estaloFiltrado",
-              "ataque": 0.0004,
+              "de": "estaloAgudo",
+              "ataque": 0.0002,
               "pico": 1,
-              "decaimento": 0.04,
-              "duracao": 0.04
+              "decaimento": 0.012,
+              "duracao": 0.014
             }
           ],
           [
-            "ganho",
+            "saturacao",
             {
-              "id": "estaloForte",
+              "id": "estaloDuro",
               "de": "estaloEnv",
-              "valor": "forcaEstalo"
+              "tipo": "dura",
+              "drive": "driveEstalo",
+              "nivel": 1.2
             }
           ],
           [
             "ruido",
             {
-              "id": "rugido1",
-              "cor": "rosa",
-              "k": 0.04,
-              "dur": 3
+              "id": "rasgo",
+              "cor": "branco",
+              "dur": 0.3
             }
           ],
           [
             "filtro",
             {
-              "id": "rugido1Grave",
-              "de": "rugido1",
+              "id": "rasgoCor",
+              "de": "rasgo",
+              "tipo": "passa-alta",
+              "freq": "corteRasgo",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rasgoEnv",
+              "de": "rasgoCor",
+              "ataque": 0.001,
+              "pico": 0.45,
+              "decaimento": 0.25,
+              "duracao": 0.26
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "boom",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 1
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "boomGrave",
+              "de": "boom",
               "tipo": "passa-baixa",
-              "freq": "corteRugido",
+              "freq": "corteBoom",
               "q": 0.7
             }
           ],
           [
             "envelope",
             {
-              "id": "rugido1Env",
-              "de": "rugido1Grave",
-              "ataque": 0.003,
-              "pico": 1.6,
-              "decaimento": 2.8,
-              "duracao": 2.8
+              "id": "boomEnv",
+              "de": "boomGrave",
+              "ataque": 0.004,
+              "pico": 1,
+              "decaimento": 0.9,
+              "duracao": 0.95
             }
           ],
           [
             "ruido",
             {
-              "id": "rugido2",
+              "id": "rolar1",
               "cor": "rosa",
-              "k": 0.04,
-              "dur": 2.4,
-              "inicio": 0.3
+              "k": 0.1,
+              "dur": 1.67,
+              "inicio": 0.18
             }
           ],
           [
             "filtro",
             {
-              "id": "rugido2Grave",
-              "de": "rugido2",
+              "id": "rolar1Grave",
+              "de": "rolar1",
               "tipo": "passa-baixa",
-              "freq": 650,
+              "freq": 520,
               "q": 0.7
             }
           ],
           [
             "envelope",
             {
-              "id": "rugido2Env",
-              "de": "rugido2Grave",
-              "ataque": 0.003,
-              "pico": 1.3,
+              "id": "rolar1Env",
+              "de": "rolar1Grave",
+              "ataque": 0.02,
+              "pico": 0.9,
+              "decaimento": 1.6,
+              "duracao": 1.62,
+              "inicio": 0.18
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "rolar2",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 2.09,
+              "inicio": 0.42
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolar2Grave",
+              "de": "rolar2",
+              "tipo": "passa-baixa",
+              "freq": 440,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolar2Env",
+              "de": "rolar2Grave",
+              "ataque": 0.04,
+              "pico": 1,
+              "decaimento": 2,
+              "duracao": 2.04,
+              "inicio": 0.42
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "rolar3",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 1.465,
+              "inicio": 0.71
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolar3Grave",
+              "de": "rolar3",
+              "tipo": "passa-baixa",
+              "freq": 600,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolar3Env",
+              "de": "rolar3Grave",
+              "ataque": 0.015,
+              "pico": 0.7,
+              "decaimento": 1.4,
+              "duracao": 1.415,
+              "inicio": 0.71
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "rolar4",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 2.31,
+              "inicio": 1.05
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolar4Grave",
+              "de": "rolar4",
+              "tipo": "passa-baixa",
+              "freq": 380,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolar4Env",
+              "de": "rolar4Grave",
+              "ataque": 0.06,
+              "pico": 0.85,
               "decaimento": 2.2,
-              "duracao": 2.2,
-              "inicio": 0.3
+              "duracao": 2.26,
+              "inicio": 1.05
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "rolar5",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 1.68,
+              "inicio": 1.33
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolar5Grave",
+              "de": "rolar5",
+              "tipo": "passa-baixa",
+              "freq": 470,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolar5Env",
+              "de": "rolar5Grave",
+              "ataque": 0.03,
+              "pico": 0.55,
+              "decaimento": 1.6,
+              "duracao": 1.63,
+              "inicio": 1.33
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "rolar6",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 2.5,
+              "inicio": 1.82
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolar6Grave",
+              "de": "rolar6",
+              "tipo": "passa-baixa",
+              "freq": 330,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolar6Env",
+              "de": "rolar6Grave",
+              "ataque": 0.05,
+              "pico": 0.75,
+              "decaimento": 2.4,
+              "duracao": 2.45,
+              "inicio": 1.82
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "rolar7",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 2.13,
+              "inicio": 2.3
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolar7Grave",
+              "de": "rolar7",
+              "tipo": "passa-baixa",
+              "freq": 300,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolar7Env",
+              "de": "rolar7Grave",
+              "ataque": 0.08,
+              "pico": 0.5,
+              "decaimento": 2,
+              "duracao": 2.08,
+              "inicio": 2.3
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "rolar8",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 1.88,
+              "inicio": 2.66
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolar8Grave",
+              "de": "rolar8",
+              "tipo": "passa-baixa",
+              "freq": 360,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolar8Env",
+              "de": "rolar8Grave",
+              "ataque": 0.03,
+              "pico": 0.42,
+              "decaimento": 1.8,
+              "duracao": 1.83,
+              "inicio": 2.66
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "rolar9",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 2.35,
+              "inicio": 3.25
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolar9Grave",
+              "de": "rolar9",
+              "tipo": "passa-baixa",
+              "freq": 260,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolar9Env",
+              "de": "rolar9Grave",
+              "ataque": 0.1,
+              "pico": 0.38,
+              "decaimento": 2.2,
+              "duracao": 2.3,
+              "inicio": 3.25
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "rolar10",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 1.97,
+              "inicio": 3.9
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolar10Grave",
+              "de": "rolar10",
+              "tipo": "passa-baixa",
+              "freq": 230,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolar10Env",
+              "de": "rolar10Grave",
+              "ataque": 0.12,
+              "pico": 0.25,
+              "decaimento": 1.8,
+              "duracao": 1.92,
+              "inicio": 3.9
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "leito",
+              "cor": "rosa",
+              "k": 0.06,
+              "dur": 4.6
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "leitoGrave",
+              "de": "leito",
+              "tipo": "passa-baixa",
+              "freq": 280,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "leitoEnv",
+              "de": "leitoGrave",
+              "ataque": 0.25,
+              "pico": 0.3,
+              "decaimento": 2.5,
+              "duracao": 4.5
             }
           ],
           [
             "soma",
             {
-              "id": "rugidos",
+              "id": "ronco",
               "de": [
-                "rugido1Env",
-                "rugido2Env"
+                "boomEnv",
+                "leitoEnv",
+                "rolar1Env",
+                "rolar2Env",
+                "rolar3Env",
+                "rolar4Env",
+                "rolar5Env",
+                "rolar6Env",
+                "rolar7Env",
+                "rolar8Env",
+                "rolar9Env",
+                "rolar10Env"
               ]
             }
           ],
           [
             "saturacao",
             {
-              "id": "rugidoDenso",
-              "de": "rugidos",
+              "id": "roncoDenso",
+              "de": "ronco",
               "tipo": "tanh",
-              "drive": "driveRugido",
-              "nivel": "nivelRugido"
-            }
-          ],
-          [
-            "ruido",
-            {
-              "id": "medio",
-              "cor": "rosa",
-              "k": 0.15,
-              "dur": 0.5
-            }
-          ],
-          [
-            "filtro",
-            {
-              "id": "medioCor",
-              "de": "medio",
-              "tipo": "passa-banda",
-              "freq": "corteMedio",
-              "q": 0.8
-            }
-          ],
-          [
-            "envelope",
-            {
-              "id": "medioEnv",
-              "de": "medioCor",
-              "ataque": 0.001,
-              "pico": 1.6,
-              "decaimento": 0.4,
-              "duracao": 0.4
-            }
-          ],
-          [
-            "oscilador",
-            {
-              "id": "sub1",
-              "tipo": "seno",
-              "freq": "sub"
-            }
-          ],
-          [
-            "envelope",
-            {
-              "id": "sub1Env",
-              "de": "sub1",
-              "ataque": 0.004,
-              "pico": 0.3,
-              "decaimento": 2.4,
-              "duracao": 2.4
-            }
-          ],
-          [
-            "oscilador",
-            {
-              "id": "sub2",
-              "tipo": "seno",
-              "freq": {
-                "de": "sub",
-                "vezes": 1.27
-              }
-            }
-          ],
-          [
-            "envelope",
-            {
-              "id": "sub2Env",
-              "de": "sub2",
-              "ataque": 0.004,
-              "pico": 0.25,
-              "decaimento": 2,
-              "duracao": 2
+              "drive": "driveRolar",
+              "nivel": 0.9
             }
           ],
           [
@@ -2277,11 +2812,9 @@
             {
               "id": "mistura",
               "de": [
-                "estaloForte",
-                "rugidoDenso",
-                "medioEnv",
-                "sub1Env",
-                "sub2Env"
+                "estaloDuro",
+                "rasgoEnv",
+                "roncoDenso"
               ]
             }
           ],
@@ -2296,10 +2829,20 @@
             }
           ],
           [
+            "saturacao",
+            {
+              "id": "mestre",
+              "de": "limpo",
+              "tipo": "tanh",
+              "drive": "driveMestre",
+              "nivel": 1
+            }
+          ],
+          [
             "ganho",
             {
               "id": "saida",
-              "de": "limpo",
+              "de": "mestre",
               "valor": "nivel"
             }
           ],
@@ -2316,7 +2859,60 @@
       }
     }
   ],
+  "aprovacoes": {
+    "disparo-pistola": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "disparo-pistola",
+      "veredictos": [
+        {
+          "data": "2026-11-30",
+          "canonSha": "5880b1eb604b0edf6d7dc88d289b84a6da8342c6c82789283c628cde1968af4b",
+          "veredito": "reprovado",
+          "nota": "o tiro está bem fraquinho"
+        }
+      ]
+    },
+    "explosao": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "explosao",
+      "veredictos": [
+        {
+          "data": "2026-11-30",
+          "canonSha": "e0de92170ce90f0a72814f6be7dd7b6a1ea037c49deafa491a25841fd4396d2e",
+          "veredito": "reprovado",
+          "nota": "a explosão também (está bem fraquinha), e nela parece que tem uma bolinha caindo no chão e quicando no fim"
+        }
+      ]
+    },
+    "trovao": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "trovao",
+      "veredictos": [
+        {
+          "data": "2026-11-30",
+          "canonSha": "3c68b5bade205a874e43c6975768b192d2f4fb03c7fd18b973ed0e12575e0fb4",
+          "veredito": "reprovado",
+          "nota": "o trovão também está longe de se entender como trovão"
+        }
+      ]
+    }
+  },
   "capacidades": {
+    "dinamica": {
+      "rotulo": "compressão e limitador",
+      "estado": "aberta",
+      "falta": "Uma operação de dinâmica, com ataque e soltura, que baixa o ganho quando o nível passa de um limiar e o devolve depois, sem distorção.",
+      "afeta": "runtime"
+    },
     "espaco-convolucao": {
       "rotulo": "espaço e reverberação",
       "estado": "resolvida",

@@ -85,7 +85,7 @@ export default [
   { id: 'ambiente', rotulo: 'Ambiente', alvos: [
     alvo('vento', 'Vento', 'ambiente'),
     alvo('chuva', 'Chuva', 'ambiente', [LACO]),
-    alvo('trovao', 'Trovão', 'explosao', [CAMADAS, ESPACO]),
+    alvo('trovao', 'Trovão', 'trovao', [CAMADAS, ESPACO]),
     alvo('fogo', 'Fogo crepitando', 'ambiente', [LACO, CAMADAS]),
     alvo('rio', 'Rio', 'ambiente', [LACO]),
     alvo('ondas', 'Ondas', 'agua-movimento'),

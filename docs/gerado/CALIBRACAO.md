@@ -23,6 +23,7 @@ Seno de 100 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoT` | 0.3425 |
 | `envelope.picoQuadro` | 57 |
 | `envelope.ataqueMs` | 342.5 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -55,6 +56,7 @@ Seno de 100 Hz, 0,5 s, amplitude 0,5.
 | `eventos.subidaMaxMs` | 1.837 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-440
@@ -76,6 +78,7 @@ Seno de 440 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoT` | 0.3483 |
 | `envelope.picoQuadro` | 58 |
 | `envelope.ataqueMs` | 348.3 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -108,6 +111,7 @@ Seno de 440 Hz, 0,5 s, amplitude 0,5.
 | `eventos.subidaMaxMs` | 0.6349 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-1000
@@ -129,6 +133,7 @@ Seno de 1000 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoT` | 0.1858 |
 | `envelope.picoQuadro` | 30 |
 | `envelope.ataqueMs` | 185.8 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -161,6 +166,7 @@ Seno de 1000 Hz, 0,5 s, amplitude 0,5.
 | `eventos.subidaMaxMs` | 0.7029 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-4000
@@ -182,6 +188,7 @@ Seno de 4000 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoT` | 0.04063 |
 | `envelope.picoQuadro` | 5 |
 | `envelope.ataqueMs` | 40.63 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -214,6 +221,7 @@ Seno de 4000 Hz, 0,5 s, amplitude 0,5.
 | `eventos.subidaMaxMs` | 0.771 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-10000
@@ -235,6 +243,7 @@ Seno de 10000 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoT` | 0.04063 |
 | `envelope.picoQuadro` | 5 |
 | `envelope.ataqueMs` | 40.63 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -267,6 +276,7 @@ Seno de 10000 Hz, 0,5 s, amplitude 0,5.
 | `eventos.subidaMaxMs` | 0.771 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## ruido-branco
@@ -288,6 +298,7 @@ Ruído branco uniforme, 0,5 s, pico 0,5.
 | `envelope.picoT` | 0.3541 |
 | `envelope.picoQuadro` | 59 |
 | `envelope.ataqueMs` | 354.1 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.2878 |
@@ -320,6 +331,7 @@ Ruído branco uniforme, 0,5 s, pico 0,5.
 | `eventos.subidaMaxMs` | 12.9 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## ruido-rosa
@@ -341,6 +353,7 @@ Ruído rosa (-3 dB por oitava, filtro de Paul Kellet sobre o branco), 0,5 s, pic
 | `envelope.picoT` | 0.4876 |
 | `envelope.picoQuadro` | 82 |
 | `envelope.ataqueMs` | 487.6 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.1194 |
@@ -373,6 +386,7 @@ Ruído rosa (-3 dB por oitava, filtro de Paul Kellet sobre o branco), 0,5 s, pic
 | `eventos.subidaMaxMs` | 430.7 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## ruido-rosa-nucleo
@@ -394,6 +408,7 @@ O ruído `rosa` do núcleo (`ruidoAmostras` com k 0,02, um polo perto de 150 Hz,
 | `envelope.picoT` | 0.04063 |
 | `envelope.picoQuadro` | 5 |
 | `envelope.ataqueMs` | 40.63 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.1412 |
@@ -426,6 +441,7 @@ O ruído `rosa` do núcleo (`ruidoAmostras` com k 0,02, um polo perto de 150 Hz,
 | `eventos.subidaMaxMs` | 45.03 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## branco-passa-baixa-1000
@@ -447,6 +463,7 @@ Ruído branco em passa-baixa RBJ de 1000 Hz (Q 0,707), 0,5 s, pico 0,5.
 | `envelope.picoT` | 0.3541 |
 | `envelope.picoQuadro` | 59 |
 | `envelope.ataqueMs` | 354.1 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.1394 |
@@ -479,6 +496,7 @@ Ruído branco em passa-baixa RBJ de 1000 Hz (Q 0,707), 0,5 s, pico 0,5.
 | `eventos.subidaMaxMs` | 18.39 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## branco-passa-banda-1000
@@ -500,6 +518,7 @@ Ruído branco em passa-banda RBJ de 1000 Hz com Q 2 (ganho de pico 0 dB), 0,5 s,
 | `envelope.picoT` | 0.1858 |
 | `envelope.picoQuadro` | 30 |
 | `envelope.ataqueMs` | 185.8 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.1263 |
@@ -532,6 +551,7 @@ Ruído branco em passa-banda RBJ de 1000 Hz com Q 2 (ganho de pico 0 dB), 0,5 s,
 | `eventos.subidaMaxMs` | 131 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## clique-1ms
@@ -553,6 +573,7 @@ Clique de 1 ms (um ciclo de seno de 1 kHz, amplitude 0,5) seguido de silêncio a
 | `envelope.picoT` | 0.01161 |
 | `envelope.picoQuadro` | 0 |
 | `envelope.ataqueMs` | 11.61 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.01579 |
@@ -585,6 +606,7 @@ Clique de 1 ms (um ciclo de seno de 1 kHz, amplitude 0,5) seguido de silêncio a
 | `eventos.subidaMaxMs` | 0.6803 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-440-subida-1ms
@@ -606,6 +628,7 @@ Seno de 440 Hz com subida linear de 1 ms e decaimento exponencial de constante 1
 | `envelope.picoT` | 0.01161 |
 | `envelope.picoQuadro` | 0 |
 | `envelope.ataqueMs` | 11.61 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.4965 |
 | `nivel.picoAmostraDb` | -6.082 |
 | `nivel.rmsGlobal` | 0.1121 |
@@ -638,6 +661,7 @@ Seno de 440 Hz com subida linear de 1 ms e decaimento exponencial de constante 1
 | `eventos.subidaMaxMs` | 1.497 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-440-subida-10ms
@@ -659,6 +683,7 @@ Seno de 440 Hz com subida linear de 10 ms e decaimento exponencial de constante 
 | `envelope.picoT` | 0.01741 |
 | `envelope.picoQuadro` | 1 |
 | `envelope.ataqueMs` | 17.41 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.496 |
 | `nivel.picoAmostraDb` | -6.09 |
 | `nivel.rmsGlobal` | 0.1155 |
@@ -691,6 +716,7 @@ Seno de 440 Hz com subida linear de 10 ms e decaimento exponencial de constante 
 | `eventos.subidaMaxMs` | 8.254 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-440-subida-50ms
@@ -712,6 +738,7 @@ Seno de 440 Hz com subida linear de 50 ms e decaimento exponencial de constante 
 | `envelope.picoT` | 0.05224 |
 | `envelope.picoQuadro` | 7 |
 | `envelope.ataqueMs` | 52.24 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.4972 |
 | `nivel.picoAmostraDb` | -6.07 |
 | `nivel.rmsGlobal` | 0.1291 |
@@ -744,6 +771,7 @@ Seno de 440 Hz com subida linear de 50 ms e decaimento exponencial de constante 
 | `eventos.subidaMaxMs` | 39.84 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## varredura-880-220
@@ -765,6 +793,7 @@ Varredura exponencial de seno de 880 a 220 Hz em 0,3 s, amplitude 0,5, seguida d
 | `envelope.picoT` | 0.238 |
 | `envelope.picoQuadro` | 39 |
 | `envelope.ataqueMs` | 238 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.274 |
@@ -797,6 +826,7 @@ Varredura exponencial de seno de 880 a 220 Hz em 0,3 s, amplitude 0,5, seguida d
 | `eventos.subidaMaxMs` | 204.4 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-440-ruido-snr20
@@ -818,6 +848,7 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 20 dB (RMS),
 | `envelope.picoT` | 0.1858 |
 | `envelope.picoQuadro` | 30 |
 | `envelope.ataqueMs` | 185.8 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3166 |
@@ -850,6 +881,7 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 20 dB (RMS),
 | `eventos.subidaMaxMs` | 0.6803 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-440-ruido-snr0
@@ -871,6 +903,7 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 0 dB (RMS), 
 | `envelope.picoT` | 0.1451 |
 | `envelope.picoQuadro` | 23 |
 | `envelope.ataqueMs` | 145.1 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.2254 |
@@ -903,6 +936,7 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 0 dB (RMS), 
 | `eventos.subidaMaxMs` | 69 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
 
 ## seno-440-ruido-snr-10
@@ -924,6 +958,7 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de -10 dB (RMS)
 | `envelope.picoT` | 0.1277 |
 | `envelope.picoQuadro` | 20 |
 | `envelope.ataqueMs` | 127.7 |
+| `envelope.retomadas` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.2416 |
@@ -956,4 +991,5 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de -10 dB (RMS)
 | `eventos.subidaMaxMs` | 2.086 |
 | `eventos.intervaloMedioMs` | 0 |
 | `eventos.intervaloDesvioMs` | 0 |
+| `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |

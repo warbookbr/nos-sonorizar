@@ -1,0 +1,20 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "lacuna"
+  },
+  "id": "dinamica",
+  "rotulo": "compressão e limitador",
+  "data": "2026-11-30",
+  "estado": "aberta",
+  "afeta": "runtime",
+  "intencao": "Subir o volume médio dos sons mais altos do jogo (disparo, explosão, trovão) até o pico encostar no teto, como o limitador de um tiro ou de uma explosão de jogo, sem mudar o timbre.",
+  "sons": [
+    "disparo-pistola",
+    "explosao",
+    "trovao"
+  ],
+  "tentativa": "Na refeitura de 2026-11-30, depois que a pessoa achou o tiro e a explosão fracos, a saída de cada som passou por uma `saturacao` tanh mestra (drive de 2,2 a 3,5) seguida do ganho, o que segura o pico perto de -1,3 dBFS e sobe o RMS de cerca de -26 para -15 a -16 dBFS. Funciona, mas a curva achata cada amostra em vez de baixar o ganho por alguns milissegundos: acrescenta harmônicos ao som inteiro, inclusive ao rugido e à cauda, e o drive que segura o pico é o mesmo que muda o timbre.",
+  "falta": "Uma operação de dinâmica, com ataque e soltura, que baixa o ganho quando o nível passa de um limiar e o devolve depois, sem distorção.",
+  "proposta": "Operação `dinamica` (compressor e limitador) com `limiar` (dBFS), `razao`, `ataque`, `soltura` e `ganhoDeCompensacao`; a curva de ganho é calculada no núcleo de forma determinística (detector de pico ou RMS amostra a amostra) e o adaptador a aplica, já que o DynamicsCompressorNode do Web Audio tem antecipação e joelho fixos e pode mudar entre navegadores. A bancada prova que o pico não passa do limiar e que um seno abaixo do limiar sai inalterado."
+}

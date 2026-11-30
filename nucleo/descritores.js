@@ -310,7 +310,7 @@ export function analisar(amostras, sr, opts = {}) {
     duracao: dur,
     pitch,
     brilho: { centroideHz, centroidePotenciaHz: somaPot > 0 ? somaFPot / somaPot : 0, trilha: trilhaBrilho },
-    envelope: { picoRms, picoT, picoQuadro, ataqueMs: picoT * 1000, trilha: trilhaRms },
+    envelope: { picoRms, picoT, picoQuadro, ataqueMs: picoT * 1000, retomadas: retomadasDe(trilhaRms, picoRms * 0.01, Math.round(RETOMADA_SUAVE_S * sr / hop)), trilha: trilhaRms },
     nivel,
     decaimento,
     planicidade,
@@ -447,9 +447,42 @@ function eventosDe(t, env, fimAudivelS, amostras) {
     subidaMaxMs: lista.reduce((m, e) => Math.max(m, e.subidaMs), 0),
     intervaloMedioMs: media,
     intervaloDesvioMs: desvio,
+    nTonais: tonais.length,
     passoTonalSemitons: tonais.length >= 2 ? 12 * Math.log2(tonais[tonais.length - 1].f0Hz / tonais[0].f0Hz) : 0,
     lista,
   };
+}
+
+/* ---------------------------------------------------------------------------
+   RETOMADAS: quantas vezes o volume, depois de cair RETOMADA_DB, volta a subir RETOMADA_DB. Mede o
+   contorno grosso do som, e não onde cada camada começa: o rolar de um trovão (rajadas que voltam a
+   inchar o ronco) dá várias; um golpe que só decai dá zero; e um som que decai e depois tem cliques
+   isolados que se destacam do fundo (a bola quicando que a pessoa ouviu nos detritos da explosão)
+   também dá várias. O RMS por quadro é suavizado por média de potência em RETOMADA_SUAVE_S, para que
+   a flutuação natural de um ruído grave não conte, e só conta a retomada cujo topo fica acima de -40 dB
+   do pico (`porta`). A subida inicial, do silêncio ao primeiro topo, não é retomada.
+--------------------------------------------------------------------------- */
+export const RETOMADA_DB = 6, RETOMADA_SUAVE_S = 0.05;
+function retomadasDe(rms, porta, janela) {
+  const Q = rms.length, meia = Math.max(0, janela >> 1), db = new Float64Array(Q);
+  for (let q = 0; q < Q; q++) {
+    let s = 0, n = 0;
+    for (let k = Math.max(0, q - meia); k <= Math.min(Q - 1, q + meia); k++) { s += rms[k] * rms[k]; n++; }
+    db[q] = 10 * Math.log10(s / n + 1e-24);
+  }
+  const portaDb = 20 * Math.log10(porta + 1e-12);
+  let n = 0, subindo = true, alto = -Infinity, baixo = Infinity;
+  for (let q = 0; q < Q; q++) {
+    const v = db[q];
+    if (subindo) {
+      if (v > alto) alto = v;
+      if (v <= alto - RETOMADA_DB) { subindo = false; baixo = v; }
+    } else {
+      if (v < baixo) baixo = v;
+      if (v >= baixo + RETOMADA_DB && v >= portaDb) { n++; subindo = true; alto = v; }
+    }
+  }
+  return n;
 }
 
 const quadrosComEnergia = (trilhaRms, porta) => { let n = 0; for (const v of trilhaRms) if (v >= porta) n++; return n; };

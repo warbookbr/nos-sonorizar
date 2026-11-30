@@ -4,9 +4,17 @@
    usa a subida fina de 10% a 90%, e "tonal ou ruidoso" usa a saliência de tom, porque a planicidade
    quase zera em ruído filtrado. "Ataque no piso" da pesquisa vira subida de no máximo 5 ms. */
 /* nome legível de cada perfil, para a biblioteca e os relatórios */
-const ROTULOS = {'passo': 'Passo', 'impacto': 'Impacto', 'interface-clique': 'Clique de interface', 'interface-hover': 'Hover de interface', 'interface-confirmacao': 'Confirmação', 'interface-erro': 'Erro', 'interface-notificacao': 'Notificação', 'coleta': 'Coleta de item', 'alerta': 'Alerta', 'ambiente': 'Ambiente contínuo', 'explosao': 'Explosão', 'disparo': 'Disparo', 'magia': 'Magia e energia', 'agua-movimento': 'Água em movimento', 'liquido-curto': 'Bolha e gota'};
+const ROTULOS = {'passo': 'Passo', 'impacto': 'Impacto', 'interface-clique': 'Clique de interface', 'interface-hover': 'Hover de interface', 'interface-confirmacao': 'Confirmação', 'interface-erro': 'Erro', 'interface-notificacao': 'Notificação', 'coleta': 'Coleta de item', 'alerta': 'Alerta', 'ambiente': 'Ambiente contínuo', 'explosao': 'Explosão', 'trovao': 'Trovão', 'disparo': 'Disparo', 'magia': 'Magia e energia', 'agua-movimento': 'Água em movimento', 'liquido-curto': 'Bolha e gota'};
 const perfil = (id, desc, regras, fontes = []) => ({ FORMATO: { v: 1, tipo: 'perfil' }, id, rotulo: ROTULOS[id], tipo: 'finalidade', desc, regras, fontes });
 const E = 'estimativa', F = 'fonte';
+/* nível dos sons mais altos do jogo (disparo, explosão, trovão): pico perto do teto técnico de -1 dBFS e
+   volume médio alto. Regras criadas em 2026-11-30 a partir do retorno da pessoa, que achou fracos o tiro
+   e a explosão que passavam na auditoria com RMS de -26 e -25 dBFS. */
+const RETORNO = 'a pessoa (2026-11-30)';
+const ALTO = (fala) => ({
+  'nivel.picoAmostraDb': { min: -3, origem: E, nota: `Entre os sons mais altos do jogo, o pico encosta no teto técnico de -1 dBFS. Retorno de ${RETORNO}: ${fala}.` },
+  'nivel.rmsGlobalDb': { min: -18, origem: E, nota: `Volume médio alto. Retorno de ${RETORNO}: ${fala}, com RMS perto de -26 dBFS.` },
+});
 
 export default [
   perfil('passo', 'Passo em superfície: curto, de início abrupto, queda rápida e sem altura definida.', {
@@ -73,22 +81,39 @@ export default [
     'nivel.cristaDb': { min: 3, max: 12, origem: E },
     'brilho.centroidePotenciaHz': { min: 100, max: 4000, origem: E, nota: 'Zumbido de 100 a 600 Hz, vento de 0,3 a 1,5 kHz, água de 1 a 4 kHz.' },
   }, ['Farnell, Designing Sound']),
-  perfil('explosao', 'Explosão: transiente, corpo grave, detritos e cauda longa.', {
+  perfil('explosao', 'Explosão: transiente, corpo grave, detritos e cauda longa, entre os sons mais altos do jogo.', {
     'decaimento.fimAudivelS': { min: 0.5, max: 4, origem: E },
     'eventos.subidaMaxMs': { max: 5, origem: E },
     'brilho.centroidePotenciaHz': { min: 150, max: 1500, origem: E },
     'tom.tonal': { igual: false, origem: E },
     'bandas.grave': { min: 0.4, origem: E },
-    'nivel.cristaDb': { min: 18, max: 30, origem: E },
     'decaimento.ate40dBMs': { min: 500, max: 2000, origem: E },
+    ...ALTO('a explosão estava fraca'),
+    'nivel.cristaDb': { min: 10, max: 20, origem: E, nota: `Era de 18 a 30 dB, o que pedia uma explosão de pico solto e volume médio baixo; ${RETORNO} achou a explosão fraca com crista de 22,5 dB.` },
+    'envelope.retomadas': { max: 1, origem: E, nota: `Os detritos ficam por baixo do rugido: o volume não volta a subir 6 dB depois de cair. ${RETORNO} ouviu "uma bolinha caindo no chão e quicando no fim" numa versão com seis cliques de detrito isolados sobre um rugido que já tinha sumido (4 retomadas).` },
+    'eventos.nTonais': { max: 0, origem: E, nota: 'Nenhum trecho da explosão tem altura: corpo e detritos são ruído, e a onda de pressão some antes de virar tom.' },
   }),
+  perfil('trovao', 'Trovão: estalo agudo do trovão próximo e um ronco grave longo que rola em rajadas irregulares.', {
+    'decaimento.fimAudivelS': { min: 2, max: 8, origem: E, nota: 'O ronco de um trovão dura de 2 a 6 s, e mais quando longe.' },
+    'eventos.subidaMaxMs': { max: 5, origem: E, nota: 'O estalo em N do trovão próximo.' },
+    'brilho.centroidePotenciaHz': { min: 100, max: 1500, origem: E },
+    'tom.tonal': { igual: false, origem: E },
+    'bandas.grave': { min: 0.4, origem: E },
+    'decaimento.ate40dBMs': { min: 1500, max: 6000, origem: E },
+    ...ALTO('o trovão, no mesmo nível baixo do tiro e da explosão, estava "longe de se entender como trovão"'),
+    'nivel.cristaDb': { min: 10, max: 20, origem: E },
+    'envelope.retomadas': { min: 3, origem: E, nota: `O rolar: o ronco volta a inchar 6 dB ou mais pelo menos três vezes. ${RETORNO} achou o trovão "longe de se entender como trovão" numa versão de ronco que só decaía (0 retomadas).` },
+    'eventos.nTonais': { max: 0, origem: E },
+  }, ['Farnell, Designing Sound, prática do trovão']),
   perfil('disparo', 'Disparo de arma: estampido de banda larga com cauda.', {
     'decaimento.fimAudivelS': { min: 0.15, max: 1.5, origem: E },
     'eventos.subidaMaxMs': { max: 5, origem: E },
     'brilho.centroidePotenciaHz': { min: 300, max: 3000, origem: E, nota: 'Armas leves de 0,8 a 3 kHz, pesadas de 0,3 a 1,5 kHz.' },
     'tom.tonal': { igual: false, origem: E },
     'decaimento.ate40dBMs': { min: 100, max: 1000, origem: E },
-  }, ['tabela indicativa de pico espectral por calibre (arXiv)']),
+    ...ALTO('o tiro estava "bem fraquinho"'),
+    'nivel.cristaDb': { max: 18, origem: E, nota: `Pico no teto com volume médio alto; ${RETORNO} achou o tiro fraco com crista de 24 dB (um clique de 20 ms sobre um corpo baixo).` },
+  }, ['tabela indicativa de pico espectral por calibre (arXiv)', 'Farnell, Designing Sound, práticas de disparo e explosão']),
   perfil('magia', 'Magia ou energia: tonal ou ruído ressonante, com varredura de altura e entrada mais lenta que um impacto.', {
     'decaimento.fimAudivelS': { min: 0.3, max: 2, origem: E },
     'eventos.subidaMaxMs': { max: 300, origem: E, nota: 'De 20 a 300 ms quando há carga, no piso quando é disparo.' },

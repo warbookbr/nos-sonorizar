@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "explosao",
+  "veredictos": [
+    {
+      "data": "2026-11-30",
+      "canonSha": "e0de92170ce90f0a72814f6be7dd7b6a1ea037c49deafa491a25841fd4396d2e",
+      "veredito": "reprovado",
+      "nota": "a explosão também (está bem fraquinha), e nela parece que tem uma bolinha caindo no chão e quicando no fim"
+    }
+  ]
+}

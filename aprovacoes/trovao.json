@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "trovao",
+  "veredictos": [
+    {
+      "data": "2026-11-30",
+      "canonSha": "3c68b5bade205a874e43c6975768b192d2f4fb03c7fd18b973ed0e12575e0fb4",
+      "veredito": "reprovado",
+      "nota": "o trovão também está longe de se entender como trovão"
+    }
+  ]
+}

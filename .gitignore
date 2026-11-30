@@ -12,3 +12,6 @@ tmp/
 dist/
 # cópias isoladas (worktrees) dos agentes desta ferramenta: locais, nunca versionadas
 .claude/worktrees/
+
+# gravações de referência baixadas (tools/gravacoes.mjs): áudio de terceiros, nunca versionado
+.cache/gravacoes/

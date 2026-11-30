@@ -11,6 +11,8 @@
      comparar <receita-a> <receita-b>       mede as duas e mostra as medidas lado a lado
      cobertura [familia]                    o mapa de efeitos de um jogo e o estado de cada alvo
      lacunas [--todas]                      as capacidades a criar (lacunas/)
+     aprovacoes [som]                       o último veredicto da pessoa sobre cada som (aprovacoes/), ou
+                                            todos os veredictos de um som
 
    Os comandos que renderizam usam o Chromium das bancadas. Um servidor MCP pode vir depois, por
    cima destes mesmos comandos. */
@@ -25,6 +27,8 @@ import { OPERACOES } from '../nucleo/registro.js';
 import { PERFIS, combinar } from '../nucleo/perfis.js';
 import { MEDIDAS, rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
 import { validarLacuna } from '../nucleo/lacunas.js';
+import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
+import { lerAprovacoes, canonShaDe } from './lib/aprovacoes.mjs';
 import { cobertura, FAMILIAS } from '../nucleo/cobertura.js';
 import { serializarEvento } from '../motor/somexport.js';
 import { receitaDe, receitaParaJSON, validarReceita } from '../motor/receita.js';
@@ -159,6 +163,30 @@ const comandos = {
     console.log(`\n${mostrar.length} de ${ls.length} lacunas${todas ? '' : ' abertas'}; registre uma nova em lacunas/<id>.json (formato em nucleo/lacunas.js)`);
     return 0;
   },
+
+  aprovacoes([som]) {
+    const { registros, erros } = lerAprovacoes();
+    if (erros.length) { for (const e of erros) console.error(`  ${e}`); return 1; }
+    const nomes = readdirSync(join(REPO, 'receitas')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5)).sort();
+    const atual = (n) => canonShaDe(JSON.parse(readFileSync(join(REPO, 'receitas', `${n}.json`), 'utf8')));
+    if (som) {
+      if (!nomes.includes(som)) { console.error(`som "${som}" não existe`); return 2; }
+      const sha = atual(som);
+      console.log(`${som} (versão atual ${sha.slice(0, 12)})`);
+      const vs = registros[som]?.veredictos ?? [];
+      if (!vs.length) console.log('  sem veredicto');
+      tabela([['data', 'versão', 'veredito', 'nota'], ...vs.map((v) => [v.data, `${v.canonSha.slice(0, 12)}${v.canonSha === sha ? ' (atual)' : ''}`, v.veredito, v.nota ?? ''])].filter((l, i) => i || vs.length));
+      return 0;
+    }
+    const ls = nomes.map((n) => {
+      const { situacao, ultimo, anterior } = situacaoAprovacao(registros[n], atual(n));
+      const v = ultimo ?? anterior;
+      return [n, situacao === 'sem-veredito' ? 'sem veredito' : situacao, v ? `${v.data}${ultimo ? '' : ' (versão anterior: ' + v.veredito + ')'}` : '', v?.nota ?? ''];
+    });
+    tabela([['som', 'versão atual', 'último veredicto', 'nota'], ...ls]);
+    console.log('\n  registre o veredicto da pessoa em aprovacoes/<som>.json (formato em nucleo/aprovacoes.js), com o canonSha do golden');
+    return 0;
+  },
 };
 
 /* modelo de partida: tonal (oscilador com varredura e envelope) ou ruidoso (ruído filtrado com envelope) */
@@ -184,7 +212,7 @@ function modelo(tonal) {
 }
 
 if (!cmd || !comandos[cmd]) {
-  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 15).join('\n'));
+  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 17).join('\n'));
   process.exit(cmd ? 2 : 0);
 }
 process.exit(await comandos[cmd](args));

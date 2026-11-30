@@ -242,3 +242,38 @@ describe('correções vindas da calibração', () => {
     expect(brilho.centroidePotenciaHz).toBeLessThan(2000);
   });
 });
+
+describe('retomadas do volume e trechos tonais (retorno da pessoa sobre explosão e trovão)', () => {
+  /* ruído branco com envelope dado por uma função do tempo */
+  const comEnvelope = (dur: number, env: (t: number) => number) => {
+    const r = ruidoBranco(dur, 1);
+    for (let i = 0; i < r.length; i++) r[i] *= env(i / SR);
+    return r;
+  };
+  const decai = (t: number, t0: number, tau: number) => (t < t0 ? 0 : Math.exp(-(t - t0) / tau));
+
+  it('um golpe que só decai não tem retomada', () => {
+    const { envelope } = analisar(comEnvelope(1, (t) => 0.8 * decai(t, 0, 0.15)), SR).descritores;
+    expect(envelope.retomadas).toBe(0);
+  });
+
+  it('cliques isolados que se destacam de um fundo que já sumiu contam como retomadas (a bola quicando)', () => {
+    const cliques = [0.4, 0.55, 0.72, 0.9];
+    const env = (t: number) => 0.8 * decai(t, 0, 0.08) + cliques.reduce((s, c, k) => s + 0.3 * 0.7 ** k * decai(t, c, 0.012), 0);
+    expect(analisar(comEnvelope(1.2, env), SR).descritores.envelope.retomadas).toBe(4);
+  });
+
+  it('rajadas que voltam a inchar um ronco contam como retomadas; a flutuação do ruído não', () => {
+    const rajadas = [0.5, 1.1, 1.8];
+    const rolar = (t: number) => 0.5 * decai(t, 0, 0.2) + rajadas.reduce((s, c) => s + 0.5 * (t < c ? 0 : Math.min(1, (t - c) / 0.03)) * decai(t, c + 0.03, 0.15), 0);
+    expect(analisar(comEnvelope(2.6, rolar), SR).descritores.envelope.retomadas).toBe(3);
+    expect(analisar(comEnvelope(1.5, () => 0.4), SR).descritores.envelope.retomadas).toBe(0);
+  });
+
+  it('eventos.nTonais conta os trechos com altura e zera no ruído', () => {
+    const notas = new Float32Array(Math.round(0.6 * SR));
+    for (let i = 0; i < notas.length; i++) { const t = i / SR, f = t < 0.3 ? 440 : 660, ini = t < 0.3 ? 0 : 0.3; notas[i] = 0.5 * Math.sin(2 * Math.PI * f * t) * Math.exp(-(t - ini) / 0.1); }
+    expect(analisar(notas, SR).descritores.eventos.nTonais).toBe(2);
+    expect(analisar(ruidoBranco(0.4), SR).descritores.eventos.nTonais).toBe(0);
+  });
+});
