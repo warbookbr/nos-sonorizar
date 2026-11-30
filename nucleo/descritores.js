@@ -99,8 +99,12 @@ const emDb = (mag) => 20 * Math.log10(mag + 1e-12);
    opts: { janela, hop, freqMax, limiar } sobrescrevem os padrões.
 ---------------------------------------------------------------------------- */
 export function analisar(amostras, sr, opts = {}) {
-  const N = opts.janela ?? JANELA;
-  const hop = opts.hop ?? HOP;
+  /* a janela mede tempo, não amostras: em taxa baixa 1024 amostras viram mais de 90 ms e duas notas
+     a 70 ms uma da outra caem no mesmo quadro. Fora de 44,1 kHz a janela e o hop escalam com a taxa
+     (potência de 2 mais próxima), mantendo ~23 ms de janela e ~6 ms de hop. 44,1k e 48k não mudam. */
+  const escala = Math.pow(2, Math.round(Math.log2(JANELA * sr / 44100)));
+  const N = opts.janela ?? Math.max(64, Math.min(JANELA * 4, escala));
+  const hop = opts.hop ?? Math.max(16, N * HOP / JANELA);
   const freqMax = opts.freqMax ?? FREQ_MAX;
   const limiar = opts.limiar ?? LIMIAR_ENERGIA;
   const win = hann(N);

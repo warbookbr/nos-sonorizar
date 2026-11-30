@@ -42,6 +42,21 @@ describe('eventos', () => {
     expect(ataque.subidaMs).toBeGreaterThan(100);   // a medida do som inteiro, que enganava
   });
 
+  it('acha as duas notas quadradas a 11.025 Hz quantizadas em 8 bits (estilo retrô)', () => {
+    const sr = 11025, a = new Float32Array(Math.round(0.3 * sr));
+    [[988, 0], [1319, 0.07]].forEach(([f, ini]) => {
+      for (let i = Math.round(ini * sr); i < a.length; i++) {
+        const t = i / sr - ini, env = Math.min(1, t / 0.004) * Math.exp(-t / 0.15);
+        a[i] += 0.3 * env * (Math.sin(2 * Math.PI * f * t) >= 0 ? 1 : -1);
+      }
+    });
+    for (let i = 0; i < a.length; i++) a[i] = Math.max(-128, Math.min(127, Math.round(a[i] * 128))) / 128;
+    const { eventos } = analisar(a, sr).descritores;
+    expect(eventos.n).toBe(2);
+    expect(Math.abs(eventos.lista[0].inicioS - 0)).toBeLessThan(0.01);
+    expect(Math.abs(eventos.lista[1].inicioS - 0.07)).toBeLessThan(0.01);
+  });
+
   it('distingue uma nota de ataque lento que entra por cima de outra', () => {
     const a = new Float32Array(Math.round(0.6 * SR));
     for (let i = 0; i < a.length; i++) { const t = i / SR; a[i] = 0.2 * Math.exp(-t / 0.5) * Math.sin(2 * Math.PI * 440 * t); }
