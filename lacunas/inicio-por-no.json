@@ -6,7 +6,7 @@
   "id": "inicio-por-no",
   "rotulo": "camadas no tempo",
   "data": "2026-11-30",
-  "estado": "aberta",
+  "estado": "resolvida",
   "afeta": "runtime",
   "intencao": "Montar um som em camadas que entram em instantes diferentes, como o estalo, o corpo grave e a cauda de uma explosão, ou o calcanhar e a ponta de um passo.",
   "sons": [
@@ -17,5 +17,6 @@
   ],
   "tentativa": "Todas as fontes do grafo começam em quando; um envelope com ataque longo atrasa o pico mas não o início, e a camada atrasada vaza desde o começo.",
   "falta": "Um instante de início por nó de fonte (atraso em segundos a partir de quando).",
-  "proposta": "Parâmetro opcional `inicio` (s) em oscilador, ruido e lfo, somado a quando no adaptador e na duração do grafo."
+  "proposta": "Parâmetro opcional `inicio` (s) em oscilador, ruido e lfo, somado a quando no adaptador e na duração do grafo.",
+  "resolucao": "Campo opcional `inicio` (s, a partir de quando) em oscilador, ruido, lfo, envelope e alturaEnv, na revisão 4 do runtime (a 3 é a saturação, feita em paralelo). O núcleo conta o inicio na duração de cada nó (duracaoDoGrafo é o maior inicio mais a duração), o adaptador só atrasa o start da fonte e os agendamentos de envelope e varredura, e a receita que não o usa segue exigindo a revisão 1 e soando igual. Prova: tests/camadas.test.ts e a bancada camadas; sons de exemplo: moeda e subir-nivel."
 }

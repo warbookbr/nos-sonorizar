@@ -46,7 +46,7 @@ try {
     const definido = await render((v) => v.definir('o.freq', 880, 0.3, 0));
     const hzAntes = cruzamentos(livre, 0.4 * SR, 0.8 * SR) / 2 / 0.4;
     const hzDepois = cruzamentos(definido.a, 0.4 * SR, 0.8 * SR) / 2 / 0.4;
-    const recusa = web.construirGrafo(nuc.somNucleo([['oscilador', { id: 'o', inicio: 1 }]]), new OfflineAudioContext(1, 100, SR), 0);
+    const recusa = web.construirGrafo(nuc.somNucleo([['oscilador', { id: 'o', vibrato: 1 }]]), new OfflineAudioContext(1, 100, SR), 0);
 
     const passo = await import('/pecas-som/_passo.js');
     const ctx = new OfflineAudioContext(1, SR, SR);

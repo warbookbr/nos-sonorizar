@@ -110,7 +110,7 @@ const ADAPTADORES = {
       g.gain.value = 0;   // agendado em agendar
       return { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [], env: p };
     },
-    agendar(no, m, _montados, quando) { if (m) agendarEnvelope(m.params.ganho, no.params, quando); },
+    agendar(no, m, _montados, quando) { if (m) agendarEnvelope(m.params.ganho, no.params, quando + (no.params.inicio ?? 0)); },
   },
   ganho: {
     montar(ctx, { params: p }) {
@@ -156,7 +156,7 @@ const ADAPTADORES = {
   alturaEnv: {   // modulador sem nó próprio: varre a frequência do alvo
     agendar(no, _m, montados, quando) {
       const freq = no.alvo && montados.get(no.alvo.no)?.params.freq;
-      if (freq) agendarSweep(freq, no.params, quando);
+      if (freq) agendarSweep(freq, no.params, quando + (no.params.inicio ?? 0));
     },
   },
 };
@@ -191,7 +191,8 @@ export function construirGrafo(grafo, ctx, quando = 0) {
   /* dispara todas as fontes (osciladores, ruído, lfos) em `quando` e as encerra
      na cauda — necessário pra tocar ao vivo; no offline o comprimento do contexto
      já corta, mas o stop explícito mantém o determinismo idêntico nos dois. */
-  for (const m of montados.values()) for (const f of m.fontes) { f.start(quando); try { f.stop(fimFontes); } catch { /* já parado */ } }
+  /* cada fonte entra em quando + `inicio` do seu nó (0 quando não declarado, e então nada muda) */
+  for (const [id, m] of montados) for (const f of m.fontes) { f.start(quando + (grafo.nos.find((n) => n.id === id)?.params.inicio ?? 0)); try { f.stop(fimFontes); } catch { /* já parado */ } }
 
   const interna = grafo.saida ? (montados.get(grafo.saida)?.saida ?? null) : null;
   if (!interna) return { saida: null, dur, voz: null, montados };

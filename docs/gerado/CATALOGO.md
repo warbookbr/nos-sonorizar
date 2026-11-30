@@ -14,6 +14,7 @@ A operação `oscilador` é uma fonte de áudio, que gera sinal sem depender de 
 | --- | --- | --- | --- | --- | --- |
 | `tipo` | enum: `'seno'`, `'quadrada'`, `'triangular'`, `'serra'` |  | `'seno'` | sem faixa | Forma de onda; seno é puro, quadrada e serra são ricas em harmônicos, triangular fica entre os dois. |
 | `freq` | num | Hz | `440` | 20 a 20000 | Frequência fundamental. |
+| `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que o oscilador começa a soar; permite camadas que entram em instantes diferentes. |
 
 ## ruido
 
@@ -26,6 +27,7 @@ A operação `ruido` é uma fonte de áudio, que gera sinal sem depender de outr
 | `cor` | enum: `'branco'`, `'rosa'` |  | `'branco'` | sem faixa | Branco é o ruído cru; rosa passa por um filtro de um polo que tira o chiado agudo. Os dois saem com o mesmo RMS. |
 | `k` | num |  | `0.02` | 0.001 a 1 | Brilho do ruído rosa: maior deixa passar mais agudo. Não tem efeito no branco. |
 | `dur` | num | s | não definido | 0.001 a 30 | Duração do buffer de ruído. Sem ela, vale a duração do grafo. |
+| `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que o ruído começa a soar; conta na duração do grafo quando há `dur`. |
 
 ## lfo
 
@@ -38,6 +40,7 @@ A operação `lfo` é um modulador, que não soa por si e move um parâmetro de 
 | `tipo` | enum: `'seno'`, `'quadrada'`, `'triangular'`, `'serra'` |  | `'seno'` | sem faixa | Forma da oscilação. |
 | `freq` | num | Hz | `5` | 0.01 a 50 | Taxa da oscilação. |
 | `profundidade` | num | unidade do alvo | `1` | sem faixa | Amplitude da oscilação, somada ao valor do parâmetro alvo e medida na unidade dele (Hz para freq, ganho linear para ganho). |
+| `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a oscilação começa; antes disso o parâmetro alvo fica no valor fixo. |
 
 ## filtro
 
@@ -63,6 +66,7 @@ A operação `envelope` é um processador de áudio, que transforma o sinal que 
 | `pico` | num | ganho | `1` | 0 a 1 | Ganho linear no topo do ataque. |
 | `decaimento` | num | s | `0.1` | 0.001 a 10 | Constante de tempo da queda depois do pico. |
 | `duracao` | num | s | `0.2` | 0.001 a 30 | Duração total do envelope. |
+| `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que o envelope começa; atrasa junto com a fonte de uma camada atrasada. |
 
 ## alturaEnv
 
@@ -75,6 +79,7 @@ A operação `alturaEnv` é um modulador, que não soa por si e move um parâmet
 | `freq0` | num | Hz | `200` | 20 a 20000 | Frequência no início da varredura. |
 | `freq1` | num | Hz | `800` | 20 a 20000 | Frequência no fim da varredura. |
 | `tempo` | num | s | `0.1` | 0.001 a 10 | Duração da varredura. |
+| `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a varredura começa; atrasa junto com a fonte de uma camada atrasada. |
 
 ## ganho
 

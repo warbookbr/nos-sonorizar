@@ -42,6 +42,7 @@ const gates = [
   ['bancada biblioteca', ['node', 'tools/bancadas/biblioteca.mjs'], [...NAVEGADOR, 'nucleo/', 'cobertura/', 'lacunas/', 'biblioteca/', 'biblioteca.html', 'tools/biblioteca.mjs', 'tools/bancadas/biblioteca.mjs'], 8],
   ['bancada voz', ['node', 'tools/bancadas/voz.mjs'], [...NAVEGADOR, 'tools/bancadas/voz.mjs'], 4],
   ['bancada saturacao', ['node', 'tools/bancadas/saturacao.mjs'], [...NAVEGADOR, 'tools/bancadas/saturacao.mjs'], 4],
+  ['bancada camadas', ['node', 'tools/bancadas/camadas.mjs'], [...NAVEGADOR, 'tools/bancadas/camadas.mjs'], 4],
   ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
   ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 4],
   ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 8],

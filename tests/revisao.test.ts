@@ -17,11 +17,11 @@ describe('revisão do runtime', () => {
   });
 
   it('campo desconhecido recusa a receita em vez de ignorar o campo', () => {
-    const g = somNucleo([['oscilador', { id: 'o', freq: 440, inicio: 0.1 }], ['envelope', { id: 'e', de: 'o' }]]);
+    const g = somNucleo([['oscilador', { id: 'o', freq: 440, vibrato: 0.1 }], ['envelope', { id: 'e', de: 'o' }]]);
     expect(g.saida).toBeNull();
-    expect(g.recusada).toMatch(/inicio/);
+    expect(g.recusada).toMatch(/vibrato/);
     expect(g.orfaos.some((o: any) => /desconhecido/.test(o.motivo))).toBe(true);
-    expect(revisaoExigida([['oscilador', { id: 'o', inicio: 0.1 }]])).toBe(Infinity);
+    expect(revisaoExigida([['oscilador', { id: 'o', vibrato: 0.1 }]])).toBe(Infinity);
   });
 
   it('receita que exige revisão maior é recusada pelo núcleo e pela validação', () => {

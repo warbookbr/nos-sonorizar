@@ -1,0 +1,78 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som",
+    "runtime": 4
+  },
+  "meta": {
+    "nome": "moeda",
+    "desc": "Moeda retrô: duas notas de onda quadrada, a segunda mais aguda entrando aos 0,07 s",
+    "alvo": "moeda",
+    "finalidade": "coleta",
+    "estilo": "retro"
+  },
+  "PARAMS": {
+    "nota1": 988,
+    "nota2": 1319,
+    "entrada": 0.07,
+    "ataque": 0.003,
+    "pico": 0.45,
+    "dec1": 0.04,
+    "dur1": 0.07,
+    "dec2": 0.14,
+    "dur2": 0.3
+  },
+  "PASSOS": [
+    [
+      "oscilador",
+      {
+        "id": "a",
+        "tipo": "quadrada",
+        "freq": "nota1"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "ea",
+        "de": "a",
+        "ataque": "ataque",
+        "pico": "pico",
+        "decaimento": "dec1",
+        "duracao": "dur1"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "b",
+        "tipo": "quadrada",
+        "freq": "nota2",
+        "inicio": "entrada"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "eb",
+        "de": "b",
+        "ataque": "ataque",
+        "pico": "pico",
+        "decaimento": "dec2",
+        "duracao": "dur2",
+        "inicio": "entrada"
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "saida",
+        "de": [
+          "ea",
+          "eb"
+        ]
+      }
+    ]
+  ],
+  "semente": 1
+}

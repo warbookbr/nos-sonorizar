@@ -22,6 +22,7 @@ const DESCRICOES = {
     params: {
       tipo: { desc: 'Forma de onda; seno é puro, quadrada e serra são ricas em harmônicos, triangular fica entre os dois.' },
       freq: { unidade: 'Hz', faixa: FREQ_AUDIVEL, desc: 'Frequência fundamental.' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que o oscilador começa a soar; permite camadas que entram em instantes diferentes.' },
     },
   },
   ruido: {
@@ -30,6 +31,7 @@ const DESCRICOES = {
       cor: { desc: 'Branco é o ruído cru; rosa passa por um filtro de um polo que tira o chiado agudo. Os dois saem com o mesmo RMS.' },
       k: { unidade: '', faixa: [0.001, 1], desc: 'Brilho do ruído rosa: maior deixa passar mais agudo. Não tem efeito no branco.' },
       dur: { unidade: 's', faixa: [0.001, 30], desc: 'Duração do buffer de ruído. Sem ela, vale a duração do grafo.' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que o ruído começa a soar; conta na duração do grafo quando há `dur`.' },
     },
   },
   lfo: {
@@ -38,6 +40,7 @@ const DESCRICOES = {
       tipo: { desc: 'Forma da oscilação.' },
       freq: { unidade: 'Hz', faixa: [0.01, 50], desc: 'Taxa da oscilação.' },
       profundidade: { unidade: 'unidade do alvo', desc: 'Amplitude da oscilação, somada ao valor do parâmetro alvo e medida na unidade dele (Hz para freq, ganho linear para ganho).' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que a oscilação começa; antes disso o parâmetro alvo fica no valor fixo.' },
     },
   },
   filtro: {
@@ -55,6 +58,7 @@ const DESCRICOES = {
       pico: { unidade: 'ganho', faixa: [0, 1], desc: 'Ganho linear no topo do ataque.' },
       decaimento: { unidade: 's', faixa: [0.001, 10], desc: 'Constante de tempo da queda depois do pico.' },
       duracao: { unidade: 's', faixa: [0.001, 30], desc: 'Duração total do envelope.' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que o envelope começa; atrasa junto com a fonte de uma camada atrasada.' },
     },
   },
   alturaEnv: {
@@ -63,6 +67,7 @@ const DESCRICOES = {
       freq0: { unidade: 'Hz', faixa: FREQ_AUDIVEL, desc: 'Frequência no início da varredura.' },
       freq1: { unidade: 'Hz', faixa: FREQ_AUDIVEL, desc: 'Frequência no fim da varredura.' },
       tempo: { unidade: 's', faixa: [0.001, 10], desc: 'Duração da varredura.' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que a varredura começa; atrasa junto com a fonte de uma camada atrasada.' },
     },
   },
   ganho: {

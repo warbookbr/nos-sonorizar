@@ -17,8 +17,9 @@ export const FORMATO = { v: 1, tipo: 'som' };
    `FORMATO.runtime` a revisão mínima que exige (calculada por `revisaoExigida`), e um runtime mais
    antigo a RECUSA (saída null) em vez de tocar outro som em silêncio. Revisão 1 é o vocabulário
    original; a 2 introduz a recusa de campo desconhecido e de revisão maior; a 3 acrescenta a operação
-   `saturacao`. */
-export const REVISAO_RUNTIME = 3;
+   `saturacao`; a 4 acrescenta `inicio`, o atraso em segundos de um nó a partir de `quando`, para montar
+   sons em camadas no tempo. */
+export const REVISAO_RUNTIME = 4;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -123,19 +124,23 @@ export function curvaSaturacao(tipo = 'tanh', drive = 2, n = 2049) {
    tabela gêmea, de como cada operação vira Web Audio, e o registro de autoria (nucleo/registro.js)
    acrescenta a esta só descrição, unidade e faixa útil. */
 const FORMAS_OSC = ['seno', 'quadrada', 'triangular', 'serra'];
+/* `inicio` (revisão 3): atraso em segundos, a partir de `quando`, do instante em que o nó entra. Sem
+   padrão (opcional): quem não o usa não ganha o parâmetro no grafo e segue exigindo a revisão 1. */
+const INICIO = { num: true, opcional: true, desde: 4 };
+const atraso = (p) => p.inicio ?? 0;
 const OPS = {
   oscilador: { papel: 'audio-fonte', desde: 1, entrada: 'nenhuma', modulaveis: ['freq'],
-    campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 440 } } },
+    campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 440 }, inicio: INICIO } },
   ruido: { papel: 'audio-fonte', desde: 1, entrada: 'nenhuma', modulaveis: [],
-    campos: { cor: { enum: ['branco', 'rosa'], padrao: 'branco', feminino: true }, k: { num: true, padrao: 0.02 }, dur: { num: true, opcional: true } },
-    duracao: (p) => p.dur ?? 0 },
+    campos: { cor: { enum: ['branco', 'rosa'], padrao: 'branco', feminino: true }, k: { num: true, padrao: 0.02 }, dur: { num: true, opcional: true }, inicio: INICIO },
+    duracao: (p) => (p.dur ? atraso(p) + p.dur : 0) },
   lfo: { papel: 'modulador', desde: 1, entrada: 'nenhuma', alvo: true, modulaveis: ['freq'],   // modulador-fonte: nunca é saída de áudio
-    campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 5 }, profundidade: { num: true, padrao: 1 } } },
+    campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 5 }, profundidade: { num: true, padrao: 1 }, inicio: INICIO } },
   filtro: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['freq', 'q'],
     campos: { tipo: { enum: ['passa-baixa', 'passa-alta', 'passa-banda'], padrao: 'passa-baixa' }, freq: { num: true, padrao: 800 }, q: { num: true, padrao: 1 } } },
   envelope: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['ganho'],
-    campos: { ataque: { num: true, padrao: 0.01 }, pico: { num: true, padrao: 1 }, decaimento: { num: true, padrao: 0.1 }, duracao: { num: true, padrao: 0.2 } },
-    duracao: (p) => p.duracao },
+    campos: { ataque: { num: true, padrao: 0.01 }, pico: { num: true, padrao: 1 }, decaimento: { num: true, padrao: 0.1 }, duracao: { num: true, padrao: 0.2 }, inicio: INICIO },
+    duracao: (p) => atraso(p) + p.duracao },
   ganho: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['ganho'],
     campos: { valor: { num: true, padrao: 1 } } },
   /* não linearidade no meio do grafo: `drive` multiplica o sinal antes da curva e `nivel` compensa
@@ -144,8 +149,8 @@ const OPS = {
     campos: { tipo: { enum: ['tanh', 'dura', 'dobra'], padrao: 'tanh', desde: 3 }, drive: { num: true, padrao: 2, desde: 3 }, nivel: { num: true, padrao: 1, desde: 3 } } },
   soma: { papel: 'audio-proc', desde: 1, entrada: 'muitos', modulaveis: ['ganho'], campos: {} },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
-    campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 } },
-    duracao: (p) => p.tempo },
+    campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 }, inicio: INICIO },
+    duracao: (p) => atraso(p) + p.tempo },
 };
 const SAIDA = { papel: 'marcador', desde: 1, entrada: 'um', modulaveis: [], campos: {} };
 const PARAM_MOD = Object.fromEntries(Object.entries(OPS).map(([op, t]) => [op, new Set(t.modulaveis)]));
@@ -376,8 +381,8 @@ export function somCanonico(g) {
   };
 }
 
-/* duração implícita do grafo em segundos: o maior envelope/sweep (e `ruido.dur`
-   se dado). O adaptador usa isto pra dimensionar o buffer de ruído e a janela do
+/* duração implícita do grafo em segundos: o maior `inicio` mais a duração de cada nó (envelope,
+   sweep e `ruido.dur` se dado). O adaptador usa isto pra dimensionar o buffer de ruído e a janela do
    render offline; `minimo` é o piso pra um grafo sem envelope (ex.: tom + lfo). */
 export function duracaoDoGrafo(g, minimo = 0.3) {
   let d = 0;
