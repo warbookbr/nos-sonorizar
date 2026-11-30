@@ -6,7 +6,7 @@
                                           núcleo e o índice embutidos (o que o GitHub Pages publica e o
                                           que se abre sem servidor)
    O índice traz cada receita inteira, para a página não depender de listar pastas. O pacote usa o
-   esbuild que o lockfile já instala (dependência do vite, que o vitest usa). */
+   esbuild, declarado como dependência de desenvolvimento. */
 import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO } from './lib/repo.mjs';
