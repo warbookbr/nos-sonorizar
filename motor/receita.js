@@ -40,7 +40,12 @@ export function validarReceita(r) {
   const P = r.PARAMS ?? {};
   if (!ehObj(P)) erros.push('PARAMS não é um objeto');
   else for (const [k, v] of Object.entries(P)) {
-    if (!(typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string')) erros.push(`PARAMS.${k} não é número finito nem nome de outro parâmetro`);
+    if (ehObj(v)) {   // razão sobre parâmetro (revisão 5): { de: 'nome', vezes?, mais? }
+      const extras = Object.keys(v).filter((c) => !['de', 'vezes', 'mais'].includes(c));
+      if (typeof v.de !== 'string') erros.push(`PARAMS.${k}: a razão precisa de \`de\` com o nome de um parâmetro`);
+      if (extras.length) erros.push(`PARAMS.${k}: campo ${extras.map((c) => `'${c}'`).join(', ')} desconhecido na razão (só de, vezes e mais)`);
+      for (const c of ['vezes', 'mais']) if (v[c] !== undefined && !(typeof v[c] === 'number' && Number.isFinite(v[c]))) erros.push(`PARAMS.${k}: '${c}' da razão não é número finito`);
+    } else if (!(typeof v === 'number' ? Number.isFinite(v) : typeof v === 'string')) erros.push(`PARAMS.${k} não é número finito, nome de outro parâmetro nem razão { de, vezes, mais }`);
   }
 
   const s = r.semente ?? 0;
@@ -56,7 +61,7 @@ export function validarReceita(r) {
   if (!erros.length) {
     try {
       grafo = somNucleo(r.PASSOS, P, s, { requer: r.FORMATO?.runtime ?? 1 });
-      const exigida = revisaoExigida(r.PASSOS);
+      const exigida = revisaoExigida(r.PASSOS, P);
       if (Number.isFinite(exigida) && exigida > (r.FORMATO?.runtime ?? 1)) erros.push(`a receita usa vocabulário da revisão ${exigida} mas declara FORMATO.runtime ${r.FORMATO?.runtime ?? 1}`);
       for (const o of grafo.orfaos) erros.push(`núcleo: ${o.motivo}${o.passo >= 0 ? ` (passo ${o.passo})` : ''}`);
     } catch (e) { erros.push(`núcleo recusou a receita: ${e && e.message || e}`); }
@@ -71,7 +76,7 @@ export function receitaDe(mod) {
   const meta = mod.meta || {};
   return {
     /* `runtime` só aparece quando a receita exige mais que a revisão 1, e é calculado dos passos */
-    FORMATO: { v: (mod.FORMATO && mod.FORMATO.v) || VERSAO, tipo: 'som', ...(revisaoExigida(mod.PASSOS ?? []) > 1 ? { runtime: revisaoExigida(mod.PASSOS) } : {}) },
+    FORMATO: { v: (mod.FORMATO && mod.FORMATO.v) || VERSAO, tipo: 'som', ...(revisaoExigida(mod.PASSOS ?? [], mod.PARAMS ?? {}) > 1 ? { runtime: revisaoExigida(mod.PASSOS, mod.PARAMS ?? {}) } : {}) },
     meta: {
       nome: meta.nome ?? '', desc: meta.desc ?? '',
       ...(meta.alvo ? { alvo: meta.alvo } : {}),

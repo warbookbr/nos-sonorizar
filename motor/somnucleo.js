@@ -18,8 +18,9 @@ export const FORMATO = { v: 1, tipo: 'som' };
    antigo a RECUSA (saída null) em vez de tocar outro som em silêncio. Revisão 1 é o vocabulário
    original; a 2 introduz a recusa de campo desconhecido e de revisão maior; a 3 acrescenta a operação
    `saturacao`; a 4 acrescenta `inicio`, o atraso em segundos de um nó a partir de `quando`, para montar
-   sons em camadas no tempo. */
-export const REVISAO_RUNTIME = 4;
+   sons em camadas no tempo; a 5 acrescenta a razão sobre parâmetro (`{ de, vezes, mais }` onde um valor
+   numérico é aceito) e a operação `ressonador`, um banco de modos com decaimento próprio. */
+export const REVISAO_RUNTIME = 5;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -99,6 +100,38 @@ export function curvaSaturacao(tipo = 'tanh', drive = 2, n = 2049) {
   return c;
 }
 
+/* RESSONADOR, a matemática pura de um modo. Um modo é uma ressonância de segunda ordem: a resposta dela a
+   um impulso é uma senoide em `freq` cuja amplitude cai exponencialmente, e `decaimento` é o tempo, em
+   segundos, que essa amplitude leva para cair 60 dB (a 1/1000 do valor inicial), o T60 da acústica.
+   O adaptador realiza o modo como um BiquadFilter passa-banda (a fórmula do RBJ, que o Web Audio usa),
+   cujos polos têm raio r com r^2 = (1 - alfa) / (1 + alfa) e alfa = sen(w0) / (2 Q). Pedir r^(decaimento*sr)
+   = 1/1000 dá alfa = tanh(ln(1000) / (decaimento * sr)), logo Q = sen(w0) / (2 alfa), exato no filtro
+   discreto (e, para freq baixa diante de sr, igual a pi * freq * decaimento / ln(1000)). `freq` acima de
+   quase Nyquist é limitada para o filtro existir. */
+const LN_MIL = Math.log(1000);
+const modoLimites = (freq, decaimento, sr) => ({ f: Math.min(Math.max(freq, 1e-3), sr * 0.499), T: Math.max(decaimento, 1 / sr) });
+export function qDoModo(freq, decaimento, sr = 44100) {
+  const { f, T } = modoLimites(freq, decaimento, sr);
+  const alfa = Math.tanh(LN_MIL / (T * sr));
+  return Math.max(Math.sin(2 * Math.PI * f / sr) / (2 * alfa), 1e-4);
+}
+/* O passa-banda tem ganho 1 no pico da resposta em frequência, o que faz um modo de decaimento longo
+   soar bem mais fraco que um curto diante de um impulso. `ganhoDoModo` é o ganho que, depois do filtro,
+   faz a resposta a um impulso unitário começar com amplitude 1 (extrapolada para n = 0), de modo que o
+   `ganho` do modo seja a amplitude inicial dele, qualquer que seja o decaimento. A amplitude da resposta
+   é A = b0 |p^2 - 1| / (r^2 sen(theta)) para os polos p = r e^(j theta) e b0 = alfa / (1 + alfa); se os
+   polos forem reais (modo super-amortecido, Q < 1/2), vale a aproximação 2 b0. */
+export function ganhoDoModo(freq, decaimento, sr = 44100) {
+  const { f, T } = modoLimites(freq, decaimento, sr);
+  const alfa = Math.tanh(LN_MIL / (T * sr));
+  const q = Math.max(Math.sin(2 * Math.PI * f / sr) / (2 * alfa), 1e-4);
+  const al = Math.sin(2 * Math.PI * f / sr) / (2 * q);
+  const b0 = al / (1 + al), r2 = (1 - al) / (1 + al), r = Math.sqrt(r2);
+  const ct = Math.cos(2 * Math.PI * f / sr) / ((1 + al) * r);
+  const A = Math.abs(ct) < 1 ? b0 * Math.sqrt(r2 * r2 - 2 * r2 * (2 * ct * ct - 1) + 1) / (r2 * Math.sqrt(1 - ct * ct)) : 2 * b0;
+  return 1 / A;
+}
+
 /* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
@@ -128,6 +161,18 @@ const FORMAS_OSC = ['seno', 'quadrada', 'triangular', 'serra'];
    padrão (opcional): quem não o usa não ganha o parâmetro no grafo e segue exigindo a revisão 1. */
 const INICIO = { num: true, opcional: true, desde: 4 };
 const atraso = (p) => p.inicio ?? 0;
+/* `modos` (revisão 5): lista de 1 a 16 ressonâncias. Cada modo tem `freq` (obrigatória, Hz), `ganho` (a
+   amplitude inicial da resposta ao impulso) e `decaimento` (segundos até -60 dB), cada um número, nome de
+   PARAMS ou razão sobre parâmetro. */
+const MODO = { freq: { num: true, obrigatorio: true }, ganho: { num: true, padrao: 1 }, decaimento: { num: true, padrao: 0.3 } };
+/* o maior `inicio` entre os nós a montante de `no` (a excitação começa nele), para a cauda do ressonador */
+function inicioMontante(g, no) {
+  const porId = new Map(g.nos.map((n) => [n.id, n])), visto = new Set();
+  let m = 0;
+  const visita = (n) => { if (visto.has(n.id)) return; visto.add(n.id); m = Math.max(m, n.params.inicio ?? 0); for (const d of n.de) if (porId.has(d)) visita(porId.get(d)); };
+  visita(no);
+  return m;
+}
 const OPS = {
   oscilador: { papel: 'audio-fonte', desde: 1, entrada: 'nenhuma', modulaveis: ['freq'],
     campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 440 }, inicio: INICIO } },
@@ -147,6 +192,12 @@ const OPS = {
      depois dela; `ganho` (o nível) é modulável */
   saturacao: { papel: 'audio-proc', desde: 3, entrada: 'um', modulaveis: ['ganho'],
     campos: { tipo: { enum: ['tanh', 'dura', 'dobra'], padrao: 'tanh', desde: 3 }, drive: { num: true, padrao: 2, desde: 3 }, nivel: { num: true, padrao: 1, desde: 3 } } },
+  /* banco de ressonâncias excitado pelo áudio de `de`: cada modo é um passa-banda de dois polos com o
+     Q de `qDoModo`, somados com seus ganhos; `ganho` escala o total e é modulável. A cauda conta na
+     duração do grafo: o maior decaimento a partir do início da excitação. */
+  ressonador: { papel: 'audio-proc', desde: 5, entrada: 'um', modulaveis: ['ganho'],
+    campos: { modos: { lista: MODO, min: 1, max: 16, padrao: [{ freq: 440, ganho: 1, decaimento: 0.3 }], desde: 5 }, ganho: { num: true, padrao: 1, desde: 5 } },
+    duracao: (p, no, g) => inicioMontante(g, no) + Math.max(...p.modos.map((m) => m.decaimento)) },
   soma: { papel: 'audio-proc', desde: 1, entrada: 'muitos', modulaveis: ['ganho'], campos: {} },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
     campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 }, inicio: INICIO },
@@ -173,20 +224,36 @@ export function vocabularioDoRuntime() {
   return Object.fromEntries([...Object.entries(OPS), ['saida', SAIDA]].map(([op, t]) => [op, {
     papel: t.papel, desde: t.desde, entrada: t.entrada, alvo: !!t.alvo, modulaveis: [...t.modulaveis],
     campos: camposAceitos(op),
-    params: Object.fromEntries(Object.entries(t.campos).map(([k, spec]) => [k, {
+    params: Object.fromEntries(Object.entries(t.campos).map(([k, spec]) => [k, spec.lista ? {
+      tipo: 'lista', min: spec.min, max: spec.max, padrao: JSON.parse(JSON.stringify(spec.padrao)), desde: spec.desde ?? 1,
+      itens: Object.fromEntries(Object.entries(spec.lista).map(([n, it]) => [n, { tipo: 'num', ...(it.obrigatorio ? { obrigatorio: true } : { padrao: it.padrao }) }])) } : {
       tipo: spec.enum ? 'enum' : 'num', ...(spec.enum ? { valores: [...spec.enum] } : {}),
       ...(spec.opcional ? { opcional: true } : { padrao: spec.padrao }), desde: spec.desde ?? 1 }])),
   }]));
 }
 
-/* a menor revisão de runtime que entende todos os passos (operações e campos usados) */
-export function revisaoExigida(PASSOS = []) {
+/* uma razão sobre parâmetro: `{ de: 'nome', vezes?, mais? }`, o valor num(de) * vezes + mais */
+const ehObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/* a menor revisão de runtime que entende todos os passos (operações e campos usados) e os PARAMS: a
+   razão sobre parâmetro, em PARAMS, num campo numérico ou dentro de um modo, exige a revisão 5 */
+export function revisaoExigida(PASSOS = [], PARAMS = {}) {
   let r = 1;
+  for (const v of Object.values(PARAMS ?? {})) if (ehObjeto(v)) r = Math.max(r, 5);
   for (const [op, a = {}] of PASSOS) {
     const c = camposAceitos(op);
     if (!c) return Infinity;
-    r = Math.max(r, (op === 'saida' ? SAIDA : OPS[op]).desde);
-    for (const k of Object.keys(a)) r = Math.max(r, c[k] ?? Infinity);
+    const spec = op === 'saida' ? SAIDA : OPS[op];
+    r = Math.max(r, spec.desde);
+    for (const k of Object.keys(a)) {
+      r = Math.max(r, c[k] ?? Infinity);
+      const campo = spec.campos[k];
+      if (campo?.num && ehObjeto(a[k])) r = Math.max(r, 5);
+      if (campo?.lista && Array.isArray(a[k])) for (const m of a[k]) for (const [kk, vv] of Object.entries(ehObjeto(m) ? m : {})) {
+        if (!(kk in campo.lista)) return Infinity;
+        if (ehObjeto(vv)) r = Math.max(r, 5);
+      }
+    }
   }
   return r;
 }
@@ -210,12 +277,38 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   /* opcoes.requer: a revisão que a receita declara (FORMATO.runtime). Revisão maior que a deste
      runtime, ou campo que ele não conhece, RECUSA a receita: o grafo sai com `recusada` e saída null,
      que o engine já ignora pelo contrato. */
-  const num = (v) => {
+  /* `pilha` guarda os nomes em resolução, para um ciclo em PARAMS (a -> b -> a) dar erro claro em vez de
+     estourar a pilha. Um valor é número, nome de PARAMS ou razão `{ de, vezes, mais }` (revisão 5),
+     que vale num(de) * vezes + mais e deixa um parcial acompanhar a fundamental. */
+  const num = (v, pilha = []) => {
     if (typeof v === 'number') return v;
-    if (typeof v === 'string') { if (!(v in PARAMS)) throw new Error(`som: parâmetro '${v}' não existe em PARAMS`); return num(PARAMS[v]); }
+    if (typeof v === 'string') {
+      if (!(v in PARAMS)) throw new Error(`som: parâmetro '${v}' não existe em PARAMS`);
+      if (pilha.includes(v)) throw new Error(`som: ciclo em PARAMS: ${[...pilha.slice(pilha.indexOf(v)), v].join(' -> ')}`);
+      return num(PARAMS[v], [...pilha, v]);
+    }
+    if (ehObjeto(v)) {
+      for (const k of Object.keys(v)) if (!['de', 'vezes', 'mais'].includes(k)) throw new Error(`som: campo '${k}' desconhecido na razão ${JSON.stringify(v)} (só de, vezes e mais)`);
+      if (typeof v.de !== 'string') throw new Error(`som: a razão ${JSON.stringify(v)} precisa de \`de\` com o nome de um parâmetro`);
+      for (const k of ['vezes', 'mais']) if (v[k] !== undefined && !(typeof v[k] === 'number' && Number.isFinite(v[k]))) throw new Error(`som: '${k}' da razão ${JSON.stringify(v)} precisa ser um número finito`);
+      return num(v.de, pilha) * (v.vezes ?? 1) + (v.mais ?? 0);
+    }
     throw new Error(`som: valor numérico inválido: ${JSON.stringify(v)}`);
   };
   const opt = (v, def) => (v == null ? def : num(v));
+  /* lista de itens (os modos do ressonador): de `min` a `max` objetos, cada campo número, nome ou razão;
+     o que falta cai no padrão, e um campo obrigatório ausente é erro duro, como um nome inexistente */
+  const lerLista = (c, v, quem, k) => {
+    if (v == null) return JSON.parse(JSON.stringify(c.padrao));
+    if (!Array.isArray(v) || v.length < c.min || v.length > c.max) throw new Error(`som: ${quem}: '${k}' precisa ser uma lista de ${c.min} a ${c.max} itens`);
+    return v.map((m, j) => {
+      if (!ehObjeto(m)) throw new Error(`som: ${quem}: item ${j} de '${k}' não é um objeto`);
+      return Object.fromEntries(Object.entries(c.lista).map(([kk, it]) => {
+        if (it.obrigatorio && m[kk] == null) throw new Error(`som: ${quem}: item ${j} de '${k}' sem '${kk}'`);
+        return [kk, it.obrigatorio ? num(m[kk]) : opt(m[kk], it.padrao)];
+      }));
+    });
+  };
 
   const orfaos = [];
   const grita = (passo, op, ref, motivo) => orfaos.push({ passo, op, ref: ref ?? null, motivo });
@@ -229,6 +322,13 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
       grita(i, op, k, `campo '${k}' desconhecido em ${op} (runtime na revisão ${REVISAO_RUNTIME}): a receita pede um runtime mais novo`);
       recusada ??= `campo '${k}' desconhecido em ${op}`;
     }
+    /* dentro de uma lista (os modos do ressonador) campo desconhecido também recusa a receita */
+    for (const [k, c] of Object.entries(OPS[op]?.campos ?? {})) if (c.lista && Array.isArray(a[k])) a[k].forEach((m, j) => {
+      if (ehObjeto(m)) for (const kk of Object.keys(m)) if (!(kk in c.lista)) {
+        grita(i, op, kk, `campo '${kk}' desconhecido no item ${j} de ${k} em ${op} (runtime na revisão ${REVISAO_RUNTIME}): a receita pede um runtime mais novo`);
+        recusada ??= `campo '${kk}' desconhecido no item ${j} de ${k} em ${op}`;
+      }
+    });
   });
   if (recusada && requer > REVISAO_RUNTIME) grita(-1, 'receita', null, recusada);
 
@@ -255,6 +355,7 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
        quando dado */
     for (const [k, c] of Object.entries(spec.campos)) {
       if (c.enum) no.params[k] = lerEnum(c.enum, c.padrao, a[k], (v, m) => grita(i, op, v, m), (v) => `${k} de ${op} '${v}' ${c.feminino ? 'desconhecida' : 'desconhecido'} -> '${c.padrao}'`);
+      else if (c.lista) no.params[k] = lerLista(c, a[k], `${op} '${a.id}'`, k);
       else if (c.opcional) { if (a[k] != null) no.params[k] = num(a[k]); }
       else no.params[k] = opt(a[k], c.padrao);
     }
@@ -386,6 +487,6 @@ export function somCanonico(g) {
    render offline; `minimo` é o piso pra um grafo sem envelope (ex.: tom + lfo). */
 export function duracaoDoGrafo(g, minimo = 0.3) {
   let d = 0;
-  for (const n of g.nos) d = Math.max(d, OPS[n.tipo]?.duracao?.(n.params) ?? 0);
+  for (const n of g.nos) d = Math.max(d, OPS[n.tipo]?.duracao?.(n.params, n, g) ?? 0);
   return Math.max(d, minimo);
 }

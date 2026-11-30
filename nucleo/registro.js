@@ -84,6 +84,20 @@ const DESCRICOES = {
       nivel: { unidade: 'ganho', faixa: [0, 2], desc: 'Ganho linear depois da curva, para compensar o volume (a curva nunca passa de 1 antes dele).' },
     },
   },
+  ressonador: {
+    desc: 'Banco de ressonâncias excitado pelo áudio que recebe: cada modo é uma frequência que soa e decai por conta própria, o que dá material a um impacto (madeira, metal, vidro) e corpo a um soco. Alimente-o com um ruído curto ou um clique.',
+    params: {
+      modos: {
+        desc: 'Lista de 1 a 16 modos {freq, ganho, decaimento}; cada valor é número, nome de PARAMS ou razão sobre parâmetro ({de, vezes, mais}), o que permite modos como múltiplos de uma fundamental.',
+        itens: {
+          freq: { unidade: 'Hz', faixa: FREQ_AUDIVEL, desc: 'Frequência do modo; acima de quase metade da taxa de amostragem ela é limitada.' },
+          ganho: { unidade: 'amplitude', faixa: [0, 2], desc: 'Amplitude inicial da resposta do modo a um impulso unitário, qualquer que seja o decaimento.' },
+          decaimento: { unidade: 's', faixa: [0.005, 10], desc: 'Segundos até a amplitude do modo cair 60 dB (a milésima parte); conta na duração do grafo a partir do início da excitação.' },
+        },
+      },
+      ganho: { unidade: 'ganho', faixa: [0, 2], desc: 'Ganho linear geral, aplicado depois da soma dos modos.' },
+    },
+  },
   soma: {
     desc: 'Mistura várias fontes de áudio num só sinal.',
     params: {},
@@ -101,7 +115,11 @@ export const OPERACOES = Object.fromEntries(Object.entries(DESCRICOES).map(([op,
   if (!r) throw new Error(`registro: ${op} está descrito mas não existe no runtime`);
   return [op, {
     papel: r.papel, desc: d.desc, entrada: r.entrada, alvo: r.alvo, modulaveis: r.modulaveis, desde: r.desde,
-    params: Object.fromEntries(Object.entries(r.params).map(([k, p]) => [k, { ...p, ...(d.params?.[k] ?? {}) }])),
+    params: Object.fromEntries(Object.entries(r.params).map(([k, p]) => [k, {
+      ...p, ...(d.params?.[k] ?? {}),
+      /* os itens de uma lista herdam o tipo e o padrão do runtime e acrescentam a descrição de autoria */
+      ...(p.itens ? { itens: Object.fromEntries(Object.entries(p.itens).map(([n, it]) => [n, { ...it, ...(d.params?.[k]?.itens?.[n] ?? {}) }])) } : {}),
+    }])),
   }];
 }));
 for (const op of Object.keys(VOC)) if (!DESCRICOES[op]) throw new Error(`registro: a operação ${op} do runtime não tem descrição`);

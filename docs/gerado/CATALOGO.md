@@ -103,6 +103,25 @@ A operação `saturacao` é um processador de áudio, que transforma o sinal que
 | `drive` | num | ganho | `2` | 0.1 a 20 | Ganho linear antes da curva; 1 mal satura, 2 a 4 dá aquecimento audível, acima de 8 vira quase um clip. |
 | `nivel` | num | ganho | `1` | 0 a 2 | Ganho linear depois da curva, para compensar o volume (a curva nunca passa de 1 antes dele). |
 
+## ressonador
+
+Banco de ressonâncias excitado pelo áudio que recebe: cada modo é uma frequência que soa e decai por conta própria, o que dá material a um impacto (madeira, metal, vidro) e corpo a um soco. Alimente-o com um ruído curto ou um clique.
+
+A operação `ressonador` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Um modulador pode mirar o parâmetro `ganho`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `modos` | lista de 1 a 16 itens |  | `[{"freq":440,"ganho":1,"decaimento":0.3}]` | sem faixa | Lista de 1 a 16 modos {freq, ganho, decaimento}; cada valor é número, nome de PARAMS ou razão sobre parâmetro ({de, vezes, mais}), o que permite modos como múltiplos de uma fundamental. |
+| `ganho` | num | ganho | `1` | 0 a 2 | Ganho linear geral, aplicado depois da soma dos modos. |
+
+Cada item de `modos` é um objeto com estes campos, e cada valor é número, nome de um parâmetro ou razão sobre parâmetro.
+
+| campo | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `freq` | num | Hz | obrigatório | 20 a 20000 | Frequência do modo; acima de quase metade da taxa de amostragem ela é limitada. |
+| `ganho` | num | amplitude | `1` | 0 a 2 | Amplitude inicial da resposta do modo a um impulso unitário, qualquer que seja o decaimento. |
+| `decaimento` | num | s | `0.3` | 0.005 a 10 | Segundos até a amplitude do modo cair 60 dB (a milésima parte); conta na duração do grafo a partir do início da excitação. |
+
 ## soma
 
 Mistura várias fontes de áudio num só sinal.

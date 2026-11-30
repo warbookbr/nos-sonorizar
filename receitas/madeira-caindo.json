@@ -1,0 +1,234 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som",
+    "runtime": 5
+  },
+  "meta": {
+    "nome": "madeira-caindo",
+    "desc": "Peça de madeira caindo no chão: quatro quiques de intervalos e forças decrescentes sobre o mesmo corpo ressonante",
+    "alvo": "madeira-caindo",
+    "finalidade": "impacto",
+    "estilo": "realista",
+    "qualidades": [
+      "madeira"
+    ]
+  },
+  "PARAMS": {
+    "fundamental": 180,
+    "decaimento": 0.14,
+    "brilho": 3200,
+    "quique2": 0.2,
+    "quique3": 0.34,
+    "quique4": 0.44,
+    "forca1": 1,
+    "forca2": 0.55,
+    "forca3": 0.3,
+    "forca4": 0.16,
+    "nivel": 0.3
+  },
+  "PASSOS": [
+    [
+      "ruido",
+      {
+        "id": "batida1",
+        "cor": "branco",
+        "dur": 0.005
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "suave1",
+        "de": "batida1",
+        "tipo": "passa-baixa",
+        "freq": "brilho",
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "quique1Env",
+        "de": "suave1",
+        "ataque": 0.0003,
+        "pico": "forca1",
+        "decaimento": 0.004,
+        "duracao": 0.005
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "batida2",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": "quique2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "suave2",
+        "de": "batida2",
+        "tipo": "passa-baixa",
+        "freq": "brilho",
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "quique2Env",
+        "de": "suave2",
+        "ataque": 0.0003,
+        "pico": "forca2",
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": "quique2"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "batida3",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": "quique3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "suave3",
+        "de": "batida3",
+        "tipo": "passa-baixa",
+        "freq": "brilho",
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "quique3Env",
+        "de": "suave3",
+        "ataque": 0.0003,
+        "pico": "forca3",
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": "quique3"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "batida4",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": "quique4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "suave4",
+        "de": "batida4",
+        "tipo": "passa-baixa",
+        "freq": "brilho",
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "quique4Env",
+        "de": "suave4",
+        "ataque": 0.0003,
+        "pico": "forca4",
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": "quique4"
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "batidas",
+        "de": [
+          "quique1Env",
+          "quique2Env",
+          "quique3Env",
+          "quique4Env"
+        ]
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "corpo",
+        "de": "batidas",
+        "ganho": "nivel",
+        "modos": [
+          {
+            "freq": "fundamental",
+            "ganho": 1,
+            "decaimento": "decaimento"
+          },
+          {
+            "freq": {
+              "de": "fundamental",
+              "vezes": 2.57
+            },
+            "ganho": 0.7,
+            "decaimento": {
+              "de": "decaimento",
+              "vezes": 0.7
+            }
+          },
+          {
+            "freq": {
+              "de": "fundamental",
+              "vezes": 4.6
+            },
+            "ganho": 0.5,
+            "decaimento": {
+              "de": "decaimento",
+              "vezes": 0.5
+            }
+          },
+          {
+            "freq": {
+              "de": "fundamental",
+              "vezes": 7.1
+            },
+            "ganho": 0.35,
+            "decaimento": {
+              "de": "decaimento",
+              "vezes": 0.35
+            }
+          },
+          {
+            "freq": {
+              "de": "fundamental",
+              "vezes": 10.3
+            },
+            "ganho": 0.25,
+            "decaimento": {
+              "de": "decaimento",
+              "vezes": 0.25
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "saida",
+        "de": "corpo",
+        "valor": 1
+      }
+    ]
+  ],
+  "semente": 17
+}

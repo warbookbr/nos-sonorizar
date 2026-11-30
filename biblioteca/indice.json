@@ -378,6 +378,495 @@
       }
     },
     {
+      "arquivo": "receitas/impacto-madeira.json",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 5
+        },
+        "meta": {
+          "nome": "impacto-madeira",
+          "desc": "Batida curta em madeira: estalo de ruído que excita modos entre 200 Hz e 2 kHz com decaimentos curtos",
+          "alvo": "impacto-madeira",
+          "finalidade": "impacto",
+          "estilo": "realista",
+          "qualidades": [
+            "madeira"
+          ]
+        },
+        "PARAMS": {
+          "fundamental": 210,
+          "decaimento": 0.16,
+          "brilho": 3500,
+          "forca": 0.9,
+          "nivel": 0.3
+        },
+        "PASSOS": [
+          [
+            "ruido",
+            {
+              "id": "batida",
+              "cor": "branco",
+              "dur": 0.006
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "batidaSuave",
+              "de": "batida",
+              "tipo": "passa-baixa",
+              "freq": "brilho",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "excitacao",
+              "de": "batidaSuave",
+              "ataque": 0.0003,
+              "pico": "forca",
+              "decaimento": 0.004,
+              "duracao": 0.006
+            }
+          ],
+          [
+            "ressonador",
+            {
+              "id": "corpo",
+              "de": "excitacao",
+              "ganho": "nivel",
+              "modos": [
+                {
+                  "freq": "fundamental",
+                  "ganho": 1,
+                  "decaimento": "decaimento"
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 2.57
+                  },
+                  "ganho": 0.7,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.7
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 4.6
+                  },
+                  "ganho": 0.5,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.5
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 7.1
+                  },
+                  "ganho": 0.35,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.35
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 9.4
+                  },
+                  "ganho": 0.25,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.25
+                  }
+                }
+              ]
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "saida",
+              "de": "corpo",
+              "valor": 1
+            }
+          ]
+        ],
+        "semente": 3
+      }
+    },
+    {
+      "arquivo": "receitas/impacto-metal.json",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 5
+        },
+        "meta": {
+          "nome": "impacto-metal",
+          "desc": "Pancada em metal: estalo duro que excita modos inarmônicos agudos de decaimento longo",
+          "alvo": "impacto-metal",
+          "finalidade": "impacto",
+          "estilo": "realista",
+          "qualidades": [
+            "metalico"
+          ]
+        },
+        "PARAMS": {
+          "fundamental": 880,
+          "decaimento": 1.6,
+          "brilho": 12000,
+          "forca": 0.9,
+          "nivel": 0.45
+        },
+        "PASSOS": [
+          [
+            "ruido",
+            {
+              "id": "pancada",
+              "cor": "branco",
+              "dur": 0.003
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "pancadaDura",
+              "de": "pancada",
+              "tipo": "passa-baixa",
+              "freq": "brilho",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "excitacao",
+              "de": "pancadaDura",
+              "ataque": 0.0002,
+              "pico": "forca",
+              "decaimento": 0.002,
+              "duracao": 0.003
+            }
+          ],
+          [
+            "ressonador",
+            {
+              "id": "corpo",
+              "de": "excitacao",
+              "ganho": "nivel",
+              "modos": [
+                {
+                  "freq": "fundamental",
+                  "ganho": 0.8,
+                  "decaimento": "decaimento"
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 2.76
+                  },
+                  "ganho": 1,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.85
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 5.4
+                  },
+                  "ganho": 0.8,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.65
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 8.93
+                  },
+                  "ganho": 0.5,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.45
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 13.34
+                  },
+                  "ganho": 0.3,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.3
+                  }
+                }
+              ]
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "saida",
+              "de": "corpo",
+              "valor": 1
+            }
+          ]
+        ],
+        "semente": 5
+      }
+    },
+    {
+      "arquivo": "receitas/madeira-caindo.json",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 5
+        },
+        "meta": {
+          "nome": "madeira-caindo",
+          "desc": "Peça de madeira caindo no chão: quatro quiques de intervalos e forças decrescentes sobre o mesmo corpo ressonante",
+          "alvo": "madeira-caindo",
+          "finalidade": "impacto",
+          "estilo": "realista",
+          "qualidades": [
+            "madeira"
+          ]
+        },
+        "PARAMS": {
+          "fundamental": 180,
+          "decaimento": 0.14,
+          "brilho": 3200,
+          "quique2": 0.2,
+          "quique3": 0.34,
+          "quique4": 0.44,
+          "forca1": 1,
+          "forca2": 0.55,
+          "forca3": 0.3,
+          "forca4": 0.16,
+          "nivel": 0.3
+        },
+        "PASSOS": [
+          [
+            "ruido",
+            {
+              "id": "batida1",
+              "cor": "branco",
+              "dur": 0.005
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "suave1",
+              "de": "batida1",
+              "tipo": "passa-baixa",
+              "freq": "brilho",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "quique1Env",
+              "de": "suave1",
+              "ataque": 0.0003,
+              "pico": "forca1",
+              "decaimento": 0.004,
+              "duracao": 0.005
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "batida2",
+              "cor": "branco",
+              "dur": 0.005,
+              "inicio": "quique2"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "suave2",
+              "de": "batida2",
+              "tipo": "passa-baixa",
+              "freq": "brilho",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "quique2Env",
+              "de": "suave2",
+              "ataque": 0.0003,
+              "pico": "forca2",
+              "decaimento": 0.004,
+              "duracao": 0.005,
+              "inicio": "quique2"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "batida3",
+              "cor": "branco",
+              "dur": 0.005,
+              "inicio": "quique3"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "suave3",
+              "de": "batida3",
+              "tipo": "passa-baixa",
+              "freq": "brilho",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "quique3Env",
+              "de": "suave3",
+              "ataque": 0.0003,
+              "pico": "forca3",
+              "decaimento": 0.004,
+              "duracao": 0.005,
+              "inicio": "quique3"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "batida4",
+              "cor": "branco",
+              "dur": 0.005,
+              "inicio": "quique4"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "suave4",
+              "de": "batida4",
+              "tipo": "passa-baixa",
+              "freq": "brilho",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "quique4Env",
+              "de": "suave4",
+              "ataque": 0.0003,
+              "pico": "forca4",
+              "decaimento": 0.004,
+              "duracao": 0.005,
+              "inicio": "quique4"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "batidas",
+              "de": [
+                "quique1Env",
+                "quique2Env",
+                "quique3Env",
+                "quique4Env"
+              ]
+            }
+          ],
+          [
+            "ressonador",
+            {
+              "id": "corpo",
+              "de": "batidas",
+              "ganho": "nivel",
+              "modos": [
+                {
+                  "freq": "fundamental",
+                  "ganho": 1,
+                  "decaimento": "decaimento"
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 2.57
+                  },
+                  "ganho": 0.7,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.7
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 4.6
+                  },
+                  "ganho": 0.5,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.5
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 7.1
+                  },
+                  "ganho": 0.35,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.35
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 10.3
+                  },
+                  "ganho": 0.25,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.25
+                  }
+                }
+              ]
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "saida",
+              "de": "corpo",
+              "valor": 1
+            }
+          ]
+        ],
+        "semente": 17
+      }
+    },
+    {
       "arquivo": "receitas/moeda.json",
       "receita": {
         "FORMATO": {
@@ -642,6 +1131,205 @@
       }
     },
     {
+      "arquivo": "receitas/soco.json",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 5
+        },
+        "meta": {
+          "nome": "soco",
+          "desc": "Soco: estalo curto de ruído, pancada grave que cai em altura e corpo ressonante que segura o golpe",
+          "alvo": "soco",
+          "finalidade": "impacto",
+          "estilo": "realista",
+          "qualidades": [
+            "pesado"
+          ]
+        },
+        "PARAMS": {
+          "fundamental": 200,
+          "decaimento": 0.2,
+          "corteEstalo": 6000,
+          "pancadaInicio": 0.004,
+          "queda": 0.05,
+          "forcaEstalo": 6.5,
+          "nivel": 0.4
+        },
+        "PASSOS": [
+          [
+            "ruido",
+            {
+              "id": "estalo",
+              "cor": "branco",
+              "dur": 0.014
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "estaloMedio",
+              "de": "estalo",
+              "tipo": "passa-baixa",
+              "freq": "corteEstalo",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "estaloEnv",
+              "de": "estaloMedio",
+              "ataque": 0.0006,
+              "pico": 1,
+              "decaimento": 0.01,
+              "duracao": 0.014
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "estaloForte",
+              "de": "estaloEnv",
+              "valor": "forcaEstalo"
+            }
+          ],
+          [
+            "oscilador",
+            {
+              "id": "pancada",
+              "tipo": "seno",
+              "freq": 340,
+              "inicio": "pancadaInicio"
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "queda",
+              "de": "pancada",
+              "freq0": 340,
+              "freq1": 110,
+              "tempo": "queda",
+              "inicio": "pancadaInicio"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "pancadaEnv",
+              "de": "pancada",
+              "ataque": 0.001,
+              "pico": 0.2,
+              "decaimento": 0.14,
+              "duracao": 0.26,
+              "inicio": "pancadaInicio"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "empurrao",
+              "cor": "rosa",
+              "k": 0.1,
+              "dur": 0.004,
+              "inicio": 0.001
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "empurraoGrave",
+              "de": "empurrao",
+              "tipo": "passa-baixa",
+              "freq": 700,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "excitacao",
+              "de": "empurraoGrave",
+              "ataque": 0.001,
+              "pico": 0.9,
+              "decaimento": 0.003,
+              "duracao": 0.004,
+              "inicio": 0.001
+            }
+          ],
+          [
+            "ressonador",
+            {
+              "id": "corpo",
+              "de": "excitacao",
+              "ganho": 0.09,
+              "modos": [
+                {
+                  "freq": "fundamental",
+                  "ganho": 1,
+                  "decaimento": "decaimento"
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 1.9
+                  },
+                  "ganho": 0.7,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.7
+                  }
+                },
+                {
+                  "freq": {
+                    "de": "fundamental",
+                    "vezes": 2.8
+                  },
+                  "ganho": 0.4,
+                  "decaimento": {
+                    "de": "decaimento",
+                    "vezes": 0.45
+                  }
+                }
+              ]
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "mistura",
+              "de": [
+                "estaloForte",
+                "pancadaEnv",
+                "corpo"
+              ]
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "limpo",
+              "de": "mistura",
+              "tipo": "passa-alta",
+              "freq": 30,
+              "q": 0.7
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "saida",
+              "de": "limpo",
+              "valor": "nivel"
+            }
+          ]
+        ],
+        "semente": 11
+      }
+    },
+    {
       "arquivo": "receitas/subir-nivel.json",
       "receita": {
         "FORMATO": {
@@ -831,7 +1519,7 @@
     },
     "ressonador-modal": {
       "rotulo": "ressonador de material",
-      "estado": "aberta",
+      "estado": "resolvida",
       "falta": "Um banco de ressonâncias (frequência, ganho e tempo de decaimento por modo) excitado por um sinal de entrada.",
       "afeta": "runtime"
     },

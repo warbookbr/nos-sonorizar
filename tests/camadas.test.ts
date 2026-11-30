@@ -15,8 +15,8 @@ const COM = [
 ];
 
 describe('inicio por nó', () => {
-  it('o runtime está na revisão 4 e lê inicio como parâmetro opcional', () => {
-    expect(REVISAO_RUNTIME).toBe(4);
+  it('o runtime está na revisão 4 ou mais e lê inicio como parâmetro opcional', () => {
+    expect(REVISAO_RUNTIME).toBeGreaterThanOrEqual(4);
     const g = somNucleo(COM);
     expect(g.recusada).toBeNull();
     expect(g.nos.find((n: any) => n.id === 'p').params.inicio).toBe(0.1);

@@ -6,7 +6,7 @@
   "id": "ressonador-modal",
   "rotulo": "ressonador de material",
   "data": "2026-11-30",
-  "estado": "aberta",
+  "estado": "resolvida",
   "afeta": "runtime",
   "intencao": "Dar material a um impacto (madeira, metal, vidro) e corpo a um soco, que vêm de ressonâncias com decaimento próprio.",
   "sons": [
@@ -16,5 +16,6 @@
   ],
   "tentativa": "Filtros passa-banda em série ou somados aproximam uma ressonância, mas sem decaimento independente por modo e sem inarmonicidade controlada.",
   "falta": "Um banco de ressonâncias (frequência, ganho e tempo de decaimento por modo) excitado por um sinal de entrada.",
-  "proposta": "Operação `ressonador` com lista de modos {freq, ganho, decaimento} e entrada `de`, implementada com filtros de dois polos de alto Q."
+  "proposta": "Operação `ressonador` com lista de modos {freq, ganho, decaimento} e entrada `de`, implementada com filtros de dois polos de alto Q.",
+  "resolucao": "Operação `ressonador` (revisão 5 do runtime, audio-proc, entrada `de`) com `modos`, uma lista de 1 a 16 modos {freq, ganho, decaimento}, e `ganho` geral. O `decaimento` é o tempo até a amplitude do modo cair 60 dB, e `qDoModo(freq, decaimento, sr)` no núcleo o converte, de forma exata no filtro discreto, no Q de um BiquadFilter passa-banda; o adaptador monta um filtro por modo em paralelo, soma pela cadeia de somas de duas entradas e mantém a entrada viva com uma fonte constante de 1e-9, porque o Chromium corta a cauda de um passa-banda de Q alto antes de -60 dB. O `ganho` do modo é a amplitude inicial da resposta a um impulso (`ganhoDoModo`). Junto entrou a razão sobre parâmetro em PARAMS, `{ de, vezes, mais }`, que deixa um modo acompanhar a fundamental. Primeiros usos: impacto-madeira, impacto-metal, soco e madeira-caindo."
 }

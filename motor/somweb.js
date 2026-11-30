@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, curvaSaturacao } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, curvaSaturacao, qDoModo, ganhoDoModo } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído (e, depois, curvas, impulsos e amostras) são
@@ -132,6 +132,46 @@ const ADAPTADORES = {
       g.gain.value = p.nivel;
       w.connect(g);
       return { entrada: w, saida: g, params: { ganho: g.gain }, fontes: [] };
+    },
+  },
+  ressonador: {
+    /* Um modo é um BiquadFilter passa-banda com o Q de `qDoModo` (resposta ao impulso que cai 60 dB em
+       `decaimento`) seguido de um ganho `ganho * ganhoDoModo`, que faz o `ganho` ser a amplitude inicial
+       do modo. Todos os filtros recebem a mesma excitação (a entrada) e os modos se somam pela mesma
+       cadeia de somas de duas entradas da `soma`, porque o Chromium soma três entradas ou mais numa
+       ordem que varia e o render precisa ser determinístico. O ganho geral fica no fim da cadeia. */
+    montar(ctx, { params: p }) {
+      const sr = ctx.sampleRate;
+      const entrada = ctx.createGain();
+      entrada.gain.value = 1;
+      /* O Chromium para um BiquadFilter de entrada silenciosa depois de uma estimativa própria da cauda,
+         que para um passa-banda de Q alto corta o decaimento muito antes de -60 dB. Uma fonte constante
+         de 1e-9 mantém a entrada viva até o fim do som; o passa-banda tem ganho zero em corrente
+         contínua, então isso não soma nada audível (menos de -180 dB). */
+      const viva = ctx.createConstantSource();
+      viva.offset.value = 1e-9;
+      viva.connect(entrada);
+      const modos = p.modos.map((m) => {
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.value = Math.min(m.freq, sr * 0.499);
+        f.Q.value = qDoModo(m.freq, m.decaimento, sr);
+        const g = ctx.createGain();
+        g.gain.value = m.ganho * ganhoDoModo(m.freq, m.decaimento, sr);
+        entrada.connect(f); f.connect(g);
+        return g;
+      });
+      let soma = modos[0];
+      for (let k = 1; k < modos.length; k++) {
+        const elo = ctx.createGain();
+        elo.gain.value = 1;
+        soma.connect(elo); modos[k].connect(elo);
+        soma = elo;
+      }
+      const mestre = ctx.createGain();
+      mestre.gain.value = p.ganho;
+      soma.connect(mestre);
+      return { entrada, saida: mestre, params: { ganho: mestre.gain }, fontes: [viva] };
     },
   },
   soma: {

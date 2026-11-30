@@ -1,0 +1,123 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som",
+    "runtime": 5
+  },
+  "meta": {
+    "nome": "impacto-metal",
+    "desc": "Pancada em metal: estalo duro que excita modos inarmônicos agudos de decaimento longo",
+    "alvo": "impacto-metal",
+    "finalidade": "impacto",
+    "estilo": "realista",
+    "qualidades": [
+      "metalico"
+    ]
+  },
+  "PARAMS": {
+    "fundamental": 880,
+    "decaimento": 1.6,
+    "brilho": 12000,
+    "forca": 0.9,
+    "nivel": 0.45
+  },
+  "PASSOS": [
+    [
+      "ruido",
+      {
+        "id": "pancada",
+        "cor": "branco",
+        "dur": 0.003
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "pancadaDura",
+        "de": "pancada",
+        "tipo": "passa-baixa",
+        "freq": "brilho",
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "excitacao",
+        "de": "pancadaDura",
+        "ataque": 0.0002,
+        "pico": "forca",
+        "decaimento": 0.002,
+        "duracao": 0.003
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "corpo",
+        "de": "excitacao",
+        "ganho": "nivel",
+        "modos": [
+          {
+            "freq": "fundamental",
+            "ganho": 0.8,
+            "decaimento": "decaimento"
+          },
+          {
+            "freq": {
+              "de": "fundamental",
+              "vezes": 2.76
+            },
+            "ganho": 1,
+            "decaimento": {
+              "de": "decaimento",
+              "vezes": 0.85
+            }
+          },
+          {
+            "freq": {
+              "de": "fundamental",
+              "vezes": 5.4
+            },
+            "ganho": 0.8,
+            "decaimento": {
+              "de": "decaimento",
+              "vezes": 0.65
+            }
+          },
+          {
+            "freq": {
+              "de": "fundamental",
+              "vezes": 8.93
+            },
+            "ganho": 0.5,
+            "decaimento": {
+              "de": "decaimento",
+              "vezes": 0.45
+            }
+          },
+          {
+            "freq": {
+              "de": "fundamental",
+              "vezes": 13.34
+            },
+            "ganho": 0.3,
+            "decaimento": {
+              "de": "decaimento",
+              "vezes": 0.3
+            }
+          }
+        ]
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "saida",
+        "de": "corpo",
+        "valor": 1
+      }
+    ]
+  ],
+  "semente": 5
+}

@@ -52,8 +52,12 @@ const comandos = {
       if (!o) { console.error(`operação "${op}" não existe; use: ${Object.keys(OPERACOES).join(', ')}`); return 1; }
       console.log(`${op} (${o.papel}, entrada ${o.entrada}${o.alvo ? ', com alvo' : ''})\n  ${o.desc}`);
       if (o.modulaveis.length) console.log(`  moduláveis: ${o.modulaveis.join(', ')}`);
-      const ls = Object.entries(o.params).map(([n, p]) => [n, p.tipo === 'enum' ? p.valores.join('|') : p.unidade || '-', p.opcional ? 'opcional' : JSON.stringify(p.padrao), p.faixa ? `${p.faixa[0]} a ${p.faixa[1]}` : '-', p.desc]);
+      const ls = Object.entries(o.params).map(([n, p]) => [n, p.tipo === 'enum' ? p.valores.join('|') : p.tipo === 'lista' ? 'lista' : p.unidade || '-', p.opcional ? 'opcional' : JSON.stringify(p.padrao), p.faixa ? `${p.faixa[0]} a ${p.faixa[1]}` : '-', p.desc]);
       if (ls.length) tabela([['parâmetro', 'tipo', 'padrão', 'faixa', 'descrição'], ...ls]);
+      for (const [n, p] of Object.entries(o.params)) if (p.itens) {
+        console.log(`\n  cada item de ${n} (${p.min} a ${p.max} itens):`);
+        tabela([['campo', 'unidade', 'padrão', 'faixa', 'descrição'], ...Object.entries(p.itens).map(([c, d]) => [c, d.unidade || '-', d.obrigatorio ? 'obrigatório' : JSON.stringify(d.padrao), d.faixa ? `${d.faixa[0]} a ${d.faixa[1]}` : '-', d.desc])]);
+      }
       return 0;
     }
     tabela([['operação', 'papel', 'descrição'], ...Object.entries(OPERACOES).map(([n, o]) => [n, o.papel, o.desc])]);

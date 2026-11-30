@@ -60,13 +60,25 @@ function secao(nome, op) {
   linhas.push('| parâmetro | tipo | unidade | padrão | faixa | descrição |', '| --- | --- | --- | --- | --- | --- |');
   for (const p of nomes) {
     const d = params[p];
-    const tipo = d.tipo === 'enum' ? `enum: ${(d.valores || []).map(valor).join(', ')}` : d.tipo;
+    const tipo = d.tipo === 'enum' ? `enum: ${(d.valores || []).map(valor).join(', ')}` : d.tipo === 'lista' ? `lista de ${d.min} a ${d.max} itens` : d.tipo;
     const padrao = d.opcional || d.padrao === undefined ? 'não definido' : valor(d.padrao);
     const faixa = Array.isArray(d.faixa) ? `${d.faixa[0]} a ${d.faixa[1]}` : 'sem faixa';
     const cols = [cod(p), tipo, d.unidade || '', padrao, faixa, d.desc || ''];
     linhas.push(`| ${cols.map(celula).join(' | ')} |`);
   }
   linhas.push('');
+  /* a lista de itens (os modos do ressonador) tem campos próprios, descritos numa segunda tabela */
+  for (const p of nomes) {
+    const itens = params[p].itens;
+    if (!itens) continue;
+    linhas.push(`Cada item de ${cod(p)} é um objeto com estes campos, e cada valor é número, nome de um parâmetro ou razão sobre parâmetro.`, '', '| campo | tipo | unidade | padrão | faixa | descrição |', '| --- | --- | --- | --- | --- | --- |');
+    for (const [c, d] of Object.entries(itens)) {
+      const padrao = d.obrigatorio ? 'obrigatório' : d.padrao === undefined ? 'não definido' : valor(d.padrao);
+      const faixa = Array.isArray(d.faixa) ? `${d.faixa[0]} a ${d.faixa[1]}` : 'sem faixa';
+      linhas.push(`| ${[cod(c), d.tipo, d.unidade || '', padrao, faixa, d.desc || ''].map(celula).join(' | ')} |`);
+    }
+    linhas.push('');
+  }
   return linhas;
 }
 
