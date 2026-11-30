@@ -40,6 +40,8 @@
   button { cursor: pointer; }
   button:hover { border-color: var(--acento); }
   input[type="search"] { width: 160px; }
+  input[type="number"] { width: 72px; }
+  input[type="checkbox"] { vertical-align: middle; accent-color: var(--acento); }
   #filtros { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 10px; }
   .rot { color: var(--fraco); font-size: 12px; text-transform: uppercase; letter-spacing: .06em; margin: 0 2px 0 8px; }
   .rot:first-child { margin-left: 0; }
@@ -79,6 +81,10 @@
       <input id="busca" type="search" placeholder="buscar" aria-label="buscar" />
       <label>taxa <select id="taxa"></select></label>
       <label>bits <select id="bits"></select></label>
+      <label>repetir <select id="repetir"></select></label>
+      <label>a cada <input id="intervalo" type="number" min="30" max="5000" step="10" /> ms</label>
+      <label><input id="variar" type="checkbox" /> variar</label>
+      <button id="parar" type="button">■ Parar</button>
     </div>
   </div>
   <nav id="filtros"></nav>

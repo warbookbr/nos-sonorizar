@@ -34,6 +34,11 @@ try {
   await page.screenshot({ path: join(OUT, 'biblioteca.png'), fullPage: true });
 
   await page.click('.cartao .tocar');
+  await page.selectOption('#repetir', '8');
+  await page.fill('#intervalo', '250'); await page.dispatchEvent('#intervalo', 'change');
+  await page.click('.cartao:last-of-type .tocar');
+  await page.waitForTimeout(300);
+  await page.click('#parar');
   await page.selectOption('#taxa', '8000');
   await page.selectOption('#bits', '8');
   await page.waitForFunction(() => document.body.dataset.pronto === '1' && [...document.querySelectorAll('.cartao')].every((c) => c.dataset.pronto === '1'));

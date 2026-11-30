@@ -17,7 +17,8 @@ import { PERFIS } from '../nucleo/perfis.js';
 
 const TAXAS = [44100, 22050, 11025, 8000];
 const BITS = [32, 16, 12, 8];
-const estado = { sr: 44100, bits: 32, filtroFinalidade: null, filtroQualidade: null, busca: '' };
+const REPETICOES = [1, 4, 8, 16];
+const estado = { sr: 44100, bits: 32, filtroFinalidade: null, filtroQualidade: null, busca: '', repetir: 1, intervaloMs: 500, variar: true };
 const $ = (sel, raiz = document) => raiz.querySelector(sel);
 const el = (tag, attrs = {}, ...filhos) => {
   const e = document.createElement(tag);
@@ -54,12 +55,35 @@ function wav(a, sr, bits) {
 }
 
 let ctxAudio = null;
-function tocar(a, sr) {
+const tocando = new Set();
+function tocar(a, sr, quando = 0) {
   ctxAudio ??= new AudioContext();
   const b = ctxAudio.createBuffer(1, a.length, sr);
   b.getChannelData(0).set(a);
   const src = ctxAudio.createBufferSource();
-  src.buffer = b; src.connect(ctxAudio.destination); src.start();
+  src.buffer = b; src.connect(ctxAudio.destination);
+  src.start(quando ? ctxAudio.currentTime + quando : 0);
+  tocando.add(src); src.onended = () => tocando.delete(src);
+}
+function parar() { for (const s of tocando) { try { s.stop(); } catch { /* já parou */ } } tocando.clear(); }
+
+/* toca o som `estado.repetir` vezes, a cada `estado.intervaloMs`. Com `estado.variar`, cada repetição
+   usa outra semente (como o engine varia um passo entre disparos); todas são renderizadas antes de
+   começar, para o ritmo sair exato. */
+async function tocarSequencia(cartao, som, sementeBase) {
+  const { a, sr } = cartao._som;
+  if (estado.repetir <= 1) return tocar(a, sr);
+  ctxAudio ??= new AudioContext();
+  const passo = estado.intervaloMs / 1000;
+  let s = sementeBase >>> 0;
+  for (let i = 0; i < estado.repetir; i++) {
+    let buf = a;
+    if (estado.variar && i > 0) {
+      s = (s * 1664525 + 1013904223) >>> 0;
+      buf = quantizar(await renderarOffline(som.receita, { sampleRate: estado.sr, semente: s }), estado.bits);
+    }
+    tocar(buf, sr, 0.05 + i * passo);
+  }
 }
 
 function desenharOnda(cv, a) {
@@ -109,7 +133,7 @@ function cartaoDe(som) {
     el('div', { class: 'descritores' }),
     el('ul', { class: 'auditoria', hidden: '' }),
     el('div', { class: 'acoes' },
-      el('button', { class: 'tocar', type: 'button', onclick: () => c._som && tocar(c._som.a, c._som.sr) }, '▶ Tocar'),
+      el('button', { class: 'tocar', type: 'button', onclick: () => c._som && tocarSequencia(c, som, semente) }, '▶ Tocar'),
       el('button', { type: 'button', onclick: async () => { semente = (semente * 1664525 + 1013904223) >>> 0; await processar(c, som, semente); tocar(c._som.a, c._som.sr); } }, 'Outra semente'),
       globalThis.__SEM_DOWNLOAD__ ? null : el('button', { type: 'button', onclick: () => {
         if (!c._som) return;
@@ -167,6 +191,16 @@ function montar(indice) {
   };
   sel('#taxa', TAXAS, 'sr', (o) => `${o / 1000} kHz`);
   sel('#bits', BITS, 'bits', (o) => (o >= 32 ? '32 bits float' : `${o} bits`));
+  const rep = $('#repetir');
+  rep.replaceChildren(...REPETICOES.map((o) => el('option', { value: o }, o === 1 ? '1 vez' : `${o} vezes`)));
+  rep.value = estado.repetir;
+  rep.addEventListener('change', () => { estado.repetir = Number(rep.value); });
+  const iv = $('#intervalo');
+  iv.value = estado.intervaloMs;
+  iv.addEventListener('change', () => { estado.intervaloMs = Math.max(30, Math.min(5000, Number(iv.value) || 500)); iv.value = estado.intervaloMs; });
+  $('#variar').checked = estado.variar;
+  $('#variar').addEventListener('change', (e) => { estado.variar = e.target.checked; });
+  $('#parar').addEventListener('click', parar);
   $('#busca').addEventListener('input', (e) => { estado.busca = e.target.value.trim().toLowerCase(); desenhar(); });
   desenhar();
   reprocessar();
