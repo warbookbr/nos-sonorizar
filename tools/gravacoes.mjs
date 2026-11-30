@@ -27,7 +27,7 @@ async function curlJson(url) {
   /* o proxy às vezes nega a chamada por um instante (403 sem corpo): tenta de novo com pausa */
   for (let t = 0; ; t++) {
     try { return JSON.parse(execFileSync('curl', ['-s', '-m', '60', '-f', url], { maxBuffer: 64 << 20 }).toString('utf8')); }
-    catch (e) { if (t >= 6) throw e; await dormir(8000); }
+    catch (e) { if (t >= 14) throw e; await dormir(15000); }
   }
 }
 
@@ -40,7 +40,10 @@ async function buscarAlvo(a) {
     return (await curlJson(`${API}?${q}`)).results ?? [];
   };
   let res = await rodar(base(a.notaMin)), relaxou = false;
-  res = res.filter((r) => licencaCurta(r.license));
+  const exige = a.exige ? new RegExp(a.exige, 'i') : null, evita = a.evita ? new RegExp(a.evita, 'i') : null;
+  const texto = (r) => `${r.name} ${(r.tags ?? []).join(' ')}`;
+  const bom = (r) => licencaCurta(r.license) && (!exige || exige.test(texto(r))) && (!evita || !evita.test(texto(r)));
+  res = res.filter(bom);
   if (res.length < 5) { /* poucos resultados: afrouxa a nota e as avaliações, e registra */
     relaxou = true;
     const q = new URLSearchParams({ query: a.consulta, filter: `license:("Creative Commons 0" OR "Attribution") duration:[${a.duracao[0]} TO ${a.duracao[1]}]`, sort: a.ordem, page_size: '30', fields: CAMPOS });
@@ -68,12 +71,12 @@ function baixar(c) {
   mkdirSync(CACHE, { recursive: true });
   const f = join(CACHE, `${c.id}.${c.previa.endsWith('.ogg') ? 'ogg' : 'mp3'}`);
   for (let t = 0; !existsSync(f); t++) {
-    try { execFileSync('curl', ['-s', '-m', '120', '-f', '-o', f, c.previa]); } catch (e) { if (t >= 4) throw e; execFileSync('sleep', ['5']); }
+    try { execFileSync('curl', ['-s', '-m', '120', '-f', '-o', f, c.previa]); } catch (e) { if (t >= 14) throw e; execFileSync('sleep', ['15']); }
   }
   return f;
 }
 
-const TAXA = 44100;
+const TAXA = 44100, EVENTO_SEPARADO_S = 0.2;
 /* decodifica as prévias no Chromium (decodeAudioData) e devolve mono Float32 por arquivo */
 async function decodificar(arquivos) {
   const pw = await carregarPlaywright('gravacoes');
@@ -122,9 +125,11 @@ export function medirAmostras(bruto, sr, { recortar = true, maxS = 20 } = {}) {
   let d = analisar(x, sr).descritores;
   const eventosNoArquivo = d.eventos.n;
   let recortado = false;
-  if (recortar && d.eventos.n > 1) {
-    const fim = Math.max(0.05, d.eventos.lista[1].inicioS - 0.01);
-    d = analisar(x.subarray(0, Math.round(fim * sr)), sr).descritores;
+  /* corta no primeiro início que vem pelo menos EVENTO_SEPARADO_S depois do começo: inícios mais colados
+     são camadas do mesmo som (estalo e corpo de um tiro, calcanhar e ponta de um passo), não outro evento */
+  const segundo = recortar ? d.eventos.lista.find((ev, i) => i > 0 && ev.inicioS >= EVENTO_SEPARADO_S) : null;
+  if (segundo) {
+    d = analisar(x.subarray(0, Math.round((segundo.inicioS - 0.01) * sr)), sr).descritores;
     recortado = true;
   }
   const medidas = {};

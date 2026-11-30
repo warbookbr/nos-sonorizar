@@ -1,0 +1,166 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "gravacoes-alvos"
+  },
+  "descricao": "Alvos de busca de gravações reais de referência na Freesound. Só licença CC0 ou CC-BY; o áudio nunca entra no repositório, só as medidas.",
+  "licencas": [
+    "Creative Commons 0",
+    "Attribution"
+  ],
+  "alvos": [
+    {
+      "id": "disparo-pistola",
+      "finalidade": "disparo",
+      "consulta": "pistol gunshot -scifi -laser -cartoon -toy -airsoft",
+      "duracao": [
+        0.3,
+        6
+      ],
+      "minAvaliacoes": 2,
+      "notaMin": 3.5,
+      "ordem": "rating_desc",
+      "receita": "disparo-pistola",
+      "exige": "pistol|gun|shot|9mm|revolver|glock",
+      "evita": "silenc|toy|airsoft|foley"
+    },
+    {
+      "id": "explosao",
+      "finalidade": "explosao",
+      "consulta": "explosion -scifi -laser -cartoon -8bit -retro -synth",
+      "duracao": [
+        1,
+        12
+      ],
+      "minAvaliacoes": 3,
+      "notaMin": 4,
+      "ordem": "rating_desc",
+      "receita": "explosao",
+      "exige": "explo|boom|blast|bomb|detonat",
+      "evita": "firework|launch|supernova|riser|hit loud",
+      "recortarPrimeiroEvento": false
+    },
+    {
+      "id": "trovao",
+      "finalidade": "trovao",
+      "consulta": "thunder -rain -storm-ambience -scifi -synth",
+      "duracao": [
+        3,
+        30
+      ],
+      "minAvaliacoes": 3,
+      "notaMin": 4,
+      "ordem": "rating_desc",
+      "receita": "trovao",
+      "exige": "thunder|thunderclap|rumble",
+      "evita": "viola|orchestr|grunt|metal|loop|score",
+      "recortarPrimeiroEvento": false
+    },
+    {
+      "id": "impacto-madeira",
+      "finalidade": "impacto",
+      "consulta": "wood hit impact -scifi -cartoon -synth -music",
+      "duracao": [
+        0.1,
+        3
+      ],
+      "minAvaliacoes": 2,
+      "notaMin": 3.5,
+      "ordem": "rating_desc",
+      "receita": "impacto-madeira",
+      "exige": "wood|tree|table|thud|chop|plank|board",
+      "evita": "door|squeak|whoosh|metal|garbage"
+    },
+    {
+      "id": "impacto-metal",
+      "finalidade": "impacto",
+      "consulta": "metal hit impact -scifi -cartoon -synth -music",
+      "duracao": [
+        0.2,
+        6
+      ],
+      "minAvaliacoes": 2,
+      "notaMin": 3.5,
+      "ordem": "rating_desc",
+      "receita": "impacto-metal",
+      "exige": "metal|pipe|shovel|clang|steel|iron|tin",
+      "evita": "kick|riser|thud|whoosh|bike"
+    },
+    {
+      "id": "soco",
+      "finalidade": "impacto",
+      "consulta": "punch hit body -scifi -cartoon -synth -music",
+      "duracao": [
+        0.1,
+        3
+      ],
+      "minAvaliacoes": 2,
+      "notaMin": 3.5,
+      "ordem": "rating_desc",
+      "receita": "soco",
+      "exige": "punch|slap|hit|body|hand",
+      "evita": "whoosh|riser"
+    },
+    {
+      "id": "passo-grama",
+      "finalidade": "passo",
+      "consulta": "footstep grass -scifi -cartoon -synth -music",
+      "duracao": [
+        0.1,
+        3
+      ],
+      "minAvaliacoes": 1,
+      "notaMin": 3,
+      "ordem": "downloads_desc",
+      "receita": "_passo",
+      "exige": "grass|footstep|step",
+      "evita": "run"
+    },
+    {
+      "id": "passo-pedra",
+      "finalidade": "passo",
+      "consulta": "footsteps concrete",
+      "duracao": [
+        0.1,
+        6
+      ],
+      "minAvaliacoes": 1,
+      "notaMin": 3,
+      "ordem": "downloads_desc",
+      "receita": "_passo",
+      "exige": "footstep|step|walk",
+      "evita": "carpet|wood|grass|snow|water|dirt"
+    },
+    {
+      "id": "moeda",
+      "finalidade": "coleta",
+      "consulta": "8-bit coin retro pickup",
+      "duracao": [
+        0.1,
+        2
+      ],
+      "minAvaliacoes": 2,
+      "notaMin": 3.5,
+      "ordem": "rating_desc",
+      "receita": "moeda",
+      "recortarPrimeiroEvento": false,
+      "exige": "coin|8-bit|retro|pickup"
+    },
+    {
+      "id": "bolha",
+      "finalidade": "liquido-curto",
+      "consulta": "bubble pop -scifi -cartoon -synth -music",
+      "duracao": [
+        0.05,
+        4
+      ],
+      "minAvaliacoes": 1,
+      "notaMin": 3,
+      "ordem": "downloads_desc",
+      "receita": "_bolha",
+      "recortarPrimeiroEvento": false,
+      "exige": "bubble|pop|blub",
+      "evita": "mouth|click|button|ui"
+    }
+  ]
+}

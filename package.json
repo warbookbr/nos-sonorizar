@@ -36,7 +36,9 @@
     "biblioteca:gerar": "node tools/biblioteca.mjs --gerar",
     "biblioteca:check": "node tools/biblioteca.mjs",
     "biblioteca:pacote": "node tools/biblioteca.mjs --pacote",
-    "som": "node tools/som.mjs"
+    "som": "node tools/som.mjs",
+    "gravacoes:buscar": "node tools/gravacoes.mjs buscar",
+    "gravacoes:medir": "node tools/gravacoes.mjs medir"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",
