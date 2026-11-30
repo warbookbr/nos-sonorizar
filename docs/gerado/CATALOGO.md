@@ -29,6 +29,38 @@ A operação `ruido` é uma fonte de áudio, que gera sinal sem depender de outr
 | `dur` | num | s | não definido | 0.001 a 30 | Duração do buffer de ruído. Sem ela, vale a duração do grafo. |
 | `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que o ruído começa a soar; conta na duração do grafo quando há `dur`. |
 
+## nuvem
+
+Nuvem de impulsos: gera num nó só centenas a milhares de impulsos curtos espalhados no tempo, cada um com força e filtro próprios, num buffer calculado pelo núcleo a partir da semente. No modelo raio, os atrasos saem da geometria de um canal de raio (o trovão: estalo e rasgo perto, só ronco longe); no modelo poisson, de um processo de Poisson com taxa que pode cair (cascalho, chuva, fogo crepitando, detritos).
+
+A operação `nuvem` é uma fonte de áudio, que gera sinal sem depender de outro nó. Não recebe entrada, e o passo não tem o campo `de`. Nenhum parâmetro dela pode ser mirado por um modulador.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `modelo` | enum: `'poisson'`, `'raio'` |  | `'poisson'` | sem faixa | Como os instantes saem: poisson (aleatórios, com taxa e queda da taxa) ou raio (a distância de cada trecho de um canal de raio até quem ouve, dividida pela velocidade do som). |
+| `forma` | enum: `'onda-n'`, `'clique'`, `'grao'` |  | `'onda-n'` | sem faixa | Forma de cada impulso: onda-n (choque de pressão, rampa de +1 a -1), clique (par +1 e -1, sem DC) ou grao (ruído curto com janela de Hann; grãos longos sobrepostos viram ronco contínuo). |
+| `duracao` | num | s | `1` | 0.01 a 30 | Duração do buffer; impulso que chega depois fica de fora. |
+| `largura` | num | ms | `2` | 0.05 a 500 | Largura da onda em N ou do grão; no modelo raio ela é proporcional à raiz da energia por metro do trecho e alarga com a raiz quarta da distância (Few). Sem efeito no clique. |
+| `taxa` | num | impulsos/s | `100` | 0.1 a 5000 | Modelo poisson: impulsos por segundo no início. |
+| `decaimentoTaxa` | num | s | `0` | 0 a 30 | Modelo poisson: constante de tempo da queda exponencial da taxa; 0 mantém a taxa constante. |
+| `distancia` | num | m | `0` | 0 a 20000 | Modelo raio: distância horizontal do ponto de queda até quem ouve. Modelo poisson: distância de todos os impulsos, para a absorção (0 é sem absorção). |
+| `comprimento` | num | m | `5000` | 100 a 20000 | Modelo raio: comprimento do canal principal, que sobe do chão até a altura e segue na horizontal dentro da nuvem. |
+| `altura` | num | m | `3000` | 100 a 8000 | Modelo raio: altura da base da nuvem, onde o canal deixa de subir e passa a correr na horizontal. |
+| `tortuosidade` | num |  | `0.5` | 0 a 1 | Modelo raio: de 0 (canal reto) a 1 (muito torto); canal torto espalha mais os choques e cria mais inchaços. |
+| `ramos` | num |  | `3` | 0 a 20 | Modelo raio: número de ramificações que saem do canal e descem, com um quarto a metade da força. |
+| `segmento` | num | m | `10` | 1 a 100 | Modelo raio: comprimento de cada trecho que emite um choque; o número de impulsos é o comprimento total dividido por ele (no máximo 20.000). |
+| `velocidade` | num | m/s | `343` | 300 a 360 | Modelo raio: velocidade do som, que converte distância em atraso. |
+| `sombra` | num | m | `0` | 0 a 100000 | Modelo raio: raio de curvatura do som refratado para cima pelo ar mais frio do alto; esconde de quem está longe a base do canal (o trecho abaixo de 2,5 vezes x² / (2 sombra) metros, para a distância horizontal x, chega atenuado). 0 desliga; uns 30.000 m é típico. |
+| `quedaCanal` | num | m | `0` | 0 a 20000 | Modelo raio: escala com que a energia cai ao longo do canal, a partir do ponto de queda (a corrente da descarga de retorno se atenua, modelo MTLE), força vezes exp(-percurso / quedaCanal); 0 desliga. |
+| `polos` | num |  | `1` | 1 a 4 | Quantas vezes o passa-baixa de um polo da absorção é aplicado em série a cada impulso; a absorção real do ar cai bem mais rápido que um polo só. |
+| `turbulencia` | num | ms | `0` | 0 a 50 | Modelo raio: desvio sorteado no tempo de cada choque pela turbulência do ar, até ± este valor vezes o quadrado da distância em km; funde os estrondos distantes em inchaços sem filtrar os choques. 0 desliga. |
+| `corte` | num | Hz | `0` | 0 a 20000 | Absorção do ar: corte, a 1 km, do passa-baixa de um polo aplicado a cada impulso; o corte cai com a distância. 0 não filtra. |
+| `quedaCorte` | num |  | `0.5` | 0 a 2 | Expoente com que o corte cai com a distância: corte vezes (1 km / distância) elevado a ele; 0,5 é a queda pela raiz. |
+| `variacao` | num |  | `0.5` | 0 a 1 | Fração sorteada de até quanto cada impulso perde da força. |
+| `ganho` | num | ganho | `1` | 0 a 2 | Pico do buffer, que sai normalizado para pico 1 e multiplicado por este valor. |
+| `canal` | num |  | não definido | 0 a 1000 | Opcional: nós com o mesmo canal na mesma receita compartilham os instantes e a geometria, o que deixa uma camada de grãos seguir os choques de outra. |
+| `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a nuvem começa a soar. |
+
 ## lfo
 
 Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira.
@@ -132,13 +164,13 @@ Não tem parâmetros.
 
 ## espaco
 
-Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral (tabela em docs/gerado/CATALOGO.md).
+Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral, e, desde a revisão 7, as de eco de terreno vale e montanha, de poucos ecos discretos e tardios (tabela em docs/gerado/CATALOGO.md).
 
 A operação `espaco` é um marcador, que não gera nem processa sinal e não tem id. Recebe uma entrada, nomeada pelo campo `de` do passo.
 
 | parâmetro | tipo | unidade | padrão | faixa | descrição |
 | --- | --- | --- | --- | --- | --- |
-| `sala` | enum: `'sala-pequena'`, `'sala'`, `'caverna'`, `'ar-livre'`, `'catedral'` |  | obrigatório | sem faixa | Nome da sala, obrigatório; um nome fora da tabela ESPACOS do runtime é erro. |
+| `sala` | enum: `'sala-pequena'`, `'sala'`, `'caverna'`, `'ar-livre'`, `'catedral'`, `'vale'`, `'montanha'` |  | obrigatório | sem faixa | Nome da sala, obrigatório; um nome fora da tabela ESPACOS do runtime é erro. |
 | `envio` | num | ganho | `0.3` | 0 a 1 | Quanto do nó vai para a sala, de 0 a 1; a resposta da sala tem energia unitária, então 1 devolve a mesma energia do som, espalhada pela cauda. |
 
 ## saida
@@ -151,12 +183,14 @@ Não tem parâmetros.
 
 ## Salas do marcador espaco
 
-O campo `sala` do marcador `espaco` é uma destas. Cada sala é uma resposta ao impulso gerada de forma determinística pelo runtime (`respostaDoEspaco`, em `motor/somnucleo.js`), em dois canais decorrelacionados. O RT60 é o tempo até a energia da cauda cair 60 dB, o pré-atraso é o tempo até a primeira reflexão, o corte é o passa-baixa da cauda no início e no instante do RT60 (a cauda escurece), as reflexões iniciais são ecos discretos espalhados na janela dada e a cauda difusa é o peso do ruído diante delas.
+O campo `sala` do marcador `espaco` é uma destas. Cada sala é uma resposta ao impulso gerada de forma determinística pelo runtime (`respostaDoEspaco`, em `motor/somnucleo.js`), em dois canais decorrelacionados. O RT60 é o tempo até a energia da cauda cair 60 dB, o pré-atraso é o tempo até a primeira reflexão, o corte é o passa-baixa da cauda no início e no instante do RT60 (a cauda escurece), as reflexões iniciais são ecos discretos espalhados na janela dada e a cauda difusa é o peso do ruído diante delas. As salas de eco de terreno (revisão 7) têm ainda ecos discretos e tardios, cada um com o atraso em ms e o ganho, escurecidos por um passa-baixa de um polo no corte dos ecos; nelas a parte difusa sai com energia igual ao quadrado da cauda difusa e cada eco com energia igual ao quadrado do seu ganho.
 
-| sala | RT60 (s) | pré-atraso (ms) | corte da cauda (Hz) | reflexões iniciais | cauda difusa | descrição |
-| --- | --- | --- | --- | --- | --- | --- |
-| `sala-pequena` | 0,45 | 4 | 9000 a 2500 | 12 em 30 ms | 1 | Quarto ou sala de estar: cauda curta, reflexões densas e próximas. |
-| `sala` | 0,9 | 10 | 8000 a 2000 | 18 em 50 ms | 1 | Sala de aula ou auditório pequeno: cauda de cerca de um segundo. |
-| `caverna` | 3,5 | 28 | 6000 a 1200 | 24 em 120 ms | 1 | Rocha nua: cauda longa e escura, com reflexões distantes. |
-| `ar-livre` | 1,3 | 40 | 7000 a 1500 | 6 em 350 ms | 0,35 | Descampado com eco de encostas e edifícios distantes: poucos ecos fortes sobre uma cauda difusa fraca. |
-| `catedral` | 6 | 45 | 5000 a 900 | 30 em 160 ms | 1 | Nave de pedra: cauda muito longa que escurece devagar. |
+| sala | revisão | RT60 (s) | pré-atraso (ms) | corte da cauda (Hz) | reflexões iniciais | cauda difusa | ecos de terreno (ms: ganho) | descrição |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `sala-pequena` | 6 | 0,45 | 4 | 9000 a 2500 | 12 em 30 ms | 1 | nenhum | Quarto ou sala de estar: cauda curta, reflexões densas e próximas. |
+| `sala` | 6 | 0,9 | 10 | 8000 a 2000 | 18 em 50 ms | 1 | nenhum | Sala de aula ou auditório pequeno: cauda de cerca de um segundo. |
+| `caverna` | 6 | 3,5 | 28 | 6000 a 1200 | 24 em 120 ms | 1 | nenhum | Rocha nua: cauda longa e escura, com reflexões distantes. |
+| `ar-livre` | 6 | 1,3 | 40 | 7000 a 1500 | 6 em 350 ms | 0,35 | nenhum | Descampado com eco de encostas e edifícios distantes: poucos ecos fortes sobre uma cauda difusa fraca. |
+| `catedral` | 6 | 6 | 45 | 5000 a 900 | 30 em 160 ms | 1 | nenhum | Nave de pedra: cauda muito longa que escurece devagar. |
+| `vale` | 7 | 1,2 | 60 | 3000 a 800 | 4 em 200 ms | 0,45 | 240: 0,85, 520: 0,7, 870: 0,55, 1250: 0,4, 1700: 0,28; corte 1400 Hz | Vale entre encostas: o som volta em vários ecos discretos, de 0,2 a 1,7 s, cada vez mais fracos e escuros, sobre pouca cauda difusa. |
+| `montanha` | 7 | 1,5 | 80 | 2500 a 600 | 3 em 300 ms | 0,35 | 620: 0,95, 1350: 0,6, 1980: 0,4; corte 900 Hz | Paredão de montanha distante: poucos ecos fortes e muito tardios, de 0,6 a 2 s, escuros, quase sem cauda difusa. |

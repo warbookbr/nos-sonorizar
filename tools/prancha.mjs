@@ -5,10 +5,11 @@
    (.claude/agents/critico-de-escuta.md) julga a partir dela se o som parece o que foi pedido.
 
      npm run prancha -- <receita.json | peca.js | gravacao.wav> [--pedido "texto"] [--saida pasta]
-                        [--referencia <alvo>] [--largura px] [--nome nome]
+                        [--referencia <alvo>] [--largura px] [--nome nome] [--seco]
 
    A receita é renderizada no render do estilo dela (taxa e bits do perfil de estilo, como a auditoria
-   faz) e medida por nucleo/descritores.js com o espectrograma até Nyquist. Um arquivo de áudio é
+   faz), com o espaço quando ela tem um marcador `espaco` (como se ouve; `--seco` mostra o som sem a
+   sala), e medida por nucleo/descritores.js com o espectrograma até Nyquist. Um arquivo de áudio é
    decodificado no Chromium a 44,1 kHz, mono, para pôr uma gravação de referência ao lado. A imagem é
    desenhada num canvas do Chromium e salva com deviceScaleFactor 1, de cima para baixo: título (nome,
    pedido, finalidade e estilo), onda, RMS em dB com o envelope fino, espectrograma em escala
@@ -62,7 +63,7 @@ async function decodificar(arquivo, browser) {
 }
 
 /* o som de entrada: amostras, taxa, bits e a ficha do título */
-async function carregar(entrada, browser) {
+async function carregar(entrada, browser, seco = false) {
   const caminho = resolve(entrada);
   if (!existsSync(caminho)) throw new Error(`arquivo não encontrado: ${entrada}`);
   if (EXTENSOES_AUDIO.test(caminho)) {
@@ -71,8 +72,11 @@ async function carregar(entrada, browser) {
   const receita = caminho.endsWith('.json') ? JSON.parse(readFileSync(caminho, 'utf8')) : receitaDe(await import(pathToFileURL(caminho).href));
   const meta = receita.meta ?? {};
   const { sr, bits } = renderDoEstilo(meta.estilo ?? null);
-  const [r] = await renderizarEventos([receita], { sampleRate: sr });
-  return { nome: meta.nome || basename(caminho, extname(caminho)), amostras: quantizar(r.amostras, bits), sr, bits, meta, tipo: 'receita' };
+  /* com um marcador `espaco`, a prancha mostra o som como se ouve, com a sala (o eco do terreno de um
+     trovão, a cauda de uma caverna); `seco` desliga */
+  const envia = !seco && (receita.PASSOS ?? []).some(([op]) => op === 'espaco');
+  const [r] = await renderizarEventos([receita], { sampleRate: sr }, envia ? [0] : []);
+  return { nome: meta.nome || basename(caminho, extname(caminho)), amostras: quantizar(envia ? r.amostrasEspaco : r.amostras, bits), sr, bits, meta, tipo: 'receita', comEspaco: envia };
 }
 
 /* ---- dados do desenho, calculados aqui para a página só pintar ---- */
@@ -298,11 +302,11 @@ function desenhar({ D, ficha, descricao, bandas, referencia, larg }) {
   return document.getElementById('prancha').getBoundingClientRect().height;
 }
 
-export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 'scratchpad/pranchas'), referencia = null, largura = 1400, nome = null } = {}) {
+export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 'scratchpad/pranchas'), referencia = null, largura = 1400, nome = null, seco = false } = {}) {
   const pw = await carregarPlaywright('prancha');
   const browser = await lancar(pw);
   try {
-    const som = await carregar(entrada, browser);
+    const som = await carregar(entrada, browser, seco);
     const nomeArq = nome || som.nome;
     const { espectrograma, descritores: d } = analisar(som.amostras, som.sr, { freqMax: som.sr / 2 });
     const desc = descrever(d, { espectrograma });
@@ -329,7 +333,7 @@ export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 
       m.finalidade ? `finalidade: ${rot(m.finalidade)}` : null,
       m.estilo ? `estilo: ${rot(m.estilo)}` : null,
       m.qualidades?.length ? `qualidades: ${m.qualidades.map(rot).join(', ')}` : null,
-      `render: ${som.sr} Hz${som.bits && som.bits < 32 ? `, ${som.bits} bits` : ''}`,
+      `render: ${som.sr} Hz${som.bits && som.bits < 32 ? `, ${som.bits} bits` : ''}${som.comEspaco ? ', com o espaço' : ''}`,
       `duração do render ${d.duracao.toFixed(2).replace('.', ',')} s`,
     ].filter(Boolean);
     const ficha = { nome: nomeArq, pedido, linha: partes.join(' | ') };
@@ -361,12 +365,12 @@ export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const o = opcoesDe(process.argv.slice(2));
   if (!o.soltos.length) {
-    console.error('uso: npm run prancha -- <receita.json|peca.js|gravacao.wav>... [--pedido "texto"] [--saida pasta] [--referencia alvo] [--largura px] [--nome nome]');
+    console.error('uso: npm run prancha -- <receita.json|peca.js|gravacao.wav>... [--pedido "texto"] [--saida pasta] [--referencia alvo] [--largura px] [--nome nome] [--seco]');
     process.exit(2);
   }
   const saida = typeof o.saida === 'string' ? resolve(o.saida) : undefined;
   for (const entrada of o.soltos) {
-    const r = await gerarPrancha(entrada, { pedido: typeof o.pedido === 'string' ? o.pedido : null, saida, referencia: typeof o.referencia === 'string' ? o.referencia : null, largura: Number(o.largura) || 1400, nome: o.soltos.length === 1 && typeof o.nome === 'string' ? o.nome : null });
+    const r = await gerarPrancha(entrada, { pedido: typeof o.pedido === 'string' ? o.pedido : null, saida, referencia: typeof o.referencia === 'string' ? o.referencia : null, largura: Number(o.largura) || 1400, nome: o.soltos.length === 1 && typeof o.nome === 'string' ? o.nome : null, seco: !!o.seco });
     console.log(`prancha: ${r.png}\n         ${r.txt}\n         ${r.json}\n  caráter: ${r.descricao.carater}`);
   }
 }

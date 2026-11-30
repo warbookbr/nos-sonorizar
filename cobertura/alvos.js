@@ -9,6 +9,7 @@
 
 const alvo = (id, rotulo, finalidade = null, precisa = [], gerador = null) => ({ id, rotulo, finalidade, precisa, ...(gerador ? { familia: gerador.familia, params: gerador.params ?? {} } : {}) });
 const bipe = (params) => ({ familia: 'bipe', params });
+const trovao = (params) => ({ familia: 'trovao', params });
 const CAMADAS = 'inicio-por-no', MODAL = 'ressonador-modal', SAT = 'saturacao', ESPACO = 'espaco-convolucao';
 const VOZ = 'sintese-de-voz', LACO = 'laco-continuo', PARAM = 'parametro-do-jogo';
 
@@ -88,7 +89,7 @@ export default [
   { id: 'ambiente', rotulo: 'Ambiente', alvos: [
     alvo('vento', 'Vento', 'ambiente'),
     alvo('chuva', 'Chuva', 'ambiente', [LACO]),
-    alvo('trovao', 'Trovão', 'trovao', [CAMADAS, ESPACO]),
+    alvo('trovao', 'Trovão', 'trovao', [CAMADAS, ESPACO], trovao({ distancia: 2, intensidade: 0.8, comprimento: 7 })),
     alvo('fogo', 'Fogo crepitando', 'ambiente', [LACO, CAMADAS]),
     alvo('rio', 'Rio', 'ambiente', [LACO]),
     alvo('ondas', 'Ondas', 'agua-movimento'),

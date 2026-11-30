@@ -21,8 +21,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    sons em camadas no tempo; a 5 acrescenta a razão sobre parâmetro (`{ de, vezes, mais }` onde um valor
    numérico é aceito) e a operação `ressonador`, um banco de modos com decaimento próprio; a 6 acrescenta
    o marcador `espaco`, que manda parte de um nó para uma sala (reverberação por convolução num barramento
-   do engine) e a tabela de salas `ESPACOS`. */
-export const REVISAO_RUNTIME = 6;
+   do engine) e a tabela de salas `ESPACOS`; a 7 acrescenta a operação `nuvem`, uma fonte que gera num nó
+   só centenas a milhares de impulsos (o trovão, e depois cascalho, chuva, fogo e detritos), e as salas de
+   eco de terreno `vale` e `montanha`, de poucas reflexões discretas e tardias. */
+export const REVISAO_RUNTIME = 7;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -168,6 +170,21 @@ export const ESPACOS = {
     rt60: 1.3, preAtrasoMs: 40, corteIniHz: 7000, corteFimHz: 1500, reflexoes: 6, janelaMs: 350, ganhoReflexoes: 5, nivelCauda: 0.35 },
   catedral: { rotulo: 'Catedral', desc: 'Nave de pedra: cauda muito longa que escurece devagar.',
     rt60: 6, preAtrasoMs: 45, corteIniHz: 5000, corteFimHz: 900, reflexoes: 30, janelaMs: 160, ganhoReflexoes: 2, nivelCauda: 1 },
+  /* ECO DE TERRENO (revisão 7): ao ar livre, longe de paredes, o que volta são poucos ecos discretos e
+     tardios de encostas, paredões e da mata, a centenas de metros (ida e volta a 343 m/s: 100 m dão 0,58 s),
+     e quase nenhuma cauda difusa. `ecos` é a lista [atrasoMs, ganho] desses ecos, e cada eco é um
+     impulso que passa por um passa-baixa de um polo em `corteEcosHz` (o terreno e o caminho longo
+     escurecem o eco), com o pico exatamente no atraso declarado no canal 0 e de 1 a 3 ms deslocado
+     no canal 1 (`deslocamentoDoEco`). Numa sala com `ecos`, a parte difusa (o
+     ruído e as reflexões iniciais de sempre) sai com energia nivelCauda² e cada eco com energia ganho²,
+     antes da normalização final para energia 1, e a resposta dura até o último eco mais 0,25 s. `desde`
+     é a revisão em que a sala entrou; as salas sem `desde` são da 6. */
+  vale: { rotulo: 'Vale', desc: 'Vale entre encostas: o som volta em vários ecos discretos, de 0,2 a 1,7 s, cada vez mais fracos e escuros, sobre pouca cauda difusa.',
+    rt60: 1.2, preAtrasoMs: 60, corteIniHz: 3000, corteFimHz: 800, reflexoes: 4, janelaMs: 200, ganhoReflexoes: 2, nivelCauda: 0.45,
+    ecos: [[240, 0.85], [520, 0.7], [870, 0.55], [1250, 0.4], [1700, 0.28]], corteEcosHz: 1400, desde: 7 },
+  montanha: { rotulo: 'Montanha', desc: 'Paredão de montanha distante: poucos ecos fortes e muito tardios, de 0,6 a 2 s, escuros, quase sem cauda difusa.',
+    rt60: 1.5, preAtrasoMs: 80, corteIniHz: 2500, corteFimHz: 600, reflexoes: 3, janelaMs: 300, ganhoReflexoes: 2, nivelCauda: 0.35,
+    ecos: [[620, 0.95], [1350, 0.6], [1980, 0.4]], corteEcosHz: 900, desde: 7 },
 };
 export const SALAS = Object.keys(ESPACOS);
 const ehSala = (s) => typeof s === 'string' && Object.hasOwn(ESPACOS, s);
@@ -177,7 +194,12 @@ const salaDe = (s) => { if (!ehSala(s)) throw new Error(`som: sala '${s}' descon
    até -72 dB, para a convolução não cortar a cauda audível */
 const FATOR_CAUDA = 1.2;
 /* duração da resposta ao impulso de uma sala, em segundos (pré-atraso mais a cauda) */
-export function caudaDoEspaco(sala) { const e = salaDe(sala); return e.preAtrasoMs / 1000 + e.rt60 * FATOR_CAUDA; }
+export function caudaDoEspaco(sala) {
+  const e = salaDe(sala), difusa = e.preAtrasoMs / 1000 + e.rt60 * FATOR_CAUDA;
+  return e.ecos ? Math.max(difusa, Math.max(...e.ecos.map(([ms]) => ms)) / 1000 + CAUDA_DO_ECO) : difusa;
+}
+/* quanto a resposta segue depois do último eco de uma sala de terreno, em segundos */
+const CAUDA_DO_ECO = 0.25;
 export function comprimentoDoEspaco(sala, sr = 44100) { return Math.max(2, Math.ceil(sr * caudaDoEspaco(sala))); }
 
 /* respostaDoEspaco(sala, sr, canal): a resposta ao impulso da sala, pura e determinística, Float32Array
@@ -211,12 +233,268 @@ export function respostaDoEspaco(sala, sr = 44100, canal = 0) {
     y += a * (x[i] - y);
     h[i] = y / Math.sqrt(a / (2 - a)) * Math.pow(10, -3 * t / e.rt60);
   }
+  if (e.ecos) somarEcos(h, e, sr, canal);
   const R = 1 - 2 * Math.PI * 20 / sr;
   let xa = 0, ya = 0, soma = 0;
   for (let i = 0; i < n; i++) { const v = h[i]; ya = v - xa + R * ya; xa = v; h[i] = ya; soma += ya * ya; }
   const g = 1 / (Math.sqrt(soma) || 1);
   const out = new Float32Array(n);
   for (let i = 0; i < n; i++) out[i] = h[i] * g;
+  return out;
+}
+
+/* os ecos de terreno de uma sala com `ecos` (revisão 7), somados à parte difusa `h` já pronta: a parte
+   difusa é levada a energia nivelCauda², e cada eco, a resposta ao impulso de um passa-baixa de um polo
+   em corteEcosHz com energia unitária vezes o ganho, entra com o pico na amostra do atraso declarado.
+   Só roda para as salas de terreno, então as salas da revisão 6 saem byte a byte como eram. */
+function somarEcos(h, e, sr, canal) {
+  let soma = 0;
+  for (let i = 0; i < h.length; i++) soma += h[i] * h[i];
+  const g = e.nivelCauda / (Math.sqrt(soma) || 1);
+  for (let i = 0; i < h.length; i++) h[i] *= g;
+  const a = 1 - Math.exp(-2 * Math.PI * Math.min(e.corteEcosHz, sr * 0.45) / sr);
+  const nk = Math.min(h.length, Math.ceil(Math.log(1e-4) / Math.log(1 - a)) + 1);
+  const kern = new Float64Array(nk);
+  let ek = 0;
+  for (let j = 0; j < nk; j++) { kern[j] = a * Math.pow(1 - a, j); ek += kern[j] * kern[j]; }
+  const nkRaiz = Math.sqrt(ek);
+  e.ecos.forEach(([ms, ganho], k) => {
+    const pos = Math.round((ms + deslocamentoDoEco(canal, k)) / 1000 * sr);
+    for (let j = 0; j < nk && pos + j < h.length; j++) h[pos + j] += ganho * kern[j] / nkRaiz;
+  });
+}
+/* o canal 0 recebe cada eco exatamente no atraso declarado; o canal 1, de 1 a 3 ms antes ou depois,
+   alternando (a diferença entre as orelhas de um eco que vem de um lado), o que decorrelaciona o
+   estéreo sem borrar os ecos */
+export function deslocamentoDoEco(canal, k) { return canal === 0 ? 0 : (k % 2 ? 1 : -1) * (1 + ((k * 0.7) % 2)); }
+
+/* ----------------------------------------------------------------------------
+   NUVEM DE IMPULSOS (revisão 7): uma fonte que gera, num nó só, centenas a milhares de impulsos curtos
+   espalhados no tempo, cada um com a sua amplitude e o seu filtro, num buffer calculado aqui, de forma
+   pura e determinística, a partir da semente da receita e do id do nó (ou do `canal`), como o ruído. É a
+   matéria-prima de todo som feito de muitos eventos pequenos: o trovão (choques do canal do raio), e
+   depois o cascalho e os passos nele, a chuva, o fogo crepitando e os detritos de uma explosão, que
+   mudam só o modelo de tempos, a forma do impulso e a absorção. Os campos:
+     modelo          como os instantes saem. 'poisson': processo de Poisson com `taxa` impulsos por
+                     segundo, que cai exponencialmente com constante `decaimentoTaxa` segundos (0 mantém a
+                     taxa constante), até `duracao` (chuva, fogo, cascalho, detritos). 'raio': a geometria
+                     de um canal de raio gerado pela semente, e cada trecho emite um choque no mesmo instante;
+                     o atraso de cada choque é a distância do trecho até quem ouve dividida pela
+                     `velocidade` do som, contado a partir do trecho mais próximo (o som chega espalhado,
+                     e esse espalhamento é o ronco que rola).
+     raio: distancia horizontal em metros do ponto de queda até quem ouve; comprimento do canal em metros
+                     (o canal sobe tortuoso do chão até `altura` metros, a base da nuvem, e daí segue na
+                     horizontal, dentro da nuvem, numa direção sorteada); tortuosidade de 0 (reto) a 1 (muito
+                     torto); `ramos` ramificações que saem do canal e descem, com um quarto a meio da força
+                     e comprimento sorteado com cauda longa (muitos ramos curtos, de dezenas de metros, e
+                     poucos longos, de até um quarto do canal), como no raio real;
+                     `segmento` o comprimento médio em metros de cada trecho que emite um choque; `sombra`
+                     o raio de curvatura, em metros, do som refratado para cima pelo ar mais frio do alto
+                     (0 desliga; uns 30 km é típico), que esconde de quem está longe a base do canal e
+                     faz o trovão distante começar gradual, sem estalo (a borda da sombra é borrada pela
+                     difração: a força cresce com (altura / (2,5 limite)) elevado a 1,5 até esse ponto);
+                     `quedaCanal` a escala, em metros, com que a energia cai ao longo do canal (a corrente
+                     da descarga de retorno se atenua ao subir pelo canal, o modelo MTLE, até a base da
+                     nuvem, e dali fica constante; 0 desliga): o trecho do chão domina quando o raio cai perto, e as partes mais distantes ao longo
+                     do canal, que tendem a chegar por último, fazem o ronco enfraquecer. A força de cada
+                     choque cai com 1/distância e cresce com o comprimento do trecho. Cada trecho é uma
+                     fonte em linha: o seu choque chega espalhado pelo comprimento do trecho vezes o cosseno do ângulo com a linha de
+                     visada, dividido pela velocidade (uma média móvel), então um trecho de frente para
+                     quem ouve chega inteiro de uma vez e soa forte, e um trecho apontado para quem ouve
+                     se espalha e quase se cancela. A largura da onda em N é proporcional à raiz da
+                     energia por metro do trecho (o raio de relaxação de Few): um ramo ou um trecho alto,
+                     de menos energia, emite uma onda mais curta e mais aguda; e ela alarga com a
+                     distância, vezes (distância / 1 km) elevado a 1/4.
+     forma           'onda-n': rampa de +1 a -1 em `largura` ms, a onda de choque de pressão; 'clique': par
+                     de amostras +1 e -1 de sinal sorteado (sem deslocamento DC); 'grao': ruído branco curto
+                     de `largura` ms com janela de Hann (grãos longos e sobrepostos viram um ronco contínuo
+                     que segue a densidade dos impulsos).
+     absorcao        o ar absorve o agudo com a distância: com `corte` > 0, cada impulso passa por um
+                     passa-baixa de um polo cujo corte é `corte` Hz a 1 km e cai com
+                     (1 km / distância) elevado a `quedaCorte` (0,5 por padrão: o corte cai com a raiz da
+                     distância, porque a absorção do ar cresce com o quadrado da frequência); `corte` 0 não
+                     filtra; `polos` (1 a 4) repete esse passa-baixa de um polo em série, porque a
+                     absorção real cresce bem mais rápido que 6 dB por oitava. No modelo poisson todos os
+                     impulsos estão a `distancia` (0 é sem absorção).
+     turbulencia     modelo raio: milissegundos de desvio a 1 km de caminho. A turbulência do ar
+                     desloca cada choque no tempo por um valor sorteado de até ± turbulencia vezes a
+                     distância em km ao quadrado (a dispersão se acumula mais que linearmente com o
+                     caminho, e perto quase não borra o estalo), o que desmancha o alinhamento perfeito dos choques de um trecho reto
+                     distante e funde os estrondos em inchaços, sem filtrar cada choque (0 desliga).
+     variacao        de 0 a 1: cada impulso perde uma fração sorteada de até `variacao` da força, e a sua
+                     largura varia até 40% vezes `variacao` para mais ou para menos (larguras iguais
+                     alinhariam os nulos do espectro e criariam faixas horizontais, que soam metálicas).
+     duracao         segundos do buffer; impulso que chega depois disso fica de fora.
+     ganho           o pico do buffer: ele sai normalizado para pico 1 e multiplicado por `ganho`.
+     canal           opcional: nós com o mesmo `canal` na mesma receita tiram os instantes e a geometria da
+                     mesma semente (sementeDe(semente, 'canal|N')), o que deixa uma camada de grãos seguir
+                     exatamente os choques de outra; sem ele vale o id do nó.
+   A sorte é consumida em ordem fixa (geometria, depois a força de cada impulso, depois a forma), então
+   a forma, a largura, o corte e a variação não mudam os instantes nem a geometria. */
+export const MAX_IMPULSOS_NUVEM = 20000;
+const DIST_REF_NUVEM = 1000;
+const OUVINTE = [0, 0, 1.7];
+const uni3 = (v) => { const n = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / n, v[1] / n, v[2] / n]; };
+const sorteio3 = (prox) => [prox() * 2 - 1, prox() * 2 - 1, prox() * 2 - 1];
+
+/* a geometria do canal: a lista de trechos { meio, dir, peso }. O canal é tortuoso em duas escalas, como
+   o raio real: trechos retos de 20 a 150 m (a escala macro, que dá os estrondos quando um trecho fica de
+   frente para quem ouve e todos os seus pontos chegam juntos), cada um desviando do anterior pela
+   tortuosidade e puxado para o alvo (para cima até a altura, depois na horizontal; o primeiro, junto ao
+   chão, sai vertical), e dentro deles um
+   tremor pequeno a cada `segmento`, de comprimento sorteado entre a metade e uma vez e meia, para as
+   chegadas não ficarem periódicas (o que daria altura ao ronco). */
+function canalDoRaio(p, prox) {
+  const azimute = prox() * 2 * Math.PI;
+  const horizontal = [Math.cos(azimute), Math.sin(azimute), 0];
+  const nRamos = Math.max(0, Math.round(p.ramos));
+  const ramos = Array.from({ length: nRamos }, () => ({ frac: 0.1 + 0.65 * prox(), comp: p.comprimento * (0.005 + 0.25 * prox() ** 3), az: prox() * 2 * Math.PI, peso: 0.25 + 0.25 * prox() }));
+  const total = p.comprimento + ramos.reduce((s, r) => s + r.comp, 0);
+  const seg = Math.max(p.segmento, 0.01, total / MAX_IMPULSOS_NUVEM);
+  const tau = Math.min(1, Math.max(0, p.tortuosidade));
+  const trechos = [];
+  let sBase = null;   // o percurso, ao longo do canal principal, em que ele chega à base da nuvem
+  let primeiro = 0;   // o comprimento do salto final, o primeiro trecho reto do canal principal
+  const caminhar = (origem, s0, comp, alvoDe, peso, dir0, paraNoChao = false) => {
+    let pos = origem.slice(), m = dir0.slice(), resta = 0, feito = 0;
+    const pontos = [{ pos: pos.slice(), s: s0 }];
+    while (feito < comp && trechos.length < MAX_IMPULSOS_NUVEM) {
+      if (resta <= 0) {   // novo trecho reto da escala macro
+        const alvo = alvoDe(pos), g = sorteio3(prox);
+        /* o primeiro trecho do canal principal sai na direção inicial (vertical): perto do chão o raio
+           desce quase reto, no salto final que o liga ao solo */
+        if (feito > 0 || paraNoChao) m = uni3([0, 1, 2].map((j) => m[j] + 1.4 * tau * g[j] + 0.35 * (alvo[j] - m[j])));
+        resta = 20 + 130 * prox();
+        if (feito === 0 && !paraNoChao) primeiro = resta;
+      }
+      const g2 = sorteio3(prox), passo = seg * (0.5 + prox());
+      /* o salto final, o primeiro trecho do canal principal junto ao chão, é reto também na escala fina */
+      const fino = !paraNoChao && sBase == null && feito < primeiro ? 0 : 0.15 * tau;
+      const d = uni3([0, 1, 2].map((j) => m[j] + fino * g2[j]));
+      /* o canal não entra no chão: o principal é rebatido para cima, e um ramo que toca o chão termina */
+      if (pos[2] + d[2] * passo < 0 && paraNoChao) break;
+      const fim = [pos[0] + d[0] * passo, pos[1] + d[1] * passo, Math.abs(pos[2] + d[2] * passo)];
+      if (sBase == null && !paraNoChao && pos[2] >= p.altura) sBase = s0 + feito;
+      trechos.push({ meio: [(pos[0] + fim[0]) / 2, (pos[1] + fim[1]) / 2, (pos[2] + fim[2]) / 2], dir: d, comp: passo, peso: peso * passo / seg, seg, s: s0 + feito + passo / 2 });
+      pos = fim; resta -= passo; feito += passo; pontos.push({ pos: pos.slice(), s: s0 + feito });
+    }
+    return pontos;
+  };
+  const principal = caminhar([Math.max(0, p.distancia), 0, 0], 0, p.comprimento, (pos) => (pos[2] < p.altura ? [0, 0, 1] : horizontal), 1, [0, 0, 1]);
+  for (const r of ramos) {
+    const de = principal[Math.min(principal.length - 1, Math.floor(r.frac * (principal.length - 1)))];
+    const alvo = uni3([Math.cos(r.az), Math.sin(r.az), -0.6]);
+    caminhar(de.pos, de.s, r.comp, () => alvo, r.peso, alvo, true);
+  }
+  return { trechos, sBase: sBase ?? Infinity };
+}
+
+/* os parâmetros completos de uma nuvem, com os padrões da tabela para o que falta */
+function paramsDaNuvem(p = {}) {
+  const out = {};
+  for (const [k, c] of Object.entries(OPS.nuvem.campos)) out[k] = p[k] ?? c.padrao;
+  return out;
+}
+/* a semente de um nó nuvem: a do `canal`, quando dado, ou a do id */
+export function sementeDaNuvem(semente, no) {
+  return sementeDe(semente, no.params.canal != null ? `canal|${no.params.canal}` : no.id);
+}
+
+/* chegadasDaNuvem(params, semente, sr): os impulsos da nuvem, puros e determinísticos, na ordem em que
+   foram gerados: { t (s, a partir do início do buffer), amp (força relativa antes da normalização),
+   dist (m), corte (Hz, 0 sem absorção), largura (ms) }. Um gerador usa isto para conhecer a forma do som
+   (quando começa, onde incha, quanto dura) sem renderizar. */
+export function chegadasDaNuvem(params, semente, sr = 44100) {
+  const p = paramsDaNuvem(params), prox = rng(semente);
+  const corteDe = (dist) => (p.corte > 0 ? Math.min(sr * 0.45, Math.max(5, p.corte * Math.pow(DIST_REF_NUVEM / Math.max(dist, 1), p.quedaCorte))) : 0);
+  const fora = [];
+  if (p.modelo === 'raio') {
+    const { trechos, sBase } = canalDoRaio(p, prox);
+    const c = Math.max(1, p.velocidade);
+    let rMin = Infinity;
+    const brutos = trechos.map((tr) => {
+      const v = [tr.meio[0] - OUVINTE[0], tr.meio[1] - OUVINTE[1], tr.meio[2] - OUVINTE[2]];
+      const r = Math.max(1, Math.hypot(v[0], v[1], v[2]));
+      const cos = (tr.dir[0] * v[0] + tr.dir[1] * v[1] + tr.dir[2] * v[2]) / r;
+      /* a sombra acústica: o ar mais frio no alto curva o som para cima, e quem está longe não ouve a
+         base do canal; um trecho abaixo de 2,5 vezes x² / (2 sombra) metros, para a distância horizontal
+         x, chega atenuado, tanto mais quanto mais baixo */
+      const x = Math.hypot(tr.meio[0] - OUVINTE[0], tr.meio[1] - OUVINTE[1]);
+      const zMin = p.sombra > 0 ? x * x / (2 * p.sombra) : 0;
+      const sombra = zMin > 0 ? Math.min(1, tr.meio[2] / (2.5 * zMin)) ** 1.5 : 1;
+      /* a corrente da descarga de retorno se atenua ao correr pelo canal (o modelo MTLE): a energia
+         do trecho cai com exp(-percurso / quedaCanal), o percurso contado ao longo do canal desde o
+         ponto de queda (num ramo, até o ponto de onde ele sai, mais o que ele correu) até a base da
+         nuvem; dentro da nuvem a energia vem de outros processos e fica no valor da base */
+      const energia = p.quedaCanal > 0 ? Math.exp(-Math.min(tr.s, sBase) / p.quedaCanal) : 1;
+      return { r, espalha: tr.comp * Math.abs(cos) / c, peso: tr.peso * sombra * energia, energia: energia * tr.peso * tr.seg / tr.comp };
+    });
+    /* o relógio começa no primeiro choque audível: o mais próximo cuja força passa de 1/30 (cerca de -30 dB) da
+       força do trecho mais forte; os anteriores, apagados pela sombra, ficam com t negativo e de fora */
+    const forca = (b) => (DIST_REF_NUVEM / b.r) * b.peso;
+    const fMax = Math.max(...brutos.map(forca));
+    rMin = Math.min(...brutos.filter((b) => forca(b) >= fMax / 30).map((b) => b.r));
+    for (const b of brutos) {
+      const u = prox(), u2 = prox(), u3 = prox();
+      const desvio = p.turbulencia / 1000 * Math.pow(b.r / DIST_REF_NUVEM, 2) * (2 * u3 - 1);
+      if ((b.r - rMin) / c + desvio < 0 && forca(b) < fMax / 30) continue;
+      fora.push({ t: Math.max(0, (b.r - rMin) / c + desvio), amp: (DIST_REF_NUVEM / b.r) * b.peso * (1 - p.variacao * u), dist: b.r, corte: corteDe(b.r), largura: p.largura * Math.sqrt(b.energia) * Math.pow(b.r / DIST_REF_NUVEM, 0.25) * (1 + 0.8 * p.variacao * (u2 - 0.5)), espalha: b.espalha });
+    }
+  } else {
+    const dist = Math.max(0, p.distancia), corte = dist > 0 ? corteDe(dist) : 0;
+    let t = 0;
+    while (fora.length < MAX_IMPULSOS_NUVEM) {
+      const taxa = p.taxa * (p.decaimentoTaxa > 0 ? Math.exp(-t / p.decaimentoTaxa) : 1);
+      if (!(taxa > 0)) break;
+      t += -Math.log(1 - prox()) / taxa;
+      if (t >= p.duracao) break;
+      const u = prox(), u2 = prox();
+      fora.push({ t, amp: 1 - p.variacao * u, dist, corte, largura: p.largura * (1 + 0.8 * p.variacao * (u2 - 0.5)) });
+    }
+  }
+  return fora;
+}
+
+/* nuvemAmostras(params, semente, sr): o buffer da nuvem, Float32Array de duracao * sr amostras com pico
+   `ganho` (ver o comentário acima). Puro e headless, como ruidoAmostras. */
+export function nuvemAmostras(params, semente, sr = 44100) {
+  const p = paramsDaNuvem(params);
+  const n = Math.max(1, Math.floor(sr * p.duracao));
+  const buf = new Float64Array(n);
+  const chegadas = chegadasDaNuvem(p, semente, sr);
+  /* a forma consome a sorte depois da geometria e das forças: outro rng, derivado da mesma semente */
+  const prox = rng(sementeDe(semente, 'forma'));
+  for (const ch of chegadas) {
+    const i0 = Math.round(ch.t * sr);
+    if (i0 >= n) continue;
+    const L = p.forma === 'clique' ? 2 : Math.max(2, Math.round(ch.largura / 1000 * sr));
+    const sinal = p.forma === 'onda-n' ? 1 : (prox() < 0.5 ? -1 : 1);
+    const a = ch.corte > 0 ? 1 - Math.exp(-2 * Math.PI * ch.corte / sr) : 1;
+    const cauda = ch.corte > 0 ? Math.min(2 * sr, Math.ceil(7 * sr / (2 * Math.PI * ch.corte))) : 0;
+    /* o trecho é uma fonte em linha: o choque chega espalhado por `espalha` segundos, uma média móvel
+       de M amostras (soma corrida); M = 1 não muda nada */
+    const M = Math.max(1, Math.round((ch.espalha ?? 0) * sr));
+    const forma = new Float64Array(L);
+    for (let k = 0; k < L; k++) {
+      if (p.forma === 'onda-n') forma[k] = 1 - 2 * k / (L - 1);
+      else if (p.forma === 'clique') forma[k] = k === 0 ? sinal : -sinal;
+      else forma[k] = (prox() * 2 - 1) * (0.5 - 0.5 * Math.cos(2 * Math.PI * (k + 0.5) / L));
+    }
+    const nPolos = Math.max(1, Math.min(4, Math.round(p.polos)));
+    const y = [0, 0, 0, 0];
+    let corrida = 0;
+    for (let k = 0; k < L + M - 1 + cauda * nPolos && i0 + k < n; k++) {
+      corrida += (k < L ? forma[k] : 0) - (k >= M && k - M < L ? forma[k - M] : 0);
+      let x = corrida / M;
+      if (a < 1) for (let j = 0; j < nPolos; j++) { y[j] += a * (x - y[j]); x = y[j]; }
+      buf[i0 + k] += ch.amp * x;
+    }
+  }
+  let pico = 0;
+  for (let i = 0; i < n; i++) pico = Math.max(pico, Math.abs(buf[i]));
+  const g = pico > 0 ? p.ganho / pico : 0;
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = buf[i] * g;
   return out;
 }
 
@@ -287,6 +565,24 @@ const OPS = {
     campos: { modos: { lista: MODO, min: 1, max: 16, padrao: [{ freq: 440, ganho: 1, decaimento: 0.3 }], desde: 5 }, ganho: { num: true, padrao: 1, desde: 5 } },
     duracao: (p, no, g) => inicioMontante(g, no) + Math.max(...p.modos.map((m) => m.decaimento)) },
   soma: { papel: 'audio-proc', desde: 1, entrada: 'muitos', modulaveis: ['ganho'], campos: {} },
+  /* nuvem de impulsos (revisão 7): fonte com o buffer calculado por `nuvemAmostras`; os campos estão
+     descritos acima, em NUVEM DE IMPULSOS */
+  nuvem: { papel: 'audio-fonte', desde: 7, entrada: 'nenhuma', modulaveis: [],
+    campos: {
+      modelo: { enum: ['poisson', 'raio'], padrao: 'poisson', desde: 7 },
+      forma: { enum: ['onda-n', 'clique', 'grao'], padrao: 'onda-n', feminino: true, desde: 7 },
+      duracao: { num: true, padrao: 1, desde: 7 }, largura: { num: true, padrao: 2, desde: 7 },
+      taxa: { num: true, padrao: 100, desde: 7 }, decaimentoTaxa: { num: true, padrao: 0, desde: 7 },
+      distancia: { num: true, padrao: 0, desde: 7 }, comprimento: { num: true, padrao: 5000, desde: 7 },
+      altura: { num: true, padrao: 3000, desde: 7 }, tortuosidade: { num: true, padrao: 0.5, desde: 7 },
+      ramos: { num: true, padrao: 3, desde: 7 }, segmento: { num: true, padrao: 10, desde: 7 },
+      velocidade: { num: true, padrao: 343, desde: 7 }, sombra: { num: true, padrao: 0, desde: 7 },
+      quedaCanal: { num: true, padrao: 0, desde: 7 }, polos: { num: true, padrao: 1, desde: 7 }, turbulencia: { num: true, padrao: 0, desde: 7 },
+      corte: { num: true, padrao: 0, desde: 7 }, quedaCorte: { num: true, padrao: 0.5, desde: 7 },
+      variacao: { num: true, padrao: 0.5, desde: 7 }, ganho: { num: true, padrao: 1, desde: 7 },
+      canal: { num: true, opcional: true, desde: 7 }, inicio: INICIO,
+    },
+    duracao: (p) => atraso(p) + p.duracao },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
     campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 }, inicio: INICIO },
     duracao: (p) => atraso(p) + p.tempo },
@@ -339,6 +635,8 @@ export function revisaoExigida(PASSOS = [], PARAMS = {}) {
     if (!c) return Infinity;
     const spec = especDe(op);
     r = Math.max(r, spec.desde);
+    /* uma sala da tabela entra numa revisão própria (as de terreno, na 7) */
+    if (op === 'espaco' && ehSala(a.sala)) r = Math.max(r, ESPACOS[a.sala].desde ?? 6);
     for (const k of Object.keys(a)) {
       r = Math.max(r, c[k] ?? Infinity);
       const campo = spec.campos[k];

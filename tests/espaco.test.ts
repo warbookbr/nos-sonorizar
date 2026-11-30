@@ -5,7 +5,7 @@
    Chromium. */
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error — módulo .js do motor (sem tipos)
-import { somNucleo, grafoDaReceita, somCanonico, revisaoExigida, duracaoDoGrafo, duracaoComEspaco, respostaDoEspaco, comprimentoDoEspaco, caudaDoEspaco, ESPACOS, SALAS, REVISAO_RUNTIME, vocabularioDoRuntime } from '../motor/somnucleo.js';
+import { somNucleo, grafoDaReceita, somCanonico, revisaoExigida, duracaoDoGrafo, duracaoComEspaco, respostaDoEspaco, comprimentoDoEspaco, caudaDoEspaco, deslocamentoDoEco, ESPACOS, SALAS, REVISAO_RUNTIME, vocabularioDoRuntime } from '../motor/somnucleo.js';
 // @ts-expect-error — módulo .js do motor (sem tipos)
 import { receitaDe, validarReceita } from '../motor/receita.js';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
@@ -18,6 +18,9 @@ import { analisar } from '../nucleo/descritores.js';
 import { REFERENCIAS, SR as SR_REF } from '../nucleo/referencias.js';
 
 const SR = 44100;
+/* as salas de reverberação densa (revisão 6) e as de eco de terreno (revisão 7, com `ecos`) */
+const DIFUSAS = SALAS.filter((s: string) => !ESPACOS[s].ecos);
+const DE_ECO = SALAS.filter((s: string) => ESPACOS[s].ecos);
 
 /* RT60 pelo método de Schroeder: a energia restante (integral de trás para a frente) em dB, com a
    inclinação ajustada entre -5 e -35 dB e extrapolada para 60 dB */
@@ -87,8 +90,8 @@ describe('resposta ao impulso das salas', () => {
     }
   });
 
-  it('decai até -60 dB no RT60 da sala, a menos de 15%, nos dois canais e em duas taxas', () => {
-    for (const sr of [SR, 22050]) for (const sala of SALAS) for (const canal of [0, 1]) {
+  it('decai até -60 dB no RT60 da sala, a menos de 15%, nos dois canais e em duas taxas (salas de reverberação, sem ecos de terreno)', () => {
+    for (const sr of [SR, 22050]) for (const sala of DIFUSAS) for (const canal of [0, 1]) {
       const t = rt60(respostaDoEspaco(sala, sr, canal), sr), alvo = ESPACOS[sala].rt60;
       expect(Math.abs(t - alvo) / alvo, `${sala} canal ${canal} a ${sr} Hz: RT60 medido ${t.toFixed(3)} s, pedido ${alvo} s`).toBeLessThanOrEqual(0.15);
     }
@@ -102,8 +105,8 @@ describe('resposta ao impulso das salas', () => {
     }
   });
 
-  it('a cauda é mais escura que o início', () => {
-    for (const sala of SALAS) {
+  it('a cauda é mais escura que o início (salas de reverberação, sem ecos de terreno)', () => {
+    for (const sala of DIFUSAS) {
       const h = respostaDoEspaco(sala, SR, 0), e = ESPACOS[sala];
       const pre = Math.round(e.preAtrasoMs / 1000 * SR), cauda = e.rt60 * SR;
       /* o início é a metade do primeiro quinto da cauda; o fim, o último quinto até o RT60 */
@@ -254,5 +257,75 @@ describe('medirCom nos perfis', () => {
     expect(it1.valor).toBe(900);
     expect(it1.situacao).toBe('ok');
     expect(com.tecnico).toEqual(sem.tecnico);
+  });
+});
+
+describe('salas de eco de terreno (revisão 7)', () => {
+  it('vale e montanha existem, entram na revisão 7 e têm poucos ecos tardios (de 0,2 a 2 s) e pouca cauda difusa', () => {
+    expect(DE_ECO).toEqual(expect.arrayContaining(['vale', 'montanha']));
+    for (const sala of DE_ECO) {
+      const e = ESPACOS[sala];
+      expect(e.desde, sala).toBe(7);
+      expect(e.ecos.length, sala).toBeGreaterThanOrEqual(2);
+      expect(e.ecos.length, sala).toBeLessThanOrEqual(8);
+      for (const [ms, g] of e.ecos) { expect(ms, sala).toBeGreaterThanOrEqual(150); expect(ms, sala).toBeLessThanOrEqual(2000); expect(g, sala).toBeGreaterThan(0); }
+      expect(e.nivelCauda, sala).toBeLessThan(0.6);
+      expect(caudaDoEspaco(sala), sala).toBeGreaterThanOrEqual(Math.max(...e.ecos.map(([ms]: number[]) => ms)) / 1000);
+    }
+    expect(Math.max(...ESPACOS.montanha.ecos.map(([ms]: number[]) => ms))).toBeGreaterThan(Math.max(...ESPACOS.vale.ecos.map(([ms]: number[]) => ms)));
+  });
+
+  it('a resposta tem um pico discreto em cada atraso declarado, no canal 0 exato e no canal 1 a até 3 ms', () => {
+    for (const sala of DE_ECO) for (const canal of [0, 1]) {
+      const h = respostaDoEspaco(sala, SR, canal), e = ESPACOS[sala];
+      e.ecos.forEach(([ms]: number[], k: number) => {
+        const centro = Math.round((ms + deslocamentoDoEco(canal, k)) / 1000 * SR);
+        if (canal === 1) expect(Math.abs(deslocamentoDoEco(1, k)), `${sala} eco ${k}`).toBeLessThanOrEqual(3);
+        /* o maior valor numa janela de ±2 ms em torno do eco cai na amostra do atraso (o pico do núcleo) */
+        let iMax = centro, vMax = 0;
+        for (let i = centro - Math.round(0.002 * SR); i <= centro + Math.round(0.002 * SR); i++) if (Math.abs(h[i]) > vMax) { vMax = Math.abs(h[i]); iMax = i; }
+        expect(Math.abs(iMax - centro), `${sala} canal ${canal}: pico do eco de ${ms} ms em ${((iMax / SR) * 1000).toFixed(1)} ms`).toBeLessThanOrEqual(2);
+        /* e o eco se destaca do que há em volta: a energia da janela de 5 ms do eco fica ao menos 10 dB
+           acima da mediana das janelas entre 50 e 25 ms antes dele */
+        const n = Math.round(0.005 * SR);
+        const energia = (a: number, b: number) => { let s = 0; for (let i = a; i < b; i++) s += h[i] * h[i]; return s; };
+        const eco = energia(centro, centro + n);
+        const antes = [0, 1, 2, 3, 4].map((j) => energia(centro - Math.round(0.05 * SR) + j * n, centro - Math.round(0.05 * SR) + (j + 1) * n)).sort((a, b) => a - b)[2];
+        expect(10 * Math.log10(eco / (antes + 1e-30)), `${sala} canal ${canal}: destaque do eco de ${ms} ms`).toBeGreaterThan(10);
+      });
+    }
+  });
+
+  it('é diferente das salas de reverberação: depois de 150 ms há picos isolados, e numa cauda densa não', () => {
+    /* conta os grupos de janelas de 5 ms cuja energia passa 10 dB da mediana das 40 janelas em volta
+       (±100 ms): ecos discretos dão um grupo por eco; uma cauda densa, nenhum ou quase nenhum */
+    const picos = (sala: string) => {
+      const h = respostaDoEspaco(sala, SR, 0), n = Math.round(0.005 * SR), i0 = Math.round(0.15 * SR), es: number[] = [];
+      for (let i = i0; i + n <= h.length; i += n) { let e = 0; for (let j = i; j < i + n; j++) e += h[j] * h[j]; es.push(e); }
+      let grupos = 0, antes = false;
+      es.forEach((e, k) => {
+        const viz = es.slice(Math.max(0, k - 20), k + 21).sort((x, y) => x - y);
+        const acima = e > 10 * viz[viz.length >> 1];
+        if (acima && !antes) grupos++;
+        antes = acima;
+      });
+      return grupos;
+    };
+    for (const sala of DE_ECO) {
+      const tardios = ESPACOS[sala].ecos.filter(([ms]: number[]) => ms >= 160).length;
+      expect(picos(sala), sala).toBeGreaterThanOrEqual(tardios);
+      expect(picos(sala), sala).toBeLessThanOrEqual(tardios + 2);
+    }
+    for (const sala of DIFUSAS) expect(picos(sala), sala).toBeLessThanOrEqual(1);
+  });
+
+  it('as salas da revisão 6 não mudaram: sem `ecos`, e o marcador com vale ou montanha exige a revisão 7', () => {
+    for (const sala of DIFUSAS) expect(ESPACOS[sala].desde, sala).toBeUndefined();
+    const passos = (sala: string) => [['ruido', { id: 'x', dur: 0.1 }], ['espaco', { de: 'x', sala, envio: 0.5 }]];
+    expect(revisaoExigida(passos('ar-livre'))).toBe(6);
+    expect(revisaoExigida(passos('vale'))).toBe(7);
+    expect(revisaoExigida(passos('montanha'))).toBe(7);
+    const velho = somNucleo(passos('vale'), {}, 1, { requer: 7 });
+    expect(velho.envios.length).toBe(1);
   });
 });

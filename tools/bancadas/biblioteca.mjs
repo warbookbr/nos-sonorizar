@@ -6,7 +6,7 @@
    parar não dão erro; trocar taxa e bits reprocessa; o painel Filtros filtra e conta, e recolher um
    grupo esconde as linhas dele; no celular a página não rola para o lado; o veredito da pessoa só aparece no artefato com banco (um `claude.use` falso em memória prova a gravação); e o console fica limpo. Grava capturas em scratchpad/biblioteca/. */
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO } from '../lib/repo.mjs';
@@ -16,6 +16,9 @@ execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--pacote'], { stdio: 
 const OUT = join(REPO, 'scratchpad/biblioteca');
 mkdirSync(OUT, { recursive: true });
 const nSons = JSON.parse(readFileSync(join(REPO, 'biblioteca/indice.json'), 'utf8')).sons.length;
+/* os alvos do mapa que alguma receita declara (vários sons podem realizar o mesmo alvo, como as versões
+   do trovão) */
+const nAlvosFeitos = new Set(readdirSync(join(REPO, 'receitas')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(REPO, 'receitas', f), 'utf8')).meta?.alvo).filter(Boolean)).size;
 
 let falhas = 0;
 /* sem o 8 kHz e 8 bits do teste anterior: o editor é medido na qualidade do estilo */
@@ -317,7 +320,7 @@ try {
   const cob = await page.evaluate(() => ({ alvos: document.querySelectorAll('#cobertura .alvo').length, feitos: document.querySelectorAll('#cobertura .alvo[data-e="feito"]').length, familias: document.querySelectorAll('#cobertura .familia[data-familia]').length, appOculto: getComputedStyle(document.getElementById('app')).display === 'none', objeto: document.getElementById('cobertura').textContent.includes('[object') }));
   ok(cob.alvos > 50 && cob.familias >= 8 && cob.appOculto, `a aba Cobertura mostra o mapa (${cob.familias} famílias, ${cob.alvos} alvos) no lugar da lista`);
   ok(!cob.objeto, 'o texto da cobertura não tem objeto sem converter');
-  ok(cob.feitos === nSons, `os alvos feitos são os que as receitas declaram (${cob.feitos})`);
+  ok(cob.feitos === nAlvosFeitos, `os alvos feitos são os que as receitas declaram (${cob.feitos} de ${nAlvosFeitos})`);
   await page.screenshot({ path: join(OUT, 'cobertura.png'), fullPage: true });
   await page.click('#cobertura .alvo[data-e="feito"] button');
   const volta = await page.evaluate(() => ({ app: getComputedStyle(document.getElementById('app')).display !== 'none' && getComputedStyle(document.getElementById('cobertura')).display === 'none', sel: document.querySelector('.linha-som[aria-selected="true"]')?.dataset.arquivo }));

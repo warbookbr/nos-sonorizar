@@ -11,10 +11,10 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
-   PREPARAÇÃO com cache por contexto: os buffers de ruído (e, depois, curvas, impulsos e amostras) são
+   PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
    gerados uma vez por contexto e reaproveitados a cada disparo, em vez de recalculados em JavaScript na
    hora de tocar. `preparar` adianta esse trabalho para fora do disparo; `construirGrafo` usa o mesmo
    cache, então preparar antes é opcional e nunca muda o som.
@@ -31,6 +31,22 @@ function bufferDeRuido(ctx, grafo, no, dur) {
   if (!buf) {
     buf = ctx.createBuffer(1, n, sr);
     buf.getChannelData(0).set(ruidoAmostras(n, p.cor, p.k, rng(sem), sr));
+    cache.set(chave, buf);
+  }
+  return buf;
+}
+/* o buffer de uma nuvem de impulsos (revisão 7), calculado pelo núcleo uma vez por contexto: a chave é a
+   semente do nó (ou do canal), a taxa e todos os campos que mudam as amostras (o `inicio` só atrasa) */
+function bufferDeNuvem(ctx, grafo, no) {
+  const sr = ctx.sampleRate, sem = sementeDaNuvem(grafo.semente, no);
+  const { inicio: _i, ...campos } = no.params;
+  const chave = `nuvem|${sem}|${sr}|${JSON.stringify(Object.keys(campos).sort().map((k) => [k, campos[k]]))}`;
+  const cache = cacheDe(ctx);
+  let buf = cache.get(chave);
+  if (!buf) {
+    const a = nuvemAmostras(campos, sem, sr);
+    buf = ctx.createBuffer(1, a.length, sr);
+    buf.getChannelData(0).set(a);
     cache.set(chave, buf);
   }
   return buf;
@@ -103,6 +119,7 @@ export function preparar(receitaOuGrafo, ctx) {
   const dur = duracaoDoGrafo(grafo);
   for (const no of grafo.nos) if (no.tipo === 'ruido') bufferDeRuido(ctx, grafo, no, dur);
   for (const no of grafo.nos) if (no.tipo === 'saturacao') curvaDeSaturacao(ctx, no.params);
+  for (const no of grafo.nos) if (no.tipo === 'nuvem') bufferDeNuvem(ctx, grafo, no);
   for (const e of grafo.envios ?? []) criarEspaco(ctx, e.sala);
   return grafo;
 }
@@ -132,6 +149,14 @@ const ADAPTADORES = {
     montar(ctx, no, { grafo, dur }) {
       const src = ctx.createBufferSource();
       src.buffer = bufferDeRuido(ctx, grafo, no, dur); src.loop = false;
+      return { entrada: null, saida: src, params: {}, fontes: [src] };
+    },
+  },
+  nuvem: {
+    /* a nuvem de impulsos toca o buffer que o núcleo calculou (bufferDeNuvem, com cache por contexto) */
+    montar(ctx, no, { grafo }) {
+      const src = ctx.createBufferSource();
+      src.buffer = bufferDeNuvem(ctx, grafo, no); src.loop = false;
       return { entrada: null, saida: src, params: {}, fontes: [src] };
     },
   },

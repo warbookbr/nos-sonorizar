@@ -34,6 +34,34 @@ const DESCRICOES = {
       inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que o ruído começa a soar; conta na duração do grafo quando há `dur`.' },
     },
   },
+  nuvem: {
+    desc: 'Nuvem de impulsos: gera num nó só centenas a milhares de impulsos curtos espalhados no tempo, cada um com força e filtro próprios, num buffer calculado pelo núcleo a partir da semente. No modelo raio, os atrasos saem da geometria de um canal de raio (o trovão: estalo e rasgo perto, só ronco longe); no modelo poisson, de um processo de Poisson com taxa que pode cair (cascalho, chuva, fogo crepitando, detritos).',
+    params: {
+      modelo: { desc: 'Como os instantes saem: poisson (aleatórios, com taxa e queda da taxa) ou raio (a distância de cada trecho de um canal de raio até quem ouve, dividida pela velocidade do som).' },
+      forma: { desc: 'Forma de cada impulso: onda-n (choque de pressão, rampa de +1 a -1), clique (par +1 e -1, sem DC) ou grao (ruído curto com janela de Hann; grãos longos sobrepostos viram ronco contínuo).' },
+      duracao: { unidade: 's', faixa: [0.01, 30], desc: 'Duração do buffer; impulso que chega depois fica de fora.' },
+      largura: { unidade: 'ms', faixa: [0.05, 500], desc: 'Largura da onda em N ou do grão; no modelo raio ela é proporcional à raiz da energia por metro do trecho e alarga com a raiz quarta da distância (Few). Sem efeito no clique.' },
+      taxa: { unidade: 'impulsos/s', faixa: [0.1, 5000], desc: 'Modelo poisson: impulsos por segundo no início.' },
+      decaimentoTaxa: { unidade: 's', faixa: [0, 30], desc: 'Modelo poisson: constante de tempo da queda exponencial da taxa; 0 mantém a taxa constante.' },
+      distancia: { unidade: 'm', faixa: [0, 20000], desc: 'Modelo raio: distância horizontal do ponto de queda até quem ouve. Modelo poisson: distância de todos os impulsos, para a absorção (0 é sem absorção).' },
+      comprimento: { unidade: 'm', faixa: [100, 20000], desc: 'Modelo raio: comprimento do canal principal, que sobe do chão até a altura e segue na horizontal dentro da nuvem.' },
+      altura: { unidade: 'm', faixa: [100, 8000], desc: 'Modelo raio: altura da base da nuvem, onde o canal deixa de subir e passa a correr na horizontal.' },
+      tortuosidade: { unidade: '', faixa: [0, 1], desc: 'Modelo raio: de 0 (canal reto) a 1 (muito torto); canal torto espalha mais os choques e cria mais inchaços.' },
+      ramos: { unidade: '', faixa: [0, 20], desc: 'Modelo raio: número de ramificações que saem do canal e descem, com um quarto a metade da força.' },
+      segmento: { unidade: 'm', faixa: [1, 100], desc: 'Modelo raio: comprimento de cada trecho que emite um choque; o número de impulsos é o comprimento total dividido por ele (no máximo 20.000).' },
+      sombra: { unidade: 'm', faixa: [0, 100000], desc: 'Modelo raio: raio de curvatura do som refratado para cima pelo ar mais frio do alto; esconde de quem está longe a base do canal (o trecho abaixo de 2,5 vezes x² / (2 sombra) metros, para a distância horizontal x, chega atenuado). 0 desliga; uns 30.000 m é típico.' },
+      quedaCanal: { unidade: 'm', faixa: [0, 20000], desc: 'Modelo raio: escala com que a energia cai ao longo do canal, a partir do ponto de queda (a corrente da descarga de retorno se atenua, modelo MTLE), força vezes exp(-percurso / quedaCanal); 0 desliga.' },
+      polos: { unidade: '', faixa: [1, 4], desc: 'Quantas vezes o passa-baixa de um polo da absorção é aplicado em série a cada impulso; a absorção real do ar cai bem mais rápido que um polo só.' },
+      turbulencia: { unidade: 'ms', faixa: [0, 50], desc: 'Modelo raio: desvio sorteado no tempo de cada choque pela turbulência do ar, até ± este valor vezes o quadrado da distância em km; funde os estrondos distantes em inchaços sem filtrar os choques. 0 desliga.' },
+      velocidade: { unidade: 'm/s', faixa: [300, 360], desc: 'Modelo raio: velocidade do som, que converte distância em atraso.' },
+      corte: { unidade: 'Hz', faixa: [0, 20000], desc: 'Absorção do ar: corte, a 1 km, do passa-baixa de um polo aplicado a cada impulso; o corte cai com a distância. 0 não filtra.' },
+      quedaCorte: { unidade: '', faixa: [0, 2], desc: 'Expoente com que o corte cai com a distância: corte vezes (1 km / distância) elevado a ele; 0,5 é a queda pela raiz.' },
+      variacao: { unidade: '', faixa: [0, 1], desc: 'Fração sorteada de até quanto cada impulso perde da força.' },
+      ganho: { unidade: 'ganho', faixa: [0, 2], desc: 'Pico do buffer, que sai normalizado para pico 1 e multiplicado por este valor.' },
+      canal: { unidade: '', faixa: [0, 1000], desc: 'Opcional: nós com o mesmo canal na mesma receita compartilham os instantes e a geometria, o que deixa uma camada de grãos seguir os choques de outra.' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que a nuvem começa a soar.' },
+    },
+  },
   lfo: {
     desc: 'Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira.',
     params: {
@@ -103,7 +131,7 @@ const DESCRICOES = {
     params: {},
   },
   espaco: {
-    desc: 'Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral (tabela em docs/gerado/CATALOGO.md).',
+    desc: 'Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral, e, desde a revisão 7, as de eco de terreno vale e montanha, de poucos ecos discretos e tardios (tabela em docs/gerado/CATALOGO.md).',
     params: {
       sala: { desc: 'Nome da sala, obrigatório; um nome fora da tabela ESPACOS do runtime é erro.' },
       envio: { unidade: 'ganho', faixa: [0, 1], desc: 'Quanto do nó vai para a sala, de 0 a 1; a resposta da sala tem energia unitária, então 1 devolve a mesma energia do som, espalhada pela cauda.' },

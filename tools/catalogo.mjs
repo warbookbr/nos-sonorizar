@@ -90,9 +90,9 @@ function secao(nome, op) {
 function salas() {
   const f = (v) => String(v).replace('.', ',');
   const linhas = ['## Salas do marcador espaco', '',
-    'O campo `sala` do marcador `espaco` é uma destas. Cada sala é uma resposta ao impulso gerada de forma determinística pelo runtime (`respostaDoEspaco`, em `motor/somnucleo.js`), em dois canais decorrelacionados. O RT60 é o tempo até a energia da cauda cair 60 dB, o pré-atraso é o tempo até a primeira reflexão, o corte é o passa-baixa da cauda no início e no instante do RT60 (a cauda escurece), as reflexões iniciais são ecos discretos espalhados na janela dada e a cauda difusa é o peso do ruído diante delas.',
-    '', '| sala | RT60 (s) | pré-atraso (ms) | corte da cauda (Hz) | reflexões iniciais | cauda difusa | descrição |', '| --- | --- | --- | --- | --- | --- | --- |'];
-  for (const [nome, e] of Object.entries(ESPACOS)) linhas.push(`| ${[cod(nome), f(e.rt60), f(e.preAtrasoMs), `${e.corteIniHz} a ${e.corteFimHz}`, `${e.reflexoes} em ${e.janelaMs} ms`, f(e.nivelCauda), e.desc].map(celula).join(' | ')} |`);
+    'O campo `sala` do marcador `espaco` é uma destas. Cada sala é uma resposta ao impulso gerada de forma determinística pelo runtime (`respostaDoEspaco`, em `motor/somnucleo.js`), em dois canais decorrelacionados. O RT60 é o tempo até a energia da cauda cair 60 dB, o pré-atraso é o tempo até a primeira reflexão, o corte é o passa-baixa da cauda no início e no instante do RT60 (a cauda escurece), as reflexões iniciais são ecos discretos espalhados na janela dada e a cauda difusa é o peso do ruído diante delas. As salas de eco de terreno (revisão 7) têm ainda ecos discretos e tardios, cada um com o atraso em ms e o ganho, escurecidos por um passa-baixa de um polo no corte dos ecos; nelas a parte difusa sai com energia igual ao quadrado da cauda difusa e cada eco com energia igual ao quadrado do seu ganho.',
+    '', '| sala | revisão | RT60 (s) | pré-atraso (ms) | corte da cauda (Hz) | reflexões iniciais | cauda difusa | ecos de terreno (ms: ganho) | descrição |', '| --- | --- | --- | --- | --- | --- | --- | --- | --- |'];
+  for (const [nome, e] of Object.entries(ESPACOS)) linhas.push(`| ${[cod(nome), String(e.desde ?? 6), f(e.rt60), f(e.preAtrasoMs), `${e.corteIniHz} a ${e.corteFimHz}`, `${e.reflexoes} em ${e.janelaMs} ms`, f(e.nivelCauda), e.ecos ? `${e.ecos.map(([ms, g]) => `${ms}: ${f(g)}`).join(', ')}; corte ${e.corteEcosHz} Hz` : 'nenhum', e.desc].map(celula).join(' | ')} |`);
   linhas.push('');
   return linhas;
 }

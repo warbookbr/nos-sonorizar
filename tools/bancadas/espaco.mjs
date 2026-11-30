@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* espaco.mjs — a bancada do espaço (revisão 6 do runtime). Num Chromium, prova que:
+/* espaco.mjs — a bancada do espaço (revisão 6 do runtime) e da nuvem de impulsos e das salas de eco de
+   terreno (revisão 7). Num Chromium, prova que:
    (1) o render sem espaço não mudou: os sons existentes saem iguais ao golden, e uma receita sem envio
        renderizada com `espaco: true` sai byte a byte igual ao seco;
    (2) com espaço a duração se estende pela cauda da sala, e o RT60 medido de um impulso que passa pelo
@@ -9,7 +10,11 @@
    (4) dois renders com espaço saem byte a byte iguais, em mono e em estéreo;
    (5) o barramento é um convolver só por sala, mesmo com vários disparos no mesmo contexto, e
        `preparar` o monta antes do disparo;
-   (6) `voz.parar` também cala os envios. */
+   (6) `voz.parar` também cala os envios;
+   (7) nas salas de eco de terreno (vale, montanha), a resposta que sai do convolver tem um pico em cada
+       atraso declarado, em vez do RT60 das salas de reverberação;
+   (8) a nuvem de impulsos toca exatamente o buffer que o núcleo calcula (nuvemAmostras), dois renders
+       saem byte a byte iguais, e o buffer é calculado uma vez por nó e contexto, já em `preparar`. */
 import { createServer } from 'node:http';
 import { readFileSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
@@ -84,7 +89,14 @@ try {
       const h0 = nuc.respostaDoEspaco(sala, SR, 0), h1 = nuc.respostaDoEspaco(sala, SR, 1);
       let erro0 = 0, erro1 = 0, pico = 0;
       for (let i = 1; i < h0.length; i++) { erro0 = Math.max(erro0, Math.abs(L[i] - dry * h0[i])); erro1 = Math.max(erro1, Math.abs(Rr[i] - dry * h1[i])); pico = Math.max(pico, Math.abs(dry * h0[i])); }
-      out.salas.push({ sala, pedido: e.rt60, L: rt60(L), R: rt60(Rr), mono: rt60(mono), len: L.length, esperadoLen: Math.ceil(SR * (0.3 + 0.03 + nuc.caudaDoEspaco(sala))),
+      /* (7) salas de eco: o maior valor numa janela de ±2 ms em torno de cada atraso declarado */
+      const ecos = (e.ecos ?? []).map(([ms], k) => {
+        const c = Math.round((ms + nuc.deslocamentoDoEco(0, k)) / 1000 * SR);
+        let iMax = c, vMax = 0;
+        for (let i = c - 88; i <= c + 88; i++) if (Math.abs(L[i]) > vMax) { vMax = Math.abs(L[i]); iMax = i; }
+        return { ms, erroAmostras: iMax - c };
+      });
+      out.salas.push({ sala, ecos, temEcos: !!e.ecos, pedido: e.rt60, L: rt60(L), R: rt60(Rr), mono: rt60(mono), len: L.length, esperadoLen: Math.ceil(SR * (0.3 + 0.03 + nuc.caudaDoEspaco(sala))),
         ganhoE: energia(L, 1) / (dry * dry), erro0: erro0 / pico, erro1: erro1 / pico, canaisIguais: igual(L, Rr) });
     }
     /* o envio escala: envio 0,5 dá um quarto da energia do envio 1 */
@@ -143,6 +155,25 @@ try {
       };
       out.parar = { solto: await rodar(false), parado: await rodar(true) };
     }
+
+    /* (8) a nuvem: o render toca o buffer do núcleo, é determinístico e o buffer tem cache por contexto */
+    {
+      const rec = { FORMATO: { v: 1, tipo: 'som', runtime: 7 }, PARAMS: {}, semente: 9,
+        PASSOS: [['nuvem', { id: 'n', modelo: 'raio', distancia: 1500, comprimento: 3000, altura: 1500, ramos: 4, segmento: 8, corte: 3000, polos: 2, duracao: 6 }]] };
+      const g = nuc.somNucleo(rec.PASSOS, rec.PARAMS, rec.semente, { requer: 7 });
+      const no = g.nos[0];
+      const esperado = nuc.nuvemAmostras(no.params, nuc.sementeDaNuvem(g.semente, no), SR);
+      const a1 = await web.renderarOffline(rec, { sampleRate: SR }), a2 = await web.renderarOffline(rec, { sampleRate: SR });
+      let erro = 0;
+      for (let i = 0; i < esperado.length; i++) erro = Math.max(erro, Math.abs(a1[i] - esperado[i]));
+      const ctx = new OfflineAudioContext(1, SR, SR);
+      let bufs = 0;
+      const cb = ctx.createBuffer.bind(ctx); ctx.createBuffer = (n, l, s) => { bufs++; return cb(n, l, s); };
+      web.preparar(g, ctx);
+      const aposPreparar = bufs;
+      for (let i = 0; i < 5; i++) web.construirGrafo(g, ctx, i * 0.01).saida.connect(ctx.destination);
+      out.nuvem = { erro, iguais: igual(a1, a2), n: esperado.length, len: a1.length, aposPreparar, bufs };
+    }
     return out;
   }, { SONS_GOLDEN });
 
@@ -162,8 +193,9 @@ try {
   console.log('  sala            RT60 pedido  medido L   medido R   medido mono  erro máx');
   for (const s of R.salas) {
     const erros = [s.L, s.R, s.mono].map((v) => Math.abs(v - s.pedido) / s.pedido);
-    console.log(`  ${s.sala.padEnd(14)}  ${s.pedido.toFixed(2).padStart(9)} s  ${s.L.toFixed(3)} s   ${s.R.toFixed(3)} s   ${s.mono.toFixed(3)} s     ${(Math.max(...erros) * 100).toFixed(1)}%`);
-    ok(Math.max(...erros) <= 0.15, `${s.sala}: RT60 medido a menos de 15% do pedido (${(Math.max(...erros) * 100).toFixed(1)}%)`);
+    console.log(`  ${s.sala.padEnd(14)}  ${s.pedido.toFixed(2).padStart(9)} s  ${s.L.toFixed(3)} s   ${s.R.toFixed(3)} s   ${s.mono.toFixed(3)} s     ${s.temEcos ? 'eco de terreno: o RT60 não se aplica' : `${(Math.max(...erros) * 100).toFixed(1)}%`}`);
+    if (s.temEcos) for (const e of s.ecos) ok(Math.abs(e.erroAmostras) <= 2, `${s.sala}: o eco de ${e.ms} ms sai do convolver no atraso declarado (${e.erroAmostras} amostras)`);
+    else ok(Math.max(...erros) <= 0.15, `${s.sala}: RT60 medido a menos de 15% do pedido (${(Math.max(...erros) * 100).toFixed(1)}%)`);
     ok(s.len === s.esperadoLen, `${s.sala}: render de ${s.len} amostras, esperado ${s.esperadoLen}`);
     /* (3) */
     ok(s.erro0 < 2e-3 && s.erro1 < 2e-3, `${s.sala}: a saída do convolver é a resposta da tabela (erro relativo ao pico ${s.erro0.toExponential(1)} e ${s.erro1.toExponential(1)})`);
@@ -186,6 +218,11 @@ try {
   /* (6) */
   ok(R.parar.solto.n === 1 && Math.abs(R.parar.solto.nivelNo - 1) < 1e-6, 'o envio é um GainNode com o nível do marcador');
   ok(R.parar.parado.tardio < R.parar.solto.tardio / 100, `voz.parar cala o envio: a cauda tardia cai de ${R.parar.solto.tardio.toExponential(2)} para ${R.parar.parado.tardio.toExponential(2)}`);
+  /* (8) */
+  const nv = R.nuvem;
+  ok(nv.erro === 0, `a nuvem toca exatamente o buffer do núcleo (${nv.n} amostras, erro máximo ${nv.erro})`);
+  ok(nv.iguais && nv.len >= nv.n, 'dois renders da nuvem saem byte a byte iguais');
+  ok(nv.aposPreparar === 1 && nv.bufs === 1, `preparar calcula o buffer da nuvem uma vez, e cinco disparos o reaproveitam (${nv.bufs} buffer)`);
 } finally { await browser.close(); server.close(); }
 console.log(falhas ? `\nespaco: ${falhas} falha(s)` : '\nespaco: tudo certo');
 process.exit(falhas ? 1 : 0);
