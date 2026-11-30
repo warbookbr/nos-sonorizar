@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, curvaSaturacao, qDoModo, ganhoDoModo } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído (e, depois, curvas, impulsos e amostras) são
@@ -43,12 +43,67 @@ function curvaDeSaturacao(ctx, p) {
   if (!c) { c = curvaSaturacao(p.tipo, p.drive); cache.set(chave, c); }
   return c;
 }
+/* a resposta ao impulso de uma sala como AudioBuffer estéreo (canal 0 e canal 1 decorrelacionados),
+   uma por sala e taxa de cada contexto */
+function bufferDoEspaco(ctx, sala) {
+  const sr = ctx.sampleRate, chave = `espaco|${sala}|${sr}`, cache = cacheDe(ctx);
+  let buf = cache.get(chave);
+  if (!buf) {
+    buf = ctx.createBuffer(2, comprimentoDoEspaco(sala, sr), sr);
+    for (let c = 0; c < 2; c++) buf.getChannelData(c).set(respostaDoEspaco(sala, sr, c));
+    cache.set(chave, buf);
+  }
+  return buf;
+}
+
+/* ----------------------------------------------------------------------------
+   O BARRAMENTO DE ESPAÇO (revisão 6). A reverberação por convolução é cara e igual para todo som da
+   mesma sala, então ela mora num barramento por sala e por contexto, e não dentro de cada disparo:
+   `criarEspaco(ctx, sala)` monta (uma vez, com cache) a cadeia entrada -> ConvolverNode -> saida e devolve
+   { entrada, saida }. Cada disparo cuja receita tem um marcador `espaco` devolve em `construirGrafo` a
+   lista `envios`, { sala, nivel, no }, onde `no` é um GainNode com o nível do envio ligado à saída do nó
+   indicado; o engine liga cada `no` em `criarEspaco(ctx, sala).entrada` (`ligarEnvios` faz isso) e liga a
+   `saida` do barramento uma vez no seu mixer, depois do ganho do jogo. A entrada soma os envios em mono; o
+   ConvolverNode usa a resposta estéreo da sala e devolve estéreo. O ganho do barramento é 1: a resposta
+   sai do núcleo com energia unitária (ver `ESPACOS`), por isso `normalize` é falso, já que o
+   normalizador do ConvolverNode varia com a taxa e com a implementação. */
+export const GANHO_DO_ESPACO = 1;
+const _barramentos = new WeakMap();   // ctx -> Map(sala -> { entrada, saida })
+export function criarEspaco(ctx, sala) {
+  let porSala = _barramentos.get(ctx);
+  if (!porSala) { porSala = new Map(); _barramentos.set(ctx, porSala); }
+  let b = porSala.get(sala);
+  if (!b) {
+    const buffer = bufferDoEspaco(ctx, sala);   // sala desconhecida lança aqui, antes de criar nós
+    const entrada = ctx.createGain();
+    entrada.channelCount = 1; entrada.channelCountMode = 'explicit';
+    entrada.gain.value = 1;
+    const conv = ctx.createConvolver();
+    conv.normalize = false;   // antes de `buffer`, que é quando o normalizador atuaria
+    conv.buffer = buffer;
+    const saida = ctx.createGain();
+    saida.gain.value = GANHO_DO_ESPACO;
+    entrada.connect(conv); conv.connect(saida);
+    b = { entrada, saida, sala };
+    porSala.set(sala, b);
+  }
+  return b;
+}
+/* liga cada envio de `construirGrafo` na entrada do barramento da sala e devolve Map(sala -> barramento),
+   para o chamador ligar as saídas no seu mixer; um barramento por sala, qualquer que seja o número de envios */
+export function ligarEnvios(ctx, envios) {
+  const usados = new Map();
+  for (const e of envios) { const b = criarEspaco(ctx, e.sala); e.no.connect(b.entrada); usados.set(e.sala, b); }
+  return usados;
+}
+
 /* preparar(receitaOuGrafo, ctx): gera antes do disparo o que o som precisa; devolve o grafo */
 export function preparar(receitaOuGrafo, ctx) {
   const grafo = receitaOuGrafo.PASSOS ? grafoDaReceita(receitaOuGrafo) : receitaOuGrafo;
   const dur = duracaoDoGrafo(grafo);
   for (const no of grafo.nos) if (no.tipo === 'ruido') bufferDeRuido(ctx, grafo, no, dur);
   for (const no of grafo.nos) if (no.tipo === 'saturacao') curvaDeSaturacao(ctx, no.params);
+  for (const e of grafo.envios ?? []) criarEspaco(ctx, e.sala);
   return grafo;
 }
 
@@ -235,7 +290,19 @@ export function construirGrafo(grafo, ctx, quando = 0) {
   for (const [id, m] of montados) for (const f of m.fontes) { f.start(quando + (grafo.nos.find((n) => n.id === id)?.params.inicio ?? 0)); try { f.stop(fimFontes); } catch { /* já parado */ } }
 
   const interna = grafo.saida ? (montados.get(grafo.saida)?.saida ?? null) : null;
-  if (!interna) return { saida: null, dur, voz: null, montados };
+  if (!interna) return { saida: null, dur, voz: null, envios: [], montados };
+
+  /* os ENVIOS para salas: um ganho com o nível do envio, ligado à saída do nó indicado (antes do ganho
+     mestre da voz); o engine o liga no barramento da sala. Sem marcador `espaco`, a lista é vazia. */
+  const envios = [];
+  for (const v of grafo.envios ?? []) {
+    const origem = montados.get(v.de)?.saida;
+    if (!origem) continue;
+    const no = ctx.createGain();
+    no.gain.value = v.nivel;
+    origem.connect(no);
+    envios.push({ sala: v.sala, nivel: v.nivel, no });
+  }
 
   /* a VOZ: um ganho mestre depois da saída do grafo (ganho 1 não muda nenhuma amostra) e os dois
      controles que o engine pode usar. `montados` expõe os nós internos e NÃO faz parte do contrato. */
@@ -251,6 +318,7 @@ export function construirGrafo(grafo, ctx, quando = 0) {
       g.cancelScheduledValues(t);
       g.setValueAtTime(g.value, t);
       g.setTargetAtTime(0, t, Math.max(1e-3, soltura) / 4);
+      for (const e of envios) { const ge = e.no.gain; ge.cancelScheduledValues(t); ge.setValueAtTime(ge.value, t); ge.setTargetAtTime(0, t, Math.max(1e-3, soltura) / 4); }
       for (const m of montados.values()) for (const f of m.fontes) { try { f.stop(t + soltura); } catch { /* já parado */ } }
     },
     /* move um parâmetro modulável de um nó, por nome 'no.param' (ex.: 'corte.freq'), até `valor` a
@@ -266,7 +334,7 @@ export function construirGrafo(grafo, ctx, quando = 0) {
     /* os nomes que `definir` aceita */
     get controles() { return [...montados].flatMap(([id, m]) => Object.keys(m.params).map((p) => `${id}.${p}`)); },
   };
-  return { saida: mestre, dur, voz, montados };
+  return { saida: mestre, dur, voz, envios, montados };
 }
 
 /* assar(evento, ctx, opts): renderiza a receita uma vez, fora do tempo real, num AudioBuffer na taxa
@@ -274,8 +342,9 @@ export function construirGrafo(grafo, ctx, quando = 0) {
    disparos muito repetidos: o custo deixa de depender do número de nós. */
 export async function assar(evento, ctx, opts = {}) {
   const a = await renderarOffline(evento, { ...opts, sampleRate: ctx.sampleRate });
-  const buf = ctx.createBuffer(1, a.length, ctx.sampleRate);
-  buf.getChannelData(0).set(a);
+  const canais = Array.isArray(a) ? a : [a];   // com `espaco` e `estereo` o render tem dois canais
+  const buf = ctx.createBuffer(canais.length, canais[0].length, ctx.sampleRate);
+  canais.forEach((c, i) => buf.getChannelData(i).set(c));
   return buf;
 }
 
@@ -312,6 +381,10 @@ function agendarSweep(freqParam, { freq0, freq1, tempo }, t0) {
    sai byte-a-byte igual (a prova do replay). `evento` = { PASSOS, PARAMS, semente }
    (uma peça-som serve direto). opts.semente sobrescreve (pra provar que a semente
    discrimina); opts.dur/sampleRate/cauda ajustam a janela.
+   opts.espaco (revisão 6): monta o barramento de cada sala usada no próprio contexto offline e devolve a
+   mistura do som seco com a reverberação, com a duração estendida pela cauda da maior sala; o resultado é
+   mono (a média dos dois canais) ou, com opts.estereo, o par [esquerdo, direito]. Sem a opção, ou numa
+   receita sem envio, o render é o seco de sempre, byte a byte.
 ---------------------------------------------------------------------------- */
 export async function renderarOffline(evento, opts = {}) {
   const semente = opts.semente ?? evento.semente ?? 0;
@@ -319,13 +392,21 @@ export async function renderarOffline(evento, opts = {}) {
   const sr = opts.sampleRate ?? 44100;
   const cauda = opts.cauda ?? 0.03;
   const dur = opts.dur ?? duracaoDoGrafo(grafo);
-  const total = Math.max(1, Math.ceil(sr * (dur + cauda)));
+  const comEspaco = !!opts.espaco && grafo.saida != null && grafo.envios.length > 0;
+  const extra = comEspaco ? duracaoComEspaco(grafo) - duracaoDoGrafo(grafo) : 0;
+  const total = Math.max(1, Math.ceil(sr * (dur + cauda + extra)));
   const Off = (typeof OfflineAudioContext !== 'undefined') ? OfflineAudioContext : globalThis.webkitOfflineAudioContext;
-  const ctx = new Off(1, total, sr);
-  const { saida } = construirGrafo(grafo, ctx, 0);
+  const ctx = new Off(comEspaco ? 2 : 1, total, sr);
+  const { saida, envios } = construirGrafo(grafo, ctx, 0);
   if (saida) saida.connect(ctx.destination);
+  if (comEspaco) for (const b of ligarEnvios(ctx, envios).values()) b.saida.connect(ctx.destination);
   const buf = await ctx.startRendering();
-  return buf.getChannelData(0);
+  if (!comEspaco) return buf.getChannelData(0);
+  const E = buf.getChannelData(0), D = buf.getChannelData(1);
+  if (opts.estereo) return [E, D];
+  const mono = new Float32Array(total);
+  for (let i = 0; i < total; i++) mono[i] = (E[i] + D[i]) / 2;
+  return mono;
 }
 
 /* tocarEvento(evento, ctx, quando): monta o evento num AudioContext AO VIVO e liga
@@ -335,7 +416,8 @@ export async function renderarOffline(evento, opts = {}) {
 export function tocarEvento(evento, ctx, quando) {
   const t0 = quando ?? ctx.currentTime;
   const grafo = somNucleo(evento.PASSOS, evento.PARAMS ?? {}, evento.semente ?? 0, { requer: evento.FORMATO?.runtime ?? 1 });
-  const { saida, dur, montados } = construirGrafo(grafo, ctx, t0);
+  const { saida, dur, voz, envios, montados } = construirGrafo(grafo, ctx, t0);
   if (saida) saida.connect(ctx.destination);
-  return { saida, dur, montados, grafo };
+  /* os envios ficam soltos: o chamador os liga no barramento (`ligarEnvios`) e o barramento no seu mixer */
+  return { saida, dur, voz, envios, montados, grafo };
 }

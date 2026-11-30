@@ -5,7 +5,9 @@
    onde veio o número (`origem`: fonte, estimativa ou calibrado), uma `nota` opcional e, com
    `quando: 'tonal'`, que a regra só vale se o som for tonal. O perfil `tecnico` reprova; finalidades e
    qualidades avisam; um estilo traz ainda o render recomendado. `combinar` junta uma finalidade com
-   estilo e qualidades: para o mesmo descritor vence a
+   estilo e qualidades. Uma regra com `medirCom: 'espaco'` só faz sentido medida com a reverberação da sala
+   (seco e reverberante falam da cauda, que o som sozinho não tem): a auditoria a avalia contra o render com
+   espaço quando a receita tem um marcador `espaco`, e contra o seco quando não tem. Para o mesmo descritor vence a
    faixa mais estreita, e uma interseção vazia vira conflito relatado, nunca resolvido em silêncio.
    Uma regra com `substitui: true` troca a do mesmo descritor vinda antes, em vez de intersectar (o
    retrô a 11.025 Hz não tem energia acima de 5,5 kHz, e a faixa de brilho da finalidade não vale para
@@ -19,7 +21,7 @@ import ESTILOS from './perfis/estilos.js';
 export { TECNICO };
 export const PERFIS = Object.fromEntries([TECNICO, ...FINALIDADES, ...QUALIDADES, ...ESTILOS].map((p) => [p.id, p]));
 export const ORIGENS = ['fonte', 'estimativa', 'calibrado'];
-const CAMPOS = new Set(['min', 'max', 'igual', 'origem', 'nota', 'quando', 'substitui']);
+const CAMPOS = new Set(['min', 'max', 'igual', 'origem', 'nota', 'quando', 'substitui', 'medirCom']);
 const ORDEM_TIPO = { finalidade: 0, estilo: 1, qualidade: 2 };
 
 /* lê um caminho "a.b.c" num objeto */
@@ -42,6 +44,7 @@ export function validarPerfil(p, descritores) {
     for (const k of Object.keys(r)) if (!CAMPOS.has(k)) e(`${cam}: campo "${k}" desconhecido`);
     if (!ORIGENS.includes(r.origem)) e(`${cam}: origem "${r.origem}" inválida`);
     if (r.substitui != null && r.substitui !== true) e(`${cam}: substitui deve ser true`);
+    if (r.medirCom != null && r.medirCom !== 'espaco') e(`${cam}: medirCom "${r.medirCom}" inválido (use "espaco")`);
     if (r.quando != null && r.quando !== 'tonal') e(`${cam}: quando "${r.quando}" inválido`);
     const temFaixa = r.min != null || r.max != null;
     if (temFaixa === ('igual' in r)) e(`${cam}: use min/max ou igual, um dos dois`);
@@ -88,8 +91,10 @@ export function combinar(idFinalidade, idsQualidades = []) {
         ...(Number.isFinite(max) ? { max } : {}),
         origem: atual.origem === r.origem ? atual.origem : 'estimativa',
         quando: atual.quando && r.quando ? atual.quando : undefined,
+        medirCom: atual.medirCom ?? r.medirCom,
       };
       if (regras[cam].quando === undefined) delete regras[cam].quando;
+      if (regras[cam].medirCom === undefined) delete regras[cam].medirCom;
     }
   }
   return { ids, regras, de, conflitos, substituicoes };

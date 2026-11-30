@@ -15,10 +15,10 @@ export default [
     'brilho.centroidePotenciaHz': { min: 2000, origem: E },
   }),
   perfil('seco', 'Seco: silencia pouco depois do evento, sem cauda de sala.', {
-    'decaimento.ate60dBMs': { max: 300, origem: E, nota: 'Estúdio tem RT60 abaixo de 0,3 s.' },
+    'decaimento.ate60dBMs': { max: 300, origem: E, medirCom: 'espaco', nota: 'Estúdio tem RT60 abaixo de 0,3 s. Medida com o espaço: um som que envia para uma sala não é seco.' },
   }, ['tabelas de RT60 de salas']),
   perfil('reverberante', 'Reverberante: cauda longa com queda exponencial.', {
-    'decaimento.ate40dBMs': { min: 400, origem: E, nota: 'Sala pequena tem RT60 de 0,4 a 0,6 s; -40 dB é dois terços disso.' },
+    'decaimento.ate40dBMs': { min: 400, origem: E, medirCom: 'espaco', nota: 'Sala pequena tem RT60 de 0,4 a 0,6 s; -40 dB é dois terços disso. Medida com o espaço: a cauda vem da sala.' },
   }, ['tabelas de RT60 de salas']),
   perfil('duro', 'Duro: golpe nítido, com a energia chegando logo.', {
     'eventos.subidaMaxMs': { max: 3, origem: E },

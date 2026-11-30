@@ -97,8 +97,10 @@ export function deltaMax(a, b) {
 }
 
 /* renderiza receitas avulsas (módulo .js de pecas-som/ ou receita .json, caminhos relativos ao REPO)
-   num Chromium e devolve as amostras Float32 de cada uma, na ordem pedida */
-export async function renderizarArquivos(caminhos, opcoes = { sampleRate: 44100 }) {
+   num Chromium e devolve as amostras Float32 de cada uma, na ordem pedida. Os caminhos em `comEspaco`
+   também saem renderizados com o espaço (`amostrasEspaco`, mono), para a auditoria das regras que pedem
+   a medida com a reverberação da sala. */
+export async function renderizarArquivos(caminhos, opcoes = { sampleRate: 44100 }, comEspaco = []) {
   const server = createServer((req, res) => {
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/__ouvir.html') { res.writeHead(200, { 'content-type': 'text/html' }); res.end('<!doctype html><meta charset="utf-8"><title>ouvir</title>'); return; }
@@ -114,16 +116,17 @@ export async function renderizarArquivos(caminhos, opcoes = { sampleRate: 44100 
   try {
     const page = await browser.newPage();
     await page.goto(`${base}/__ouvir.html`, { waitUntil: 'load' });
-    const R = await page.evaluate(async ({ caminhos, opcoes }) => {
+    const R = await page.evaluate(async ({ caminhos, opcoes, comEspaco }) => {
       const web = await import('/motor/somweb.js');
       const b64 = (f32) => { const u8 = new Uint8Array(f32.buffer, f32.byteOffset, f32.byteLength); let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); };
       const out = [];
       for (const c of caminhos) {
         const evento = c.endsWith('.json') ? await (await fetch('/' + c)).json() : await import('/' + c);
-        out.push(b64(await web.renderarOffline(evento, opcoes)));
+        out.push({ seco: b64(await web.renderarOffline(evento, opcoes)), espaco: comEspaco.includes(c) ? b64(await web.renderarOffline(evento, { ...opcoes, espaco: true })) : null });
       }
       return out;
-    }, { caminhos, opcoes });
-    return R.map((s, i) => { const b = Buffer.from(s, 'base64'); return { caminho: caminhos[i], sr: opcoes.sampleRate, amostras: new Float32Array(b.buffer, b.byteOffset, b.length / 4) }; });
+    }, { caminhos, opcoes, comEspaco });
+    const f32 = (s) => { const b = Buffer.from(s, 'base64'); return new Float32Array(b.buffer, b.byteOffset, b.length / 4); };
+    return R.map((r, i) => ({ caminho: caminhos[i], sr: opcoes.sampleRate, amostras: f32(r.seco), ...(r.espaco ? { amostrasEspaco: f32(r.espaco) } : {}) }));
   } finally { await browser.close(); server.close(); }
 }

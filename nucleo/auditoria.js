@@ -6,7 +6,12 @@
    último para regra `quando: 'tonal'` num som que não é tonal), o lado e a distância até a faixa, a
    origem do número e de quais perfis a regra veio. Itens de caráter cuja origem é estimativa ficam
    marcados, para que um "fora" de estimativa não pese como um de fonte. Valores são arredondados a 4
-   algarismos significativos, para que o JSON do relatório seja estável entre máquinas. */
+   algarismos significativos, para que o JSON do relatório seja estável entre máquinas.
+
+   Uma regra de caráter com `medirCom: 'espaco'` (seco, reverberante) é avaliada contra os descritores
+   do render com espaço (`descritoresEspaco`) quando o som tem envio para uma sala, e o item sai marcado
+   `medidoCom: 'espaco'`. Sem envio, ou sem `descritoresEspaco`, vale o som seco como sempre. O perfil
+   técnico mede sempre o seco. */
 import { TECNICO, PERFIS, combinar, valorEm } from './perfis.js';
 
 export const FORMATO_AUDITORIA = { v: 1, tipo: 'auditoria' };
@@ -46,13 +51,18 @@ function avaliar(descritores, cam, r, de) {
 
 /* auditar(descritores, { finalidade, qualidades, estilo }) -> relatório. Sem nenhum deles, só o técnico
    é conferido. */
-export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null } = {}) {
+export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null, descritoresEspaco = null } = {}) {
   const tecnico = Object.entries(TECNICO.regras).map(([cam, r]) => avaliar(descritores, cam, r, ['tecnico']));
   let carater = [], conflitos = [];
   if (finalidade || qualidades.length || estilo) {
     const c = combinar(finalidade, [estilo, ...qualidades].filter(Boolean));
     conflitos = c.conflitos;
-    carater = Object.keys(c.regras).sort().map((cam) => avaliar(descritores, cam, c.regras[cam], c.de[cam]));
+    carater = Object.keys(c.regras).sort().map((cam) => {
+      const r = c.regras[cam], comEspaco = r.medirCom === 'espaco' && descritoresEspaco;
+      const item = avaliar(comEspaco ? descritoresEspaco : descritores, cam, r, c.de[cam]);
+      if (comEspaco) item.medidoCom = 'espaco';
+      return item;
+    });
   }
   const reprovacoes = tecnico.filter((i) => i.situacao === 'fora').length;
   const avisos = carater.filter((i) => i.situacao === 'fora').length;
@@ -68,12 +78,19 @@ export function auditar(descritores, { finalidade = null, qualidades = [], estil
   };
 }
 
+/* o som precisa do render com espaço para ser auditado? Só se o perfil de caráter tem uma regra
+   `medirCom: 'espaco'` (e o chamador, se a receita tem envio) */
+export function pedeEspaco({ finalidade = null, qualidades = [], estilo = null } = {}) {
+  if (!finalidade && !qualidades.length && !estilo) return false;
+  return Object.values(combinar(finalidade, [estilo, ...qualidades].filter(Boolean)).regras).some((r) => r.medirCom === 'espaco');
+}
+
 /* o relatório em frases curtas, para terminal e para a biblioteca */
 export function frasesAuditoria(rel) {
   const faixa = (r) => ('igual' in r ? `igual a ${r.igual}` : r.min != null && r.max != null ? `entre ${r.min} e ${r.max}` : r.min != null ? `no mínimo ${r.min}` : `no máximo ${r.max}`);
   const linhas = [`veredito: ${rel.veredito} (${rel.resumo.reprovacoes} reprovação, ${rel.resumo.avisos} aviso, ${rel.resumo.conflitos} conflito)`];
   for (const i of rel.tecnico) if (i.situacao === 'fora') linhas.push(`REPROVA ${i.descritor} = ${i.valor}, deveria ser ${faixa(i.regra)}${i.nota ? `. ${i.nota}` : ''}`);
-  for (const i of rel.carater) if (i.situacao === 'fora') linhas.push(`aviso ${i.descritor} = ${i.valor}, o perfil pede ${faixa(i.regra)} (${i.origem}, de ${i.perfis.join(' + ')})`);
+  for (const i of rel.carater) if (i.situacao === 'fora') linhas.push(`aviso ${i.descritor} = ${i.valor}, o perfil pede ${faixa(i.regra)} (${i.origem}, de ${i.perfis.join(' + ')}${i.medidoCom ? `, medido com ${i.medidoCom}` : ''})`);
   for (const c of rel.conflitos) linhas.push(`conflito em ${c.descritor} entre ${c.perfis.join(', ')}: ${c.motivo}`);
   return linhas;
 }

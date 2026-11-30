@@ -130,6 +130,17 @@ A operação `soma` é um processador de áudio, que transforma o sinal que rece
 
 Não tem parâmetros.
 
+## espaco
+
+Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral (tabela em docs/gerado/CATALOGO.md).
+
+A operação `espaco` é um marcador, que não gera nem processa sinal e não tem id. Recebe uma entrada, nomeada pelo campo `de` do passo.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `sala` | enum: `'sala-pequena'`, `'sala'`, `'caverna'`, `'ar-livre'`, `'catedral'` |  | obrigatório | sem faixa | Nome da sala, obrigatório; um nome fora da tabela ESPACOS do runtime é erro. |
+| `envio` | num | ganho | `0.3` | 0 a 1 | Quanto do nó vai para a sala, de 0 a 1; a resposta da sala tem energia unitária, então 1 devolve a mesma energia do som, espalhada pela cauda. |
+
 ## saida
 
 Marca qual nó é a saída do som quando ela não é óbvia. Não cria nó e não tem id.
@@ -137,3 +148,15 @@ Marca qual nó é a saída do som quando ela não é óbvia. Não cria nó e nã
 A operação `saida` é um marcador, que não gera nem processa sinal e não tem id. Recebe uma entrada, nomeada pelo campo `de` do passo.
 
 Não tem parâmetros.
+
+## Salas do marcador espaco
+
+O campo `sala` do marcador `espaco` é uma destas. Cada sala é uma resposta ao impulso gerada de forma determinística pelo runtime (`respostaDoEspaco`, em `motor/somnucleo.js`), em dois canais decorrelacionados. O RT60 é o tempo até a energia da cauda cair 60 dB, o pré-atraso é o tempo até a primeira reflexão, o corte é o passa-baixa da cauda no início e no instante do RT60 (a cauda escurece), as reflexões iniciais são ecos discretos espalhados na janela dada e a cauda difusa é o peso do ruído diante delas.
+
+| sala | RT60 (s) | pré-atraso (ms) | corte da cauda (Hz) | reflexões iniciais | cauda difusa | descrição |
+| --- | --- | --- | --- | --- | --- | --- |
+| `sala-pequena` | 0,45 | 4 | 9000 a 2500 | 12 em 30 ms | 1 | Quarto ou sala de estar: cauda curta, reflexões densas e próximas. |
+| `sala` | 0,9 | 10 | 8000 a 2000 | 18 em 50 ms | 1 | Sala de aula ou auditório pequeno: cauda de cerca de um segundo. |
+| `caverna` | 3,5 | 28 | 6000 a 1200 | 24 em 120 ms | 1 | Rocha nua: cauda longa e escura, com reflexões distantes. |
+| `ar-livre` | 1,3 | 40 | 7000 a 1500 | 6 em 350 ms | 0,35 | Descampado com eco de encostas e edifícios distantes: poucos ecos fortes sobre uma cauda difusa fraca. |
+| `catedral` | 6 | 45 | 5000 a 900 | 30 em 160 ms | 1 | Nave de pedra: cauda muito longa que escurece devagar. |

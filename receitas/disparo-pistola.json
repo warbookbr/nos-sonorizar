@@ -1,0 +1,186 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som",
+    "runtime": 6
+  },
+  "meta": {
+    "nome": "disparo-pistola",
+    "desc": "Disparo de pistola realista: estampido curto de banda larga cortado por saturação dura, impulso grave da câmara e sopro de gás, com envio para a sala",
+    "alvo": "disparo-pistola",
+    "finalidade": "disparo",
+    "estilo": "realista",
+    "qualidades": [
+      "duro",
+      "reverberante"
+    ]
+  },
+  "PARAMS": {
+    "cortePassaAlta": 700,
+    "driveEstampido": 3,
+    "forcaEstampido": 4,
+    "thump": 190,
+    "thumpFim": 70,
+    "quedaThump": 0.03,
+    "driveThump": 3,
+    "corteSopro": 2800,
+    "envioSala": 0.4,
+    "nivel": 0.8
+  },
+  "PASSOS": [
+    [
+      "ruido",
+      {
+        "id": "estampido",
+        "cor": "branco",
+        "dur": 0.03
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "estampidoAgudo",
+        "de": "estampido",
+        "tipo": "passa-alta",
+        "freq": "cortePassaAlta",
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "estampidoEnv",
+        "de": "estampidoAgudo",
+        "ataque": 0.0002,
+        "pico": 1,
+        "decaimento": 0.02,
+        "duracao": 0.02
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "estampidoForte",
+        "de": "estampidoEnv",
+        "valor": "forcaEstampido"
+      }
+    ],
+    [
+      "saturacao",
+      {
+        "id": "estampidoDuro",
+        "de": "estampidoForte",
+        "tipo": "dura",
+        "drive": "driveEstampido",
+        "nivel": 0.5
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "thump",
+        "tipo": "seno",
+        "freq": "thump"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "thumpQueda",
+        "de": "thump",
+        "freq0": "thump",
+        "freq1": "thumpFim",
+        "tempo": "quedaThump"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "thumpEnv",
+        "de": "thump",
+        "ataque": 0.0008,
+        "pico": 1,
+        "decaimento": 0.09,
+        "duracao": 0.09
+      }
+    ],
+    [
+      "saturacao",
+      {
+        "id": "thumpSat",
+        "de": "thumpEnv",
+        "tipo": "tanh",
+        "drive": "driveThump",
+        "nivel": 0.28
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "sopro",
+        "cor": "rosa",
+        "k": 0.25,
+        "dur": 0.55
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "soproCor",
+        "de": "sopro",
+        "tipo": "passa-baixa",
+        "freq": "corteSopro",
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "soproEnv",
+        "de": "soproCor",
+        "ataque": 0.0005,
+        "pico": 1,
+        "decaimento": 0.5,
+        "duracao": 0.5
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "mistura",
+        "de": [
+          "estampidoDuro",
+          "thumpSat",
+          "soproEnv"
+        ]
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "limpo",
+        "de": "mistura",
+        "tipo": "passa-alta",
+        "freq": 40,
+        "q": 0.7
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "saida",
+        "de": "limpo",
+        "valor": "nivel"
+      }
+    ],
+    [
+      "espaco",
+      {
+        "de": "saida",
+        "sala": "sala",
+        "envio": "envioSala"
+      }
+    ]
+  ],
+  "semente": 9
+}

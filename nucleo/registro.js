@@ -102,6 +102,13 @@ const DESCRICOES = {
     desc: 'Mistura várias fontes de áudio num só sinal.',
     params: {},
   },
+  espaco: {
+    desc: 'Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral (tabela em docs/gerado/CATALOGO.md).',
+    params: {
+      sala: { desc: 'Nome da sala, obrigatório; um nome fora da tabela ESPACOS do runtime é erro.' },
+      envio: { unidade: 'ganho', faixa: [0, 1], desc: 'Quanto do nó vai para a sala, de 0 a 1; a resposta da sala tem energia unitária, então 1 devolve a mesma energia do som, espalhada pela cauda.' },
+    },
+  },
   saida: {
     desc: 'Marca qual nó é a saída do som quando ela não é óbvia. Não cria nó e não tem id.',
     params: {},

@@ -13,6 +13,7 @@
    `biblioteca/indice.json` (servido pelo repositório). `window.__SEM_DOWNLOAD__` esconde o botão de
    WAV onde o visualizador bloqueia downloads. */
 import { renderarOffline } from '../motor/somweb.js';
+import { grafoDaReceita, ESPACOS } from '../motor/somnucleo.js';
 import { analisar } from '../nucleo/descritores.js';
 import { desenharEspectrograma } from '../nucleo/espectrograma.js';
 import { auditar, quantizar } from '../nucleo/auditoria.js';
@@ -28,7 +29,7 @@ const SEM_FIN = 'sem-finalidade';
 const estado = {
   sr: 0, bits: 0, finalidade: null, qualidade: null, estilo: null, busca: '', vista: 'sons',
   selecionado: null, repetir: 1, intervaloMs: 500, variar: true,
-  vel: 1, tom: false, laco: false, modoSel: false, abaDet: 'ouvir',
+  vel: 1, tom: false, laco: false, modoSel: false, abaDet: 'ouvir', espaco: true,
   preescuta: true, filtrosAbertos: false, fechados: new Set(),
 };
 const $ = (sel) => document.querySelector(sel);
@@ -106,21 +107,37 @@ async function tocar(som) {
   for (let i = 1; i < estado.repetir; i++) {
     if (!estado.variar) { bufs.push(a); continue; }
     s = proxSemente(s);
-    bufs.push(quantizar(await renderarOffline(som.receita, { sampleRate: som.res.sr, semente: s }), som.res.bits));
+    bufs.push(quantizar(await renderarOffline(som.receita, { sampleRate: som.res.sr, semente: s, ...(comEspaco(som) ? { espaco: true } : {}) }), som.res.bits));
   }
   bufs.forEach((b, i) => tocarBuffer(b, sr, 0.03 + i * estado.intervaloMs / 1000));
 }
 
 /* ---------------- processamento ---------------- */
+/* o som manda para uma sala (marcador `espaco`) e o botão "espaço" está ligado: a versão ouvida e
+   desenhada é a que passa pelo barramento da sala */
+const comEspaco = (som) => estado.espaco && som.envios.length > 0;
+const nomesDasSalas = (som) => [...new Set(som.envios.map((e) => ESPACOS[e.sala]?.rotulo ?? e.sala))].join(' + ');
+/* a vista que o resto do app lê (a, espectrograma, descritores) é a seca ou a com espaço; trocar a vista
+   gera um `res` novo, para o editor, o buffer e o WAV recomeçarem dela */
+function vistaDe(res, som) {
+  const v = comEspaco(som) && res.espaco ? res.espaco : res.seco;
+  return { ...res, a: v.a, espectrograma: v.espectrograma, descritores: v.descritores, buf: null, espImg: null, urlWav: null };
+}
 async function processar(som) {
   const semente = som.semente === (som.receita.semente ?? 0) ? undefined : som.semente;
   const { sr, bits } = renderDe(som);
-  const cru = await renderarOffline(som.receita, { sampleRate: sr, ...(semente != null ? { semente } : {}) });
-  const a = quantizar(cru, bits);
-  const { espectrograma, descritores } = analisar(a, sr);
-  const rel = auditar(descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som), estilo: estDe(som) });
+  const medir = async (espaco) => {
+    const cru = await renderarOffline(som.receita, { sampleRate: sr, ...(semente != null ? { semente } : {}), ...(espaco ? { espaco: true } : {}) });
+    const a = quantizar(cru, bits);
+    const { espectrograma, descritores } = analisar(a, sr);
+    return { a, espectrograma, descritores };
+  };
+  const seco = await medir(false);
+  const espaco = som.envios.length ? await medir(true) : null;
+  /* as regras que pedem o espaço (seco, reverberante) leem o render com sala; o técnico lê o seco */
+  const rel = auditar(seco.descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som), estilo: estDe(som), descritoresEspaco: espaco?.descritores ?? null });
   if (som.res?.urlWav) URL.revokeObjectURL(som.res.urlWav);
-  som.res = { a, sr, bits, espectrograma, descritores, rel };
+  som.res = vistaDe({ sr, bits, rel, seco, espaco }, som);
 }
 async function processarTodos(sons) {
   document.body.dataset.pronto = '';
@@ -446,6 +463,11 @@ function montarEditor(som, e) {
   const zMenos = icone('menos', { class: 'botao icone', id: 'zoom-menos', 'aria-label': 'Menos zoom', title: 'Menos zoom (-)' }, (ev) => { zoomTecla(1 / 1.5); ev.currentTarget.blur(); });
   const zMais = icone('mais', { class: 'botao icone', id: 'zoom-mais', 'aria-label': 'Mais zoom', title: 'Mais zoom (+)' }, (ev) => { zoomTecla(1.5); ev.currentTarget.blur(); });
   const ajustar = icone('ajustar', { class: 'botao icone', id: 'ajustar', 'aria-label': 'Ajustar ao som inteiro', title: 'ver o som inteiro' }, (ev) => { e.vi = 0; e.vd = e.dur; redesenharEditor(); ev.currentTarget.blur(); });
+  const espacoBtn = som.envios.length ? el('button', { class: 'botao', id: 'espaco', type: 'button', 'aria-pressed': String(estado.espaco),
+    title: `ouve e desenha o som com a reverberação da sala (${nomesDasSalas(som)}); desligado, só o som seco`, onclick: () => {
+      estado.espaco = !estado.espaco;
+      for (const x of SONS) if (x.res?.espaco) { x.res = vistaDe(x.res, x); atualizarLinha(x); }
+      desenharDetalhe(som); tocar(som); } }, 'espaço') : null;
   const rolar = el('input', { id: 'rolar', type: 'range', min: 0, max: 1000, step: 1, value: 0, 'aria-label': 'rolar a vista',
     oninput: (ev) => { e.vi = Number(ev.target.value) / 1000 * (e.dur - e.vd); redesenharEditor(); }, onpointerup: blur });
   const selinfo = el('span', { class: 'num', id: 'selinfo' }, 'sem seleção');
@@ -507,11 +529,12 @@ function montarEditor(som, e) {
     el('div', { class: 'barra' },
       el('div', { class: 'grupo' }, tocarBtn, pararBtn, el('span', { class: 'relogio' }, pos, ' / ', el('span', { class: 'num', id: 'duracao' }, fmtPos(e.dur)))),
       el('div', { class: 'grupo' }, vel, laco),
+      espacoBtn ? el('div', { class: 'grupo' }, espacoBtn, el('span', { class: 'num', id: 'sala-nome', title: 'sala para a qual o som envia' }, nomesDasSalas(som))) : null,
       el('div', { class: 'grupo' }, zMenos, zMais, ajustar, modoSel),
       mais),
     area,
     el('div', { class: 'leitura' }, rolar, el('span', { class: 'selecao-info' }, selinfo, limpar)),
-    el('p', { class: 'escala num' }, `${pt(res.sr / 1000, res.sr % 1000 ? 1 : 0)} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente}`));
+    el('p', { class: 'escala num' }, `${pt(res.sr / 1000, res.sr % 1000 ? 1 : 0)} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente}${comEspaco(som) ? ` · com sala ${nomesDasSalas(som).toLowerCase()}` : ''}`));
 }
 
 const ABAS_DET = [['ouvir', 'Ouvir'], ['medidas', 'Medidas'], ['auditoria', 'Auditoria']];
@@ -562,7 +585,7 @@ function tabelaAuditoria(rel) {
   const linhasTab = [];
   const secao = (t) => linhasTab.push(el('tr', { class: 'secao' }, el('td', { colspan: 4 }, t)));
   const item = (i, tipo) => linhasTab.push(el('tr', { 'data-s': i.situacao, 'data-t': tipo },
-    el('td', {}, rotuloDe(i.descritor), el('span', { class: 'origem' }, tipo === 'tecnico' ? 'limite técnico' : `${i.origem}, de ${i.perfis.map(rotuloPerfil).join(' + ')}`)),
+    el('td', {}, rotuloDe(i.descritor), el('span', { class: 'origem' }, tipo === 'tecnico' ? 'limite técnico' : `${i.origem}, de ${i.perfis.map(rotuloPerfil).join(' + ')}${i.medidoCom ? ', medido com espaço' : ''}`)),
     el('td', { class: 'num' }, formatar(i.descritor, i.valor)),
     el('td', { class: 'num' }, formatarRegra(i.descritor, i.regra)),
     el('td', { class: 'st' }, i.situacao === 'ok' ? 'ok' : i.situacao === 'nao-aplica' ? 'não se aplica' : tipo === 'tecnico' ? 'reprova' : 'aviso')));
@@ -708,7 +731,7 @@ function desenharCobertura() {
 
 function montar(indice) {
   CAPACIDADES = indice.capacidades ?? {};
-  SONS = indice.sons.map((s) => ({ ...s, semente: s.receita.semente ?? 0, res: null }));
+  SONS = indice.sons.map((s) => ({ ...s, semente: s.receita.semente ?? 0, res: null, envios: grafoDaReceita(s.receita).envios }));
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
     const s = $(id);

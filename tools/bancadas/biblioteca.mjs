@@ -121,6 +121,32 @@ async function bancadaEditor(page) {
   await page.setChecked('#preescuta', true);
 }
 
+/* o botão "espaço" da aba Ouvir: só aparece no som com envio para uma sala, mostra o nome da sala, e
+   alterná-lo troca a versão tocada e desenhada (a com sala é mais longa) */
+async function bancadaEspaco(page) {
+  await page.setChecked('#preescuta', false);
+  await page.click('.linha-som[data-arquivo$="explosao.json"]');
+  await page.click('#aba-ouvir');
+  ok(await page.$('#espaco') !== null, 'o som com envio mostra o botão espaço');
+  ok((await page.$eval('#sala-nome', (e) => e.textContent)) === 'Ar livre', 'o nome da sala aparece ao lado do botão');
+  const durMs = async () => Math.round(Number((await page.$eval('#duracao', (e) => e.textContent)).replace(/[^\d,]/g, '').replace(',', '.')) * 1000);
+  const com = await durMs();
+  ok((await page.$eval('#espaco', (b) => b.getAttribute('aria-pressed'))) === 'true' && (await page.$eval('.escala', (e) => e.textContent)).includes('com sala ar livre'), `com o espaço ligado a linha do tempo mostra a versão com a sala (${com} ms)`);
+  await page.click('#espaco');
+  const seco = await durMs();
+  ok((await page.$eval('#espaco', (b) => b.getAttribute('aria-pressed'))) === 'false' && seco < com - 500, `desligado, a versão seca é mais curta (${seco} ms contra ${com} ms)`);
+  await page.click('#espaco');
+  ok(await durMs() === com, 'ligar de novo volta à versão com a sala');
+  await page.click('.linha-som[data-arquivo$="subir-nivel.json"]');
+  ok(await page.$('#espaco') === null, 'um som sem envio não mostra o botão espaço');
+  await page.click('.linha-som[data-arquivo$="explosao.json"]');
+  await page.click('#aba-auditoria');
+  ok((await page.$$eval('#detalhe tr[data-s]', (ls) => ls.some((l) => /Queda até -40 dB/.test(l.textContent) && /medido com espaço/.test(l.textContent)))), 'a auditoria marca a regra de queda como medida com espaço');
+  await page.click('#aba-ouvir');
+  await page.click('.linha-som[data-arquivo$="subir-nivel.json"]');
+  await page.setChecked('#preescuta', true);
+}
+
 const ok = (c, m) => { console.log(`  ${c ? 'ok  ' : 'FALHA'} ${m}`); if (!c) falhas++; };
 const pw = await carregarPlaywright('biblioteca');
 const browser = await lancar(pw, { args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -222,6 +248,7 @@ try {
   await page.screenshot({ path: join(OUT, 'biblioteca-8k-8bit.png') });
 
   await bancadaEditor(page);
+  await bancadaEspaco(page);
   await page.click('#aba-cobertura');
   const cob = await page.evaluate(() => ({ alvos: document.querySelectorAll('#cobertura .alvo').length, feitos: document.querySelectorAll('#cobertura .alvo[data-e="feito"]').length, familias: document.querySelectorAll('#cobertura .familia[data-familia]').length, appOculto: getComputedStyle(document.getElementById('app')).display === 'none', objeto: document.getElementById('cobertura').textContent.includes('[object') }));
   ok(cob.alvos > 50 && cob.familias >= 8 && cob.appOculto, `a aba Cobertura mostra o mapa (${cob.familias} famílias, ${cob.alvos} alvos) no lugar da lista`);

@@ -20,6 +20,7 @@ const MODULO = process.env.CATALOGO_REGISTRO
   ? pathToFileURL(resolve(process.env.CATALOGO_REGISTRO)).href
   : pathToFileURL(join(REPO, 'nucleo/registro.js')).href;
 const { OPERACOES, VERSAO_REGISTRO } = await import(MODULO);
+const { ESPACOS } = await import(pathToFileURL(join(REPO, 'motor/somnucleo.js')).href);
 
 const PAPEIS = {
   'audio-fonte': 'é uma fonte de áudio, que gera sinal sem depender de outro nó',
@@ -61,7 +62,7 @@ function secao(nome, op) {
   for (const p of nomes) {
     const d = params[p];
     const tipo = d.tipo === 'enum' ? `enum: ${(d.valores || []).map(valor).join(', ')}` : d.tipo === 'lista' ? `lista de ${d.min} a ${d.max} itens` : d.tipo;
-    const padrao = d.opcional || d.padrao === undefined ? 'não definido' : valor(d.padrao);
+    const padrao = d.obrigatorio ? 'obrigatório' : d.opcional || d.padrao === undefined ? 'não definido' : valor(d.padrao);
     const faixa = Array.isArray(d.faixa) ? `${d.faixa[0]} a ${d.faixa[1]}` : 'sem faixa';
     const cols = [cod(p), tipo, d.unidade || '', padrao, faixa, d.desc || ''];
     linhas.push(`| ${cols.map(celula).join(' | ')} |`);
@@ -82,6 +83,17 @@ function secao(nome, op) {
   return linhas;
 }
 
+/* a tabela de salas do marcador `espaco`, lida de ESPACOS no runtime (a fonte única dos parâmetros físicos) */
+function salas() {
+  const f = (v) => String(v).replace('.', ',');
+  const linhas = ['## Salas do marcador espaco', '',
+    'O campo `sala` do marcador `espaco` é uma destas. Cada sala é uma resposta ao impulso gerada de forma determinística pelo runtime (`respostaDoEspaco`, em `motor/somnucleo.js`), em dois canais decorrelacionados. O RT60 é o tempo até a energia da cauda cair 60 dB, o pré-atraso é o tempo até a primeira reflexão, o corte é o passa-baixa da cauda no início e no instante do RT60 (a cauda escurece), as reflexões iniciais são ecos discretos espalhados na janela dada e a cauda difusa é o peso do ruído diante delas.',
+    '', '| sala | RT60 (s) | pré-atraso (ms) | corte da cauda (Hz) | reflexões iniciais | cauda difusa | descrição |', '| --- | --- | --- | --- | --- | --- | --- |'];
+  for (const [nome, e] of Object.entries(ESPACOS)) linhas.push(`| ${[cod(nome), f(e.rt60), f(e.preAtrasoMs), `${e.corteIniHz} a ${e.corteFimHz}`, `${e.reflexoes} em ${e.janelaMs} ms`, f(e.nivelCauda), e.desc].map(celula).join(' | ')} |`);
+  linhas.push('');
+  return linhas;
+}
+
 function gerar() {
   const linhas = [
     '<!-- Arquivo gerado de nucleo/registro.js por `npm run catalogo:gerar`. Não edite à mão. -->',
@@ -92,6 +104,7 @@ function gerar() {
     '',
   ];
   for (const [nome, op] of Object.entries(OPERACOES)) linhas.push(...secao(nome, op));
+  if (OPERACOES.espaco && !process.env.CATALOGO_REGISTRO) linhas.push(...salas());
   return linhas.join('\n').replace(/\n+$/, '') + '\n';
 }
 

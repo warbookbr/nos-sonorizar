@@ -6,16 +6,18 @@
   "id": "espaco-convolucao",
   "rotulo": "espaço e reverberação",
   "data": "2026-11-30",
-  "estado": "aberta",
+  "estado": "resolvida",
   "afeta": "runtime",
   "intencao": "Colocar o som numa sala, numa caverna ou ao ar livre, e medir seco contra reverberante.",
   "sons": [
     "explosao",
     "disparo",
     "passo",
-    "ambiente"
+    "ambiente",
+    "trovao"
   ],
   "tentativa": "Um envelope longo sobre ruído filtrado imita uma cauda, mas não reflete o próprio som e muda o caráter da fonte.",
   "falta": "Reverberação por convolução com resposta ao impulso.",
-  "proposta": "Operação `espaco` com `tamanho`, `decaimento` e `mistura`, gerando a resposta ao impulso pela semente (ruído com envelope exponencial) para continuar determinística."
+  "proposta": "Operação `espaco` com `tamanho`, `decaimento` e `mistura`, gerando a resposta ao impulso pela semente (ruído com envelope exponencial) para continuar determinística.",
+  "resolucao": "Marcador `espaco` (revisão 6 do runtime), sem id como `saida`: `['espaco', { de, sala, envio }]` manda `envio` (0 a 1) do nó `de` para uma sala da tabela `ESPACOS` do núcleo (sala-pequena, sala, caverna, ar-livre, catedral, cada uma com RT60, pré-atraso, corte da cauda, reflexões iniciais e peso da cauda difusa), e uma sala desconhecida grita. A decisão foi o barramento e não o efeito por disparo: um convolver por tiro é inviável em tiros repetidos, então `construirGrafo` devolve `envios` ({ sala, nivel, no }) e o engine liga cada um no barramento da sala, que `criarEspaco(ctx, sala)` monta uma vez por contexto e sala (ConvolverNode com a resposta da tabela, normalize falso e ganho 1, porque a resposta sai com energia unitária). A resposta ao impulso é `respostaDoEspaco(sala, sr, canal)`, pura e determinística (ruído semeado pelo nome da sala e pelo canal, envelope exponencial, passa-baixa que escurece a cauda, reflexões iniciais), em dois canais decorrelacionados; o som continua mono e a saída do barramento é estéreo. `renderarOffline` aceita `espaco: true` (mono pela média dos canais, ou `estereo: true`), com a duração estendida pela cauda da sala. A auditoria passou a medir com espaço as regras de perfil marcadas `medirCom: 'espaco'` (seco, reverberante). A bancada `espaco` prova no Chromium o RT60 medido de cada sala (a menos de 2% do pedido), o ganho, o determinismo e um convolver por sala. Primeiros usos: explosao (ar-livre), disparo-pistola (sala) e trovao (ar-livre)."
 }

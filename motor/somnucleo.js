@@ -19,8 +19,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    original; a 2 introduz a recusa de campo desconhecido e de revisão maior; a 3 acrescenta a operação
    `saturacao`; a 4 acrescenta `inicio`, o atraso em segundos de um nó a partir de `quando`, para montar
    sons em camadas no tempo; a 5 acrescenta a razão sobre parâmetro (`{ de, vezes, mais }` onde um valor
-   numérico é aceito) e a operação `ressonador`, um banco de modos com decaimento próprio. */
-export const REVISAO_RUNTIME = 5;
+   numérico é aceito) e a operação `ressonador`, um banco de modos com decaimento próprio; a 6 acrescenta
+   o marcador `espaco`, que manda parte de um nó para uma sala (reverberação por convolução num barramento
+   do engine) e a tabela de salas `ESPACOS`. */
+export const REVISAO_RUNTIME = 6;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -133,6 +135,92 @@ export function ganhoDoModo(freq, decaimento, sr = 44100) {
 }
 
 /* ----------------------------------------------------------------------------
+   ESPAÇOS: as salas em que um som pode ser colocado (revisão 6). Cada sala é uma resposta ao impulso
+   gerada de forma determinística a partir dos parâmetros físicos abaixo, sem Web Audio, e o adaptador a
+   põe num ConvolverNode de um BARRAMENTO do engine (um por sala e por contexto, não um por disparo).
+     rt60            segundos até a energia da cauda cair 60 dB, o RT60 da acústica. Valores típicos
+                     da literatura de acústica de salas: sala de estar ou quarto 0,3 a 0,6 s, sala de
+                     aula ou auditório pequeno 0,8 a 1,2 s, caverna 2 a 6 s, igreja e catedral de
+                     pedra 5 a 8 s; ao ar livre não há paredes, e o que volta é o eco de edifícios,
+                     encostas e árvores distantes, com uma cauda difusa curta e fraca.
+     preAtrasoMs     atraso entre o som direto e a primeira reflexão, ida e volta até a superfície
+                     mais próxima (2 d / 343 m/s): 4 ms são 0,7 m de cada lado, 45 ms são cerca de 7 m.
+     corteIniHz,     o ar e os materiais absorvem o agudo mais que o grave, então a cauda escurece: a
+     corteFimHz      cauda passa por um passa-baixa de um polo cujo corte varre, em escala logarítmica,
+                     de corteIniHz no início para corteFimHz no instante do RT60.
+     reflexoes,      as reflexões iniciais: `reflexoes` ecos discretos espalhados em `janelaMs` a
+     janelaMs        partir do pré-atraso (a densidade é reflexoes / janelaMs), cada um com sinal
+                     aleatório e amplitude `ganhoReflexoes` vezes o desvio do ruído da cauda; a
+                     amplitude acompanha o mesmo envelope exponencial.
+     nivelCauda      peso da cauda difusa (ruído) diante das reflexões; 1 é uma sala fechada, menos
+                     de 1 deixa os ecos discretos em primeiro plano, como ao ar livre.
+   A resposta sai com energia unitária (soma dos quadrados 1), de modo que o barramento não precisa do
+   `normalize` do ConvolverNode, que varia com a taxa e com a implementação: um sinal que entra com
+   envio 1 devolve o mesmo total de energia, espalhado pela cauda. */
+export const ESPACOS = {
+  'sala-pequena': { rotulo: 'Sala pequena', desc: 'Quarto ou sala de estar: cauda curta, reflexões densas e próximas.',
+    rt60: 0.45, preAtrasoMs: 4, corteIniHz: 9000, corteFimHz: 2500, reflexoes: 12, janelaMs: 30, ganhoReflexoes: 3, nivelCauda: 1 },
+  sala: { rotulo: 'Sala', desc: 'Sala de aula ou auditório pequeno: cauda de cerca de um segundo.',
+    rt60: 0.9, preAtrasoMs: 10, corteIniHz: 8000, corteFimHz: 2000, reflexoes: 18, janelaMs: 50, ganhoReflexoes: 3, nivelCauda: 1 },
+  caverna: { rotulo: 'Caverna', desc: 'Rocha nua: cauda longa e escura, com reflexões distantes.',
+    rt60: 3.5, preAtrasoMs: 28, corteIniHz: 6000, corteFimHz: 1200, reflexoes: 24, janelaMs: 120, ganhoReflexoes: 2.5, nivelCauda: 1 },
+  'ar-livre': { rotulo: 'Ar livre', desc: 'Descampado com eco de encostas e edifícios distantes: poucos ecos fortes sobre uma cauda difusa fraca.',
+    rt60: 1.3, preAtrasoMs: 40, corteIniHz: 7000, corteFimHz: 1500, reflexoes: 6, janelaMs: 350, ganhoReflexoes: 5, nivelCauda: 0.35 },
+  catedral: { rotulo: 'Catedral', desc: 'Nave de pedra: cauda muito longa que escurece devagar.',
+    rt60: 6, preAtrasoMs: 45, corteIniHz: 5000, corteFimHz: 900, reflexoes: 30, janelaMs: 160, ganhoReflexoes: 2, nivelCauda: 1 },
+};
+export const SALAS = Object.keys(ESPACOS);
+const ehSala = (s) => typeof s === 'string' && Object.hasOwn(ESPACOS, s);
+const salaDe = (s) => { if (!ehSala(s)) throw new Error(`som: sala '${s}' desconhecida (use ${SALAS.join(', ')})`); return ESPACOS[s]; };
+
+/* a resposta é gravada por FATOR_CAUDA * rt60 depois do pré-atraso: o que resta depois do RT60 (-60 dB)
+   até -72 dB, para a convolução não cortar a cauda audível */
+const FATOR_CAUDA = 1.2;
+/* duração da resposta ao impulso de uma sala, em segundos (pré-atraso mais a cauda) */
+export function caudaDoEspaco(sala) { const e = salaDe(sala); return e.preAtrasoMs / 1000 + e.rt60 * FATOR_CAUDA; }
+export function comprimentoDoEspaco(sala, sr = 44100) { return Math.max(2, Math.ceil(sr * caudaDoEspaco(sala))); }
+
+/* respostaDoEspaco(sala, sr, canal): a resposta ao impulso da sala, pura e determinística, Float32Array
+   de comprimentoDoEspaco(sala, sr) amostras com energia unitária. O ruído sai de rng(sementeDe(...)) pelo
+   nome da sala e pelo canal, então os canais 0 e 1 são decorrelacionados (o estéreo) e a mesma sala
+   reproduz as mesmas amostras. Montagem: ruído branco de variância 1 (vezes nivelCauda) depois do
+   pré-atraso, mais as reflexões iniciais; passa-baixa de um polo de corte variável, que escurece a
+   cauda; o ganho do ruído de um polo, a / (2 - a), é compensado a cada amostra, para o filtro mudar a cor
+   da cauda e não a sua energia; envelope exponencial que cai 60 dB em rt60; bloqueio de DC de um polo em
+   20 Hz; e normalização para energia 1. */
+export function respostaDoEspaco(sala, sr = 44100, canal = 0) {
+  const e = salaDe(sala);
+  const n = comprimentoDoEspaco(sala, sr);
+  const prox = rng(sementeDe(0x5a1a, `${sala}|${canal}`));
+  const pre = Math.min(n - 1, Math.round(e.preAtrasoMs / 1000 * sr));
+  const x = new Float64Array(n);
+  const RAIZ3 = Math.sqrt(3);   // o uniforme em [-1, 1) tem variância 1/3
+  for (let i = pre; i < n; i++) x[i] = (prox() * 2 - 1) * RAIZ3 * e.nivelCauda;
+  const janela = e.janelaMs / 1000 * sr;
+  for (let k = 0; k < e.reflexoes; k++) {
+    const pos = Math.min(n - 1, pre + Math.floor(janela * (k + prox()) / e.reflexoes));
+    x[pos] += (prox() < 0.5 ? -1 : 1) * e.ganhoReflexoes;
+  }
+  const h = new Float64Array(n);
+  const razao = e.corteFimHz / e.corteIniHz;
+  let y = 0;
+  for (let i = pre; i < n; i++) {
+    const t = (i - pre) / sr;
+    const fc = Math.min(e.corteIniHz * Math.pow(razao, Math.min(1, t / e.rt60)), sr * 0.45);
+    const a = 1 - Math.exp(-2 * Math.PI * fc / sr);
+    y += a * (x[i] - y);
+    h[i] = y / Math.sqrt(a / (2 - a)) * Math.pow(10, -3 * t / e.rt60);
+  }
+  const R = 1 - 2 * Math.PI * 20 / sr;
+  let xa = 0, ya = 0, soma = 0;
+  for (let i = 0; i < n; i++) { const v = h[i]; ya = v - xa + R * ya; xa = v; h[i] = ya; soma += ya * ya; }
+  const g = 1 / (Math.sqrt(soma) || 1);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = h[i] * g;
+  return out;
+}
+
+/* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
      - audio-fonte      : produz áudio, sem entrada (`oscilador`, `ruido`)
@@ -204,14 +292,20 @@ const OPS = {
     duracao: (p) => atraso(p) + p.tempo },
 };
 const SAIDA = { papel: 'marcador', desde: 1, entrada: 'um', modulaveis: [], campos: {} };
+/* marcador `espaco` (revisão 6): sem id, como `saida`; `de` é o nó de áudio de onde sai o envio, `sala`
+   uma das de ESPACOS (obrigatória) e `envio` o nível, de 0 a 1, do que vai para a sala */
+const ESPACO = { papel: 'marcador', desde: 6, entrada: 'um', modulaveis: [],
+  campos: { sala: { enum: SALAS, obrigatorio: true, desde: 6 }, envio: { num: true, padrao: 0.3, desde: 6 } } };
+const MARCADORES = { saida: SAIDA, espaco: ESPACO };
+const especDe = (op) => MARCADORES[op] ?? OPS[op];
 const PARAM_MOD = Object.fromEntries(Object.entries(OPS).map(([op, t]) => [op, new Set(t.modulaveis)]));
 
 /* campos aceitos num passo da operação, com a revisão de cada um (os estruturais id, de e alvo
    entram com a operação) */
 function camposAceitos(op) {
-  const t = op === 'saida' ? SAIDA : OPS[op];
+  const t = especDe(op);
   if (!t) return null;
-  const c = op === 'saida' ? {} : { id: t.desde };
+  const c = t.papel === 'marcador' ? {} : { id: t.desde };
   if (t.entrada !== 'nenhuma') c.de = t.desde;
   if (t.alvo) c.alvo = t.desde;
   for (const [k, spec] of Object.entries(t.campos)) c[k] = spec.desde ?? 1;
@@ -221,14 +315,14 @@ function camposAceitos(op) {
 /* o vocabulário que este runtime entende, em dados (o registro de autoria se prova contra isto e
    herda daqui papel, entrada, alvo, moduláveis e os padrões e valores de cada campo) */
 export function vocabularioDoRuntime() {
-  return Object.fromEntries([...Object.entries(OPS), ['saida', SAIDA]].map(([op, t]) => [op, {
+  return Object.fromEntries([...Object.entries(OPS), ...Object.entries(MARCADORES)].map(([op, t]) => [op, {
     papel: t.papel, desde: t.desde, entrada: t.entrada, alvo: !!t.alvo, modulaveis: [...t.modulaveis],
     campos: camposAceitos(op),
     params: Object.fromEntries(Object.entries(t.campos).map(([k, spec]) => [k, spec.lista ? {
       tipo: 'lista', min: spec.min, max: spec.max, padrao: JSON.parse(JSON.stringify(spec.padrao)), desde: spec.desde ?? 1,
       itens: Object.fromEntries(Object.entries(spec.lista).map(([n, it]) => [n, { tipo: 'num', ...(it.obrigatorio ? { obrigatorio: true } : { padrao: it.padrao }) }])) } : {
       tipo: spec.enum ? 'enum' : 'num', ...(spec.enum ? { valores: [...spec.enum] } : {}),
-      ...(spec.opcional ? { opcional: true } : { padrao: spec.padrao }), desde: spec.desde ?? 1 }])),
+      ...(spec.opcional ? { opcional: true } : spec.obrigatorio ? { obrigatorio: true } : { padrao: spec.padrao }), desde: spec.desde ?? 1 }])),
   }]));
 }
 
@@ -243,7 +337,7 @@ export function revisaoExigida(PASSOS = [], PARAMS = {}) {
   for (const [op, a = {}] of PASSOS) {
     const c = camposAceitos(op);
     if (!c) return Infinity;
-    const spec = op === 'saida' ? SAIDA : OPS[op];
+    const spec = especDe(op);
     r = Math.max(r, spec.desde);
     for (const k of Object.keys(a)) {
       r = Math.max(r, c[k] ?? Infinity);
@@ -335,6 +429,7 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   const nos = new Map();     // id -> nó (ordem de declaração via insertion order)
   const ordem = [];          // ids na ordem em que foram declarados
   let saidaExplicita = null; // op ['saida', {de}]
+  const enviosPend = [];     // marcadores ['espaco', {de, sala, envio}], validados no passo 4
 
   /* ---- passo 1: registra ids + resolve enums/números; guarda refs cruas ---- */
   PASSOS.forEach((passo, i) => {
@@ -343,6 +438,14 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
     if (op === 'saida') {   // marcador de saída explícita (sem id — não é nó)
       if (a.de == null) return grita(i, 'saida', null, 'saida sem `de`');
       saidaExplicita = a.de;   // validado no passo 3
+      return;
+    }
+    if (op === 'espaco') {   // marcador de envio para uma sala (sem id — não é nó)
+      if (a.de == null) return grita(i, 'espaco', null, 'espaco sem `de`');
+      if (!ehSala(a.sala)) return grita(i, 'espaco', a.sala ?? null, a.sala == null ? 'espaco sem `sala`' : `espaco: sala '${a.sala}' desconhecida (use ${SALAS.join(', ')})`);
+      let nivel = opt(a.envio, ESPACO.campos.envio.padrao);
+      if (!(nivel >= 0 && nivel <= 1)) { grita(i, 'espaco', a.sala, `espaco: envio ${nivel} fora de 0 a 1`); nivel = Math.min(1, Math.max(0, Number.isFinite(nivel) ? nivel : 0)); }
+      enviosPend.push({ passo: i, de: a.de, sala: a.sala, nivel });
       return;
     }
     const spec = OPS[op];
@@ -454,7 +557,15 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
     else { saida = sinks[sinks.length - 1]; grita(-1, 'saida', null, `múltiplas saídas ${JSON.stringify(sinks)} — usei '${saida}' (a última). Envolva numa \`soma\` ou marque ['saida',{de}]`); }
   }
 
-  return { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada };
+  /* ---- passo 5: ENVIOS para salas. O `de` de cada marcador precisa ser um nó de áudio; o que sobra
+     vira { sala, nivel, de }, na ordem dos passos */
+  const envios = [];
+  for (const v of enviosPend) {
+    if (!ehAudio(v.de)) { grita(v.passo, 'espaco', v.de, nos.has(v.de) ? `espaco: \`de\` '${v.de}' é modulador (sem áudio)` : `espaco: \`de\` '${v.de}' inexistente`); continue; }
+    envios.push({ sala: v.sala, nivel: v.nivel, de: v.de });
+  }
+
+  return { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada, envios: recusada ? [] : envios };
 }
 
 /* atalho do contrato: a receita inteira (módulo ou JSON) vira grafo, já com a revisão que ela exige */
@@ -479,12 +590,20 @@ export function somCanonico(g) {
     ]),
     arestas: [...g.arestas].sort((a, b) => cmp(a.de, b.de) || cmp(a.para, b.para) || cmp(a.kind, b.kind) || cmp(a.param || '', b.param || '')).map((e) => [e.de, e.para, e.kind, e.param ?? null]),
     orfaos: g.orfaos.map((o) => ({ passo: o.passo, op: o.op, ref: o.ref ?? null, motivo: o.motivo })),
+    /* só aparece quando há envio, para o hash dos sons sem espaço não mudar */
+    ...(g.envios?.length ? { envios: g.envios.map((v) => [v.de, v.sala, v.nivel]) } : {}),
   };
 }
 
 /* duração implícita do grafo em segundos: o maior `inicio` mais a duração de cada nó (envelope,
    sweep e `ruido.dur` se dado). O adaptador usa isto pra dimensionar o buffer de ruído e a janela do
    render offline; `minimo` é o piso pra um grafo sem envelope (ex.: tom + lfo). */
+/* duração do grafo mais a cauda da maior sala para a qual ele envia, em segundos: o comprimento do render
+   com espaço. Sem envio vale o mesmo que `duracaoDoGrafo`. */
+export function duracaoComEspaco(g, minimo = 0.3) {
+  return duracaoDoGrafo(g, minimo) + Math.max(0, ...(g.envios ?? []).map((v) => caudaDoEspaco(v.sala)));
+}
+
 export function duracaoDoGrafo(g, minimo = 0.3) {
   let d = 0;
   for (const n of g.nos) d = Math.max(d, OPS[n.tipo]?.duracao?.(n.params, n, g) ?? 0);
