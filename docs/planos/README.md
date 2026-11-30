@@ -22,7 +22,7 @@ O `estado` é `ativo`, `congelado` ou `concluido`. O campo `nucleo` diz se o pla
 
 ## Inscrição
 
-Num plano ativo, `sessao` é o ID da sessão que o está desenvolvendo, `assumido` é a data em que ela o assumiu e `avanco` é a data do último avanço. A sessão grava a inscrição e faz push antes de começar o trabalho. Se o push for recusado porque outra sessão chegou antes, ela relê o plano e não segue. A cada commit de avanço a sessão atualiza `avanco`.
+Num plano ativo, `sessao` é o ID da sessão que o está desenvolvendo, `assumido` é a data em que ela o assumiu e `avanco` é a data do último avanço. A sessão grava a inscrição e faz push antes de começar o trabalho. Se o push for recusado porque outra sessão chegou antes, ela relê o plano e não segue. A cada commit de avanço a sessão atualiza `avanco`. A inscrição é da sessão, e não do agente ou do modelo: os subagentes que uma sessão despacha trabalham sob a inscrição dela e podem editar as áreas do plano em paralelo, cabendo à sessão dividir o trabalho para que eles não editem o mesmo arquivo.
 
 Dois planos ativos não podem declarar a mesma área. Quem precisa de uma área ocupada espera, combina com a sessão inscrita ou assume o plano dela.
 

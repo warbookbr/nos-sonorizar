@@ -13,7 +13,7 @@ Este repositório cria sons para o ecossistema NÓS e é irmão do `nos-modelar`
 ## Planos
 
 - Trabalho que atravessa commits ou sessões tem plano em `docs/planos/`, e a regra completa está em `docs/planos/README.md`. Não há limite de planos ativos. O plano declara se mexe no núcleo e em quais áreas, e duas inscrições ativas não dividem uma área.
-- Antes de editar uma área, a sessão grava sua inscrição no plano (`sessao`, `assumido`, `avanco`) e faz push. Para assumir o plano de outra sessão, troca a inscrição e registra a passagem; inscrição parada há mais de três dias pode ser assumida sem consulta.
+- Antes de editar uma área, a sessão grava sua inscrição no plano (`sessao`, `assumido`, `avanco`) e faz push. A inscrição é da sessão, e os subagentes dela trabalham sob a mesma inscrição. Para assumir o plano de outra sessão, troca a inscrição e registra a passagem; inscrição parada há mais de três dias pode ser assumida sem consulta.
 - Commit que toca uma área cita o plano numa linha `Plano: docs/planos/<arquivo>.md`.
 
 ## Coordenação e qualidade
