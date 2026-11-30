@@ -35,6 +35,14 @@ if (args.includes('--gerar')) {
   if (!html.includes('__INDICE__')) { console.error('biblioteca: não achei a tag do app em biblioteca.html'); process.exit(1); }
   mkdirSync(join(REPO, 'dist'), { recursive: true });
   writeFileSync(join(REPO, 'dist/biblioteca.html'), html);
+  /* versão para artefato do claude.ai: o publicador põe o esqueleto do documento, e o visualizador
+     bloqueia downloads, então sai sem doctype/html/head/body e sem o botão de WAV */
+  const artefato = html
+    .replace(/<!doctype html>\s*/i, '').replace(/<!--[\s\S]*?-->\s*/, '')
+    .replace(/<\/?(html|head|body)[^>]*>\s*/gi, '')
+    .replace(/<meta charset[^>]*>\s*/i, '').replace(/<meta name="viewport"[^>]*>\s*/i, '').replace(/<link rel="icon"[^>]*>\s*/i, '')
+    .replace('globalThis.__INDICE__ =', 'globalThis.__SEM_DOWNLOAD__ = true; globalThis.__INDICE__ =');
+  writeFileSync(join(REPO, 'dist/biblioteca-artefato.html'), artefato);
   console.log(`biblioteca: dist/biblioteca.html (${(html.length / 1024).toFixed(0)} KB, ${indice.sons.length} sons)`);
 } else {
   let atual = '';

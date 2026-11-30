@@ -111,7 +111,7 @@ function cartaoDe(som) {
     el('div', { class: 'acoes' },
       el('button', { class: 'tocar', type: 'button', onclick: () => c._som && tocar(c._som.a, c._som.sr) }, '▶ Tocar'),
       el('button', { type: 'button', onclick: async () => { semente = (semente * 1664525 + 1013904223) >>> 0; await processar(c, som, semente); tocar(c._som.a, c._som.sr); } }, 'Outra semente'),
-      el('button', { type: 'button', onclick: () => {
+      globalThis.__SEM_DOWNLOAD__ ? null : el('button', { type: 'button', onclick: () => {
         if (!c._som) return;
         const url = URL.createObjectURL(wav(c._som.a, c._som.sr, c._som.bits));
         el('a', { href: url, download: `${(m.nome ?? 'som').replace(/^_/, '')}-${c._som.sr}hz-${c._som.bits}bit.wav` }).click();
