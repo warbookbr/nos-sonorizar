@@ -10,8 +10,14 @@ Este repositório cria sons para o ecossistema NÓS e é irmão do `nos-modelar`
 - Mudar um preset de propósito exige `npm run receitas:gerar` e `npm run golden:gerar`, com a razão no commit. Som se prova por medida (hash de amostra, espectrograma, descritores), e quem aprova se soa bem é a pessoa.
 - A correção que um som revela vai para o núcleo, a bancada ou o contrato, e não para a receita daquele som.
 
+## Planos
+
+- Trabalho que atravessa commits ou sessões tem plano em `docs/planos/`, e a regra completa está em `docs/planos/README.md`. Não há limite de planos ativos. O plano declara se mexe no núcleo e em quais áreas, e duas inscrições ativas não dividem uma área.
+- Antes de editar uma área, a sessão grava sua inscrição no plano (`sessao`, `assumido`, `avanco`) e faz push. Para assumir o plano de outra sessão, troca a inscrição e registra a passagem; inscrição parada há mais de três dias pode ser assumida sem consulta.
+- Commit que toca uma área cita o plano numa linha `Plano: docs/planos/<arquivo>.md`.
+
 ## Coordenação e qualidade
 
 - Use pt-BR em código, comentários, nomes e commits, e não ponha o ID do modelo em commit.
 - Escreva em parágrafos corridos e literais, aqui e nas respostas, e responda curto.
-- Rode `npm run gates` antes de enviar; ele não para na primeira falha e mostra o quadro completo.
+- Rode `npm run gates` antes de enviar. Ele roda em paralelo, pula o gate cujas entradas não mudaram desde o último verde e marca como LENTO o que passar do teto; `npm run gates:tudo` ignora o cache e é o que o CI roda. Gate novo declara suas entradas e seu teto em `tools/gates.mjs`.

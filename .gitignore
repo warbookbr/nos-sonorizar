@@ -6,3 +6,5 @@ debug.log
 # saída das bancadas (screenshots, exports temporários): regenerável, nunca versionada
 scratchpad/
 tmp/
+# cache local da bateria de gates (tools/gates.mjs)
+.cache/

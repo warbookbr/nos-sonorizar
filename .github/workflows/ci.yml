@@ -1,7 +1,7 @@
 name: CI
 
-# Uma máquina só: o repositório é pequeno (testes em milissegundos, bancadas em segundos). `npm run gates`
-# roda tudo sem parar na primeira falha e devolve o quadro completo. A bancada somab (A/B contra o jogo)
+# Uma máquina só. `npm run gates:tudo` roda todos os gates em paralelo, ignorando o cache local, e devolve
+# o quadro completo. O checkout traz o histórico inteiro porque o gate de planos confere os commits do ramo. A bancada somab (A/B contra o jogo)
 # não entra: precisa do repositório do engine e roda à mão com NOS_V3.
 #
 # O golden compara o áudio renderizado num Chromium com o hash gravado. O hash vem de um Chromium
@@ -28,6 +28,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
@@ -41,4 +43,4 @@ jobs:
         run: npx playwright install --with-deps chromium
 
       - name: Gates
-        run: npm run gates
+        run: npm run gates:tudo

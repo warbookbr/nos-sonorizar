@@ -1,0 +1,39 @@
+---
+estado: ativo
+nucleo: sim
+areas: autoria, bancadas
+engine: nao
+sessao: session_01Gz8kbTupd7dXemAQzyFS2s
+assumido: 2026-11-30
+avanco: 2026-11-30
+---
+
+# Núcleo de autoria e auditoria de som
+
+## Objetivo
+
+Dar à IA ferramentas para criar e auditar sons de tipos, qualidades e finalidades diferentes, sem depender de ouvir. Hoje o repositório tem o runtime que resolve e toca a receita, a análise que mede o som e bancadas que provam o replay. Falta um vocabulário único que a IA consulte, critérios declarados do que um som de cada finalidade deve medir e uma porta de entrada única para criar, auditar e comparar.
+
+## Decisão
+
+O trabalho vira um núcleo de autoria em `nucleo/`, ao lado do runtime, e não scripts soltos. O runtime (`motor/somnucleo.js` e `motor/somweb.js`) continua pequeno e congelado pelo golden, e este plano não o altera. O núcleo de autoria lê o runtime, e o engine nunca importa o núcleo de autoria, de modo que ele pode crescer sem exigir atualização da cópia do engine.
+
+## Etapas
+
+A primeira etapa é a infraestrutura de processo: a regra de planos com inscrição de sessão (`docs/planos/README.md`), o gate que a confere e a bateria de gates otimizada, com paralelismo, cache por entradas e teto de tempo por gate. Esta etapa está feita.
+
+A segunda é o registro de operações, `nucleo/registro.js`. Ele declara cada operação do vocabulário com parâmetros, unidades, faixas válidas e descrição. Dele sai gerado o catálogo `docs/gerado/CATALOGO.md`, e um gate confere que o catálogo está em dia e que o registro cobre todas as operações que o runtime aceita.
+
+A terceira é a separação dos descritores. A medição que hoje está em `motor/somanalise.js` passa para `nucleo/descritores.js`, com os mesmos números, provados pelos testes e pela bancada `analisar`.
+
+A quarta são os perfis de finalidade, em `nucleo/perfis/`. Cada perfil (passo, ambiente, interface, impacto e outros conforme surgirem) declara as faixas esperadas de descritores como duração, ataque, brilho e tom. Um perfil não aprova se o som soa bem; quem aprova é a pessoa.
+
+A quinta é a auditoria, `nucleo/auditoria.js`. Ela cruza a receita, o render e o perfil e produz um relatório determinístico em JSON, que diz o que está fora da faixa e por quê.
+
+A sexta é o registro de lacunas, para o que a IA quis fazer e o catálogo não oferece, de modo que isso não vire improviso dentro de uma receita.
+
+A sétima é a porta de entrada, uma CLI única `npm run som -- <comando>` com `catalogo`, `criar`, `auditar` e `comparar`. Um servidor MCP pode vir depois, por cima da mesma CLI.
+
+## Passagens
+
+2026-11-30: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.

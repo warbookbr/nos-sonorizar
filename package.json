@@ -25,7 +25,9 @@
     "equivalencia": "node tools/equivalencia.mjs",
     "runtime:check": "node tools/runtime.mjs --check",
     "runtime:gerar": "node tools/runtime.mjs --gerar",
-    "gates": "node tools/gates.mjs"
+    "gates": "node tools/gates.mjs",
+    "gates:tudo": "node tools/gates.mjs --tudo",
+    "planos": "node tools/planos.mjs"
   },
   "devDependencies": {
     "@types/node": "^26.1.1",

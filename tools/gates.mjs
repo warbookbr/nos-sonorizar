@@ -1,35 +1,112 @@
 #!/usr/bin/env node
-/* gates.mjs — `npm run gates`: roda TODOS os gates determinísticos, na ordem, SEM parar no primeiro que
-   falha (senão o relatório esconderia o estado dos outros) e termina com o quadro e o código de saída.
-   Os que abrem o Chromium (golden, bancadas) usam o do Playwright ou o do sistema (ver
-   tools/lib/navegador.mjs). O A/B contra o jogo (`somab`) precisa do repositório do engine e só entra
-   quando NOS_V3 está definida. */
-import { spawnSync } from 'node:child_process';
+/* gates.mjs — `npm run gates`: roda os gates sem parar no primeiro que falha e termina com o quadro.
+
+   Três coisas mantêm a bateria curta à medida que o repositório cresce:
+   1. Paralelismo. Os gates são independentes (cada bancada sobe o próprio servidor em porta efêmera e
+      grava em pasta própria), então rodam em paralelo, até o número de núcleos. A saída de cada um fica
+      guardada e só é impressa inteira quando ele falha; o que passou aparece só no quadro.
+   2. Cache por entradas. Cada gate declara de quais caminhos depende. A chave é o sha256 do conteúdo
+      desses arquivos, mais a versão do Node, a do Playwright e o próprio gates.mjs. Se a chave bate com
+      a do último verde, o gate é pulado e aparece como "cache". O cache fica em `.cache/gates.json`,
+      nunca versionado. `--tudo` ignora o cache (o CI sempre roda assim, porque lá ele não existe).
+   3. Teto de tempo. Cada gate tem um teto em segundos; estourar não reprova, mas aparece no quadro como
+      LENTO, para a lentidão ser vista quando nasce e não quando a bateria já ficou cara.
+
+   O gate de planos nunca entra no cache, porque depende do histórico e da data.
+   O A/B contra o jogo (`somab`) precisa do repositório do engine e só entra com NOS_V3 definida.
+     npm run gates              afetados (com cache)
+     npm run gates -- --tudo    todos, ignorando o cache */
+import { spawn, execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
+import { cpus } from 'node:os';
+import { join } from 'node:path';
 import { REPO } from './lib/repo.mjs';
 
-const passos = [
-  ['typecheck', ['npm', 'run', '-s', 'typecheck']],
-  ['testes (vitest)', ['npm', 'run', '-s', 'test']],
-  ['receitas em JSON em dia', ['node', 'tools/receitas.mjs']],
-  ['assinatura do runtime', ['node', 'tools/runtime.mjs']],
-  ['golden dos presets (áudio == original)', ['node', 'tools/golden.mjs']],
-  ['bancada sintetizar (replay)', ['node', 'tools/bancadas/sintetizar.mjs']],
-  ['bancada analisar (ouvido)', ['node', 'tools/bancadas/analisar.mjs']],
-  ['bancada somtela (aba)', ['node', 'tools/bancadas/somtela.mjs']],
-  ['bancada somexportar (round-trip)', ['node', 'tools/bancadas/somexportar.mjs']],
-];
-if (process.env.NOS_V3) passos.push(['bancada somab (A/B contra o jogo)', ['node', 'tools/bancadas/somab.mjs']]);
+const TUDO = process.argv.includes('--tudo');
+const BASE = ['motor/', 'tools/lib/', 'package-lock.json'];
+const NAVEGADOR = [...BASE, 'pecas-som/', 'receitas/'];
 
-const quadro = [];
-for (const [nome, cmd] of passos) {
-  console.log(`\n=== ${nome}`);
-  const t0 = Date.now();
-  const r = spawnSync(cmd[0], cmd.slice(1), { cwd: REPO, stdio: ['ignore', 'inherit', 'inherit'] });
-  quadro.push([nome, r.status === 0, ((Date.now() - t0) / 1000).toFixed(1)]);
+/* [nome, comando, entradas (prefixos de caminho), teto em segundos] ; entradas null = nunca em cache */
+const gates = [
+  ['planos', ['node', 'tools/planos.mjs'], null, 2],
+  ['typecheck', ['npm', 'run', '-s', 'typecheck'], [...BASE, 'tests/', 'tsconfig.json'], 5],
+  ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts'], 5],
+  ['receitas em JSON em dia', ['node', 'tools/receitas.mjs'], [...BASE, 'pecas-som/', 'receitas/', 'tools/receitas.mjs'], 2],
+  ['assinatura do runtime', ['node', 'tools/runtime.mjs'], ['motor/', 'docs/runtime.json', 'tools/runtime.mjs'], 2],
+  ['golden dos presets', ['node', 'tools/golden.mjs'], [...NAVEGADOR, 'tests/golden/', 'tools/golden.mjs'], 6],
+  ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
+  ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 4],
+  ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 8],
+  ['bancada somexportar', ['node', 'tools/bancadas/somexportar.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somexportar.mjs'], 6],
+];
+if (process.env.NOS_V3) gates.push(['bancada somab', ['node', 'tools/bancadas/somab.mjs'], null, 10]);
+
+/* ---- cache ---- */
+const ARQ_CACHE = join(REPO, '.cache/gates.json');
+let cache = {};
+try { cache = JSON.parse(readFileSync(ARQ_CACHE, 'utf8')); } catch { /* sem cache */ }
+const arquivos = execFileSync('git', ['ls-files', '-co', '--exclude-standard'], { cwd: REPO, encoding: 'utf8' }).split('\n').filter(Boolean).sort();
+let pw = '?';
+try { pw = JSON.parse(readFileSync(join(REPO, 'node_modules/playwright/package.json'), 'utf8')).version; } catch { /* sem playwright */ }
+const ambiente = `${process.version}|${pw}|${readFileSync(join(REPO, 'tools/gates.mjs'), 'utf8')}`;
+function chave(nome, entradas) {
+  const h = createHash('sha256').update(nome).update(ambiente);
+  for (const a of arquivos) {
+    if (!entradas.some((p) => a === p || a.startsWith(p))) continue;
+    const caminho = join(REPO, a);
+    h.update(a).update(existsSync(caminho) ? readFileSync(caminho) : 'apagado');
+  }
+  return h.digest('hex');
+}
+
+/* ---- execução ---- */
+function rodar([nome, cmd]) {
+  return new Promise((fim) => {
+    const t0 = Date.now();
+    const p = spawn(cmd[0], cmd.slice(1), { cwd: REPO, stdio: ['ignore', 'pipe', 'pipe'] });
+    let saida = '';
+    p.stdout.on('data', (d) => { saida += d; });
+    p.stderr.on('data', (d) => { saida += d; });
+    p.on('close', (cod) => fim({ ok: cod === 0, s: (Date.now() - t0) / 1000, saida }));
+  });
+}
+
+const t0 = Date.now();
+const resultados = new Map();
+const fila = [];
+for (const g of gates) {
+  const [nome, , entradas] = g;
+  const k = entradas && chave(nome, entradas);
+  if (!TUDO && k && cache[nome] === k) resultados.set(nome, { cache: true });
+  else fila.push([g, k]);
+}
+const paralelo = Math.max(1, cpus().length);
+await Promise.all(Array.from({ length: Math.min(paralelo, fila.length) }, async () => {
+  while (fila.length) {
+    const [g, k] = fila.shift();
+    const r = await rodar(g);
+    resultados.set(g[0], r);
+    if (r.ok && k) cache[g[0]] = k; else delete cache[g[0]];
+  }
+}));
+mkdirSync(join(REPO, '.cache'), { recursive: true });
+writeFileSync(ARQ_CACHE, JSON.stringify(cache, null, 2) + '\n');
+
+for (const [nome] of gates) {
+  const r = resultados.get(nome);
+  if (r && !r.cache && !r.ok) console.log(`\n=== FALHA: ${nome}\n${r.saida.trimEnd()}`);
 }
 console.log('\n================ gates');
-for (const [n, ok, s] of quadro) console.log(`  ${ok ? 'ok  ' : 'FALHA'} ${n} (${s}s)`);
-if (!process.env.NOS_V3) console.log('  --   somab (A/B contra o jogo) pulada: defina NOS_V3=<nos>/prototipos/fps/v3');
-const falhas = quadro.filter((q) => !q[1]).length;
-console.log(falhas ? `\ngates: ${falhas} falha(s)` : '\ngates: tudo verde');
+let falhas = 0, lentos = 0;
+for (const [nome, , , teto] of gates) {
+  const r = resultados.get(nome);
+  if (r.cache) { console.log(`  cache ${nome}`); continue; }
+  const lento = r.s > teto;
+  if (!r.ok) falhas++;
+  if (lento) lentos++;
+  console.log(`  ${r.ok ? 'ok   ' : 'FALHA'} ${nome} (${r.s.toFixed(1)}s${lento ? `, LENTO: teto ${teto}s` : ''})`);
+}
+if (!process.env.NOS_V3) console.log('  --    somab pulada: defina NOS_V3=<nos>/prototipos/fps/v3');
+console.log(`\ngates: ${falhas ? `${falhas} falha(s)` : 'tudo verde'} em ${((Date.now() - t0) / 1000).toFixed(1)}s${lentos ? `, ${lentos} acima do teto` : ''}`);
 process.exit(falhas ? 1 : 0);
