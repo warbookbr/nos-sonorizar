@@ -10,3 +10,5 @@ tmp/
 .cache/
 # pacote da biblioteca (npm run biblioteca:pacote): gerado, nunca versionado
 dist/
+# cópias isoladas (worktrees) dos agentes desta ferramenta: locais, nunca versionadas
+.claude/worktrees/
