@@ -38,7 +38,8 @@ import { rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
 import { cobertura } from '../nucleo/cobertura.js';
 import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
 import { ETIQUETAS, rotuloEtiqueta, medidasDoVeredito, regrasDaPessoa } from '../nucleo/etiquetas.js';
-import { camadasDaReceita, receitaDaCamada } from '../nucleo/camadas.js';
+import { camadasDaReceita, receitaDaCamada, trechoAudivel } from '../nucleo/camadas.js';
+import { receitaDaVersao } from '../nucleo/escolhas.js';
 
 /* 0 = o render recomendado pelo estilo do som (nucleo/perfis/estilos.js) */
 const TAXAS = [0, 44100, 22050, 11025, 8000];
@@ -49,7 +50,7 @@ const estado = {
   sr: 0, bits: 0, finalidade: null, qualidade: null, estilo: null, busca: '', vista: 'sons',
   selecionado: null, repetir: 1, intervaloMs: 500, variar: true,
   vel: 1, tom: false, laco: false, modoSel: false, abaDet: 'ouvir', espaco: true,
-  preescuta: true, filtrosAbertos: false, fechados: new Set(), camadasAbertas: false,
+  preescuta: true, filtrosAbertos: false, fechados: new Set(), camadasAbertas: true,
 };
 const $ = (sel) => document.querySelector(sel);
 function el(tag, attrs = {}, ...filhos) {
@@ -391,6 +392,7 @@ function posicionarSelecao() {
   if (lim) lim.hidden = !ed.sel;
   const sobras = [selecao, ...(ed.dom.faixas ?? []).map((f) => f.selecao)];
   atualizarTrechoDoVeredito();
+  posicionarTrechoCamada();
   if (!ed.sel) { for (const s of sobras) s.hidden = true; selinfo.textContent = 'sem seleção'; return; }
   const { a, b } = ed.sel;
   const x0 = (a - ed.vi) / ed.vd * W, x1 = (b - ed.vi) / ed.vd * W;
@@ -444,7 +446,7 @@ function pararEd(voltar) {
   ed.pb = null;
   if (p.src) { p.src.onended = null; try { p.src.stop(); } catch { /* já parou */ } }
   if (p.audio) { p.audio.onended = null; p.audio.pause(); }
-  if (voltar) ed.cabeca = ed.sel ? ed.sel.a : 0;
+  if (voltar) ed.cabeca = ed.sel ? ed.sel.a : trechoDaEscuta()?.a ?? 0;
   posicionarCabeca(); marcarTransporte();
 }
 function iniciarEd(de) {
@@ -453,7 +455,8 @@ function iniciarEd(de) {
   const res = ed.escuta?.res ?? ed.res;
   pararEd(false);
   let a = 0, b = ed.dur;
-  if (ed.sel) { a = ed.sel.a; b = ed.sel.b; }
+  const tr = trechoDaEscuta();
+  if (ed.sel) { a = ed.sel.a; b = ed.sel.b; } else if (tr) { a = tr.a; b = tr.b; }
   let ini = de ?? ed.cabeca;
   if (ini < a || ini >= b - 0.002) ini = a;
   /* um som com laço (revisão 10) toca sempre em laço: o ciclo fecha sem emenda */
@@ -572,8 +575,10 @@ function montarEditor(som, e) {
       title: `evento ${i + 1}: ${fmtMs(ev.inicioS)}${ev.f0Hz > 0 ? ` · ${Math.round(ev.f0Hz)} Hz (${notaDe(ev.f0Hz)})` : ''}` })));
   const selecao = el('div', { class: 'selecao', hidden: true });
   const cabecaEl = el('div', { class: 'cabeca', id: 'cabeca', 'data-t': '0' });
-  const area = el('div', { class: 'linha-tempo', id: 'linha-tempo' }, regua, onda, espec, selecao, marcadores, cabecaEl);
-  e.dom = { regua, onda, espec, area, marcadores, rolar, selecao, selinfo, cabecaEl, pos, tocar: tocarBtn };
+  /* o trecho em que a camada ouvida sozinha tem som, que é o que o transporte toca sem seleção */
+  const trechoEl = el('div', { class: 'trecho-camada', id: 'trecho-camada', hidden: true, title: 'o trecho em que a camada tem som: é o que toca' });
+  const area = el('div', { class: 'linha-tempo', id: 'linha-tempo' }, regua, onda, espec, trechoEl, selecao, marcadores, cabecaEl);
+  e.dom = { regua, onda, espec, area, marcadores, rolar, selecao, selinfo, cabecaEl, pos, tocar: tocarBtn, trechoEl };
 
   /* ponteiro: o botão do meio rola, Shift (ou o modo selecionar) seleciona, o resto move a cabeça */
   let arr = null;
@@ -631,8 +636,7 @@ function montarEditor(som, e) {
     camposControles(som),
     area,
     el('div', { class: 'leitura' }, rolar, el('span', { class: 'selecao-info' }, selinfo, limpar)),
-    painelCamadas(som, e),
-    el('p', { class: 'escala num' }, `${pt(res.sr / 1000, res.sr % 1000 ? 1 : 0)} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente}${comEspaco(som) ? ` · com sala ${nomesDasSalas(som).toLowerCase()}` : ''}`));
+    painelCamadas(som, e));
 }
 
 /* ---------------- camadas ----------------
@@ -642,8 +646,11 @@ function montarEditor(som, e) {
    tocar da cabeça, ou da seleção; o lugar de tocar, pausar e parar continua um só. Clicar de novo no botão
    ativo, ou em "som inteiro", volta ao som inteiro. Os renders de cada camada ficam guardados por taxa, bits,
    semente, controles e espaço, e as faixas só são calculadas com o painel aberto (o estado aberto vale para
-   todos os sons). Com banco, "julgar" leva a camada para o veredito, junto com o trecho selecionado. */
-const NOMES_NAO_LINEARES = { saturacao: 'saturação', compressor: 'compressão', limitador: 'limitador', reducao: 'redução de bits' };
+   todos os sons; vem aberto). Com banco, "julgar" leva a camada para o veredito, junto com o trecho selecionado.
+   TRECHO DA CAMADA. Uma camada sozinha costuma ter som só numa parte do tempo (o rolar do trovão some aos 4 s de
+   um som de 14 s). "só esta" calcula, do render solo, o trecho audível (de -50 dB do pico, com 50 ms de margem,
+   `trechoAudivel` em nucleo/camadas.js), aproxima a linha do tempo dele, marca-o e toca só ele; sem seleção, o
+   play com a camada escolhida também toca só ele. Voltar ao som inteiro devolve a vista de antes. */
 const monoDe = (canais) => { const m = new Float32Array(canais[0].length); for (let i = 0; i < m.length; i++) m[i] = (canais[0][i] + canais[1][i]) / 2; return m; };
 const rmsDe = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i]; return Math.sqrt(s / Math.max(1, a.length)); };
 const chaveCamadas = (som) => `${som.res.sr}|${som.res.bits}|${som.semente}|${JSON.stringify(som.valores)}|${comEspaco(som)}`;
@@ -663,6 +670,7 @@ function renderCamada(som, nome, modo) {
     const cru = await renderarOffline(receitaDaCamada(som.receita, nome, modo), { sampleRate: sr, ...(semente != null ? { semente } : {}), ...valoresDe(som), ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
     const canais = Array.isArray(cru) ? cru.map((x) => quantizar(x, bits)) : null;
     const r = { a: canais ? quantizar(monoDe(cru), bits) : quantizar(cru, bits), canais, sr, bits, buf: null, urlWav: null };
+    if (modo === 'so') r.trecho = trechoAudivel(canais ?? r.a, sr);
     if (som.cacheCamadas === c) c.renders.set(k, r);
     c.pendentes.delete(k);
     return r;
@@ -682,6 +690,7 @@ function marcarEscuta() {
     b.setAttribute('aria-pressed', String(ativo));
   }
   for (const l of p.querySelectorAll('.camada')) l.dataset.ativa = String(!!esc && esc.nome === l.dataset.camada);
+  posicionarTrechoCamada();
 }
 async function escutarCamada(som, nome, modo) {
   if (!editorDe(som)) return;
@@ -692,6 +701,7 @@ async function escutarCamada(som, nome, modo) {
   if (!nome || (ed.escuta && ed.escuta.nome === nome && ed.escuta.modo === modo)) {
     if (ed.escuta?.modo === 'so') julgada('');
     ed.escuta = null; ed.carregando = null; marcarEscuta();
+    voltarVista();
     if (tocava != null) iniciarEd(tocava);
     return;
   }
@@ -703,7 +713,34 @@ async function escutarCamada(som, nome, modo) {
   ed.carregando = null;
   ed.escuta = { nome, modo, res: r };
   marcarEscuta();
-  iniciarEd(tocava ?? undefined);
+  const tr = trechoDaEscuta();
+  if (!tr) { voltarVista(); iniciarEd(tocava ?? undefined); return; }
+  /* a vista se aproxima do trecho da camada (com folga de 4% de cada lado) e a cabeça vai ao começo dele */
+  ed.vistaAntes ??= { vi: ed.vi, vd: ed.vd };
+  const folga = (tr.b - tr.a) * 0.04;
+  ed.vi = tr.a - folga; ed.vd = tr.b - tr.a + 2 * folga;
+  redesenharEditor();
+  iniciarEd(tocava != null && tocava >= tr.a && tocava < tr.b ? tocava : tr.a);
+}
+/* o trecho audível da camada ouvida sozinha, quando não há seleção (a seleção manda) */
+function trechoDaEscuta() {
+  if (!ed || ed.sel || ed.escuta?.modo !== 'so') return null;
+  return ed.escuta.res.trecho ?? null;
+}
+function voltarVista() {
+  if (!ed?.vistaAntes) { posicionarTrechoCamada(); return; }
+  ed.vi = ed.vistaAntes.vi; ed.vd = ed.vistaAntes.vd; ed.vistaAntes = null;
+  redesenharEditor();
+}
+function posicionarTrechoCamada() {
+  const t = ed?.dom?.trechoEl;
+  if (!t) return;
+  const tr = ed.escuta?.modo === 'so' ? ed.escuta.res.trecho : null;
+  ed.dom.area.dataset.trecho = tr ? `${tr.a.toFixed(3)}:${tr.b.toFixed(3)}` : '';
+  t.hidden = !tr;
+  if (!tr) return;
+  const W = ed.dom.area.clientWidth, x0 = (tr.a - ed.vi) / ed.vd * W, x1 = (tr.b - ed.vi) / ed.vd * W;
+  t.style.left = `${x0}px`; t.style.width = `${Math.max(1, x1 - x0)}px`;
 }
 /* a onda de uma faixa: a camada sozinha, no zoom da vista e na escala do som inteiro */
 function desenharFaixa(cv, a) {
@@ -757,11 +794,7 @@ function painelCamadas(som, e) {
             onclick: (ev) => { ev.currentTarget.blur(); julgarCamada(som, c.nome); } }, 'julgar') : null)),
       wrap);
   });
-  const nl = [...new Set(info.naoLineares.map((id) => som.receita.PASSOS.find(([, a]) => a?.id === id)?.[0]))].map((t) => NOMES_NAO_LINEARES[t] ?? t);
-  const notas = [
-    info.origem === 'padrao' ? 'Este som não tem camadas etiquetadas: cada linha é uma entrada da mistura final, com o nome da operação que a produz.' : null,
-    nl.length ? `A saída deste som passa por ${nl.join(' e ')}: cada camada sozinha soa um pouco diferente de como soa dentro do som inteiro.` : null,
-  ].filter(Boolean);
+  const notas = info.origem === 'padrao' ? ['Este som não tem camadas etiquetadas: cada linha é uma entrada da mistura final, com o nome da operação que a produz.'] : [];
   const inteiro = el('button', { type: 'button', class: 'botao pequeno', id: 'som-inteiro', hidden: true, title: 'voltar a ouvir o som inteiro', onclick: (ev) => { ev.currentTarget.blur(); escutarCamada(som, null); } }, 'som inteiro');
   const det = el('details', { class: 'camadas', id: 'camadas', open: estado.camadasAbertas || null, 'data-origem': info.origem, 'data-linear': String(info.linear),
     ontoggle: (ev) => { estado.camadasAbertas = ev.currentTarget.open; if (estado.camadasAbertas) { redesenharEditor(); prepararFaixas(som); } } },
@@ -971,6 +1004,16 @@ async function iniciarBanco() {
     if (atual) atualizarPainel(atual);
   };
   try { BANCO.collection('vereditos').onSnapshot(receber, () => { /* o painel segue com o que já chegou */ }); } catch { /* sem leitura ao vivo */ }
+  /* as escolhas da aba Escolher (coleção `escolhas`); sem a regra dela no artefato, a leitura falha e a aba segue
+     sem saber o que já foi escolhido */
+  const receberEscolhas = (snap) => {
+    for (const d of snap.docs ?? []) { const dados = d.data?.(); if (dados) ESCOLHAS_DB.set(d.id, dados); }
+    marcarAbaEscolher();
+    if (estado.vista === 'escolher') desenharEscolher();
+  };
+  try { BANCO.collection('escolhas').onSnapshot(receberEscolhas, () => { /* segue sem as anteriores */ }); } catch { /* sem a coleção */ }
+  marcarAbaEscolher();
+  if (estado.vista === 'escolher') desenharEscolher();
   document.body.dataset.banco = '1';
   const som = SONS.find((s) => s.arquivo === estado.selecionado);
   if (som) desenharDetalhe(som);
@@ -1067,7 +1110,14 @@ function desenharLista() {
 function desenharTudo() { desenharFiltros(); desenharLista(); }
 
 function teclado(e) {
-  if (e.target.closest('input, select, textarea') || estado.vista !== 'sons' || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest('input, select, textarea') || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (estado.vista === 'escolher') {
+    if (e.key === ' ' && !e.target.closest('button')) { e.preventDefault(); alternarEscolha(); }
+    else if ((e.key === 'a' || e.key === 'b') && esc.preparado) trocarLado(e.key);
+    else if (e.key === 'Escape') pararEscolha(true);
+    return;
+  }
+  if (estado.vista !== 'sons') return;
   const vis = navegaveis(), i = vis.findIndex((s) => s.arquivo === estado.selecionado), som = vis[i];
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
     e.preventDefault();
@@ -1081,16 +1131,222 @@ function teclado(e) {
   else if (e.key === '-' || e.key === '_') { e.preventDefault(); zoomTecla(1 / 1.5); }
 }
 
+/* ---------------- escolher entre dois ----------------
+   A aba Escolher (nucleo/escolhas.js): a pessoa, que não é especialista em som, ouve duas versões, A e B, da
+   mesma camada ou do som inteiro, e só diz qual está mais perto do que o som deveria ser, ou "nenhum". Cada rodada
+   (rodadas/<id>.json, gerada pela sessão com `npm run som -- rodada`) traz a pergunta em linguagem comum e os
+   pares; a página mostra um par de cada vez, sem termo técnico nem o que varia. Há um só lugar de tocar: A e B
+   escolhem a versão, o botão grande toca e pausa, e trocar de versão tocando continua do mesmo ponto. As duas
+   tocam só o trecho em que alguma delas tem som (`trechoAudivel`) e no mesmo volume (a mais alta é baixada até
+   o RMS da outra no trecho), para a diferença de volume não decidir a escolha. Os botões de resposta só se
+   ligam depois de ouvir as duas. Com banco, cada resposta grava UM documento novo na coleção `escolhas`:
+     { rodada, par, escolha: 'a'|'b'|'nenhum', a: canonSha de A, b: canonSha de B, som, camada, data: ISO, usuario }
+   e a página passa ao próximo par sem escolha; sem banco (arquivo local, GitHub Pages) dá para ouvir, mas não
+   escolher. Capacidade a declarar no artefato, além da de `vereditos`:
+     { path: "escolhas", read: "view", write: "interact" } */
+let RODADAS = [];
+const ESCOLHAS_DB = new Map(); // id do documento -> dados
+const esc = { rodada: null, par: 0, lado: 'a', renders: new Map(), pendentes: new Map(), preparado: null, pb: null, raf: 0, ouvidos: new Set(), msg: '', gravando: false };
+
+/* uma versão de um par, renderizada como a biblioteca toca a camada sozinha: com a sala e no render do estilo */
+function renderVersao(r, p, lado) {
+  const k = `${r.id}|${p.id}|${lado}`;
+  if (esc.renders.has(k)) return Promise.resolve(esc.renders.get(k));
+  if (!esc.pendentes.has(k)) esc.pendentes.set(k, (async () => {
+    let receita = receitaDaVersao(r, p, lado);
+    if (r.camada) receita = receitaDaCamada(receita, r.camada, 'so');
+    const g = grafoDaReceita(receita), estilo = r.base.receita.meta?.estilo ?? null;
+    const sr = PERFIS[estilo]?.render?.taxa || 44100, bits = PERFIS[estilo]?.render?.bits || 32;
+    const cru = await renderarOffline(receita, { sampleRate: sr, ...(g.envios.length ? { espaco: true } : {}), ...(g.canais === 2 ? { estereo: true } : {}) });
+    const canais = (Array.isArray(cru) ? cru : [cru]).map((c) => quantizar(c, bits));
+    const v = { canais, sr, trecho: trechoAudivel(canais, sr), buf: null };
+    esc.renders.set(k, v); esc.pendentes.delete(k);
+    return v;
+  })());
+  return esc.pendentes.get(k);
+}
+const rmsTrecho = (v, a, b) => {
+  const i0 = Math.floor(a * v.sr), i1 = Math.min(v.canais[0].length, Math.ceil(b * v.sr));
+  let s = 0, n = 0;
+  for (const c of v.canais) for (let i = i0; i < i1; i++) { s += c[i] * c[i]; n++; }
+  return Math.sqrt(s / Math.max(1, n));
+};
+/* prepara o par atual: as duas versões, o trecho comum e o ganho que deixa as duas no mesmo volume */
+async function prepararPar() {
+  const r = esc.rodada, p = r?.pares[esc.par];
+  if (!p || esc.preparado?.par === p) return;
+  esc.preparado = null; desenharEscolher();
+  const [A, B] = await Promise.all([renderVersao(r, p, 'a'), renderVersao(r, p, 'b')]);
+  if (esc.rodada !== r || r.pares[esc.par] !== p) return;
+  const ts = [A.trecho, B.trecho].filter(Boolean);
+  const dur = Math.max(A.canais[0].length / A.sr, B.canais[0].length / B.sr);
+  const a = ts.length ? Math.min(...ts.map((t) => t.a)) : 0, b = ts.length ? Math.max(...ts.map((t) => t.b)) : dur;
+  const ra = rmsTrecho(A, a, b), rb = rmsTrecho(B, a, b), alvo = Math.min(ra, rb);
+  esc.preparado = { par: p, A, B, a, b, rms: { a: ra, b: rb }, ganho: { a: ra > 0 ? alvo / ra : 1, b: rb > 0 ? alvo / rb : 1 } };
+  desenharEscolher();
+  /* o próximo par já vai sendo preparado */
+  const prox = r.pares[esc.par + 1];
+  if (prox) setTimeout(() => { renderVersao(r, prox, 'a'); renderVersao(r, prox, 'b'); }, 50);
+}
+const posEscolha = () => Math.min(esc.pb.b, esc.pb.ini + Math.max(0, ctxAudio.currentTime - esc.pb.t0));
+function pararEscolha(voltar = true) {
+  const pb = esc.pb;
+  if (!pb) return;
+  cancelAnimationFrame(esc.raf);
+  esc.pb = null;
+  pb.src.onended = null;
+  try { pb.src.stop(); } catch { /* já parou */ }
+  esc.pos = voltar ? null : pb.parou;
+  desenharEscolher();
+}
+function tocarEscolha(de = null) {
+  const P = esc.preparado;
+  if (!P) return;
+  if (esc.pb) { esc.pb.src.onended = null; try { esc.pb.src.stop(); } catch { /* já parou */ } cancelAnimationFrame(esc.raf); }
+  pararSequencia(); pararEd(true);
+  ctxAudio ??= new AudioContext();
+  if (ctxAudio.state === 'suspended') ctxAudio.resume();
+  const lado = esc.lado, v = lado === 'a' ? P.A : P.B;
+  if (!v.buf || v.buf.sampleRate !== v.sr) v.buf = bufferDe(ctxAudio, v.canais.length === 1 ? v.canais[0] : v.canais, v.sr);
+  const src = ctxAudio.createBufferSource(), g = ctxAudio.createGain();
+  src.buffer = v.buf; g.gain.value = P.ganho[lado];
+  src.connect(g).connect(ctxAudio.destination);
+  const ini = de != null && de >= P.a && de < P.b - 0.01 ? de : P.a, t0 = ctxAudio.currentTime + 0.01;
+  src.start(t0, ini, P.b - ini);
+  esc.pb = { src, ganho: g, lado, ini, t0, a: P.a, b: P.b };
+  esc.ouvidos.add(lado);
+  src.onended = () => { if (esc.pb?.src === src) pararEscolha(true); };
+  desenharEscolher();
+  const quadro = () => {
+    if (!esc.pb) return;
+    const barra = document.querySelector('#esc-barra span'), t = posEscolha();
+    if (barra) barra.style.width = `${((t - P.a) / Math.max(1e-6, P.b - P.a) * 100).toFixed(2)}%`;
+    esc.raf = requestAnimationFrame(quadro);
+  };
+  esc.raf = requestAnimationFrame(quadro);
+}
+function alternarEscolha() {
+  if (esc.pb) { const t = posEscolha(); esc.pb.parou = t; pararEscolha(false); } else tocarEscolha(esc.pos ?? null);
+}
+/* escolher a versão A ou B: tocando, a outra continua do mesmo ponto */
+function trocarLado(lado) {
+  if (esc.lado === lado && esc.pb) return;
+  esc.lado = lado;
+  if (esc.pb) tocarEscolha(posEscolha());
+  else desenharEscolher();
+}
+/* a última escolha desta pessoa num par (do banco), ou null */
+function escolhaDe(r, p) {
+  let melhor = null;
+  for (const d of ESCOLHAS_DB.values()) {
+    if (d.rodada !== r.id || d.par !== p.id || d.a !== p.a.canonSha || d.b !== p.b.canonSha) continue;
+    if (USUARIO && d.usuario && d.usuario !== USUARIO) continue;
+    if (!melhor || String(d.data) >= String(melhor.data)) melhor = d;
+  }
+  return melhor?.escolha ?? null;
+}
+const pendentesDe = (r) => r.pares.filter((p) => !escolhaDe(r, p)).length;
+function irParaPar(i) {
+  if (esc.pb) pararEscolha(true);
+  esc.par = Math.max(0, Math.min(esc.rodada.pares.length - 1, i));
+  esc.lado = 'a'; esc.ouvidos = new Set(); esc.pos = null; esc.msg = ''; esc.fim = false;
+  desenharEscolher(); prepararPar();
+}
+function abrirRodada(r) {
+  if (esc.pb) pararEscolha(true);
+  esc.rodada = r; esc.preparado = null;
+  const i = r.pares.findIndex((p) => !escolhaDe(r, p));
+  irParaPar(i < 0 ? 0 : i);
+}
+async function escolher(escolha) {
+  const r = esc.rodada, p = r.pares[esc.par];
+  if (!BANCO || esc.gravando || !esc.ouvidos.has('a') || !esc.ouvidos.has('b')) return;
+  esc.gravando = true; esc.msg = ''; desenharEscolher();
+  const doc = { rodada: r.id, par: p.id, escolha, a: p.a.canonSha, b: p.b.canonSha, som: r.som, camada: r.camada ?? null, data: new Date().toISOString(), usuario: USUARIO };
+  try {
+    const ref = await BANCO.collection('escolhas').add(doc);
+    ESCOLHAS_DB.set(ref.id, doc);
+    esc.gravando = false;
+    marcarAbaEscolher();
+    const prox = r.pares.findIndex((x, i) => i > esc.par && !escolhaDe(r, x));
+    const qualquer = prox >= 0 ? prox : r.pares.findIndex((x) => !escolhaDe(r, x));
+    if (qualquer >= 0) irParaPar(qualquer);
+    else { if (esc.pb) pararEscolha(true); esc.fim = true; desenharEscolher(); }
+  } catch (err) {
+    esc.gravando = false;
+    esc.msg = `Não gravou (${err?.code ?? 'erro'}). Tente de novo.`;
+    desenharEscolher();
+  }
+}
+function marcarAbaEscolher() {
+  const n = document.getElementById('escolher-n');
+  if (!n) return;
+  const total = BANCO ? RODADAS.reduce((s, r) => s + pendentesDe(r), 0) : 0;
+  n.hidden = !total; n.textContent = String(total);
+}
+const TEXTO_ESCOLHA = { a: 'A está mais perto', b: 'B está mais perto', nenhum: 'Nenhum dos dois' };
+function desenharEscolher() {
+  const sec = $('#escolher');
+  if (!sec || estado.vista !== 'escolher') return;
+  const r = esc.rodada;
+  if (!r) { sec.replaceChildren(el('p', { class: 'vazio' }, 'Nenhuma rodada para escolher agora.')); return; }
+  const p = r.pares[esc.par], P = esc.preparado?.par === p ? esc.preparado : null;
+  const nomeSom = PERFIS[r.base.receita.meta?.finalidade]?.rotulo ?? r.som.replace(/-/g, ' ');
+  const minha = escolhaDe(r, p), ouviuAs2 = esc.ouvidos.has('a') && esc.ouvidos.has('b');
+  if (esc.fim && r.pares.every((x) => escolhaDe(r, x))) {
+    sec.replaceChildren(el('div', { class: 'esc-cartao painel', 'data-rodada': r.id, 'data-fim': '1' },
+      el('p', { class: 'esc-onde' }, `${nomeSom} · ${r.camada ? `só a parte “${r.camada}”` : 'o som inteiro'}`),
+      el('h2', { class: 'esc-pergunta' }, 'Pronto, obrigado!'),
+      el('p', { class: 'esc-dica' }, `Você escolheu nos ${r.pares.length} pares. A próxima rodada parte do que você escolheu.`),
+      el('button', { type: 'button', class: 'botao', onclick: () => { esc.fim = false; irParaPar(0); } }, 'Rever os pares')));
+    return;
+  }
+  const seletor = RODADAS.length > 1 ? el('label', { class: 'esc-rodadas' }, 'Rodada ',
+    el('select', { 'aria-label': 'Rodada', onchange: (ev) => abrirRodada(RODADAS.find((x) => x.id === ev.target.value)) },
+      RODADAS.map((x) => el('option', { value: x.id, selected: x === r }, `${x.som.replace(/-/g, ' ')}${x.camada ? `, ${x.camada}` : ''} (${x.data.split('-').reverse().join('/')})`)))) : null;
+  const passos = el('ol', { class: 'esc-passos', 'aria-label': 'Pares' }, r.pares.map((x, i) => {
+    const e = escolhaDe(r, x);
+    return el('li', {}, el('button', { type: 'button', 'aria-current': i === esc.par ? 'step' : null, 'data-escolhido': e ?? '', 'aria-label': `par ${i + 1}${e ? `, escolhido ${e === 'nenhum' ? 'nenhum' : e.toUpperCase()}` : ''}`,
+      onclick: () => irParaPar(i) }, String(i + 1)));
+  }));
+  const versao = (lado) => el('button', { type: 'button', class: 'esc-versao', 'data-lado': lado, 'aria-pressed': String(esc.lado === lado), 'data-tocando': String(!!esc.pb && esc.pb.lado === lado), disabled: !P,
+    'data-ouvida': String(esc.ouvidos.has(lado)), onclick: () => trocarLado(lado) },
+    el('span', { class: 'letra' }, lado.toUpperCase()), el('span', { class: 'sub' }, esc.pb && esc.pb.lado === lado ? 'tocando' : esc.ouvidos.has(lado) ? 'ouvida' : 'não ouvida'));
+  const tocarB = el('button', { type: 'button', class: 'botao primario esc-tocar', id: 'esc-tocar', disabled: !P, 'aria-pressed': String(!!esc.pb), onclick: () => alternarEscolha() });
+  tocarB.innerHTML = esc.pb ? ICONE.pausa : ICONE.play;
+  tocarB.append(el('span', {}, !P ? 'Preparando…' : esc.pb ? 'Pausar' : `Ouvir ${esc.lado.toUpperCase()}`));
+  const progresso = P && esc.pb ? (posEscolha() - P.a) / Math.max(1e-6, P.b - P.a) : P && esc.pos != null ? (esc.pos - P.a) / Math.max(1e-6, P.b - P.a) : 0;
+  const respostas = el('div', { class: 'esc-respostas', role: 'group', 'aria-label': 'Sua escolha' }, ['a', 'b', 'nenhum'].map((x) => el('button', { type: 'button', class: 'botao esc-resposta', 'data-escolha': x,
+    'aria-pressed': String(minha === x), disabled: !BANCO || !P || !ouviuAs2 || esc.gravando, onclick: () => escolher(x) }, TEXTO_ESCOLHA[x])));
+  const situacao = !BANCO ? 'Nesta cópia da biblioteca dá para ouvir, mas a escolha só fica gravada na versão publicada.'
+    : esc.msg || (esc.gravando ? 'Gravando…' : minha ? `Você já escolheu: ${TEXTO_ESCOLHA[minha]}.${ouviuAs2 ? ' Pode escolher de novo.' : ' Para mudar, ouça A e B de novo.'}` : !ouviuAs2 ? 'Ouça A e B antes de escolher.' : '');
+  sec.replaceChildren(el('div', { class: 'esc-cartao painel', 'data-rodada': r.id, 'data-par': p.id, 'data-pronto': P ? '1' : '' },
+    seletor,
+    el('p', { class: 'esc-onde' }, `${nomeSom} · ${r.camada ? `só a parte “${r.camada}”` : 'o som inteiro'}`),
+    el('h2', { class: 'esc-pergunta' }, r.pergunta),
+    el('div', { class: 'esc-progresso' }, el('span', { class: 'num' }, `Par ${esc.par + 1} de ${r.pares.length}`), passos),
+    el('div', { class: 'esc-ab', role: 'group', 'aria-label': 'Versão para ouvir' }, versao('a'), versao('b')),
+    el('div', { class: 'esc-transporte' }, tocarB, el('div', { class: 'esc-barra', id: 'esc-barra', 'aria-hidden': 'true' }, el('span', { style: `width:${(Math.max(0, Math.min(1, progresso)) * 100).toFixed(2)}%` }))),
+    el('p', { class: 'esc-dica' }, 'Toque em A ou em B para escolher qual ouvir; trocar no meio continua do mesmo ponto. As duas tocam no mesmo volume.'),
+    respostas,
+    el('p', { class: 'esc-situacao', role: 'status' }, situacao)));
+}
+
 /* ---------------- cobertura ---------------- */
 let CAPACIDADES = {};
 let APROVACOES = {};
 function mostrarVista(v) {
+  if (estado.vista === 'escolher' && v !== 'escolher' && esc.pb) pararEscolha(true);
+  if (v === 'escolher') pararTudo();
   estado.vista = v;
   $('#app').hidden = v !== 'sons';
   $('#cobertura').hidden = v !== 'cobertura';
+  $('#escolher').hidden = v !== 'escolher';
   $('#aba-sons').setAttribute('aria-selected', String(v === 'sons'));
   $('#aba-cobertura').setAttribute('aria-selected', String(v === 'cobertura'));
+  $('#aba-escolher').setAttribute('aria-selected', String(v === 'escolher'));
   if (v === 'cobertura') desenharCobertura();
+  if (v === 'escolher') { if (!esc.rodada && RODADAS.length) abrirRodada(RODADAS.find((r) => BANCO && pendentesDe(r)) ?? RODADAS[0]); else { desenharEscolher(); prepararPar(); } }
 }
 function desenharCobertura() {
   const c = cobertura(SONS, CAPACIDADES);
@@ -1128,6 +1384,8 @@ function desenharCobertura() {
 function montar(indice) {
   CAPACIDADES = indice.capacidades ?? {};
   APROVACOES = indice.aprovacoes ?? {};
+  RODADAS = indice.rodadas ?? [];
+  $('#aba-escolher').hidden = !RODADAS.length;
   SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco, variacao: !!g.variacao, controles: g.controles ?? null, valores: {}, silencioFisicoMs: atrasoInicialDoGrafo(g) * 1000, camadas: camadasDaReceita(s.receita), cacheCamadas: null }; });
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
@@ -1140,6 +1398,7 @@ function montar(indice) {
   sel('#bits', BITS, 'bits', (o) => (!o ? 'do estilo' : o >= 32 ? '32 float' : `${o}`));
   $('#aba-sons').addEventListener('click', () => mostrarVista('sons'));
   $('#aba-cobertura').addEventListener('click', () => mostrarVista('cobertura'));
+  $('#aba-escolher').addEventListener('click', () => mostrarVista('escolher'));
   $('#btn-filtros').addEventListener('click', () => { estado.filtrosAbertos = !estado.filtrosAbertos; desenharFiltros(); });
   $('#limpar-filtros').addEventListener('click', () => { estado.finalidade = estado.estilo = estado.qualidade = null; desenharTudo(); });
   $('#preescuta').addEventListener('change', (e) => { estado.preescuta = e.target.checked; e.target.blur(); });
@@ -1156,6 +1415,18 @@ function montar(indice) {
    da escuta escolhida; `difSoma` é o maior desvio entre a soma dos solos e o som inteiro, e `difSem` o da
    escuta "sem" contra o som inteiro menos o solo, ambos sobre o pico do som inteiro. */
 globalThis.__BIBLIOTECA_TESTE__ = {
+  /* a aba Escolher: o par e a versão que tocam, o trecho, os ganhos que igualam o volume, e se o buffer tocado é
+     amostra a amostra o render da versão escolhida */
+  escolha() {
+    const P = esc.preparado;
+    if (!P) return null;
+    const v = esc.lado === 'a' ? P.A : P.B, buf = esc.pb?.src?.buffer ?? null;
+    let igual = !!buf && buf.length === v.canais[0].length;
+    if (igual) { const t = buf.getChannelData(0); for (let i = 0; i < t.length; i++) if (t[i] !== v.canais[0][i]) { igual = false; break; } }
+    const rmsComGanho = (lado) => P.rms[lado] * P.ganho[lado];
+    return { rodada: esc.rodada.id, par: P.par.id, lado: esc.lado, tocando: !!esc.pb, de: esc.pb ? { a: esc.pb.a, b: esc.pb.b, ini: esc.pb.ini } : null, trecho: { a: P.a, b: P.b },
+      dur: P.A.canais[0].length / P.A.sr, ganho: esc.pb ? esc.pb.ganho.gain.value : null, rmsIgual: Math.abs(rmsComGanho('a') - rmsComGanho('b')) / Math.max(1e-12, rmsComGanho('a')), tocadoIgualVersao: igual, ouvidos: [...esc.ouvidos].sort().join('') };
+  },
   camadas() {
     if (!ed?.som?.camadas) return null;
     const cache = ed.som.cacheCamadas?.chave === chaveCamadas(ed.som) ? ed.som.cacheCamadas.renders : new Map();
@@ -1178,7 +1449,10 @@ globalThis.__BIBLIOTECA_TESTE__ = {
     /* com bits abaixo de 32, cada render é quantizado por conta própria: a soma dos solos pode se afastar do
        inteiro em até meio degrau por render (`tolerancia`, sobre o pico), além do arredondamento do float */
     const tolerancia = (ed.res.bits >= 32 ? 0 : (nomes.length + 1) * 2 ** -(ed.res.bits - 1) / 2 / pico) + 1e-4;
-    return { som: ed.som.receita.meta?.nome, escuta: esc ? `${esc.modo}:${esc.nome}` : '', linear: ed.som.camadas.linear, n: inteiro.length, bits: ed.res.bits, tolerancia,
+    return { som: ed.som.receita.meta?.nome, escuta: esc ? `${esc.modo}:${esc.nome}` : '', linear: ed.som.camadas.linear, n: inteiro.length, bits: ed.res.bits, tolerancia, sr: ed.res.sr, dur: ed.dur,
+      trecho: esc?.res.trecho ?? null, tocandoDe: ed.pb ? { a: ed.pb.a, b: ed.pb.b } : null, vista: { vi: ed.vi, vd: ed.vd },
+      /* o maior valor fora do trecho (em dB do pico do solo) e o pico do solo, para conferir o corte em -50 dB */
+      foraDoTrecho: esc?.res.trecho ? (() => { const a = esc.res.a, sr = ed.res.sr, i0 = Math.floor((esc.res.trecho.a + 0.05) * sr), i1 = Math.ceil((esc.res.trecho.b - 0.05) * sr); let p = 0, f = 0; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > p) p = v; if ((i < i0 - 1 || i > i1 + 1) && v > f) f = v; } return f > 0 ? 20 * Math.log10(f / p) : -Infinity; })() : null,
       rmsInteiro: rmsDe(inteiro), rms: Object.fromEntries(nomes.map((n) => [n, rmsDe(solos[n])])), rmsEscuta: esc ? rmsDe(esc.res.a) : null,
       difSoma, difSem, tocando: !!tocado, tocadoIgualEscuta: igual };
   },

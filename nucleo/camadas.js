@@ -267,3 +267,21 @@ export function receitaDaCamada(receita, nome, modo = 'so') {
   }
   return { ...receita, PASSOS: novos };
 }
+
+/* o trecho em que uma camada tem som, para tocar só ele: da primeira à última amostra a menos de `limiarDb` do
+   pico (de qualquer canal), com `margemS` antes e depois, preso à duração. `a` é um canal ou a lista dos canais.
+   Devolve { a, b } em segundos, ou null quando a camada é silêncio. A camada sozinha costuma ocupar só parte do
+   som (o rolar do trovão some aos 4 s de um som de 14 s), e tocar o resto seria ouvir silêncio. */
+export function trechoAudivel(a, sr, { limiarDb = -50, margemS = 0.05 } = {}) {
+  const canais = Array.isArray(a) ? a : [a];
+  const n = canais[0]?.length ?? 0;
+  let pico = 0;
+  for (const c of canais) for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pico) pico = v; }
+  if (!(pico > 0) || !n) return null;
+  const lim = pico * 10 ** (limiarDb / 20);
+  const acima = (i) => canais.some((c) => Math.abs(c[i]) >= lim);
+  let i0 = 0; while (i0 < n && !acima(i0)) i0++;
+  let i1 = n - 1; while (i1 > i0 && !acima(i1)) i1--;
+  const dur = n / sr;
+  return { a: Math.max(0, i0 / sr - margemS), b: Math.min(dur, (i1 + 1) / sr + margemS) };
+}

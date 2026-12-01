@@ -6,23 +6,29 @@
                                           núcleo e o índice embutidos (o que o GitHub Pages publica e o
                                           que se abre sem servidor)
    O índice traz cada receita inteira com o canonSha dela (o mesmo do golden), os veredictos da pessoa de
-   aprovacoes/ e o estado das capacidades de lacunas/, para a página não
+   aprovacoes/, as rodadas de escolha de rodadas/ (aba Escolher, nucleo/escolhas.js; uma rodada que não valida
+   para o índice com o motivo) e o estado das capacidades de lacunas/, para a página não
    depender de listar pastas. O pacote usa o
    esbuild, declarado como dependência de desenvolvimento. */
 import { readFileSync, writeFileSync, readdirSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { REPO } from './lib/repo.mjs';
 import { lerAprovacoes, canonShaDe } from './lib/aprovacoes.mjs';
+import { lerRodadas } from './lib/rodada.mjs';
 
 const ARQ = join(REPO, 'biblioteca/indice.json');
 const args = process.argv.slice(2);
 
+const { rodadas, erros: errosRodadas } = lerRodadas();
+if (errosRodadas.length) { console.error(`biblioteca: rodadas inválidas:\n  ${errosRodadas.join('\n  ')}`); process.exit(1); }
 const receitas = readdirSync(join(REPO, 'receitas')).filter((f) => f.endsWith('.json')).sort();
 const indice = {
   FORMATO: { v: 1, tipo: 'indice-som' },
   sons: receitas.map((f) => { const receita = JSON.parse(readFileSync(join(REPO, 'receitas', f), 'utf8')); return { arquivo: `receitas/${f}`, canonSha: canonShaDe(receita), receita }; }),
   /* os veredictos da pessoa (aprovacoes/), que a página cruza com o canonSha de cada som */
   aprovacoes: lerAprovacoes().registros,
+  /* as rodadas de "escolher entre dois", na ordem do id */
+  rodadas: Object.values(rodadas),
   /* estado de cada capacidade (lacunas/), para o painel de cobertura */
   capacidades: Object.fromEntries(readdirSync(join(REPO, 'lacunas')).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const l = JSON.parse(readFileSync(join(REPO, 'lacunas', f), 'utf8'));

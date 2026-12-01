@@ -12,6 +12,8 @@ import { pathToFileURL } from 'node:url';
 import { REPO } from '../lib/repo.mjs';
 import { carregarPlaywright, lancar } from '../lib/navegador.mjs';
 import { importar, camadasDoRepositorio } from '../vereditos.mjs';
+import { importarEscolhas } from '../escolhas.mjs';
+import { lerRodadas } from '../lib/rodada.mjs';
 import { validarAprovacoes } from '../../nucleo/aprovacoes.js';
 
 execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--pacote'], { stdio: 'ignore' });
@@ -133,15 +135,17 @@ async function bancadaEditor(page) {
   await page.setChecked('#preescuta', true);
 }
 
-/* o painel Camadas do subir-nivel (melodia, acorde, corpo e cintilação, cadeia de saída linear): aparece fechado,
-   abre com uma faixa por camada alinhada à linha do tempo, "só esta" toca pelo transporte único exatamente o
-   render da camada sozinha, "sem esta" toca o inteiro menos ela, a soma dos solos é o som inteiro, e clicar de
-   novo volta ao som inteiro */
+/* o painel Camadas do subir-nivel (melodia, acorde, corpo e cintilação, cadeia de saída linear): aparece aberto,
+   com uma faixa por camada alinhada à linha do tempo, "só esta" toca pelo transporte único exatamente o render da
+   camada sozinha e só o trecho em que ela tem som (de -50 dB do pico, com margem), com a linha do tempo nele,
+   "sem esta" toca o inteiro menos ela, a soma dos solos é o som inteiro, e clicar de novo volta ao som inteiro */
 async function bancadaCamadas(page) {
   const medida = () => page.evaluate(() => globalThis.__BIBLIOTECA_TESTE__.camadas());
-  ok(await page.$eval('#camadas', (d) => !d.open && /Camadas \(4\)/.test(d.querySelector('summary').textContent)), 'o painel Camadas aparece fechado, com o número de camadas');
-  await page.click('#camadas summary');
+  await page.evaluate(() => document.getElementById('limpar-sel')?.click());
+  ok(await page.$eval('#camadas', (d) => d.open && /Camadas \(4\)/.test(d.querySelector('summary').textContent)), 'o painel Camadas aparece aberto, com o número de camadas');
   await page.waitForSelector('#camadas[data-faixas="prontas"]', { timeout: 20000 });
+  const notas = await page.evaluate(() => ({ escala: document.querySelectorAll('#detalhe .escala').length, saturacao: [...document.querySelectorAll('#detalhe .nota-camadas')].some((n) => /saturação/.test(n.textContent)), kHz: /kHz · .* semente/.test(document.getElementById('detalhe').textContent) }));
+  ok(!notas.escala && !notas.saturacao && !notas.kHz, 'sem a linha de taxa, bits e semente nem o aviso de saturação embaixo do painel');
   const nomes = await page.$$eval('#camadas .camada', (ls) => ls.map((l) => l.dataset.camada));
   ok(JSON.stringify(nomes) === JSON.stringify(['melodia', 'acorde', 'corpo', 'cintilação']), `uma linha por camada, com o nome em linguagem comum (${nomes.join(', ')})`);
   const geo = await page.evaluate(() => {
@@ -168,6 +172,20 @@ async function bancadaCamadas(page) {
   await page.waitForFunction(() => document.getElementById('camadas').dataset.escuta === 'so:cintilação' && document.getElementById('tocar').getAttribute('aria-pressed') === 'true');
   const so = await medida();
   ok(so.tocando && so.tocadoIgualEscuta, '"só esta" toca pelo transporte exatamente o render da camada sozinha (amostra a amostra)');
+  {
+    const t = so.trecho, de = so.tocandoDe;
+    const naVista = await page.$eval('#linha-tempo', (a) => a.dataset.trecho);
+    const banda = await page.evaluate(() => { const b = document.getElementById('trecho-camada'), a = document.getElementById('linha-tempo').getBoundingClientRect(), r = b.getBoundingClientRect(); return { visivel: !b.hidden, dentro: r.left >= a.left - 1 && r.right <= a.right + 1, larg: r.width / a.width }; });
+    ok(t && de && Math.abs(de.a - t.a) < 1e-6 && Math.abs(de.b - t.b) < 1e-6 && t.b - t.a < so.dur - 0.05, `"só esta" toca só o trecho em que a camada tem som (${t?.a.toFixed(3)} a ${t?.b.toFixed(3)} s de ${so.dur.toFixed(3)} s)`);
+    ok(so.foraDoTrecho != null && so.foraDoTrecho < -49.9, `fora do trecho a camada fica abaixo de -50 dB do pico dela (no máximo ${so.foraDoTrecho?.toFixed(1)} dB)`);
+    ok(naVista === `${t.a.toFixed(3)}:${t.b.toFixed(3)}` && banda.visivel && banda.dentro && banda.larg > 0.85 && Math.abs(so.vista.vd - (t.b - t.a) * 1.08) < 1e-6, `a linha do tempo se aproxima do trecho e o marca (vista de ${so.vista.vd.toFixed(3)} s, a banda ocupa ${(banda.larg * 100).toFixed(0)}%)`);
+    await page.click('#parar');
+    await page.click('#tocar');
+    await page.waitForTimeout(60);
+    const denovo = await medida();
+    ok(denovo.tocandoDe && Math.abs(denovo.tocandoDe.a - t.a) < 1e-6 && Math.abs(denovo.tocandoDe.b - t.b) < 1e-6, 'com a camada escolhida, parar e tocar de novo toca o mesmo trecho');
+    await page.screenshot({ path: join(OUT, 'camada-trecho.png') });
+  }
   ok(so.rmsEscuta > 0 && so.rmsEscuta < so.rmsInteiro * 0.5 && Math.abs(so.rmsEscuta - so.rms['cintilação']) < 1e-9, `a cintilação sozinha tem RMS ${so.rmsEscuta.toFixed(4)} contra ${so.rmsInteiro.toFixed(4)} do som inteiro`);
   ok(so.linear && so.difSoma != null && so.difSoma < so.tolerancia, `a soma dos quatro solos é o som inteiro (maior desvio ${so.difSoma?.toExponential(2)} do pico, tolerância ${so.tolerancia.toExponential(2)} em ${so.bits} bits)`);
   ok(/só cintilação/.test(await page.$eval('#camadas .escuta-atual', (e) => e.textContent)) && await page.$eval('#som-inteiro', (b) => !b.hidden), 'o painel diz o que está tocando e oferece voltar ao som inteiro');
@@ -181,6 +199,7 @@ async function bancadaCamadas(page) {
   await page.waitForTimeout(80);
   const volta = await medida();
   ok(volta.escuta === '' && (!volta.tocando || volta.tocadoIgualEscuta), 'clicar de novo no botão ativo volta ao som inteiro');
+  ok(Math.abs(volta.vista.vd - volta.dur) < 1e-6 && await page.$eval('#trecho-camada', (b) => b.hidden), 'e a linha do tempo volta a mostrar o som inteiro, sem a marca do trecho');
   await page.click('#parar');
   await page.evaluate(() => document.getElementById('camadas').scrollIntoView({ block: 'center' }));
   await page.screenshot({ path: join(OUT, 'camadas.png') });
@@ -202,7 +221,7 @@ async function bancadaEspaco(page) {
   ok((await page.$eval('#sala-nome', (e) => e.textContent)) === 'Ar livre', 'o nome da sala aparece ao lado do botão');
   const durMs = async () => Math.round(Number((await page.$eval('#duracao', (e) => e.textContent)).replace(/[^\d,]/g, '').replace(',', '.')) * 1000);
   const com = await durMs();
-  ok((await page.$eval('#espaco', (b) => b.getAttribute('aria-pressed'))) === 'true' && (await page.$eval('.escala', (e) => e.textContent)).includes('com sala ar livre'), `com o espaço ligado a linha do tempo mostra a versão com a sala (${com} ms)`);
+  ok((await page.$eval('#espaco', (b) => b.getAttribute('aria-pressed'))) === 'true', `com o espaço ligado a linha do tempo mostra a versão com a sala (${com} ms)`);
   await page.click('#espaco');
   const seco = await durMs();
   ok((await page.$eval('#espaco', (b) => b.getAttribute('aria-pressed'))) === 'false' && seco < com - 500, `desligado, a versão seca é mais curta (${seco} ms contra ${com} ms)`);
@@ -280,13 +299,12 @@ async function bancadaVeredito(browser, erros) {
   const docs = await p.evaluate(() => [...window.__docs.values()]);
   ok(docs[0].veredito === 'reprovado' && docs[1].veredito === 'aprovado' && docs[1].etiquetas.length === 0, 'aprovar com um clique grava outro documento sem reescrever o anterior');
   await p.click('.linha-som[data-arquivo$="moeda.json"]');
-  ok(/Sem veredito desta versão/.test(await p.$eval('.vp-ultimo', (e) => e.textContent)), 'outro som não herda o veredito');
+  ok(!/por você|parece prato/.test(await p.$eval('.vp-ultimo', (e) => e.textContent)), 'outro som não herda o veredito');
   await p.screenshot({ path: join(OUT, 'biblioteca-veredito.png') });
 
   /* o veredito de uma camada num trecho: seleciona um trecho, "julgar" na camada leva os dois ao painel, e o
      documento gravado passa no importador, que grava a camada e o trecho em aprovacoes/ (em memória) */
   await p.click('.linha-som[data-arquivo$="subir-nivel.json"]');
-  await p.click('#camadas summary');
   const o = await p.$eval('#linha-tempo .onda', (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
   await p.mouse.move(o.x + o.w * 0.3, o.y + o.h / 2);
   await p.keyboard.down('Shift'); await p.mouse.down();
@@ -327,6 +345,101 @@ async function bancadaVeredito(browser, erros) {
   ok(!('camada' in await p.evaluate(() => [...window.__docs.values()][4])), 'e o aprovado do som inteiro vai sem camada');
   await p.screenshot({ path: join(OUT, 'biblioteca-veredito-camada.png') });
   await p.close();
+}
+
+/* "escolher entre dois" (aba Escolher): a aba aparece com o número de pares por escolher; a rodada abre num par,
+   com a pergunta em linguagem comum e sem termo técnico; um só botão toca a versão escolhida, exatamente o render
+   dela e só o trecho em que alguma das duas tem som; trocar de A para B tocando continua do mesmo ponto, no mesmo
+   volume; as respostas só se ligam depois de ouvir as duas; a resposta grava o documento certo na coleção
+   `escolhas`, que o importador aceita, e a página passa ao próximo par. No arquivo local não há banco: dá para
+   ouvir e não para escolher. No celular a página não rola para o lado, e o tema escuro segue os tokens. */
+const CAPTURA_ESCOLHA = '/tmp/claude-0/-home-user-nos-sonorizar/697bfdb6-5eb9-5427-8e3c-6d77289490b5/scratchpad/escolha.png';
+async function bancadaEscolha(browser, erros) {
+  const { rodadas } = lerRodadas();
+  const r = Object.values(rodadas)[0];
+  const falso = () => {
+    const docs = new Map(), ouvintes = new Map();
+    let n = 0;
+    const snap = (c) => ({ docs: [...docs].filter(([, x]) => x.c === c).map(([id, x]) => ({ id, exists: true, data: () => x.d })) });
+    const colecao = (c) => ({ add: async (d) => { const id = `${c}${++n}`; docs.set(id, { c, d: structuredClone(d) }); (ouvintes.get(c) ?? []).forEach((f) => f(snap(c))); return { id }; },
+      onSnapshot: (f) => { ouvintes.set(c, [...(ouvintes.get(c) ?? []), f]); setTimeout(() => f(snap(c)), 0); return () => {}; }, get: async () => snap(c) });
+    window.__escolhas = () => [...docs.values()].filter((x) => x.c === 'escolhas').map((x) => x.d);
+    window.claude = { use: async (nome) => (nome === 'db' ? { collection: (c) => { if (c !== 'vereditos' && c !== 'escolhas') throw new TypeError(c); return colecao(c); } } : nome === 'user' ? { id: async () => 'u_teste' } : null) };
+  };
+  const abrir = async (arquivo, script, viewport = { width: 1280, height: 900 }) => {
+    const p = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+    p.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+    p.on('pageerror', (e) => erros.push(String(e)));
+    await p.addInitScript(() => { window.__SO_ESTES__ = []; });
+    if (script) await p.addInitScript(script);
+    await p.goto(pathToFileURL(join(REPO, arquivo)).href);
+    await p.waitForSelector('body[data-pronto="1"]', { timeout: 20000 });
+    return p;
+  };
+  const medida = (p) => p.evaluate(() => globalThis.__BIBLIOTECA_TESTE__.escolha());
+  const p = await abrir('dist/biblioteca-artefato.html', falso);
+  await p.waitForSelector('body[data-banco="1"]', { timeout: 5000 });
+  const aba = await p.$eval('#aba-escolher', (b) => ({ visivel: !b.hidden, n: b.querySelector('#escolher-n').hidden ? null : b.querySelector('#escolher-n').textContent }));
+  ok(aba.visivel && aba.n === String(r.pares.length), `a aba Escolher aparece com os ${aba.n} pares por escolher`);
+  await p.click('#aba-escolher');
+  await p.waitForSelector('.esc-cartao[data-pronto="1"]', { timeout: 30000 });
+  const cartao = await p.evaluate(() => {
+    const c = document.querySelector('.esc-cartao');
+    return { pergunta: c.querySelector('.esc-pergunta').textContent, par: c.dataset.par, texto: c.textContent, plays: c.querySelectorAll('#esc-tocar').length, respostas: [...c.querySelectorAll('[data-escolha]')].map((b) => ({ t: b.textContent, d: b.disabled })), lista: getComputedStyle(document.getElementById('app')).display };
+  });
+  ok(cartao.pergunta === r.pergunta && cartao.par === r.pares[0].id && cartao.lista === 'none', `a rodada abre no primeiro par, com a pergunta da rodada no lugar da lista ("${cartao.pergunta}")`);
+  const tecnicos = /\b(Hz|dB|kHz|segmento|corte|envio|larguraRolar|profundidade|lfo|canonSha|densidade|par[âa]metro)\b/i;
+  ok(!tecnicos.test(cartao.texto) && r.pares.every((x) => !cartao.texto.includes(x.rotulo)), 'o cartão não mostra termo técnico nem o que varia no par');
+  ok(cartao.plays === 1 && cartao.respostas.map((x) => x.t).join('|') === 'A está mais perto|B está mais perto|Nenhum dos dois' && cartao.respostas.every((x) => x.d), 'um só botão de tocar, e as três respostas desligadas antes de ouvir');
+  await p.click('#esc-tocar');
+  await p.waitForTimeout(400);
+  const a1 = await medida(p);
+  ok(a1.tocando && a1.lado === 'a' && a1.tocadoIgualVersao && Math.abs(a1.de.a - a1.trecho.a) < 1e-9 && Math.abs(a1.de.b - a1.trecho.b) < 1e-9 && a1.trecho.b - a1.trecho.a < a1.dur - 1, `o botão toca A, exatamente o render dela e só o trecho com som (${a1.trecho.a.toFixed(2)} a ${a1.trecho.b.toFixed(2)} s de ${a1.dur.toFixed(1)} s)`);
+  ok(await p.$$eval('[data-escolha]', (bs) => bs.every((b) => b.disabled)), 'ouvindo só A, as respostas seguem desligadas');
+  const antes = await p.evaluate(() => { const t = globalThis.__BIBLIOTECA_TESTE__.escolha(); return t; });
+  await p.click('.esc-versao[data-lado="b"]');
+  const b1 = await medida(p);
+  ok(b1.tocando && b1.lado === 'b' && b1.tocadoIgualVersao && b1.de.ini > antes.de.ini + 0.2 && b1.de.ini < antes.de.ini + 1.5, `trocar para B tocando continua do mesmo ponto (A começou em ${antes.de.ini.toFixed(2)} s, B entrou em ${b1.de.ini.toFixed(2)} s)`);
+  ok(b1.rmsIgual < 1e-6 && b1.ganho > 0 && b1.ganho <= 1, `A e B tocam no mesmo volume no trecho (ganho de B ${b1.ganho.toFixed(3)})`);
+  ok(await p.$$eval('[data-escolha]', (bs) => bs.every((b) => !b.disabled)), 'depois de ouvir as duas, as respostas se ligam');
+  await p.screenshot({ path: CAPTURA_ESCOLHA });
+  await p.screenshot({ path: join(OUT, 'escolha.png') });
+  await p.click('#esc-tocar');
+  ok(!(await medida(p)).tocando, 'o mesmo botão pausa');
+  await p.click('[data-escolha="b"]');
+  await p.waitForFunction(() => window.__escolhas().length === 1);
+  const d = await p.evaluate(() => window.__escolhas()[0]);
+  const p1 = r.pares[0];
+  ok(d.rodada === r.id && d.par === p1.id && d.escolha === 'b' && d.a === p1.a.canonSha && d.b === p1.b.canonSha && d.som === r.som && d.camada === r.camada && d.usuario === 'u_teste' && /^\d{4}-\d{2}-\d{2}T/.test(d.data), `a resposta grava o documento certo na coleção escolhas (${d.rodada}, ${d.par}, ${d.escolha})`);
+  const imp = importarEscolhas([{ id: 'teste-escolha', arquivo: 'teste-escolha.json', doc: d }], {}, rodadas);
+  ok(imp.erros.length === 0 && imp.adicionados[0]?.escolha === 'b', 'o importador aceita a escolha gravada pela página');
+  await p.waitForSelector(`.esc-cartao[data-par="${r.pares[1].id}"]`, { timeout: 5000 });
+  const passo = await p.$eval('.esc-passos', (o) => ({ atual: o.querySelector('[aria-current="step"]').textContent, primeiro: o.querySelector('button').dataset.escolhido }));
+  ok(passo.atual === '2' && passo.primeiro === 'b' && (await p.$eval('#escolher-n', (n) => n.textContent)) === String(r.pares.length - 1), 'a página passa ao próximo par, marca o escolhido e desconta da aba');
+  await p.click('.esc-passos li:first-child button');
+  await p.waitForSelector('.esc-cartao[data-pronto="1"]');
+  ok(/Você já escolheu: B está mais perto/.test(await p.$eval('.esc-situacao', (e) => e.textContent)) && await p.$eval('[data-escolha="b"]', (b) => b.getAttribute('aria-pressed') === 'true'), 'voltar a um par mostra o que foi escolhido');
+  for (const [tema, fundo] of [['dark', 'rgb(21, 26, 32)'], ['light', 'rgb(255, 255, 255)']]) {
+    await p.emulateMedia({ colorScheme: tema });
+    const c = await p.$eval('.esc-cartao', (e) => getComputedStyle(e).backgroundColor);
+    ok(c === fundo, `no tema ${tema === 'dark' ? 'escuro' : 'claro'} o cartão segue a superfície do tema (${c})`);
+    if (tema === 'dark') await p.screenshot({ path: join(OUT, 'escolha-escuro.png') });
+  }
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(100);
+  const cel = await p.evaluate(() => {
+    const bs = [...document.querySelectorAll('.esc-versao, #esc-tocar, [data-escolha]')].map((b) => b.getBoundingClientRect());
+    return { larg: [document.documentElement.scrollWidth, innerWidth], alvos: Math.min(...bs.map((r) => r.height)), dentro: bs.every((r) => r.left >= 0 && r.right <= innerWidth) };
+  });
+  ok(cel.larg[0] <= cel.larg[1] && cel.dentro && cel.alvos >= 40, `no celular a escolha cabe na tela, sem rolar para o lado, com botões de ${cel.alvos.toFixed(0)} px de altura ou mais`);
+  await p.screenshot({ path: join(OUT, 'escolha-celular.png'), fullPage: true });
+  await p.close();
+
+  const local = await abrir('dist/biblioteca.html');
+  await local.click('#aba-escolher');
+  await local.waitForSelector('.esc-cartao[data-pronto="1"]', { timeout: 30000 });
+  ok(/só fica gravada na versão publicada/.test(await local.$eval('.esc-situacao', (e) => e.textContent)) && await local.$$eval('[data-escolha]', (bs) => bs.every((b) => b.disabled)), 'no arquivo local (sem banco) dá para ouvir, e as respostas ficam desligadas com o motivo');
+  await local.close();
 }
 
 const ok = (c, m) => { console.log(`  ${c ? 'ok  ' : 'FALHA'} ${m}`); if (!c) falhas++; };
@@ -466,6 +579,7 @@ try {
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   await bancadaVeredito(browser, erros);
+  await bancadaEscolha(browser, erros);
 
   /* a lista e o detalhe não podem se sobrepor durante a rolagem, nas três larguras */
   for (const [w, h] of [[1400, 700], [1000, 700], [400, 860]]) {

@@ -21,6 +21,9 @@
      ajustar <familia> --alvo A [--fixar nome=valor]... [--rodadas N] [--max-renders N] [--salvar nome] [--json]
                                             busca os parâmetros da família que levam o som para perto do
                                             acervo do alvo e dentro das regras; não grava sem --salvar
+     rodada <som> [--camada C] --variar [rotulo:]alvo=a,b ... [--pergunta "texto"] [--apos <rodada>] [--sem-medir] [--seco]
+                                            gera uma rodada de escolha (pares A e B para a pessoa escolher na
+                                            biblioteca) em rodadas/<id>.json; ver tools/lib/rodada.mjs
      nuvem <receita> [--no id] [--primeiros N] [--envelope s]
                                             as chegadas de um nó nuvem e a energia por janela, sem navegador
      cobertura [familia]                    o mapa de efeitos de um jogo e o estado de cada alvo
@@ -51,6 +54,7 @@ import { serializarEvento } from '../motor/somexport.js';
 import { receitaDe, receitaParaJSON, validarReceita, duracaoDe } from '../motor/receita.js';
 import { medir, varrer, nuvem } from './laboratorio.mjs';
 import { ajustar as ajustarParametros } from './lib/ajustar.mjs';
+import { rodada } from './lib/rodada.mjs';
 
 const [cmd, ...args] = process.argv.slice(2);
 const opcoes = (lista) => {
@@ -216,6 +220,7 @@ const comandos = {
 
   medir,
   varrer,
+  rodada,
   nuvem,
 
   async ajustar(lista) {
@@ -313,7 +318,7 @@ function modelo(tonal) {
 }
 
 if (!cmd || !comandos[cmd]) {
-  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 31).join('\n'));
+  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 34).join('\n'));
   process.exit(cmd ? 2 : 0);
 }
 process.exit(await comandos[cmd](args));

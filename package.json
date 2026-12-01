@@ -37,6 +37,7 @@
     "biblioteca:check": "node tools/biblioteca.mjs",
     "biblioteca:pacote": "node tools/biblioteca.mjs --pacote",
     "vereditos:importar": "node tools/vereditos.mjs",
+    "escolhas:importar": "node tools/escolhas.mjs",
     "som": "node tools/som.mjs",
     "prancha": "node tools/prancha.mjs",
     "critico": "node tools/critico.mjs",

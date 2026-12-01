@@ -178,6 +178,7 @@
   .linha-tempo .espec { height: 120px; }
   .marcadores { position: absolute; left: 0; right: 0; top: 0; height: 28px; pointer-events: none; }
   .marcador { position: absolute; bottom: 1px; width: 12px; height: 9px; margin-left: -6px; background: var(--aviso); clip-path: polygon(50% 0, 100% 100%, 0 100%); pointer-events: auto; cursor: help; }
+  .trecho-camada { position: absolute; top: 28px; bottom: 0; pointer-events: none; border-inline: 2px solid var(--cabeca); background: color-mix(in srgb, var(--cabeca) 8%, transparent); }
   .selecao { position: absolute; top: 0; bottom: 0; background: var(--acento); opacity: .22; pointer-events: none; border-inline: 1px solid var(--acento); }
   .cabeca { position: absolute; top: 0; bottom: 0; left: 0; width: 2px; margin-left: -1px; background: var(--cabeca); pointer-events: none; will-change: transform; }
   .cabeca::before { content: ""; position: absolute; top: 0; left: -4px; border-inline: 5px solid transparent; border-top: 7px solid var(--cabeca); }
@@ -211,7 +212,6 @@
   .vp-parte { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
   .vp-parte select { background: var(--superficie); border: 1px solid var(--linha); border-radius: 6px; padding: 2px 6px; max-width: 100%; }
   .vp-trecho input { accent-color: var(--acento); vertical-align: middle; margin: 0; }
-  .escala { font-size: 11px; color: var(--fraco); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .medidas { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin: 0; }
   .medidas div { min-width: 0; }
   .medidas dt { font-size: 11px; color: var(--fraco); }
@@ -264,7 +264,43 @@
   button.estado-alvo { background: none; cursor: pointer; font: inherit; font-size: 11px; font-weight: 600; }
   .chip.cap { font-size: 11px; color: var(--aviso); border-color: currentColor; }
 
+  /* escolher entre dois: um cartão só, com a pergunta, A e B, um botão de tocar e as três respostas */
+  .vistas button .n { min-width: 16px; height: 16px; border-radius: 8px; padding: 0 4px; margin-left: 4px; font-size: 11px; line-height: 16px; display: inline-block; text-align: center; background: var(--acento); color: var(--acento-texto); font-weight: 600; }
+  .escolher { padding-block: 16px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .esc-cartao { max-width: 620px; margin: 0 auto; padding: 20px; display: grid; gap: 14px; }
+  .esc-rodadas { font-size: 12px; color: var(--fraco); display: flex; gap: 8px; align-items: center; }
+  .esc-rodadas select { background: var(--afundado); border: 1px solid var(--linha); border-radius: 6px; padding: 3px 6px; min-width: 0; max-width: 100%; }
+  .esc-onde { margin: 0; font-size: 12px; color: var(--fraco); }
+  .esc-pergunta { margin: 0; font-size: 20px; line-height: 1.3; letter-spacing: -.01em; text-wrap: balance; }
+  .esc-progresso { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: var(--fraco); }
+  .esc-passos { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 0; padding: 0; }
+  .esc-passos button { width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--linha); background: var(--superficie); color: var(--fraco); cursor: pointer; font-size: 12px; padding: 0; }
+  .esc-passos button:not([data-escolhido=""]) { background: var(--selecao); color: var(--acento); border-color: var(--acento); }
+  .esc-passos button[aria-current="step"] { border-width: 2px; border-color: var(--texto); color: var(--texto); font-weight: 700; }
+  .esc-ab { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .esc-versao { display: grid; justify-items: center; gap: 2px; padding: 14px 8px; border-radius: 12px; border: 2px solid var(--linha); background: var(--superficie); color: var(--texto); cursor: pointer; }
+  .esc-versao .letra { font-size: 30px; font-weight: 700; line-height: 1; }
+  .esc-versao .sub { font-size: 12px; color: var(--fraco); }
+  .esc-versao[aria-pressed="true"] { border-color: var(--acento); background: var(--selecao); }
+  .esc-versao[aria-pressed="true"] .letra { color: var(--acento); }
+  .esc-versao[data-tocando="true"] .sub { color: var(--cabeca); font-weight: 600; }
+  .esc-versao:disabled { opacity: .55; cursor: default; }
+  .esc-transporte { display: flex; align-items: center; gap: 12px; }
+  .esc-tocar { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 999px; font-size: 15px; white-space: nowrap; }
+  .esc-tocar svg { width: 16px; height: 16px; fill: currentColor; stroke: none; }
+  .esc-tocar:disabled { opacity: .6; cursor: default; }
+  .esc-barra { flex: 1; min-width: 0; height: 6px; border-radius: 3px; background: var(--afundado); overflow: hidden; }
+  .esc-barra span { display: block; height: 100%; background: var(--cabeca); }
+  .esc-dica { margin: 0; font-size: 12px; color: var(--fraco); }
+  .esc-respostas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .esc-resposta { padding: 12px 8px; font-size: 14px; font-weight: 600; border-radius: 10px; }
+  .esc-resposta[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); background: var(--selecao); }
+  .esc-situacao { margin: 0; min-height: 1.4em; font-size: 13px; color: var(--fraco); }
+
   @media (max-width: 760px) {
+    .esc-cartao { padding: 16px; }
+    .esc-pergunta { font-size: 18px; }
+    .esc-respostas { grid-template-columns: minmax(0, 1fr); }
     .app { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .lista-col { position: static; height: auto; max-height: 56vh; }
     .detalhe { position: static; max-height: none; overflow: visible; padding: 14px; }
@@ -280,6 +316,7 @@
   <div class="vistas" role="tablist" aria-label="Vista">
     <button id="aba-sons" role="tab" type="button" aria-selected="true">Sons</button>
     <button id="aba-cobertura" role="tab" type="button" aria-selected="false">Cobertura</button>
+    <button id="aba-escolher" role="tab" type="button" aria-selected="false" hidden title="ouvir duas versões e escolher a mais perto">Escolher <span class="n num" id="escolher-n" hidden></span></button>
   </div>
   <div class="fim">
     <span class="estado" id="estado" aria-live="polite"></span>
@@ -300,7 +337,9 @@
         <p class="tit">Linha do tempo</p>
         <p>A roda dá zoom no cursor; Shift + roda ou o botão do meio rolam a vista; clicar ou arrastar move a cabeça; Shift + arrastar seleciona um trecho (em telas de toque, use o botão selecionar); Shift + clicar limpa a seleção.</p>
         <p class="tit">Camadas</p>
-        <p>Abaixo da linha do tempo, o painel Camadas mostra cada parte do som com a onda dela no mesmo tempo e zoom. "só esta" toca só aquela parte e "sem esta" toca o som sem ela, pelo mesmo botão de tocar; clicar de novo, ou em "som inteiro", volta ao som todo.</p>
+        <p>Abaixo da linha do tempo, o painel Camadas mostra cada parte do som com a onda dela no mesmo tempo e zoom. "só esta" toca só aquela parte, e só o trecho em que ela tem som, e "sem esta" toca o som sem ela, pelo mesmo botão de tocar; clicar de novo, ou em "som inteiro", volta ao som todo.</p>
+        <p class="tit">Escolher</p>
+        <p>A aba Escolher mostra duas versões, A e B, e pergunta qual está mais perto do que o som deveria ser. Ouça as duas e escolha uma, ou "nenhum dos dois".</p>
       </div>
     </details>
   </div>
@@ -328,6 +367,7 @@
   <section class="painel detalhe" id="detalhe" aria-label="Som escolhido"></section>
 </div>
 <section class="cobertura" id="cobertura" aria-label="Mapa de cobertura" hidden></section>
+<section class="escolher" id="escolher" aria-label="Escolher entre dois" hidden></section>
 <script type="module" src="biblioteca/app.js"></script>
 </body>
 </html>
