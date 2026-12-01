@@ -1,0 +1,61 @@
+N0 | syn-madeira-caindo.wav: 0,55 s audíveis; 3 golpes, 1 chegadas, 0 inchaços; corpo em 250 Hz (38%); fica 0,25 s a menos de 20 dB do pico e cai de vez em 0,17 s; 2 retomadas; 8 ressonâncias estáveis; reflexão 0,36 a 6,1 ms
+
+N1 | por faixa de oitava (fração da energia; nível do pico; quando; tempo a menos de 20 dB; até cair 20 dB de vez; retomadas; curtose; modulação 0,5-2 / 2-8 / 8-32 / 32-90 Hz; correlação E/D)
+     63 Hz    0,3%   -23,5 dB  pico   0,20 s  ativo   0,29 s  cai20   0,18 s  ret  2  curt   5,6  mod n/d/n/d/n/d/n/d  E/D 1,00
+    125 Hz   25,1%    -2,9 dB  pico   0,21 s  ativo   0,27 s  cai20   0,18 s  ret  1  curt   6,0  mod n/d/n/d/n/d/n/d  E/D 1,00
+    250 Hz   38,3%     0,0 dB  pico   0,22 s  ativo   0,27 s  cai20   0,18 s  ret  1  curt   5,6  mod n/d/n/d/n/d/n/d  E/D 1,00
+    500 Hz   18,6%    -1,3 dB  pico   0,23 s  ativo   0,14 s  cai20   0,04 s  ret  2  curt   8,8  mod n/d/n/d/n/d/n/d  E/D 1,00
+   1000 Hz   11,9%    -5,2 dB  pico   0,22 s  ativo   0,28 s  cai20   0,26 s  ret  2  curt  17,4  mod n/d/n/d/n/d/n/d  E/D 1,00
+   2000 Hz    5,2%    -6,1 dB  pico  -0,01 s  ativo   0,23 s  cai20   0,48 s  ret  3  curt  92,2  mod n/d/n/d/n/d/n/d  E/D 1,00
+   4000 Hz    0,5%   -16,0 dB  pico   0,01 s  ativo   0,23 s  cai20   0,47 s  ret  3  curt 145,5  mod n/d/n/d/n/d/n/d  E/D 1,00
+   8000 Hz    0,0%   -34,6 dB  pico   0,01 s  ativo   0,23 s  cai20   0,47 s  ret  3  curt 155,6  mod n/d/n/d/n/d/n/d  E/D 1,00
+  faixas vizinhas andam juntas: lento n/d, miúdo n/d; grave com agudo no miúdo n/d
+  grave meio segundo antes do pico: n/d dB do pico; estéreo: correlação 1,00, balanço 0,0 dB
+  espaço: reflexão isolada 0,36 a 6,1 ms; cauda final T60 1,13 s (ajuste 0,14)
+
+N2 | linha do tempo a cada 0,02 s (grave 63-250, médio 500-2k, agudo 4k-8k, em dB do pico; centro em Hz; * marca evento)
+   -0,05  g  -46.5  m  -66.1  a  -79.1  centro   124  
+   -0,03  g  -40.0  m  -39.2  a  -52.9  centro   386  
+   -0,01  g  -14.7  m  -10.4  a  -23.8  centro   811  *
+    0,01  g  -14.9  m  -18.0  a  -53.1  centro   316  
+    0,03  g  -23.5  m  -35.2  a  -58.6  centro   223  
+    0,05  g  -32.0  m  -49.7  a  -80.5  centro   211  
+    0,07  g  -40.5  m  -62.7  a -106.7  centro   208  
+    0,09  g  -48.3  m  -75.2  a -120.0  centro   173  
+    0,13  g  -49.3  m  -90.8  a -113.1  centro   126  
+    0,15  g  -37.8  m  -64.5  a  -84.3  centro   122  
+    0,17  g  -31.9  m  -36.3  a  -57.7  centro   158  
+    0,19  g   -5.6  m   -8.0  a  -29.1  centro   304  *
+    0,21  g   -5.6  m   -9.2  a  -50.7  centro   266  
+    0,23  g  -14.1  m  -22.5  a  -63.4  centro   230  
+    0,25  g  -22.7  m  -34.9  a  -85.5  centro   218  
+    0,27  g  -31.1  m  -47.2  a -112.8  centro   211  
+    0,29  g  -39.0  m  -59.4  a  -89.1  centro   195  
+    0,31  g  -40.3  m  -49.2  a  -62.0  centro   146  
+    0,33  g  -15.4  m  -20.9  a  -34.0  centro   276  *
+    0,35  g  -15.1  m  -24.1  a  -50.6  centro   225  
+    0,37  g  -23.6  m  -41.0  a  -67.3  centro   209  
+    0,39  g  -32.1  m  -55.7  a  -88.3  centro   208  
+    0,41  g  -41.4  m  -51.9  a  -66.3  centro   252  
+    0,43  g  -32.8  m  -23.9  a  -38.3  centro  1008  *
+    0,45  g  -31.3  m  -28.3  a  -54.2  centro   551  
+    0,47  g  -39.7  m  -45.5  a  -71.4  centro   266  
+    0,49  g  -48.3  m  -59.7  a  -94.1  centro   223  
+
+N3 | eventos (instante; nível; salto; subida 10-90%; faixas que sobem juntas; centro no ataque e 150 ms depois; queda de 10 e 20 dB; queda de 10 dB por faixa; ressonâncias)
+   1. golpe    t -0,001 s  -6,2 dB  (fundo antes -68)  salto 47 dB  subida 0,9 ms  8 faixas  centro 612 > 125 Hz  cai10 25 ms  cai20 45 ms
+      cai10 por faixa (ms, 63..8k): 35 25 30 15 10 10 10 10
+      ressonância 829 Hz  +19 dB sobre o fundo  T60 0,07 s  (ajuste 1,00, desvio 0 Hz)
+      ressonância 1281 Hz  +15 dB sobre o fundo  T60 0,05 s  (ajuste 1,00, desvio 0 Hz)
+   2. golpe    t 0,200 s  0,0 dB  (fundo antes -48)  salto 46 dB  subida 3,8 ms  8 faixas  centro 284 > 208 Hz  cai10 25 ms  cai20 50 ms
+      cai10 por faixa (ms, 63..8k): 30 30 30 20 15 10 5 -
+      ressonância 829 Hz  +26 dB sobre o fundo  T60 0,07 s  (ajuste 1,00, desvio 0 Hz)
+      ressonância 1281 Hz  +20 dB sobre o fundo  T60 0,05 s  (ajuste 1,00, desvio 0 Hz)
+   3. golpe    t 0,340 s  -10,9 dB  (fundo antes -22)  salto 33 dB  subida 3,5 ms  8 faixas  centro 245 > 217 Hz  cai10 30 ms  cai20 50 ms
+      cai10 por faixa (ms, 63..8k): 30 30 30 20 15 10 5 -
+      ressonância 1281 Hz  +29 dB sobre o fundo  T60 0,05 s  (ajuste 1,00, desvio 0 Hz)
+      ressonância 829 Hz  +27 dB sobre o fundo  T60 0,07 s  (ajuste 1,00, desvio 0 Hz)
+      ressonância 1852 Hz  +17 dB sobre o fundo  T60 0,04 s  (ajuste 1,00, desvio 0 Hz)
+   4. chegada  t 0,440 s  -19,5 dB  (fundo antes -25)  salto 19 dB  subida 0,9 ms  5 faixas  centro 731 > 206 Hz  cai10 15 ms  cai20 35 ms
+      cai10 por faixa (ms, 63..8k): - 30 35 20 15 10 5 -
+      ressonância 829 Hz  +15 dB sobre o fundo  T60 0,07 s  (ajuste 1,00, desvio 0 Hz)

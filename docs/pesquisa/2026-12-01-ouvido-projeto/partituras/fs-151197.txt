@@ -1,0 +1,111 @@
+N0 | fs-151197.wav: 6,05 s audíveis; 1 golpes, 19 chegadas, 13 inchaços; corpo em 250 Hz (43%); fica 3,10 s a menos de 20 dB do pico e cai de vez em 3,50 s; 9 retomadas; 1 ressonâncias estáveis; reflexão 0,02 a 32,2 ms
+
+N1 | por faixa de oitava (fração da energia; nível do pico; quando; tempo a menos de 20 dB; até cair 20 dB de vez; retomadas; curtose; modulação 0,5-2 / 2-8 / 8-32 / 32-90 Hz; correlação E/D)
+     63 Hz    4,0%    -9,9 dB  pico   1,64 s  ativo   1,32 s  cai20   2,12 s  ret 11  curt   2,3  mod 0,69/1,06/0,47/0,04  pico mod 4,1 Hz (68%)  E/D 0,93
+    125 Hz   19,7%    -5,0 dB  pico   1,66 s  ativo   2,50 s  cai20   3,73 s  ret 14  curt   3,2  mod 0,37/0,73/0,60/0,09  pico mod 4,1 Hz (43%)  E/D 0,93
+    250 Hz   42,6%     0,0 dB  pico   1,89 s  ativo   2,67 s  cai20   3,45 s  ret 11  curt   3,4  mod 0,27/0,57/0,62/0,25  pico mod 4,1 Hz (32%)  E/D 0,87
+    500 Hz   19,8%    -6,6 dB  pico   1,88 s  ativo   3,17 s  cai20   3,48 s  ret  8  curt   3,3  mod 0,20/0,49/0,43/0,23  pico mod 4,1 Hz (38%)  E/D 0,86
+   1000 Hz   12,3%    -4,9 dB  pico   1,88 s  ativo   3,29 s  cai20   2,17 s  ret  9  curt   4,0  mod 0,23/0,46/0,50/0,23  E/D 0,92
+   2000 Hz    1,6%   -16,2 dB  pico   1,85 s  ativo   3,83 s  cai20   2,08 s  ret  5  curt   4,0  mod 0,31/0,41/0,43/0,21  E/D 0,87
+   4000 Hz    0,0%   -29,2 dB  pico   1,89 s  ativo   2,52 s  cai20   1,56 s  ret  7  curt   4,0  mod 0,61/0,61/0,74/0,45  E/D 0,83
+   8000 Hz    0,0%   -52,9 dB  pico   1,89 s  ativo   2,10 s  cai20   2,46 s  ret  3  curt   3,2  mod 0,30/0,47/0,53/0,24  E/D 0,39
+  faixas vizinhas andam juntas: lento 0,92, miúdo 0,49; grave com agudo no miúdo 0,23
+  grave meio segundo antes do pico: -33,5 dB do pico; estéreo: correlação 0,89, balanço -2,5 dB
+  espaço: reflexão isolada 0,02 a 32,2 ms; cauda final T60 10,91 s (ajuste 0,53)
+
+N2 | linha do tempo a cada 0,25 s (grave 63-250, médio 500-2k, agudo 4k-8k, em dB do pico; centro em Hz; * marca evento)
+   -0,02  g  -28.4  m  -26.3  a  -44.2  centro   540  **
+    0,23  g  -31.6  m  -29.8  a  -49.1  centro   556  **
+    0,48  g  -26.5  m  -25.0  a  -46.1  centro   510  **
+    0,73  g  -31.6  m  -30.2  a  -53.2  centro   486  **
+    0,98  g  -33.1  m  -27.8  a  -54.6  centro   667  *
+    1,23  g  -32.4  m  -25.9  a  -58.5  centro   712  *
+    1,48  g  -12.2  m  -18.6  a  -46.3  centro   199  **
+    1,73  g  -10.9  m  -14.2  a  -43.0  centro   294  *
+    1,98  g  -12.9  m  -15.5  a  -53.2  centro   319  *
+    2,23  g  -14.9  m  -17.6  a  -45.5  centro   311  **
+    2,48  g  -13.4  m  -15.5  a  -54.1  centro   313  *
+    2,73  g  -13.7  m  -15.8  a  -53.6  centro   307  **
+    2,98  g  -16.5  m  -19.1  a  -59.8  centro   309  *
+    3,23  g  -17.2  m  -19.4  a  -59.3  centro   277  **
+    3,48  g  -17.8  m  -22.7  a  -60.9  centro   225  *
+    3,73  g  -19.9  m  -23.4  a  -64.3  centro   286  
+    3,98  g  -25.4  m  -27.3  a  -68.9  centro   304  **
+    4,23  g  -28.7  m  -32.0  a  -71.0  centro   295  
+    4,48  g  -30.7  m  -32.4  a  -71.5  centro   316  
+    4,73  g  -29.0  m  -33.7  a  -71.1  centro   251  ***
+    4,98  g  -29.3  m  -33.8  a  -69.7  centro   252  
+    5,23  g  -26.0  m  -32.3  a  -72.9  centro   202  **
+    5,48  g  -35.7  m  -34.4  a  -79.3  centro   381  **
+    5,73  g  -41.7  m  -45.3  a  -81.8  centro   260  *
+
+N3 | eventos (instante; nível; salto; subida 10-90%; faixas que sobem juntas; centro no ataque e 150 ms depois; queda de 10 e 20 dB; queda de 10 dB por faixa; ressonâncias)
+   1. chegada  t 0,000 s  -22,7 dB  (fundo antes -73)  salto 151 dB  subida 14,0 ms  4 faixas  centro 719 > 745 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 30 - - 10 10 - -
+   2. chegada  t 0,151 s  -17,6 dB  (fundo antes -26)  salto 10 dB  subida 5,0 ms  4 faixas  centro 442 > 442 Hz  cai10 35 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 45 25 35 35 30 25 35 -
+   3. chegada  t 0,252 s  -21,5 dB  (fundo antes -25)  salto 10 dB  subida 4,0 ms  5 faixas  centro 727 > 513 Hz  cai10 40 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 90 15 55 40 30 - -
+   4. chegada  t 0,477 s  -19,5 dB  (fundo antes -30)  salto 11 dB  subida 4,5 ms  3 faixas  centro 343 > 685 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 50 - - - - - -
+   5. chegada  t 0,574 s  -16,1 dB  (fundo antes -25)  salto 10 dB  subida 10,7 ms  5 faixas  centro 657 > 473 Hz  cai10 60 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - - 60 - 20 30 - -
+   6. chegada  t 0,696 s  -19,1 dB  (fundo antes -24)  salto 9 dB  subida 1,4 ms  3 faixas  centro 560 > 514 Hz  cai10 30 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 20 35 20 25 - - -
+   7. chegada  t 0,909 s  -25,4 dB  (fundo antes -28)  salto 9 dB  subida 2,7 ms  5 faixas  centro 424 > 762 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - - - - - - - -
+   8. inchaco  t 0,938 s  -24,6 dB  (fundo antes -27)  salto 6 dB  subida 13,8 ms  1 faixas  centro 652 > 690 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - - 35 - 55 10 - -
+   9. inchaco  t 1,072 s  -21,1 dB  (fundo antes -28)  salto 7 dB  subida 4,8 ms  1 faixas  centro 762 > 532 Hz  cai10 100 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 85 15 75 40 25 - -
+  10. chegada  t 1,357 s  -20,4 dB  (fundo antes -30)  salto 10 dB  subida 11,4 ms  4 faixas  centro 707 > 436 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - - 20 65 25 25 - -
+  11. chegada  t 1,481 s  -14,9 dB  (fundo antes -27)  salto 14 dB  subida 3,5 ms  4 faixas  centro 673 > 194 Hz  cai10 20 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 15 70 60 20 20 30 - -
+  12. golpe    t 1,621 s  -2,3 dB  (fundo antes -29)  salto 24 dB  subida 8,2 ms  6 faixas  centro 194 > 203 Hz  cai10 45 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 40 45 60 45 35 50 35 -
+  13. chegada  t 1,851 s  0,0 dB  (fundo antes -17)  salto 19 dB  subida 17,2 ms  4 faixas  centro 325 > 352 Hz  cai10 20 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 175 20 15 30 25 25 10 -
+  14. chegada  t 2,101 s  -3,7 dB  (fundo antes -18)  salto 15 dB  subida 9,9 ms  5 faixas  centro 315 > 317 Hz  cai10 65 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 55 65 15 20 15 70 - -
+  15. inchaco  t 2,296 s  -7,7 dB  (fundo antes -16)  salto 14 dB  subida 10,3 ms  2 faixas  centro 301 > 370 Hz  cai10 40 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - - 25 40 - - - -
+  16. chegada  t 2,392 s  -6,6 dB  (fundo antes -16)  salto 15 dB  subida 1,0 ms  6 faixas  centro 304 > 294 Hz  cai10 75 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 80 50 35 - - 10 -
+  17. chegada  t 2,540 s  -3,4 dB  (fundo antes -14)  salto 11 dB  subida 1,4 ms  5 faixas  centro 283 > 392 Hz  cai10 95 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 90 60 20 80 30 70 - -
+  18. chegada  t 2,827 s  -6,4 dB  (fundo antes -18)  salto 11 dB  subida 8,3 ms  5 faixas  centro 311 > 307 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 50 30 55 - 60 55 - -
+  19. chegada  t 2,951 s  -10,7 dB  (fundo antes -9)  salto 4 dB  subida 0,9 ms  4 faixas  centro 384 > 329 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 35 25 25 30 40 - -
+  20. inchaco  t 3,027 s  -11,0 dB  (fundo antes -15)  salto 8 dB  subida 10,2 ms  2 faixas  centro 312 > 332 Hz  cai10 220 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 145 85 15 195 130 15 - -
+  21. chegada  t 3,358 s  -10,4 dB  (fundo antes -20)  salto 10 dB  subida 4,6 ms  4 faixas  centro 205 > 316 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 50 10 10 - - - -
+  22. inchaco  t 3,449 s  -12,1 dB  (fundo antes -14)  salto 6 dB  subida 6,1 ms  2 faixas  centro 245 > 256 Hz  cai10 65 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 55 55 30 40 35 - -
+  23. chegada  t 3,660 s  -10,0 dB  (fundo antes -21)  salto 17 dB  subida 5,5 ms  5 faixas  centro 240 > 271 Hz  cai10 100 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 55 30 100 25 50 45 - -
+  24. inchaco  t 3,988 s  -18,8 dB  (fundo antes -18)  salto 7 dB  subida 3,9 ms  2 faixas  centro 314 > 310 Hz  cai10 65 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - - 25 - 20 - - -
+  25. inchaco  t 4,063 s  -20,4 dB  (fundo antes -22)  salto 9 dB  subida 3,0 ms  1 faixas  centro 305 > 283 Hz  cai10 280 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): 100 165 40 70 170 - - -
+      ressonância 3682 Hz  +13 dB sobre o fundo  T60 0,62 s  (ajuste 0,43, desvio 13 Hz)
+  26. inchaco  t 4,741 s  -26,3 dB  (fundo antes -30)  salto 5 dB  subida 1,2 ms  2 faixas  centro 267 > 246 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 50 55 - - - - -
+      ressonância 3682 Hz  +14 dB sobre o fundo  T60 0,57 s  (ajuste 0,47, desvio 5 Hz)
+  27. inchaco  t 4,858 s  -26,1 dB  (fundo antes -30)  salto 5 dB  subida 7,4 ms  1 faixas  centro 258 > 237 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - - 25 - - - - -
+  28. chegada  t 4,926 s  -22,4 dB  (fundo antes -30)  salto 12 dB  subida 0,9 ms  4 faixas  centro 223 > 250 Hz  cai10 245 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 65 30 80 15 - - -
+  29. inchaco  t 5,252 s  -23,3 dB  (fundo antes -30)  salto 9 dB  subida 3,4 ms  1 faixas  centro 206 > 290 Hz  cai10 n/d ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 20 - - - - - -
+  30. chegada  t 5,297 s  -17,1 dB  (fundo antes -28)  salto 15 dB  subida 1,1 ms  4 faixas  centro 183 > 445 Hz  cai10 55 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - 55 10 25 25 - - -
+      ressonância 2283 Hz  +14 dB sobre o fundo  T60 0,30 s  (ajuste 0,86, desvio 10 Hz)
+  31. inchaco  t 5,491 s  -25,2 dB  (fundo antes -32)  salto 8 dB  subida 2,5 ms  2 faixas  centro 494 > 276 Hz  cai10 75 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - - 15 50 70 - - -
+  32. inchaco  t 5,621 s  -28,4 dB  (fundo antes -33)  salto 7 dB  subida 6,6 ms  2 faixas  centro 294 > 271 Hz  cai10 60 ms  cai20 n/d ms
+      cai10 por faixa (ms, 63..8k): - - 55 10 - - - -
+  33. inchaco  t 5,814 s  -31,4 dB  (fundo antes -39)  salto 12 dB  subida 3,8 ms  2 faixas  centro 226 > 351 Hz  cai10 40 ms  cai20 165 ms
+      cai10 por faixa (ms, 63..8k): - - 15 - - - - -
