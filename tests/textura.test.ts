@@ -57,17 +57,18 @@ describe('textura: as medidas', () => {
   it('rajadas feitas de senos fixos são regulares; rajadas sorteadas, não', () => {
     const dur = 24, r = ruido(dur, 9);
     const fixo = r.map((v, i) => { const t = i / SR; return v * (1.2 + Math.sin(2 * Math.PI * t / 12) * 0.5 + Math.sin(2 * Math.PI * t / 4.8) * 0.4 + Math.sin(2 * Math.PI * t / 2) * 0.3); });
-    const ef = texturaDe(f32(fixo), SR).envelope;
+    const ef = texturaDe(f32(fixo), SR, { laco: true }).envelope;
     expect(ef.regularidade).toBeGreaterThan(0.7);
     /* envelope sorteado: pontos a cada 0,7 s em média, com interpolação de cosseno */
     const a = rng(11), pts: number[][] = [];
     for (let t = 0; t < dur + 2; t += 0.2 + a() * 1.0) pts.push([t, 0.3 + a() * 1.4]);
     let j = 0;
     const sorte = r.map((v, i) => { const t = i / SR; while (pts[j + 1][0] < t) j++; const [t0, v0] = pts[j], [t1, v1] = pts[j + 1], u = (t - t0) / (t1 - t0); return v * (v0 + (v1 - v0) * (0.5 - 0.5 * Math.cos(Math.PI * u))); });
-    const es = texturaDe(f32(sorte), SR).envelope;
+    const es = texturaDe(f32(sorte), SR, { laco: true }).envelope;
     expect(es.regularidade).toBeLessThan(0.7);
     expect(es.repeticao).toBeLessThan(0.5);
-    expect(texturaDe(f32(ruido(2)), SR).envelope.regularidade).toBe(0);   // curto demais para medir rajadas
+    expect(texturaDe(f32(ruido(2)), SR, { laco: true }).envelope.regularidade).toBe(0);   // curto demais para medir rajadas
+    expect(texturaDe(f32(fixo), SR).envelope.regularidade).toBe(0);   // só num laço
   });
   it('ruído branco é chiado plano de 1 a 4 kHz; pulsos harmônicos não', () => {
     expect(texturaDe(f32(ruido(1)), SR).espectro.planicidade1a4k).toBeGreaterThan(0.6);

@@ -23,8 +23,10 @@
                                energia acima de 2 kHz, menos de CHIADO.grave abaixo de 300 Hz e curtose de 1 a 4 kHz
                                abaixo de CHIADO.curtose: chiado fino e claro sem corpo (a ventania aos 18 a 21 s).
      envelope.regularidade     fração da variância do envelope em dB (RMS de 50 ms) nas seis maiores linhas do
-                               espectro dele; só em som de REGULARIDADE_MIN_S ou mais, senão 0. Rajadas feitas de
-                               senos fixos ficam de 0,94 a 0,98.
+                               espectro dele; só num laço de REGULARIDADE_MIN_S ou mais (`laco`), senão 0, porque
+                               num som que cresce e decai uma vez só a própria curva ocupa as primeiras linhas e
+                               a medida não diz nada (um trovão dava 0,95). Rajadas feitas de senos fixos ficam
+                               de 0,94 a 0,98.
      envelope.repeticao        o maior pico da autocorrelação desse envelope de 2 a 12 s de atraso: a rajada que
                                volta igual.
 
@@ -191,7 +193,7 @@ function regularidade(a, sr) {
   return { regularidade: total > 0 ? top / total : 0, repeticao };
 }
 
-export function texturaDe(a, sr) {
+export function texturaDe(a, sr, { laco = false } = {}) {
   /* espectro médio */
   const F = sr >= 32000 ? 4096 : 2048;
   const { pot, porSeg, df } = welch(a, sr, F);
@@ -227,7 +229,7 @@ export function texturaDe(a, sr) {
     corrida = chiado ? corrida + 1 : 0;
     if (corrida > maior) maior = corrida;
   }
-  const reg = regularidade(a, sr);
+  const reg = laco ? regularidade(a, sr) : { regularidade: 0, repeticao: 0 };
   return {
     espectro,
     textura: {

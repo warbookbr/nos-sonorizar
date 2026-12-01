@@ -313,7 +313,7 @@ export function analisar(amostras, sr, opts = {}) {
   const eventos = eventosDe({ fluxo: trilhaFluxo, brilhoPot: trilhaBrilhoPot, novoHz: trilhaNovoHz, rms: trilhaRms, f0: trilhaF0, saliencia: trilhaSaliencia, porta, hop, N, sr },
     ataqueFino.ultimoEnvelope, decaimento.fimAudivelS, amostras);
 
-  const tx = texturaDe(amostras, sr);
+  const tx = texturaDe(amostras, sr, { laco: !!opts.laco });
   const descritores = {
     duracao: dur,
     pitch,
