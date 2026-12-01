@@ -320,12 +320,71 @@ export function analisar(amostras, sr, opts = {}) {
     ataque,
     tom,
     eventos,
+    distorcao: distorcaoDe(amostras, sr),
     /* só com opts.estereo = [esquerdo, direito] (uma receita estéreo): largura e posição */
     ...(opts.estereo ? { estereo: estereoDe(opts.estereo[0], opts.estereo[1], sr, N, hop) } : {}),
     /* só com opts.laco (o ciclo de uma receita com laço): a costura entre o fim e o começo */
     ...(opts.laco ? { costura: costuraDoLaco(amostras, sr) } : {}),
   };
   return { espectrograma, descritores };
+}
+
+/* ---------------------------------------------------------------------------
+   DISTORÇÃO AUDÍVEL (acrescentado em 2026-12-01, depois de a pessoa ouvir os passos e os cascos como
+   "estourados, distorcidos" e o galope como "estalo de estática, choque"). Duas medidas:
+     recorte     quantas amostras ficam presas num mesmo valor, três ou mais seguidas, acima da metade do
+                 pico: é o platô de um recorte digital. O WaveShaper do runtime fixa a entrada além de ±1 no
+                 último valor da curva, então uma saturação que recebe mais que o fundo de escala recorta em
+                 degrau, mesmo a tanh "suave"; o recorte acusa isso. `recorteMs` é o mesmo em milissegundos.
+     aspereza    o quanto o envelope do agudo (acima de 1 kHz) pula de um instante para o outro em escala de
+                 poucos milissegundos, relativo ao próprio envelope. O envelope (energia acima de 1 kHz, lisa
+                 por dois polos de 300 Hz, a faixa em que a modulação soa como aspereza) é comparado com a
+                 mediana corrida dele em 10 ms, que guarda as subidas e as quedas (um golpe, uma cauda) e tira
+                 só os pulos curtos; a razão entre o resto e a mediana, em quadros de 23 ms, sai como a
+                 mediana ponderada pela energia dos quadros audíveis. Grãos esparsos (dezenas a centenas por
+                 segundo, de poucos milissegundos) e cliques curtos de banda larga a fazem subir: é o crepitar
+                 que se ouve como alto-falante estourado ou estática. Medida nos sons do repositório em
+                 2026-12-01: os passos e cascos reprovados por distorção deram de 0,65 a 4,6, e os demais
+                 sons, de 0,005 a 0,47 (o ruído denso e liso fica perto de 0,2). */
+export const ASPEREZA_CORTE_HZ = 1000, ASPEREZA_LISO_HZ = 300, ASPEREZA_MEDIANA_S = 0.01, ASPEREZA_QUADRO_S = 0.023, ASPEREZA_PORTA = 0.03;
+export function distorcaoDe(a, sr) {
+  const n = a.length;
+  let pico = 0;
+  for (let i = 0; i < n; i++) { const v = Math.abs(a[i]); if (v > pico) pico = v; }
+  let recorte = 0;
+  for (let i = 2; i < n; i++) if (a[i] === a[i - 1] && a[i] === a[i - 2] && Math.abs(a[i]) > 0.5 * pico && pico > 0) recorte++;
+  /* envelope do agudo: passa-alta de um polo, energia lisa por dois polos, decimado a uns 2,7 kHz */
+  const ca = Math.exp(-2 * Math.PI * ASPEREZA_CORTE_HZ / sr), cl = Math.exp(-2 * Math.PI * ASPEREZA_LISO_HZ / sr);
+  const D = Math.max(1, Math.round(sr / 2756));
+  const env = new Float64Array(Math.ceil(n / D));
+  let y = 0, xp = 0, e1 = 0, e2 = 0;
+  for (let i = 0; i < n; i++) {
+    y = ca * (y + a[i] - xp); xp = a[i];
+    e1 = cl * e1 + (1 - cl) * y * y; e2 = cl * e2 + (1 - cl) * e1;
+    if (i % D === 0) env[i / D] = Math.sqrt(e2);
+  }
+  const srE = sr / D, h = Math.max(1, Math.round(ASPEREZA_MEDIANA_S * srE / 2));
+  const med = new Float64Array(env.length), jan = [];
+  for (let i = 0; i < env.length; i++) {
+    jan.length = 0;
+    for (let j = Math.max(0, i - h); j <= Math.min(env.length - 1, i + h); j++) jan.push(env[j]);
+    jan.sort((p, q) => p - q);
+    med[i] = jan[jan.length >> 1];
+  }
+  const M = Math.max(4, Math.round(ASPEREZA_QUADRO_S * srE)), H = M >> 1, qs = [];
+  for (let b = 0; b + M <= env.length; b += H) {
+    let r = 0, m = 0;
+    for (let i = 0; i < M; i++) { const d = env[b + i] - med[b + i]; r += d * d; m += med[b + i]; }
+    m /= M;
+    qs.push({ m, v: m > 0 ? Math.sqrt(r / M) / m : 0 });
+  }
+  let mx = 0;
+  for (const q of qs) if (q.m > mx) mx = q.m;
+  const vs = qs.filter((q) => mx > 0 && q.m > mx * ASPEREZA_PORTA).sort((p, q) => p.v - q.v);
+  const tot = vs.reduce((s, q) => s + q.m * q.m, 0);
+  let aspereza = 0, acc = 0;
+  for (const q of vs) { acc += q.m * q.m; if (acc >= tot / 2) { aspereza = q.v; break; } }
+  return { recorte, recorteMs: recorte / sr * 1000, aspereza };
 }
 
 /* ---------------------------------------------------------------------------

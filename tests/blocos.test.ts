@@ -38,7 +38,7 @@ const ordenado = (v: any): any => (Array.isArray(v) ? v.map(ordenado) : v && typ
 describe('declaração dos blocos', () => {
   it('todos os blocos têm parâmetros declarados, descrição e a física que os justifica', () => {
     expect(validarBlocos()).toEqual([]);
-    expect(Object.keys(BLOCOS).sort()).toEqual(['caudaRuido', 'corpoGrave', 'espaco', 'estalo', 'nota', 'rajada', 'ressonanciaMaterial', 'ritmo', 'ronco']);
+    expect(Object.keys(BLOCOS).sort()).toEqual(['caudaRuido', 'corpoGrave', 'espaco', 'estalo', 'nota', 'ondulacao', 'rajada', 'ressonanciaMaterial', 'ritmo', 'ronco']);
     for (const b of Object.values<any>(BLOCOS)) expect(b.fisica.length).toBeGreaterThan(80);
   });
 

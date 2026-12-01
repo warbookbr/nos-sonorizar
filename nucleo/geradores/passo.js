@@ -30,24 +30,24 @@ const { estalo, ressonanciaMaterial, caudaRuido, rajada } = blocos;
    `brilho`, multiplica o corte), o baque grave (`corpo`, corte e nível relativos e duração), os modos do piso
    (`res`) e os grãos (`graos`) */
 export const SUPERFICIES = {
-  grama: { nivel: 1.6, ponta: 0.3, estalo: 0.35, brilho: 0.6, corpo: { corte: 1.4, nivel: 1, dur: 0.3 }, res: null, graos: { forma: 'grao', taxa: 350, dec: 0.25, dur: 0.8, largura: 3, brilho: 1000, q: 0.4, nivel: 0.9, atraso: 0.004 } },
-  terra: { nivel: 2.5, ponta: 0.6, estalo: 0.25, brilho: 0.25, corpo: { corte: 0.9, nivel: 0.9, dur: 0.25 }, res: { material: 'terra', nivel: 0.1 }, graos: { forma: 'grao', taxa: 160, dec: 0.05, dur: 0.2, largura: 4, brilho: 700, q: 0.6, nivel: 0.2, atraso: 0.004 } },
-  pedra: { nivel: 6, ponta: 1, estalo: 1.6, brilho: 0.8, corpo: { corte: 1.5, nivel: 1, dur: 0.18 }, res: null, graos: { forma: 'grao', taxa: 90, dec: 0.04, dur: 0.15, largura: 1.5, brilho: 2500, q: 0.7, nivel: 0.045, atraso: 0.002 } },
-  madeira: { nivel: 3, ponta: 1, estalo: 0.8, brilho: 0.6, corpo: { corte: 1.2, nivel: 0.8, dur: 0.25 }, res: { material: 'madeira', fundamental: 140, decaimento: 0.2, nivel: 0.12 }, graos: null },
-  metal: { nivel: 3, ponta: 1, estalo: 0.8, brilho: 0.9, corpo: { corte: 1.1, nivel: 0.6, dur: 0.2 }, res: { material: 'metal', fundamental: 420, decaimento: 0.5, nivel: 0.05 }, graos: null },
-  cascalho: { nivel: 2, ponta: 0.6, estalo: 0.35, brilho: 0.7, corpo: { corte: 1, nivel: 1.6, dur: 0.25 }, res: null, graos: { forma: 'grao', taxa: 220, dec: 0.12, dur: 0.6, largura: 1.2, brilho: 2200, q: 0.6, nivel: 1.2, atraso: 0.006 } },
-  neve: { nivel: 2, ponta: 0.3, estalo: 0.15, brilho: 0.4, corpo: { corte: 0.7, nivel: 0.6, dur: 0.25 }, res: null, graos: { forma: 'grao', taxa: 500, dec: 0.15, dur: 0.5, largura: 5, brilho: 1500, q: 0.8, nivel: 0.8, atraso: 0.015 } },
-  agua: { nivel: 2, ponta: 0.5, estalo: 0.2, brilho: 0.5, corpo: { corte: 1.4, nivel: 0.7, dur: 0.25 }, res: null, graos: { forma: 'grao', taxa: 800, dec: 0.18, dur: 0.6, largura: 3.5, brilho: 3200, q: 0.5, nivel: 0.8, atraso: 0.01 } },
+  grama: { nivel: 0.8, ponta: 0.3, estalo: 0.35, brilho: 0.6, corpo: { corte: 1.4, nivel: 2, dur: 0.16 }, res: null, graos: { forma: 'grao', taxa: 1000, dec: 0.2, dur: 0.6, largura: 3, brilho: 1000, q: 0.4, variacao: 0.6, nivel: 0.9, atraso: 0.004, ataque: 0.02, crepita: { taxa: 400, largura: 2, brilho: 1.5, nivel: 2.5 } } },
+  terra: { nivel: 2.6, ponta: 0.6, estalo: 0.25, brilho: 0.25, corpo: { corte: 1.4, nivel: 0.9, dur: 0.16 }, res: { material: 'terra', nivel: 0.1 }, graos: { forma: 'grao', taxa: 1500, dec: 0.08, dur: 0.14, largura: 3, brilho: 700, q: 0.6, variacao: 0.5, nivel: 0.4, atraso: 0.012 } },
+  pedra: { dura: true, nivel: 1.4, ponta: 1, estalo: 1.6, brilho: 0.8, corpo: { corte: 1.5, nivel: 1, dur: 0.1 }, res: null, graos: { forma: 'grao', taxa: 1200, dec: 0.04, dur: 0.15, largura: 2, brilho: 2500, q: 0.7, variacao: 0.4, nivel: 0.045, atraso: 0.002 } },
+  madeira: { dura: true, nivel: 2, ponta: 1, estalo: 0.8, brilho: 0.6, corpo: { corte: 1.2, nivel: 0.8, dur: 0.25 }, res: { material: 'madeira', fundamental: 140, decaimento: 0.2, nivel: 0.12 }, graos: null },
+  metal: { dura: true, nivel: 1.8, ponta: 1, estalo: 0.8, brilho: 0.9, corpo: { corte: 1.1, nivel: 0.6, dur: 0.2 }, res: { material: 'metal', fundamental: 420, decaimento: 0.5, nivel: 0.05 }, graos: null },
+  cascalho: { nivel: 0.56, ponta: 0.6, estalo: 0.35, brilho: 0.7, corpo: { corte: 1.2, nivel: 2.8, dur: 0.15 }, res: null, graos: { forma: 'grao', taxa: 1500, dec: 0.12, dur: 0.5, largura: 2, brilho: 2200, q: 0.6, variacao: 0.4, nivel: 1.2, atraso: 0.006, ataque: 0.012, crepita: { taxa: 400, largura: 2, brilho: 1.3, nivel: 3 } } },
+  neve: { nivel: 2, ponta: 0.3, estalo: 0.15, brilho: 0.4, corpo: { corte: 0.7, nivel: 0.6, dur: 0.25 }, res: null, graos: { forma: 'grao', taxa: 2000, dec: 0.15, dur: 0.5, largura: 5, variacao: 0.4, brilho: 1500, q: 0.8, nivel: 0.8, atraso: 0.015 } },
+  agua: { nivel: 1.4, ponta: 0.5, estalo: 0.2, brilho: 0.5, corpo: { corte: 1.4, nivel: 0.7, dur: 0.25 }, res: null, graos: { forma: 'grao', taxa: 2000, dec: 0.18, dur: 0.6, largura: 3.5, variacao: 0.4, brilho: 3200, q: 0.5, nivel: 0.8, atraso: 0.01 } },
 };
 
 /* cada calçado: dureza do golpe (0 a 1), o corte do estalo, o nível do estalo, se tem ponta (segundo
    golpe) e a fração de nível dela, o peso relativo e a duração relativa do baque grave (`corpo`, `durCorpo`) e dos grãos que levanta (`graos`). O casco é um golpe só, duro e seco: um ressonador de madeira dura no casco deixava linhas tonais paradas que o crítico ouviu como ressonância, e saiu. */
 export const CALCADOS = {
   descalco: { dureza: 0.1, brilho: 1400, estalo: 0.25, ponta: 0.6, corpo: 0.8, graos: 0.7, casco: false },
-  tenis: { dureza: 0.3, brilho: 2600, estalo: 0.4, ponta: 0.55, corpo: 0.9, graos: 1, casco: false },
-  bota: { dureza: 0.7, brilho: 4000, estalo: 0.75, ponta: 0.7, corpo: 1, graos: 1, casco: false },
-  salto: { dureza: 0.95, brilho: 7500, estalo: 0.9, ponta: 0.3, corpo: 0.5, graos: 0.6, casco: false },
-  casco: { dureza: 1, brilho: 7000, estalo: 1, ponta: 0, corpo: 0.45, durCorpo: 0.45, graos: 0.6, casco: true },
+  tenis: { dureza: 0.3, brilho: 2000, estalo: 0.25, ponta: 0.55, corpo: 0.9, graos: 1, casco: false, ataqueEstalo: 0.003 },
+  bota: { dureza: 0.7, brilho: 4000, estalo: 0.4, ponta: 0.7, corpo: 1, graos: 1, casco: false, durEstalo: 0.012, ataqueEstalo: 0.0015, toque: { brilho: 3000, dur: 0.08, nivel: 0.8 } },
+  salto: { dureza: 0.95, brilho: 5000, estalo: 0.5, ponta: 0.3, corpo: 0.5, graos: 0.6, casco: false, durEstalo: 0.012, ataqueEstalo: 0.0015, toque: { brilho: 8000, dur: 0.08, nivel: 0.8 } },
+  casco: { dureza: 1, brilho: 3500, brilhoDuro: 6500, estalo: 0.35, nivel: 1.6, ponta: 0, corpo: 1.1, envio: 0.08, durCorpo: 0.35, graos: 0.6, casco: true, durEstalo: 0.015, ataqueEstalo: 0.002, toque: { brilho: 2200, dur: 0.08, nivel: 0.6 } },
 };
 
 const ENVIO = 0.2;
@@ -94,9 +94,20 @@ export function batidasDoPasso(p, semente) {
   for (const b of base) {
     const forca = a.padrao === 'regular' && cal.casco ? b.forca * (b.i % 2 ? 0.85 : 1) : b.forca;
     /* no trote, as batidas alternam o par diagonal mais forte e o mais fraco */
-    const f = a.par && b.i % 2 ? forca * 0.65 : forca;
-    out.push({ t: b.t, forca: f });
-    if (a.par) out.push({ t: b.t + 0.035 + 0.025 * alea() * (0.3 + p.variacao), forca: f * 0.8 });
+    /* a passada humana (e a do cavalo, menos) não é metrônomo: além da variação do bloco ritmo, cada batida
+       ganha um desvio de algumas dezenas de milissegundos e uma força um pouco diferente, sorteados pela
+       semente (o crítico ouviu os passos a 9 ms de desvio como metrônomo e cópias) */
+    if (cal.casco) {
+      /* o cavalo mantém o andamento: só a variação do bloco ritmo (já reduzida) e o par diagonal */
+      const f = a.par && b.i % 2 ? forca * 0.65 : forca;
+      out.push({ t: b.t, forca: f });
+      if (a.par) out.push({ t: b.t + 0.035 + 0.025 * alea() * (0.3 + p.variacao), forca: f * 0.8 });
+      continue;
+    }
+    const desvio = (alea() * 2 - 1) * p.variacao * 0.06, dforca = 1 + (alea() * 2 - 1) * 0.3 * p.variacao;
+    const f = Math.min(1, (a.par && b.i % 2 ? forca * 0.65 : forca) * dforca);
+    out.push({ t: b.i === 0 ? 0 : b.t + desvio, forca: f });
+    if (a.par) out.push({ t: b.t + desvio + 0.04 + 0.03 * alea() * p.variacao, forca: f * (0.75 + 0.15 * alea()) });
   }
   return { batidas: out.map((b, i) => ({ ...b, i, t: r3(Math.max(0, b.t)) })), andamento: a };
 }
@@ -141,28 +152,55 @@ const passo = {
       const vb = v(), vn = v(), vg = v();
       const f = b.forca;
       const k = b.i + 1;
-      const brilho = r3(limitar(cal.brilho * sup.brilho * vb, 300, 16000));
+      const brilho = r3(limitar((sup.dura && cal.brilhoDuro ? cal.brilhoDuro : cal.brilho) * sup.brilho * vb, 300, 16000));
       const nivelEstalo = r3(limitar(cal.estalo * sup.estalo * f * vn * 0.7, 0.02, 2));
-      const golpe = estalo(`g${k}`, { duracao: r3(0.012 - 0.009 * cal.dureza), brilho, forca: nivelEstalo, inicio: b.t });
+      const durEstalo = cal.durEstalo ?? r3(0.012 - 0.009 * cal.dureza);
+      const golpe = estalo(`g${k}`, { duracao: durEstalo, brilho, forca: nivelEstalo, ...(cal.ataqueEstalo ? { ataque: r3(cal.ataqueEstalo * (sup.dura ? 1 : 2.5)) } : {}), inicio: b.t });
       partes.push(golpe);
+      /* o corpo do casco: a parede de queratina oca ressoa curta, o toc que distingue casco de estalo */
+      /* o toque: o corpo curto do golpe duro (a sola firme, o salto, a parede do casco), ruído de banda
+         média que entra em 2 ms e some em poucas dezenas de milissegundos. É ruído, e não ressonador: os modos
+         de um ressonador no golpe deixavam linhas tonais que o crítico ouviu como bloco afinado, e o clique
+         curto sozinho, sem corpo, crepitava como estática (aspereza alta) */
+      const toque = cal.toque && (cal.casco || sup.dura) ? cal.toque : null;
+      if (toque) {
+        const dt = r3(toque.dur * (0.85 + 0.3 * alea()));
+        partes.push(caudaRuido(`h${k}`, { cor: 'rosa', k: 0.5, brilho: r3(limitar(toque.brilho * (sup.dura ? 1 : sup.brilho) * vb, 200, 16000)), duracao: dt, ataque: 0.002, decaimento: r3(dt - 0.002), nivel: r3(limitar(toque.nivel * f * vn, 0.01, 1)), inicio: b.t }));
+      } else alea();
       const durCorpo = r3(sup.corpo.dur * (cal.durCorpo ?? 1) * (0.8 + 0.2 * Math.min(massa, 8) ** 0.5)), ataqueCorpo = r3(0.003 + 0.008 * (1 - cal.dureza));
       /* o envelope segura o pico até `duracao - decaimento` e cai 80 dB em `decaimento`: decaimento
          igual ao resto da duração dá a queda exponencial desde o pico */
       partes.push(caudaRuido(`c${k}`, { cor: 'rosa', k: 0.1, brilho: r3(corteCorpo), duracao: durCorpo, ataque: ataqueCorpo, decaimento: r3(durCorpo - ataqueCorpo), nivel: r3(limitar(nivelCorpo * f, 0.01, 1)), inicio: b.t }));
-      if (sup.res) partes.push(ressonanciaMaterial(`r${k}`, { material: sup.res.material, fundamental: sup.res.fundamental ?? 0, decaimento: sup.res.decaimento ?? 0, nivel: r3(sup.res.nivel * f) }, { de: golpe.saida }));
+      if (sup.res && (sup.dura || !toque)) partes.push(ressonanciaMaterial(`r${k}`, { material: sup.res.material, fundamental: sup.res.fundamental ?? 0, decaimento: sup.res.decaimento ?? 0, nivel: r3(sup.res.nivel * f) }, { de: golpe.saida }));
       if (sup.graos) {
         const g = sup.graos;
         const ti = r3(b.t + g.atraso);
-        const graos = rajada(`a${k}`, { forma: g.forma, duracao: g.dur, taxa: r3(limitar(g.taxa * vg * (0.7 + 0.3 * Math.min(massa, 3)), 1, 2000)), decaimentoTaxa: g.dec, largura: g.largura, brilho: r3(limitar(g.brilho * vb, 200, 16000)), q: g.q, variacao: 0.8, nivel: r3(limitar(g.nivel * cal.graos * f, 0.01, 2)), inicio: ti });
+        const graos = rajada(`a${k}`, { forma: g.forma, duracao: g.dur, taxa: r3(limitar(g.taxa * vg * (0.7 + 0.3 * Math.min(massa, 3)), 1, 2000)), decaimentoTaxa: g.dec, largura: g.largura, brilho: r3(limitar(g.brilho * vb, 200, 16000)), q: g.q, variacao: g.variacao ?? 0.8, nivel: r3(limitar(g.nivel * cal.graos * f, 0.01, 2)), inicio: ti });
         /* os grãos rareiam e também perdem força: um envelope que cai desde o pico, para o farfalhar se
            desfazer em vez de parar em bloco quando a nuvem acaba */
         partes.push({ ...graos, saida: null });
-        partes.push({ bloco: 'graosEnv', PARAMS: {}, saida: `e${k}`, PASSOS: [['envelope', { id: `e${k}`, de: graos.saida, ataque: 0.002, pico: 1, decaimento: r3(g.dur - 0.002), duracao: g.dur, inicio: ti }]] });
+        partes.push({ bloco: 'graosEnv', PARAMS: {}, saida: `e${k}`, PASSOS: [['envelope', { id: `e${k}`, de: graos.saida, ataque: g.ataque ?? 0.002, pico: 1, decaimento: r3(g.dur - 0.002), duracao: g.dur, inicio: ti }]] });
+        /* o crepitar: poucos grãos maiores (pedrinhas, talos que quebram) por cima do leito denso. Ficam
+           poucos e baixos de propósito: grãos esparsos e fortes eram o que fazia o passo soar estourado
+           (aspereza do agudo alta, nucleo/descritores.js) */
+        if (g.crepita) {
+          const cr = g.crepita, durC = r3(g.dur * 0.7);
+          const c2 = rajada(`k${k}`, { forma: 'grao', duracao: durC, taxa: r3(limitar(cr.taxa * vg, 1, 2000)), decaimentoTaxa: g.dec, largura: cr.largura, brilho: r3(limitar(g.brilho * cr.brilho * vb, 200, 16000)), q: 0.8, variacao: 0.5, nivel: r3(limitar(g.nivel * cal.graos * f * cr.nivel, 0.01, 2)), inicio: ti });
+          partes.push({ ...c2, saida: null });
+          partes.push({ bloco: 'graosEnv', PARAMS: {}, saida: `j${k}`, PASSOS: [['envelope', { id: `j${k}`, de: c2.saida, ataque: 0.002, pico: 1, decaimento: r3(durC - 0.002), duracao: durC, inicio: ti }]] });
+        }
       }
       /* a ponta: um segundo golpe mais fraco depois do calcanhar */
       if (cal.ponta > 0 && a.ponta > 0) {
         const tp = r3(b.t + a.ponta * (0.85 + 0.3 * alea()));
-        partes.push(estalo(`p${k}`, { duracao: r3(0.012 - 0.009 * cal.dureza), brilho: r3(brilho * 0.8), forca: r3(limitar(nivelEstalo * cal.ponta * sup.ponta, 0.02, 2)), inicio: tp }));
+        partes.push(estalo(`p${k}`, { duracao: durEstalo, ...(cal.ataqueEstalo ? { ataque: cal.ataqueEstalo } : {}), brilho: r3(brilho * 0.8), forca: r3(limitar(nivelEstalo * cal.ponta * sup.ponta, 0.02, 2)), inicio: tp }));
+        /* o pé que rola até a ponta amassa de novo a superfície granular: uma rajada menor e mais curta */
+        if (sup.graos && sup.ponta < 1) {
+          const g = sup.graos, durG = r3(g.dur * 0.6), tg = r3(tp + g.atraso);
+          const gp = rajada(`b${k}`, { forma: g.forma, duracao: durG, taxa: r3(limitar(g.taxa * vg * 0.7, 1, 2000)), decaimentoTaxa: g.dec, largura: g.largura, brilho: r3(limitar(g.brilho * vb * 1.15, 200, 16000)), q: g.q, variacao: g.variacao ?? 0.8, nivel: r3(limitar(g.nivel * cal.graos * f * 0.5, 0.01, 2)), inicio: tg });
+          partes.push({ ...gp, saida: null });
+          partes.push({ bloco: 'graosEnv', PARAMS: {}, saida: `f${k}`, PASSOS: [['envelope', { id: `f${k}`, de: gp.saida, ataque: 0.002, pico: 1, decaimento: r3(durG - 0.002), duracao: durG, inicio: tg }]] });
+        }
         const durPonta = r3(durCorpo * 1.5);
         partes.push(caudaRuido(`q${k}`, { cor: 'rosa', k: 0.1, brilho: r3(corteCorpo), duracao: durPonta, ataque: 0.004, decaimento: r3(durPonta - 0.004), nivel: r3(limitar(nivelCorpo * f * 0.5 * sup.ponta, 0.01, 1)), inicio: tp }));
       } else alea();
@@ -170,11 +208,10 @@ const passo = {
     const { PASSOS, PARAMS } = juntar(partes, {
       soma: 'mistura',
       cadeia: [
-        ['filtro', { id: 'limpo', tipo: 'passa-alta', freq: 35, q: 0.7 }],
-        ['ganho', { id: 'nivelado', valor: sup.nivel }],
-        ['saturacao', { id: 'saida', tipo: 'tanh', drive: 1, nivel: 1 }],
+        ['filtro', { id: 'limpo', tipo: 'passa-alta', freq: 50, q: 0.7 }],
+        ['ganho', { id: 'saida', valor: r3(sup.nivel * (cal.nivel ?? 1)) }],
       ],
-      ...(p.espaco !== 'nenhum' ? { espaco: { sala: p.espaco, envio: ENVIO } } : {}),
+      ...(p.espaco !== 'nenhum' ? { espaco: { sala: p.espaco, envio: cal.envio ?? ENVIO } } : {}),
     });
     const quem = cal.casco ? 'cascos' : p.calcado === 'descalco' ? 'pés descalços' : `${p.calcado === 'tenis' ? 'tênis' : p.calcado}`;
     const como = p.ritmo === 'um' ? 'um passo' : `${p.ritmo}, ${p.ciclos} ciclos (${batidas.length} batidas)`;

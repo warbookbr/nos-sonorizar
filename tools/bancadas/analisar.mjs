@@ -182,14 +182,15 @@ const R = await page.evaluate(async (SR) => {
   };
   const cat = {};
   for (const [k, m] of Object.entries(presetMod)) cat[k] = await medirPreset(m);
-  // ONDULAÇÃO do vento: energia a turbFreq no envelope de amplitude, COM vs SEM turbulência
+  // ONDULAÇÃO do vento (desde 2026-12-01 o gerador `vento`, depois de a pessoa reprovar o tremor de 2 Hz do
+  // antigo): rajadas LENTAS. O envelope de 100 Hz tem energia de modulação abaixo de 0,7 Hz muito maior que
+  // entre 1,5 e 5 Hz, e nenhum lfo de volume passa de 0,7 Hz
   const vento = presetMod._vento;
-  const modHz = vento.PARAMS.turbFreq;
-  const semTurb = { PASSOS: vento.PASSOS, semente: vento.semente, PARAMS: { ...vento.PARAMS, turbProf: 0 } };
   const av = await renderarOffline(vento, { sampleRate: SR });
-  const as = await renderarOffline(semTurb, { sampleRate: SR });
-  const bloco = Math.round(SR / 100), envSr = SR / bloco;
-  out.presets = { cat, n: Object.keys(cat).length, ripple: { modHz, com: bin(envBloco(av, bloco), modHz, envSr), sem: bin(envBloco(as, bloco), modHz, envSr) } };
+  const bloco = Math.round(SR / 100), envSr = SR / bloco, env = envBloco(av, bloco);
+  const faixa = (f0, f1) => { let e = 0, n = 0; for (let f = f0; f <= f1 + 1e-9; f += 0.05) { e += bin(env, f, envSr); n++; } return e / n; };   // média por raia
+  const lfosGanho = vento.PASSOS.filter(([op, d]) => op === 'lfo' && d.alvo.param === 'ganho').map(([, d]) => d.freq);
+  out.presets = { cat, n: Object.keys(cat).length, ripple: { lenta: faixa(0.05, 0.7), rapida: faixa(1.5, 5), maxLfo: Math.max(...lfosGanho) } };
 
   return out;
 }, SR);
@@ -247,7 +248,7 @@ ok(P4.flatness > 0.3 && P4.centroide > 1500, 'passo: LARGO/ruidoso (energia espa
 const V4 = C._vento;
 ok(V4.dur > 2.0 && V4.rmsSust > 0.02, 'vento: SUSTENTADO — ainda soa 1–2 s adentro, onde todo curto já morreu (não é estalo)', `dur ${f(V4.dur, 2)} s · rms em [1,2]s ${f(V4.rmsSust, 4)}`);
 ok(V4.flatness > 0.25, 'vento: LARGO (ruído filtrado, não tonal)', `flatness ${f(V4.flatness, 3)}`);
-ok(PR.ripple.com > PR.ripple.sem * 4, `vento: ONDULAÇÃO — energia a ${PR.ripple.modHz} Hz no envelope (o tremor do lfo) COM >> SEM`, `${f(PR.ripple.com, 5)} vs ${f(PR.ripple.sem, 5)} (${f(PR.ripple.com / (PR.ripple.sem || 1e-9), 1)}x)`);
+ok(PR.ripple.lenta > PR.ripple.rapida * 4 && PR.ripple.maxLfo < 0.7, 'vento: ONDULAÇÃO em rajadas LENTAS — a modulação do envelope abaixo de 0,7 Hz domina a de 1,5 a 5 Hz, sem tremor rápido', `${f(PR.ripple.lenta, 5)} vs ${f(PR.ripple.rapida, 5)} (${f(PR.ripple.lenta / (PR.ripple.rapida || 1e-9), 1)}x) · lfo de volume mais rápido ${f(PR.ripple.maxLfo, 3)} Hz`);
 // (d) BOLHA: tonal e varre PRA CIMA (já provado no [1]; aqui pelo mesmo eixo do catálogo)
 const B4 = C._bolha;
 ok(B4.flatness < 0.05 && B4.pitchFim > B4.pitchIni + 200, 'bolha: TONAL (flatness baixa) e o tom varre PRA CIMA', `flatness ${f(B4.flatness, 3)} · ${f(B4.pitchIni, 0)}→${f(B4.pitchFim, 0)} Hz`);

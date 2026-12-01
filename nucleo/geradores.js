@@ -15,11 +15,12 @@ import bipe from './geradores/bipe.js';
 import trovao from './geradores/trovao.js';
 import impacto from './geradores/impacto.js';
 import passo from './geradores/passo.js';
+import vento from './geradores/vento.js';
 import { validarParametro, resolverParams } from './geradores/comum.js';
 
 export { resolverParams };
 
-export const GERADORES = Object.fromEntries([bipe, trovao, impacto, passo].map((g) => [g.id, g]));
+export const GERADORES = Object.fromEntries([bipe, trovao, impacto, passo, vento].map((g) => [g.id, g]));
 
 /* confere a declaração de um gerador; devolve a lista de erros (vazia quando está completa) */
 export function validarGerador(g) {

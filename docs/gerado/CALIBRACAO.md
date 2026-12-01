@@ -58,6 +58,9 @@ Seno de 100 Hz, 0,5 s, amplitude 0,5.
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.2357 |
 
 ## seno-440
 
@@ -113,6 +116,9 @@ Seno de 440 Hz, 0,5 s, amplitude 0,5.
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.03927 |
 
 ## seno-1000
 
@@ -168,6 +174,9 @@ Seno de 1000 Hz, 0,5 s, amplitude 0,5.
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.007873 |
 
 ## seno-4000
 
@@ -223,6 +232,9 @@ Seno de 4000 Hz, 0,5 s, amplitude 0,5.
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.0004891 |
 
 ## seno-10000
 
@@ -278,6 +290,9 @@ Seno de 10000 Hz, 0,5 s, amplitude 0,5.
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.0001872 |
 
 ## ruido-branco
 
@@ -333,6 +348,9 @@ Ruído branco uniforme, 0,5 s, pico 0,5.
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.04264 |
 
 ## ruido-rosa
 
@@ -388,6 +406,9 @@ Ruído rosa (-3 dB por oitava, filtro de Paul Kellet sobre o branco), 0,5 s, pic
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.07131 |
 
 ## ruido-rosa-nucleo
 
@@ -443,6 +464,9 @@ O ruído `rosa` do núcleo (`ruidoAmostras` com k 0,02, um polo perto de 150 Hz,
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.1439 |
 
 ## branco-passa-baixa-1000
 
@@ -498,6 +522,9 @@ Ruído branco em passa-baixa RBJ de 1000 Hz (Q 0,707), 0,5 s, pico 0,5.
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.2025 |
 
 ## branco-passa-banda-1000
 
@@ -553,6 +580,9 @@ Ruído branco em passa-banda RBJ de 1000 Hz com Q 2 (ganho de pico 0 dB), 0,5 s,
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.188 |
 
 ## clique-1ms
 
@@ -608,6 +638,9 @@ Clique de 1 ms (um ciclo de seno de 1 kHz, amplitude 0,5) seguido de silêncio a
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 3.63 |
 
 ## seno-440-subida-1ms
 
@@ -663,6 +696,9 @@ Seno de 440 Hz com subida linear de 1 ms e decaimento exponencial de constante 1
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.0379 |
 
 ## seno-440-subida-10ms
 
@@ -718,6 +754,9 @@ Seno de 440 Hz com subida linear de 10 ms e decaimento exponencial de constante 
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.038 |
 
 ## seno-440-subida-50ms
 
@@ -773,6 +812,9 @@ Seno de 440 Hz com subida linear de 50 ms e decaimento exponencial de constante 
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.03804 |
 
 ## varredura-880-220
 
@@ -828,6 +870,9 @@ Varredura exponencial de seno de 880 a 220 Hz em 0,3 s, amplitude 0,5, seguida d
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.02501 |
 
 ## seno-440-ruido-snr20
 
@@ -883,6 +928,9 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 20 dB (RMS),
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 1 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.03869 |
 
 ## seno-440-ruido-snr0
 
@@ -938,6 +986,9 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 0 dB (RMS), 
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.03885 |
 
 ## seno-440-ruido-snr-10
 
@@ -993,3 +1044,6 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de -10 dB (RMS)
 | `eventos.intervaloDesvioMs` | 0 |
 | `eventos.nTonais` | 0 |
 | `eventos.passoTonalSemitons` | 0 |
+| `distorcao.recorte` | 0 |
+| `distorcao.recorteMs` | 0 |
+| `distorcao.aspereza` | 0.04041 |

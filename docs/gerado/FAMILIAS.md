@@ -157,3 +157,31 @@ Alvos do mapa de cobertura que a família realiza:
 | `passo-metal` (Passo no metal) | passo | `gerar passo --alvo passo-metal`, que equivale a `--superficie metal --calcado bota --ritmo andar` |
 | `passo-cascalho` (Passo no cascalho) | passo | `gerar passo --alvo passo-cascalho`, que equivale a `--superficie cascalho --calcado bota --ritmo andar` |
 | `passo-agua` (Passo na água rasa) | passo | `gerar passo --alvo passo-agua`, que equivale a `--superficie agua --calcado bota --ritmo andar` |
+
+## vento
+
+Vento. Vento contínuo de cenário: ruído filtrado com base larga e bandas que uivam ou assobiam, em rajadas lentas e irregulares de alguns segundos, em laço sem emenda; brisa, ventania ou assobio numa fresta.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `tipo` | enum: `'brisa'`, `'ventania'`, `'assobio'` |  | `'brisa'` | sem faixa | Brisa (ar leve, sem uivo), ventania (ar forte com uivo e ronco) ou assobio (vento numa fresta, uma nota de ar que canta na rajada). |
+| `intensidade` | num |  | `0.5` | 0 a 1 | Força do vento: mais forte é mais alto, mais claro e com rajadas mais fundas. |
+| `ciclo` | num | s | `24` | 6 a 60 | Período do laço (ou duração da peça sem laço); 20 s ou mais não se percebe repetir. |
+| `laco` | enum: `'sim'`, `'nao'` |  | `'sim'` | sem faixa | Sim toca em laço contínuo sem emenda (ambiente de fundo); não faz uma peça que entra e sai. |
+| `espaco` | enum: `'nenhum'`, `'sala-pequena'`, `'sala'`, `'caverna'`, `'ar-livre'`, `'catedral'`, `'vale'`, `'montanha'` |  | `'nenhum'` | sem faixa | Sala para onde vai parte do som; nenhum deixa o vento seco. |
+
+Exemplos de pedido e os parâmetros que os atendem:
+
+- uma brisa leve de fundo: `npm run som -- gerar vento --tipo brisa --intensidade 0.4`
+- ventania forte numa tempestade: `npm run som -- gerar vento --tipo ventania --intensidade 0.8`
+- vento assobiando na fresta da janela: `npm run som -- gerar vento --tipo assobio --intensidade 0.6`
+- vento no alto da montanha: `npm run som -- gerar vento --tipo ventania --intensidade 0.6 --espaco vale`
+- uma rajada de vento só: `npm run som -- gerar vento --tipo brisa --intensidade 0.6 --laco nao --ciclo 8`
+
+Pedidos que caem nesta família: vento, ventania, brisa, vento forte, vento leve, rajada de vento, vento uivando, uivo do vento, assobio do vento, vento na fresta, vento na janela, tempestade de vento, ar livre, ambiente de vento, wind, breeze, gust, howling wind, wind whistle, windy.
+
+Alvos do mapa de cobertura que a família realiza:
+
+| alvo | finalidade | parâmetros |
+| --- | --- | --- |
+| `vento` (Vento) | ambiente | `gerar vento --alvo vento`, que equivale a `--tipo brisa --intensidade 0.5` |

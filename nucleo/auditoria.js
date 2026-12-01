@@ -21,6 +21,7 @@
    a melodia é comparada com motivos famosos de jogos, e a semelhança acima do limiar vira aviso de origem
    'pessoa' (etiqueta 'originalidade'), porque foi a pessoa que reprovou a moeda que imitava o Mario. */
 import { TECNICO, PERFIS, combinar, valorEm } from './perfis.js';
+import { itensDistorcao } from './distorcao.js';
 import { itemOriginalidade } from './originalidade.js';
 
 export const FORMATO_AUDITORIA = { v: 1, tipo: 'auditoria' };
@@ -61,7 +62,13 @@ function avaliar(descritores, cam, r, de) {
 /* auditar(descritores, { finalidade, qualidades, estilo }) -> relatório. Sem nenhum deles, só o técnico
    é conferido. */
 export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null, descritoresEspaco = null, regrasPessoa = [] } = {}) {
-  const tecnico = Object.entries(TECNICO.regras).map(([cam, r]) => avaliar(descritores, cam, r, ['tecnico']));
+  const tecnico = Object.entries(TECNICO.regras).map(([cam, r]) => {
+    /* num laço (revisão 10) o render é um ciclo cujo fim emenda no começo: o corte no fim não se aplica, e o
+       que vale é a volta sem emenda (`costura`, nucleo/descritores.js) */
+    if (cam === 'nivel.fimDb' && descritores.costura) return { ...avaliar(descritores, cam, r, ['tecnico']), situacao: 'nao-aplica', motivo: 'laço: o fim emenda no começo' };
+    return avaliar(descritores, cam, r, ['tecnico']);
+  });
+  if (descritores.costura) tecnico.push(avaliar(descritores, 'costura.emenda', { igual: false, origem: 'medida', nota: 'A volta do laço não pode se distinguir de uma passagem qualquer de dentro do ciclo.' }, ['laco']));
   let carater = [], conflitos = [];
   if (finalidade || qualidades.length || estilo) {
     const c = combinar(finalidade, [estilo, ...qualidades].filter(Boolean));
@@ -81,6 +88,8 @@ export function auditar(descritores, { finalidade = null, qualidades = [], estil
   }
   const original = itemOriginalidade(descritores);
   if (original) carater.push(original);
+  /* distorção audível (nucleo/distorcao.js): avisos medidos no seco, para todo som; só entram quando acusam */
+  if (descritores.distorcao) carater.push(...itensDistorcao(descritores, avaliar).filter((i) => i.situacao === 'fora'));
   const reprovacoes = tecnico.filter((i) => i.situacao === 'fora').length;
   const avisos = carater.filter((i) => i.situacao === 'fora').length;
   const avisosDeFonte = carater.filter((i) => i.situacao === 'fora' && i.origem !== 'estimativa').length;

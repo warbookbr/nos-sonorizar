@@ -1,87 +1,62 @@
-/* PRESET-SOM _vento (Aba Som, S4) — a RAJADA de vento re-expressa como GRAFO de evento,
-   com os NÚMEROS tunados do vento do motor/som.js. Nível FÁCIL do vocabulário (D-73): um
-   som pronto pra variar, feito COM os blocos do S3 — ao abrir já é editável (S3) e
-   analisável (S3.5). Vento é LARGO (ruído filtrado, não-tonal), SUSTENTADO (dura) e com
-   ONDULAÇÃO (o tremor da turbulência).
-
-   A cadeia do vento no som.js é multi-caminho; aqui vai a versão FIEL-MAS-MAIS-SIMPLES (o
-   A/B exato é o S5). O que foi mantido, com os números de lá:
-     - ruido meio-rosa k=0.12  (o `makeNoise(3, 0.12)` do vento, corte ~866 Hz)
-     - passa-alta 150 Hz Q 0.5 (o `wHP` — tira o ronco grave)
-     - caminho 1: passa-BAIXA 1200 Hz Q 0.5, ganho 0.6 (o `wLP`+`gainLP` — a base LARGA)
-     - caminho 2: passa-BANDA 600 Hz Q 1.8, ganho 0.3 (o `bp1`+`gainBP1` — a ressonância),
-       com a frequência DERIVANDO num LFO lento de 0.07 Hz, ±180 Hz (o `lfoBP1`+`lfoBP1Amt`)
-     - soma dos dois caminhos (o `mixerG`)
-     - TREMOR de amplitude: um LFO no ganho, ±0.35 (a `turbulência`, `turbProf` 0.35, que no
-       som.js MULTIPLICA o volume em 0.65..1.35) — é a ONDULAÇÃO que a análise mede
-     - envelope da RAJADA (sobe-segura-cai): ataque/platô/queda (o meio-cosseno do `rajada()`)
-
-   SIMPLIFICAÇÕES anotadas (S5 faz o A/B fiel): dropei o 3º caminho (bp2 900 Hz), o assobio
-   (bandpass Q 14) e a calibração absoluta do `windG` (0.067) — não mudam o CARÁTER. A
-   turbulência do som.js é uma SOMA de senoides (0.25–7 Hz, um buffer em laço); aqui vira UM
-   seno representativo a 2 Hz (dentro dessa banda) — assim a ondulação é AUDÍVEL e MEDÍVEL
-   num clipe curto (a 0.25 Hz mal completaria um ciclo). A deriva do bandpass fica FIEL a
-   0.07 Hz (lenta, timbral). Determinístico. */
-
+/* _vento — peça-som gerada pela ABA SOM (exportar, S5a). Descrita 100% como
+   PASSOS + PARAMS/semente e reconstruída pelo núcleo (somNucleo) -> adaptador Web Audio
+   (construirGrafo); a aba relê este mesmo arquivo pra reabrir o som (por isso
+   PARAMS/PASSOS/semente são exportados). `meta.duracao` é CALCULADA no load por
+   duracaoDoGrafo, não guardada. Reabrir: som.html?som=_vento */
 import { somNucleo, duracaoDoGrafo } from '../motor/somnucleo.js';
 import { construirGrafo } from '../motor/somweb.js';
 
-/* FORMATO da receita (cabeçalho do ecossistema NÓS): receita de som v1 — determinística por `semente`,
-   versionada. O contrato com o engine está em docs/CONTRATO.md. Aditivo: não entra no grafo nem no áudio. */
+/* FORMATO da receita (cabeçalho do ecossistema NÓS): receita de som v1 — determinística por
+   `semente`, versionada. O contrato com o engine está em docs/CONTRATO.md. */
 export const FORMATO = { v: 1, tipo: 'som' };
 
-export const PARAMS = {
-  corteHP: 150,       // Hz do passa-alta (som.js wHP)
-  corteBase: 1200,    // Hz do passa-baixa da base larga (som.js wLP)
-  ganhoBase: 0.6,     // contribuição da base (som.js gainLP)
-  freqResson: 600,    // Hz do bandpass ressonante (som.js bp1)
-  qResson: 1.8,       // Q do bandpass (som.js bp1.Q)
-  ganhoResson: 0.3,   // contribuição da ressonância (som.js gainBP1)
-  derivaFreq: 0.07,   // Hz do LFO lento da deriva (som.js lfoBP1.frequency)
-  derivaAmt: 180,     // Hz de profundidade da deriva (som.js lfoBP1Amt)
-  turbFreq: 2.0,      // Hz do tremor (representa a turbulência 0.25–7 Hz do som.js)
-  turbProf: 0.25,     // profundidade do tremor (som.js turbProf 0.35 — 0.65..1.35 do volume)
-  // envelope da rajada (som.js rajada(): subida ~1.2 s, platô, queda ~2.2 s)
-  ataque: 1.0,        // s de subida
-  pico: 0.8,          // ganho de pico
-  decaimento: 1.8,    // s de queda (vento sumindo NUNCA de estalo)
-  duracao: 4.5,       // s da rajada inteira (SUSTENTADO)
-};
+/* dimensionais nomeados: mexer varia o som sem tocar na estrutura dos passos. Os
+   números saem via String(double) — reimportar reabre o MESMO bit (não arredonda). */
+export const PARAMS = {};
 
-export const semente = 4242;
+/* semente do RNG determinístico (o ruído sai dela): reabrir com a mesma semente
+   reproduz o mesmo som — sem ela, reabrir mudaria o chiado. */
+export const semente = 1;
 
-/* dois caminhos de ruído filtrado (base larga + ressonância que deriva), somados,
-   com tremor de amplitude e o envelope da rajada. A `soma` alimenta o ganho→envelope;
-   o envelope é o único nó de áudio livre = a SAÍDA. Os LFOs são moduladores (não somam
-   áudio): `deriva` varre a freq do bandpass, `turbulencia` treme o ganho. */
+/* os passos citam o NOME do parâmetro (ou o número inline), na ordem — a lista É o som.
+   Exportado (não `const` privado): sem isto a aba não relê a lista e o som não reabre. */
 export const PASSOS = [
-  ['ruido',    { id: 'ar', cor: 'rosa', k: 0.12 }],
-  ['filtro',   { id: 'hp', de: 'ar', tipo: 'passa-alta', freq: 'corteHP', q: 0.5 }],
-  // caminho 1 — a base LARGA (passa-baixa)
-  ['filtro',   { id: 'base', de: 'hp', tipo: 'passa-baixa', freq: 'corteBase', q: 0.5 }],
-  ['ganho',    { id: 'gBase', de: 'base', valor: 'ganhoBase' }],
-  // caminho 2 — a RESSONÂNCIA (passa-banda) com a freq derivando
-  ['filtro',   { id: 'resson', de: 'hp', tipo: 'passa-banda', freq: 'freqResson', q: 'qResson' }],
-  ['lfo',      { id: 'deriva', tipo: 'seno', freq: 'derivaFreq', profundidade: 'derivaAmt', alvo: { no: 'resson', param: 'freq' } }],
-  ['ganho',    { id: 'gResson', de: 'resson', valor: 'ganhoResson' }],
-  // mistura + tremor da turbulência + envelope da rajada
-  ['soma',     { id: 'mix', de: ['gBase', 'gResson'] }],
-  ['saturacao', { id: 'macio', de: 'mix', tipo: 'tanh', drive: 6, nivel: 0.5 }],
-  ['ganho',    { id: 'tremor', de: 'macio', valor: 1 }],
-  ['lfo',      { id: 'turbulencia', tipo: 'seno', freq: 'turbFreq', profundidade: 'turbProf', alvo: { no: 'tremor', param: 'ganho' } }],
-  ['envelope', { id: 'rajada', de: 'tremor', ataque: 'ataque', pico: 'pico', decaimento: 'decaimento', duracao: 'duracao' }],
+  ['ruido', { id: 'ar', cor: 'rosa', k: 0.3 }],
+  ['filtro', { id: 'grave', de: 'ar', tipo: 'passa-alta', freq: 200, q: 0.5 }],
+  ['filtro', { id: 'base', de: 'grave', tipo: 'passa-baixa', freq: 3200, q: 0.5 }],
+  ['ganho', { id: 'gBase', de: 'base', valor: 0.6 }],
+  ['filtro', { id: 'banda1', de: 'grave', tipo: 'passa-banda', freq: 900, q: 0.8 }],
+  ['ganho', { id: 'gbanda1', de: 'banda1', valor: 0.35 }],
+  ['soma', { id: 'mistura', de: ['gBase', 'gbanda1'] }],
+  ['ganho', { id: 'rajadaOnda1', de: 'mistura', valor: 1 }],
+  ['lfo', { id: 'rajadaLfo1', tipo: 'seno', freq: 0.0833333, profundidade: 0.3, alvo: { no: 'rajadaOnda1', param: 'ganho' } }],
+  ['lfo', { id: 'rajadaCor2', tipo: 'seno', freq: 0.0833333, profundidade: 450, alvo: { no: 'banda1', param: 'freq' } }],
+  ['ganho', { id: 'rajadaOnda2', de: 'rajadaOnda1', valor: 1 }],
+  ['lfo', { id: 'rajadaLfo2', tipo: 'seno', freq: 0.291667, profundidade: 0.225, alvo: { no: 'rajadaOnda2', param: 'ganho' } }],
+  ['lfo', { id: 'rajadaCor1', tipo: 'seno', freq: 0.291667, profundidade: 1440, alvo: { no: 'base', param: 'freq' } }],
+  ['ganho', { id: 'rajadaOnda3', de: 'rajadaOnda2', valor: 1 }],
+  ['lfo', { id: 'rajadaLfo3', tipo: 'seno', freq: 0.625, profundidade: 0.165, alvo: { no: 'rajadaOnda3', param: 'ganho' } }],
+  ['ganho', { id: 'rajadaOnda4', de: 'rajadaOnda3', valor: 1 }],
+  ['lfo', { id: 'rajadaLfo4', tipo: 'seno', freq: 0.666667, profundidade: 0.105, alvo: { no: 'rajadaOnda4', param: 'ganho' } }],
+  ['envelope', { id: 'entra', de: 'rajadaOnda4', ataque: 1.5, pico: 1, decaimento: 10, duracao: 24 }],
+  ['ganho', { id: 'saida', de: 'entra', valor: 0.608 }],
+  ['laco', { dur: 24 }],
 ];
 
 export const meta = {
   nome: '_vento',
   tipo: 'som',
-  desc: 'rajada de vento (ruído filtrado, base larga + ressonância + tremor) — preset semeado do som.js',
+  desc: 'Vento gerado: brisa, intensidade 0,5, rajadas lentas (a mais longa de uns 12 s), em laço de 24 s.',
   alvo: 'vento',
-  estilo: 'estilizado',
   finalidade: 'ambiente',
+  estilo: 'realista',
+  qualidades: ['macio'],
+  gerador: { familia: 'vento', params: { tipo: 'brisa', intensidade: 0.5, ciclo: 24, laco: 'sim', espaco: 'nenhum' }, semente: 1 },
+  /* CALCULADA no load (não guardada): a duração implícita do grafo, um dono só —
+     a aba/o jogo leem isto ao carregar o módulo, antes de construir(). */
   duracao: duracaoDoGrafo(somNucleo(PASSOS, PARAMS, semente)),
 };
 
-export function construir(ctx, quando = 0) {
-  return construirGrafo(somNucleo(PASSOS, PARAMS, semente), ctx, quando);
-}
+/* constrói o evento num contexto de áudio (vivo OU offline) — núcleo (dados) ->
+   adaptador (Web Audio), o mesmo envelope de uma peça-som de pecas-som/. */
+export function construir(ctx, quando = 0) { return construirGrafo(somNucleo(PASSOS, PARAMS, semente), ctx, quando); }

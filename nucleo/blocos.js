@@ -274,6 +274,58 @@ const nota = {
   },
 };
 
+/* ---- ondulacao ---- */
+/* as razões entre os períodos das camadas da ondulação: incomensuráveis entre si (nenhuma é múltipla
+   simples de outra), para a soma não se repetir dentro de um ciclo; o peso de cada camada cai com a
+   rapidez, mas pouco: com a lenta dominando demais, o crítico via só dois inchaços iguais por ciclo */
+export const ONDULACAO = { razoes: [1, 2.37, 4.13, 6.71], pesos: [1, 0.75, 0.55, 0.35] };
+
+const mdc = (a, b) => (b ? mdc(b, a % b) : a);
+/* voltas inteiras por laço para os períodos `Ts`: as mais próximas, distintas e crescentes, com máximo
+   divisor comum 1 entre todas (a mais rápida é ajustada uma volta para cima até isso valer) */
+export function voltasDoLaco(Ts, dur) {
+  const v = [];
+  for (const T of Ts) { let n = Math.max(1, Math.round(dur / T)); while (v.includes(n) || (v.length && n < v[v.length - 1])) n++; v.push(n); }
+  while (v.length > 1 && v.reduce(mdc) > 1) v[v.length - 1]++;
+  return v;
+}
+
+const ondulacao = {
+  id: 'ondulacao',
+  rotulo: 'Ondulação lenta',
+  desc: 'Inchaços lentos e irregulares de volume (e, se pedido, de brilho) num sinal contínuo: as rajadas de um vento, o vaivém de um mar, o fôlego de um fogo.',
+  fisica: 'O vento real não pulsa: a velocidade do ar sobe e desce em rajadas de alguns segundos, de tamanhos diferentes, sobrepostas a variações mais lentas, e o espectro dessas flutuações cai com a frequência (quase nada acima de 1 Hz numa brisa). Várias oscilações lentas com períodos incomensuráveis, multiplicadas em cadeia, dão esse inchaço irregular sem modulação rápida e sem repetir um padrão curto; quando o ar acelera, o assobio do vento também sobe de altura, então a camada mais lenta move junto o centro do filtro que dá a cor. Num laço (marcador `laco`), o runtime leva cada período a um número inteiro de ciclos no período do laço, e a volta fecha sem emenda.',
+  parametros: {
+    periodo: NUM('s', [1, 60], 8, 'Período da camada mais lenta, o tamanho típico de uma rajada inteira; as outras camadas são mais curtas (de 2,4 a 6,7 vezes menores).'),
+    profundidade: NUM('', [0, 0.9], 0.4, 'Quanto a camada mais lenta move o volume, para cima e para baixo (0,4 é de 0,6 a 1,4 vezes); as outras movem menos.'),
+    camadas: { tipo: 'inteiro', unidade: '', faixa: [1, 4], padrao: 3, desc: 'Quantas oscilações sobrepor: uma soa como um vaivém regular, três ou quatro já soam irregulares.' },
+    variacao: NUM('', [0, 0.3], 0.1, 'Fração sorteada pela semente com que cada período sai da razão fixa, para dois ventos de sementes diferentes não ondularem igual. Com `opcoes.laco` (o período do laço, em s), cada camada dá um número inteiro de voltas nele, sem divisor comum entre as camadas.'),
+  },
+  gerar(prefixo, params, opcoes = {}) {
+    const c = contexto(ondulacao, prefixo, params, opcoes), { p } = c;
+    const alea = rng(sementeDe(opcoes.semente ?? 1, `ondulacao|${prefixo}`));
+    let de = c.de();
+    const PASSOS = [], periodos = [];
+    /* num laço de `opcoes.laco` segundos, cada camada dá um número inteiro de voltas no período, e os números
+       não podem ter divisor comum: com todos pares, por exemplo, a metade do laço repetiria a outra metade */
+    const Ts = Array.from({ length: p.camadas }, (_, k) => p.periodo / ONDULACAO.razoes[k] * (1 + (alea() * 2 - 1) * p.variacao));
+    const voltas = opcoes.laco ? voltasDoLaco(Ts, opcoes.laco) : null;
+    for (let k = 0; k < p.camadas; k++) {
+      const freq = Number((voltas ? voltas[k] / opcoes.laco : 1 / Ts[k]).toPrecision(6)), prof = Number((p.profundidade * ONDULACAO.pesos[k]).toPrecision(4));
+      periodos.push(1 / freq);
+      PASSOS.push(['ganho', { id: c.id(`onda${k + 1}`), de, valor: 1 }]);
+      PASSOS.push(['lfo', { id: c.id(`lfo${k + 1}`), tipo: 'seno', freq, profundidade: prof, alvo: { no: c.id(`onda${k + 1}`), param: 'ganho' } }]);
+      de = c.id(`onda${k + 1}`);
+      /* o brilho acompanha as rajadas: cada filtro de `opcoes.filtros` segue UMA camada (`camada`, a partir de
+         0, a mais lenta por padrão), com a mesma frequência e fase. Uma só: dois moduladores somados no mesmo
+         parâmetro saem diferentes no último bit de um render para outro no Chromium (a ordem da soma não é
+         fixa), e o golden deixa de ser reproduzível; medido em 2026-12-01 */
+      for (const [j, f] of (opcoes.filtros ?? []).entries()) if (k === Math.min(f.camada ?? 0, p.camadas - 1)) PASSOS.push(['lfo', { id: c.id(`cor${j + 1}`), tipo: 'seno', freq, profundidade: f.profundidade, alvo: { no: f.no, param: 'freq' } }]);
+    }
+    return { ...c.peca(PASSOS, de), periodos };
+  },
+};
+
 /* ---- espaco ---- */
 const espaco = {
   id: 'espaco',
@@ -353,7 +405,7 @@ export function instantesDoRitmo(params = {}, semente = 1) {
   return out;
 }
 
-export const BLOCOS = { estalo, corpoGrave, caudaRuido, ressonanciaMaterial, rajada, ronco, nota, ritmo, espaco };
+export const BLOCOS = { estalo, corpoGrave, caudaRuido, ressonanciaMaterial, rajada, ronco, nota, ondulacao, ritmo, espaco };
 
 /* confere a declaração dos blocos; devolve a lista de erros (vazia quando está completa) */
 export function validarBlocos() {

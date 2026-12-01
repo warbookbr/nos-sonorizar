@@ -12,6 +12,7 @@ const bipe = (params) => ({ familia: 'bipe', params });
 const trovao = (params) => ({ familia: 'trovao', params });
 const impacto = (params) => ({ familia: 'impacto', params });
 const passo = (params) => ({ familia: 'passo', params });
+const vento = (params) => ({ familia: 'vento', params });
 const CAMADAS = 'inicio-por-no', MODAL = 'ressonador-modal', SAT = 'saturacao', ESPACO = 'espaco-convolucao';
 const VOZ = 'sintese-de-voz', LACO = 'laco-continuo', PARAM = 'parametro-do-jogo';
 
@@ -89,7 +90,7 @@ export default [
     alvo('contagem', 'Contagem regressiva', 'alerta'),
   ] },
   { id: 'ambiente', rotulo: 'Ambiente', alvos: [
-    alvo('vento', 'Vento', 'ambiente'),
+    alvo('vento', 'Vento', 'ambiente', [], vento({ tipo: 'brisa', intensidade: 0.5 })),
     alvo('chuva', 'Chuva', 'ambiente', [LACO]),
     alvo('trovao', 'Trovão', 'trovao', [CAMADAS, ESPACO], trovao({ distancia: 2, intensidade: 0.8, comprimento: 7 })),
     alvo('fogo', 'Fogo crepitando', 'ambiente', [LACO, CAMADAS]),

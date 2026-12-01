@@ -36,6 +36,10 @@ Toda capacidade nova é aditiva e numa revisão do runtime; os sons existentes s
 
 As seis mexem no runtime, então andam em três frentes isoladas em cópias separadas do repositório, que a sessão junta renumerando as revisões: a primeira faz variação por disparo, controle pelo jogo e movimento com doppler; a segunda faz FM e os filtros (prateleira, pico, pente e redução); a terceira faz formantes e amostras. Depois das três, a curadoria das referências de passos e moedas e a recalibração do perfil de passo para sons de várias batidas.
 
+## Correções da escuta
+
+Distorção dos passos e cascos e vento em cadência natural, feitos em 2026-12-01. A distorção não era nível: era o crepitar dos grãos esparsos (aspereza do agudo de 0,65 a 1,15) e, no galope e no cascalho, o recorte em degrau da tanh de drive 1 da saída, que o WaveShaper fixa em 0,762 acima de 1; o galope tinha ainda um clique de 3 ms sem corpo (aspereza 4,6). O gerador de passo perdeu a saturação, ganhou grãos densos, um `toque` de ruído como corpo do golpe duro e passada humana menos regular; a medida `distorcao` (recorte e aspereza) entrou nos descritores, nas regras de aviso da auditoria (nucleo/distorcao.js), na prancha e no crítico. O gerador `vento` (brisa, ventania, assobio) usa o bloco novo `ondulacao` e o laço da revisão 10, e a brisa substituiu o `_vento`. A auditoria e a prancha passaram a tratar receitas com laço (costura no lugar do corte no fim). Detalhes em `docs/compor/passo-e-cascos.md` e `docs/compor/vento-e-ambiente.md`. Fica para depois: o `impacto` gerado ainda tem a tanh de drive 1 na saída (`soco-gerado` recorta 4 amostras), e a grama e o cascalho ficaram "em parte" no crítico, que pede um crepitar que a pessoa ouviu como distorção.
+
 ## Passagens
 
 2026-12-01: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.

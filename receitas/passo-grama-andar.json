@@ -28,64 +28,88 @@
     }
   },
   "PARAMS": {
-    "g1Brilho": 1620,
-    "g1Forca": 0.0871,
+    "g1Brilho": 1250,
+    "g1Forca": 0.0586,
     "c1Brilho": 210,
-    "c1Nivel": 0.268,
+    "c1Nivel": 0.576,
     "a1Inicio": 0.004,
     "a1Brilho": 1040,
-    "a1Nivel": 0.836,
-    "p1Inicio": 0.108,
-    "p1Brilho": 1300,
+    "a1Nivel": 0.9,
+    "k1Inicio": 0.004,
+    "k1Brilho": 1560,
+    "k1Nivel": 2,
+    "p1Inicio": 0.122,
+    "p1Brilho": 1000,
     "p1Forca": 0.02,
-    "q1Inicio": 0.108,
+    "b1Inicio": 0.126,
+    "b1Brilho": 1190,
+    "b1Nivel": 0.45,
+    "q1Inicio": 0.122,
     "q1Brilho": 210,
-    "q1Nivel": 0.0401,
-    "g2Inicio": 0.549,
-    "g2Brilho": 1700,
-    "g2Forca": 0.0915,
-    "c2Inicio": 0.549,
+    "q1Nivel": 0.0864,
+    "g2Inicio": 0.544,
+    "g2Brilho": 1200,
+    "g2Forca": 0.0525,
+    "c2Inicio": 0.544,
     "c2Brilho": 210,
-    "c2Nivel": 0.268,
-    "a2Inicio": 0.553,
-    "a2Brilho": 1090,
-    "a2Nivel": 0.839,
-    "p2Inicio": 0.673,
-    "p2Brilho": 1360,
+    "c2Nivel": 0.459,
+    "a2Inicio": 0.548,
+    "a2Brilho": 1000,
+    "a2Nivel": 0.718,
+    "k2Inicio": 0.548,
+    "k2Brilho": 1500,
+    "k2Nivel": 1.79,
+    "p2Inicio": 0.639,
+    "p2Brilho": 960,
     "p2Forca": 0.02,
-    "q2Inicio": 0.673,
+    "b2Inicio": 0.643,
+    "b2Brilho": 1150,
+    "b2Nivel": 0.359,
+    "q2Inicio": 0.639,
     "q2Brilho": 210,
-    "q2Nivel": 0.0403,
-    "g3Inicio": 1.08,
-    "g3Brilho": 1660,
-    "g3Forca": 0.0867,
-    "c3Inicio": 1.08,
+    "q2Nivel": 0.0689,
+    "g3Inicio": 1.1,
+    "g3Brilho": 1290,
+    "g3Forca": 0.0537,
+    "c3Inicio": 1.1,
     "c3Brilho": 210,
-    "c3Nivel": 0.288,
-    "a3Inicio": 1.08,
-    "a3Brilho": 1060,
+    "c3Nivel": 0.576,
+    "a3Inicio": 1.1,
+    "a3Brilho": 1070,
     "a3Nivel": 0.9,
-    "p3Inicio": 1.17,
-    "p3Brilho": 1330,
+    "k3Inicio": 1.1,
+    "k3Brilho": 1610,
+    "k3Nivel": 2,
+    "p3Inicio": 1.22,
+    "p3Brilho": 1030,
     "p3Forca": 0.02,
-    "q3Inicio": 1.17,
+    "b3Inicio": 1.22,
+    "b3Brilho": 1230,
+    "b3Nivel": 0.45,
+    "q3Inicio": 1.22,
     "q3Brilho": 210,
-    "q3Nivel": 0.0432,
-    "g4Inicio": 1.62,
-    "g4Brilho": 1720,
-    "g4Forca": 0.104,
-    "c4Inicio": 1.62,
+    "q3Nivel": 0.0864,
+    "g4Inicio": 1.59,
+    "g4Brilho": 1070,
+    "g4Forca": 0.068,
+    "c4Inicio": 1.59,
     "c4Brilho": 210,
-    "c4Nivel": 0.286,
-    "a4Inicio": 1.62,
-    "a4Brilho": 1100,
-    "a4Nivel": 0.895,
-    "p4Inicio": 1.72,
-    "p4Brilho": 1380,
+    "c4Nivel": 0.572,
+    "a4Inicio": 1.59,
+    "a4Brilho": 893,
+    "a4Nivel": 0.894,
+    "k4Inicio": 1.59,
+    "k4Brilho": 1340,
+    "k4Nivel": 2,
+    "p4Inicio": 1.71,
+    "p4Brilho": 856,
     "p4Forca": 0.02,
-    "q4Inicio": 1.72,
+    "b4Inicio": 1.71,
+    "b4Brilho": 1030,
+    "b4Nivel": 0.447,
+    "q4Inicio": 1.71,
     "q4Brilho": 210,
-    "q4Nivel": 0.043
+    "q4Nivel": 0.0858
   },
   "PASSOS": [
     [
@@ -111,7 +135,7 @@
       {
         "id": "g1Env",
         "de": "g1Filtro",
-        "ataque": 0.0005,
+        "ataque": 0.00465,
         "pico": 1,
         "decaimento": 0.008369999999999999,
         "duracao": 0.0093
@@ -131,7 +155,7 @@
         "id": "c1Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.3
+        "dur": 0.16
       }
     ],
     [
@@ -151,8 +175,8 @@
         "de": "c1Filtro",
         "ataque": 0.0086,
         "pico": "c1Nivel",
-        "decaimento": 0.291,
-        "duracao": 0.3
+        "decaimento": 0.151,
+        "duracao": 0.16
       }
     ],
     [
@@ -161,11 +185,11 @@
         "id": "a1Nuvem",
         "modelo": "poisson",
         "forma": "grao",
-        "duracao": 0.8,
+        "duracao": 0.6,
         "largura": 3,
-        "taxa": 326,
-        "decaimentoTaxa": 0.25,
-        "variacao": 0.8,
+        "taxa": 932,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.6,
         "inicio": "a1Inicio"
       }
     ],
@@ -192,10 +216,54 @@
       {
         "id": "e1",
         "de": "a1Ganho",
+        "ataque": 0.02,
+        "pico": 1,
+        "decaimento": 0.598,
+        "duracao": 0.6,
+        "inicio": 0.004
+      }
+    ],
+    [
+      "nuvem",
+      {
+        "id": "k1Nuvem",
+        "modelo": "poisson",
+        "forma": "grao",
+        "duracao": 0.42,
+        "largura": 2,
+        "taxa": 373,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.5,
+        "inicio": "k1Inicio"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "k1Filtro",
+        "de": "k1Nuvem",
+        "tipo": "passa-banda",
+        "freq": "k1Brilho",
+        "q": 0.8
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "k1Ganho",
+        "de": "k1Filtro",
+        "valor": "k1Nivel"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "j1",
+        "de": "k1Ganho",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.798,
-        "duracao": 0.8,
+        "decaimento": 0.418,
+        "duracao": 0.42,
         "inicio": 0.004
       }
     ],
@@ -223,7 +291,7 @@
       {
         "id": "p1Env",
         "de": "p1Filtro",
-        "ataque": 0.0005,
+        "ataque": 0.003,
         "pico": 1,
         "decaimento": 0.008369999999999999,
         "duracao": 0.0093,
@@ -239,12 +307,56 @@
       }
     ],
     [
+      "nuvem",
+      {
+        "id": "b1Nuvem",
+        "modelo": "poisson",
+        "forma": "grao",
+        "duracao": 0.36,
+        "largura": 3,
+        "taxa": 653,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.6,
+        "inicio": "b1Inicio"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "b1Filtro",
+        "de": "b1Nuvem",
+        "tipo": "passa-banda",
+        "freq": "b1Brilho",
+        "q": 0.4
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "b1Ganho",
+        "de": "b1Filtro",
+        "valor": "b1Nivel"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f1",
+        "de": "b1Ganho",
+        "ataque": 0.002,
+        "pico": 1,
+        "decaimento": 0.358,
+        "duracao": 0.36,
+        "inicio": 0.126
+      }
+    ],
+    [
       "ruido",
       {
         "id": "q1Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.45,
+        "dur": 0.24,
         "inicio": "q1Inicio"
       }
     ],
@@ -265,8 +377,8 @@
         "de": "q1Filtro",
         "ataque": 0.004,
         "pico": "q1Nivel",
-        "decaimento": 0.446,
-        "duracao": 0.45,
+        "decaimento": 0.236,
+        "duracao": 0.24,
         "inicio": "q1Inicio"
       }
     ],
@@ -294,7 +406,7 @@
       {
         "id": "g2Env",
         "de": "g2Filtro",
-        "ataque": 0.0005,
+        "ataque": 0.00465,
         "pico": 1,
         "decaimento": 0.008369999999999999,
         "duracao": 0.0093,
@@ -315,7 +427,7 @@
         "id": "c2Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.3,
+        "dur": 0.16,
         "inicio": "c2Inicio"
       }
     ],
@@ -336,8 +448,8 @@
         "de": "c2Filtro",
         "ataque": 0.0086,
         "pico": "c2Nivel",
-        "decaimento": 0.291,
-        "duracao": 0.3,
+        "decaimento": 0.151,
+        "duracao": 0.16,
         "inicio": "c2Inicio"
       }
     ],
@@ -347,11 +459,11 @@
         "id": "a2Nuvem",
         "modelo": "poisson",
         "forma": "grao",
-        "duracao": 0.8,
+        "duracao": 0.6,
         "largura": 3,
-        "taxa": 376,
-        "decaimentoTaxa": 0.25,
-        "variacao": 0.8,
+        "taxa": 1110,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.6,
         "inicio": "a2Inicio"
       }
     ],
@@ -378,11 +490,55 @@
       {
         "id": "e2",
         "de": "a2Ganho",
+        "ataque": 0.02,
+        "pico": 1,
+        "decaimento": 0.598,
+        "duracao": 0.6,
+        "inicio": 0.548
+      }
+    ],
+    [
+      "nuvem",
+      {
+        "id": "k2Nuvem",
+        "modelo": "poisson",
+        "forma": "grao",
+        "duracao": 0.42,
+        "largura": 2,
+        "taxa": 443,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.5,
+        "inicio": "k2Inicio"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "k2Filtro",
+        "de": "k2Nuvem",
+        "tipo": "passa-banda",
+        "freq": "k2Brilho",
+        "q": 0.8
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "k2Ganho",
+        "de": "k2Filtro",
+        "valor": "k2Nivel"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "j2",
+        "de": "k2Ganho",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.798,
-        "duracao": 0.8,
-        "inicio": 0.553
+        "decaimento": 0.418,
+        "duracao": 0.42,
+        "inicio": 0.548
       }
     ],
     [
@@ -409,7 +565,7 @@
       {
         "id": "p2Env",
         "de": "p2Filtro",
-        "ataque": 0.0005,
+        "ataque": 0.003,
         "pico": 1,
         "decaimento": 0.008369999999999999,
         "duracao": 0.0093,
@@ -425,12 +581,56 @@
       }
     ],
     [
+      "nuvem",
+      {
+        "id": "b2Nuvem",
+        "modelo": "poisson",
+        "forma": "grao",
+        "duracao": 0.36,
+        "largura": 3,
+        "taxa": 775,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.6,
+        "inicio": "b2Inicio"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "b2Filtro",
+        "de": "b2Nuvem",
+        "tipo": "passa-banda",
+        "freq": "b2Brilho",
+        "q": 0.4
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "b2Ganho",
+        "de": "b2Filtro",
+        "valor": "b2Nivel"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f2",
+        "de": "b2Ganho",
+        "ataque": 0.002,
+        "pico": 1,
+        "decaimento": 0.358,
+        "duracao": 0.36,
+        "inicio": 0.643
+      }
+    ],
+    [
       "ruido",
       {
         "id": "q2Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.45,
+        "dur": 0.24,
         "inicio": "q2Inicio"
       }
     ],
@@ -451,8 +651,8 @@
         "de": "q2Filtro",
         "ataque": 0.004,
         "pico": "q2Nivel",
-        "decaimento": 0.446,
-        "duracao": 0.45,
+        "decaimento": 0.236,
+        "duracao": 0.24,
         "inicio": "q2Inicio"
       }
     ],
@@ -480,7 +680,7 @@
       {
         "id": "g3Env",
         "de": "g3Filtro",
-        "ataque": 0.0005,
+        "ataque": 0.00465,
         "pico": 1,
         "decaimento": 0.008369999999999999,
         "duracao": 0.0093,
@@ -501,7 +701,7 @@
         "id": "c3Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.3,
+        "dur": 0.16,
         "inicio": "c3Inicio"
       }
     ],
@@ -522,8 +722,8 @@
         "de": "c3Filtro",
         "ataque": 0.0086,
         "pico": "c3Nivel",
-        "decaimento": 0.291,
-        "duracao": 0.3,
+        "decaimento": 0.151,
+        "duracao": 0.16,
         "inicio": "c3Inicio"
       }
     ],
@@ -533,11 +733,11 @@
         "id": "a3Nuvem",
         "modelo": "poisson",
         "forma": "grao",
-        "duracao": 0.8,
+        "duracao": 0.6,
         "largura": 3,
-        "taxa": 376,
-        "decaimentoTaxa": 0.25,
-        "variacao": 0.8,
+        "taxa": 1100,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.6,
         "inicio": "a3Inicio"
       }
     ],
@@ -564,11 +764,55 @@
       {
         "id": "e3",
         "de": "a3Ganho",
+        "ataque": 0.02,
+        "pico": 1,
+        "decaimento": 0.598,
+        "duracao": 0.6,
+        "inicio": 1.1
+      }
+    ],
+    [
+      "nuvem",
+      {
+        "id": "k3Nuvem",
+        "modelo": "poisson",
+        "forma": "grao",
+        "duracao": 0.42,
+        "largura": 2,
+        "taxa": 440,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.5,
+        "inicio": "k3Inicio"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "k3Filtro",
+        "de": "k3Nuvem",
+        "tipo": "passa-banda",
+        "freq": "k3Brilho",
+        "q": 0.8
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "k3Ganho",
+        "de": "k3Filtro",
+        "valor": "k3Nivel"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "j3",
+        "de": "k3Ganho",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.798,
-        "duracao": 0.8,
-        "inicio": 1.08
+        "decaimento": 0.418,
+        "duracao": 0.42,
+        "inicio": 1.1
       }
     ],
     [
@@ -595,7 +839,7 @@
       {
         "id": "p3Env",
         "de": "p3Filtro",
-        "ataque": 0.0005,
+        "ataque": 0.003,
         "pico": 1,
         "decaimento": 0.008369999999999999,
         "duracao": 0.0093,
@@ -611,12 +855,56 @@
       }
     ],
     [
+      "nuvem",
+      {
+        "id": "b3Nuvem",
+        "modelo": "poisson",
+        "forma": "grao",
+        "duracao": 0.36,
+        "largura": 3,
+        "taxa": 771,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.6,
+        "inicio": "b3Inicio"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "b3Filtro",
+        "de": "b3Nuvem",
+        "tipo": "passa-banda",
+        "freq": "b3Brilho",
+        "q": 0.4
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "b3Ganho",
+        "de": "b3Filtro",
+        "valor": "b3Nivel"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f3",
+        "de": "b3Ganho",
+        "ataque": 0.002,
+        "pico": 1,
+        "decaimento": 0.358,
+        "duracao": 0.36,
+        "inicio": 1.22
+      }
+    ],
+    [
       "ruido",
       {
         "id": "q3Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.45,
+        "dur": 0.24,
         "inicio": "q3Inicio"
       }
     ],
@@ -637,8 +925,8 @@
         "de": "q3Filtro",
         "ataque": 0.004,
         "pico": "q3Nivel",
-        "decaimento": 0.446,
-        "duracao": 0.45,
+        "decaimento": 0.236,
+        "duracao": 0.24,
         "inicio": "q3Inicio"
       }
     ],
@@ -666,7 +954,7 @@
       {
         "id": "g4Env",
         "de": "g4Filtro",
-        "ataque": 0.0005,
+        "ataque": 0.00465,
         "pico": 1,
         "decaimento": 0.008369999999999999,
         "duracao": 0.0093,
@@ -687,7 +975,7 @@
         "id": "c4Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.3,
+        "dur": 0.16,
         "inicio": "c4Inicio"
       }
     ],
@@ -708,8 +996,8 @@
         "de": "c4Filtro",
         "ataque": 0.0086,
         "pico": "c4Nivel",
-        "decaimento": 0.291,
-        "duracao": 0.3,
+        "decaimento": 0.151,
+        "duracao": 0.16,
         "inicio": "c4Inicio"
       }
     ],
@@ -719,11 +1007,11 @@
         "id": "a4Nuvem",
         "modelo": "poisson",
         "forma": "grao",
-        "duracao": 0.8,
+        "duracao": 0.6,
         "largura": 3,
-        "taxa": 374,
-        "decaimentoTaxa": 0.25,
-        "variacao": 0.8,
+        "taxa": 972,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.6,
         "inicio": "a4Inicio"
       }
     ],
@@ -750,11 +1038,55 @@
       {
         "id": "e4",
         "de": "a4Ganho",
+        "ataque": 0.02,
+        "pico": 1,
+        "decaimento": 0.598,
+        "duracao": 0.6,
+        "inicio": 1.59
+      }
+    ],
+    [
+      "nuvem",
+      {
+        "id": "k4Nuvem",
+        "modelo": "poisson",
+        "forma": "grao",
+        "duracao": 0.42,
+        "largura": 2,
+        "taxa": 389,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.5,
+        "inicio": "k4Inicio"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "k4Filtro",
+        "de": "k4Nuvem",
+        "tipo": "passa-banda",
+        "freq": "k4Brilho",
+        "q": 0.8
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "k4Ganho",
+        "de": "k4Filtro",
+        "valor": "k4Nivel"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "j4",
+        "de": "k4Ganho",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.798,
-        "duracao": 0.8,
-        "inicio": 1.62
+        "decaimento": 0.418,
+        "duracao": 0.42,
+        "inicio": 1.59
       }
     ],
     [
@@ -781,7 +1113,7 @@
       {
         "id": "p4Env",
         "de": "p4Filtro",
-        "ataque": 0.0005,
+        "ataque": 0.003,
         "pico": 1,
         "decaimento": 0.008369999999999999,
         "duracao": 0.0093,
@@ -797,12 +1129,56 @@
       }
     ],
     [
+      "nuvem",
+      {
+        "id": "b4Nuvem",
+        "modelo": "poisson",
+        "forma": "grao",
+        "duracao": 0.36,
+        "largura": 3,
+        "taxa": 680,
+        "decaimentoTaxa": 0.2,
+        "variacao": 0.6,
+        "inicio": "b4Inicio"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "b4Filtro",
+        "de": "b4Nuvem",
+        "tipo": "passa-banda",
+        "freq": "b4Brilho",
+        "q": 0.4
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "b4Ganho",
+        "de": "b4Filtro",
+        "valor": "b4Nivel"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f4",
+        "de": "b4Ganho",
+        "ataque": 0.002,
+        "pico": 1,
+        "decaimento": 0.358,
+        "duracao": 0.36,
+        "inicio": 1.71
+      }
+    ],
+    [
       "ruido",
       {
         "id": "q4Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.45,
+        "dur": 0.24,
         "inicio": "q4Inicio"
       }
     ],
@@ -823,8 +1199,8 @@
         "de": "q4Filtro",
         "ataque": 0.004,
         "pico": "q4Nivel",
-        "decaimento": 0.446,
-        "duracao": 0.45,
+        "decaimento": 0.236,
+        "duracao": 0.24,
         "inicio": "q4Inicio"
       }
     ],
@@ -836,22 +1212,30 @@
           "g1Sat",
           "c1Env",
           "e1",
+          "j1",
           "p1Sat",
+          "f1",
           "q1Env",
           "g2Sat",
           "c2Env",
           "e2",
+          "j2",
           "p2Sat",
+          "f2",
           "q2Env",
           "g3Sat",
           "c3Env",
           "e3",
+          "j3",
           "p3Sat",
+          "f3",
           "q3Env",
           "g4Sat",
           "c4Env",
           "e4",
+          "j4",
           "p4Sat",
+          "f4",
           "q4Env"
         ]
       }
@@ -862,26 +1246,16 @@
         "id": "limpo",
         "de": "mistura",
         "tipo": "passa-alta",
-        "freq": 35,
+        "freq": 50,
         "q": 0.7
       }
     ],
     [
       "ganho",
       {
-        "id": "nivelado",
-        "de": "limpo",
-        "valor": 1.6
-      }
-    ],
-    [
-      "saturacao",
-      {
         "id": "saida",
-        "de": "nivelado",
-        "tipo": "tanh",
-        "drive": 1,
-        "nivel": 1
+        "de": "limpo",
+        "valor": 0.8
       }
     ]
   ],

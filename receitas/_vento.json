@@ -2,47 +2,46 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 3
+    "runtime": 10
   },
   "meta": {
     "nome": "_vento",
-    "desc": "rajada de vento (ruído filtrado, base larga + ressonância + tremor) — preset semeado do som.js",
+    "desc": "Vento gerado: brisa, intensidade 0,5, rajadas lentas (a mais longa de uns 12 s), em laço de 24 s.",
     "alvo": "vento",
     "finalidade": "ambiente",
-    "estilo": "estilizado"
+    "estilo": "realista",
+    "qualidades": [
+      "macio"
+    ],
+    "gerador": {
+      "familia": "vento",
+      "params": {
+        "tipo": "brisa",
+        "intensidade": 0.5,
+        "ciclo": 24,
+        "laco": "sim",
+        "espaco": "nenhum"
+      },
+      "semente": 1
+    }
   },
-  "PARAMS": {
-    "corteHP": 150,
-    "corteBase": 1200,
-    "ganhoBase": 0.6,
-    "freqResson": 600,
-    "qResson": 1.8,
-    "ganhoResson": 0.3,
-    "derivaFreq": 0.07,
-    "derivaAmt": 180,
-    "turbFreq": 2,
-    "turbProf": 0.25,
-    "ataque": 1,
-    "pico": 0.8,
-    "decaimento": 1.8,
-    "duracao": 4.5
-  },
+  "PARAMS": {},
   "PASSOS": [
     [
       "ruido",
       {
         "id": "ar",
         "cor": "rosa",
-        "k": 0.12
+        "k": 0.3
       }
     ],
     [
       "filtro",
       {
-        "id": "hp",
+        "id": "grave",
         "de": "ar",
         "tipo": "passa-alta",
-        "freq": "corteHP",
+        "freq": 200,
         "q": 0.5
       }
     ],
@@ -50,9 +49,9 @@
       "filtro",
       {
         "id": "base",
-        "de": "hp",
+        "de": "grave",
         "tipo": "passa-baixa",
-        "freq": "corteBase",
+        "freq": 3200,
         "q": 0.5
       }
     ],
@@ -61,28 +60,67 @@
       {
         "id": "gBase",
         "de": "base",
-        "valor": "ganhoBase"
+        "valor": 0.6
       }
     ],
     [
       "filtro",
       {
-        "id": "resson",
-        "de": "hp",
+        "id": "banda1",
+        "de": "grave",
         "tipo": "passa-banda",
-        "freq": "freqResson",
-        "q": "qResson"
+        "freq": 900,
+        "q": 0.8
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "gbanda1",
+        "de": "banda1",
+        "valor": 0.35
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "mistura",
+        "de": [
+          "gBase",
+          "gbanda1"
+        ]
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rajadaOnda1",
+        "de": "mistura",
+        "valor": 1
       }
     ],
     [
       "lfo",
       {
-        "id": "deriva",
+        "id": "rajadaLfo1",
         "tipo": "seno",
-        "freq": "derivaFreq",
-        "profundidade": "derivaAmt",
+        "freq": 0.0833333,
+        "profundidade": 0.3,
         "alvo": {
-          "no": "resson",
+          "no": "rajadaOnda1",
+          "param": "ganho"
+        }
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "rajadaCor2",
+        "tipo": "seno",
+        "freq": 0.0833333,
+        "profundidade": 450,
+        "alvo": {
+          "no": "banda1",
           "param": "freq"
         }
       }
@@ -90,48 +128,75 @@
     [
       "ganho",
       {
-        "id": "gResson",
-        "de": "resson",
-        "valor": "ganhoResson"
-      }
-    ],
-    [
-      "soma",
-      {
-        "id": "mix",
-        "de": [
-          "gBase",
-          "gResson"
-        ]
-      }
-    ],
-    [
-      "saturacao",
-      {
-        "id": "macio",
-        "de": "mix",
-        "tipo": "tanh",
-        "drive": 6,
-        "nivel": 0.5
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "tremor",
-        "de": "macio",
+        "id": "rajadaOnda2",
+        "de": "rajadaOnda1",
         "valor": 1
       }
     ],
     [
       "lfo",
       {
-        "id": "turbulencia",
+        "id": "rajadaLfo2",
         "tipo": "seno",
-        "freq": "turbFreq",
-        "profundidade": "turbProf",
+        "freq": 0.291667,
+        "profundidade": 0.225,
         "alvo": {
-          "no": "tremor",
+          "no": "rajadaOnda2",
+          "param": "ganho"
+        }
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "rajadaCor1",
+        "tipo": "seno",
+        "freq": 0.291667,
+        "profundidade": 1440,
+        "alvo": {
+          "no": "base",
+          "param": "freq"
+        }
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rajadaOnda3",
+        "de": "rajadaOnda2",
+        "valor": 1
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "rajadaLfo3",
+        "tipo": "seno",
+        "freq": 0.625,
+        "profundidade": 0.165,
+        "alvo": {
+          "no": "rajadaOnda3",
+          "param": "ganho"
+        }
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rajadaOnda4",
+        "de": "rajadaOnda3",
+        "valor": 1
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "rajadaLfo4",
+        "tipo": "seno",
+        "freq": 0.666667,
+        "profundidade": 0.105,
+        "alvo": {
+          "no": "rajadaOnda4",
           "param": "ganho"
         }
       }
@@ -139,14 +204,28 @@
     [
       "envelope",
       {
-        "id": "rajada",
-        "de": "tremor",
-        "ataque": "ataque",
-        "pico": "pico",
-        "decaimento": "decaimento",
-        "duracao": "duracao"
+        "id": "entra",
+        "de": "rajadaOnda4",
+        "ataque": 1.5,
+        "pico": 1,
+        "decaimento": 10,
+        "duracao": 24
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "saida",
+        "de": "entra",
+        "valor": 0.608
+      }
+    ],
+    [
+      "laco",
+      {
+        "dur": 24
       }
     ]
   ],
-  "semente": 4242
+  "semente": 1
 }

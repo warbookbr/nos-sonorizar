@@ -10,13 +10,14 @@ export { FAMILIAS };
 
 /* receitas: lista de { arquivo, receita }; capacidades: { id: { estado, falta } } vindo de lacunas/ */
 export function cobertura(receitas, capacidades) {
-  const porAlvo = new Map();
+  const porAlvo = new Map(), erros = [];
   /* cada alvo que um gerador diz realizar existe no mapa e aponta de volta para a família */
   for (const g of Object.values(GERADORES)) for (const id of g.alvos) {
     const a = FAMILIAS.flatMap((f) => f.alvos).find((x) => x.id === id);
     if (!a) erros.push(`gerador ${g.id}: alvo "${id}" não está no mapa`);
     else if (a.familia !== g.id) erros.push(`gerador ${g.id}: o alvo "${id}" não declara familia ${g.id}`);
   }
+  if (erros.length) throw new Error(`cobertura: ${erros.join('; ')}`);
   for (const r of receitas) { const a = r.receita?.meta?.alvo; if (a) porAlvo.set(a, [...(porAlvo.get(a) ?? []), r.arquivo]); }
   let feitos = 0, possiveis = 0, total = 0;
   const familias = FAMILIAS.map((f) => ({

@@ -78,7 +78,8 @@ async function carregar(entrada, browser, seco = false, no = null) {
      trovão, a cauda de uma caverna); `seco` desliga */
   const envia = !seco && (receita.PASSOS ?? []).some(([op]) => op === 'espaco');
   const [r] = await renderizarEventos([receita], { sampleRate: sr }, envia ? [0] : []);
-  return { nome: meta.nome || basename(caminho, extname(caminho)), amostras: quantizar(envia ? r.amostrasEspaco : r.amostras, bits), sr, bits, meta, tipo: 'receita', comEspaco: envia, no };
+  const laco = (receita.PASSOS ?? []).find(([op]) => op === 'laco')?.[1] ?? null;
+  return { nome: meta.nome || basename(caminho, extname(caminho)), amostras: quantizar(envia ? r.amostrasEspaco : r.amostras, bits), sr, bits, meta, tipo: 'receita', comEspaco: envia, no, laco };
 }
 
 /* ---- dados do desenho, calculados aqui para a página só pintar ---- */
@@ -337,8 +338,24 @@ export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 
       if (!(zb > za)) throw new Error(`--zoom ${zoom[0]}:${zoom[1]} cai fora do som${trecho ? ' recortado' : ''}, que vai de ${t0.toFixed(3)} s a ${(t0 + dur).toFixed(3)} s`);
       zoomRel = [za, zb];
     }
-    const { espectrograma, descritores: d } = analisar(som.amostras, som.sr, { freqMax: som.sr / 2 });
+    const { espectrograma, descritores: d } = analisar(som.amostras, som.sr, { freqMax: som.sr / 2, ...(som.laco ? { laco: true } : {}) });
     const desc = descrever(d, { espectrograma });
+    /* laço (revisão 10): o render é um ciclo em regime que toca repetido; o fim emenda no começo */
+    if (som.laco && d.costura) {
+      const c = d.costura, n1 = (v) => (Number.isFinite(v) ? v.toFixed(1).replace('.', ',') : '-');
+      const linha = `Toca em laço contínuo de ${String(som.laco.dur).replace('.', ',')} s: a prancha mostra um ciclo, e o fim emenda no começo (por isso "termina cortado" não vale aqui). Costura da volta: nível ${n1(c.nivelDb)} dB e espectro ${n1(c.espectroDb)} dB de diferença, contra ${n1(c.nivelVizinhoDb)} dB e ${n1(c.espectroVizinhoDb)} dB entre trechos vizinhos de dentro do ciclo; ${c.emenda ? 'a volta se percebe (emenda)' : 'a volta não se distingue de uma passagem qualquer (sem emenda)'}.`;
+      desc.secoes.push({ titulo: 'Laço', linhas: [linha] });
+      desc.texto += `\nLaço: ${linha}`;
+    }
+    /* distorção audível (nucleo/descritores.js, distorcaoDe): o crepitar do agudo e o recorte em platô */
+    if (d.distorcao) {
+      const { aspereza, recorte, recorteMs } = d.distorcao;
+      const txtAsp = `aspereza do agudo ${aspereza.toFixed(2).replace('.', ',')} (${aspereza > 0.55 ? 'o agudo crepita em pulos de poucos milissegundos, como alto-falante estourado ou estática' : aspereza > 0.35 ? 'textura granulada, sem crepitar' : 'agudo liso'}; de 0 a 0,47 nos sons limpos, de 0,65 a 4,6 nos que soaram estourados)`;
+      const txtRec = recorte ? `${recorte} amostras presas num platô (${recorteMs.toFixed(2).replace('.', ',')} ms): recorte digital` : 'nenhuma amostra presa num platô (sem recorte digital)';
+      const linha = `${txtAsp}; ${txtRec}.`;
+      desc.secoes.push({ titulo: 'Distorção', linhas: [linha.charAt(0).toUpperCase() + linha.slice(1)] });
+      desc.texto += `\nDistorção: ${linha.charAt(0).toUpperCase() + linha.slice(1)}`;
+    }
 
     let ref = null, linhasRef = [];
     if (referencia) {

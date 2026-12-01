@@ -274,7 +274,9 @@ for (const arq of ['_passo', '_vento', '_agua']) {
   const esp = await page.evaluate(() => window.__som.espec());
   const an = await page.evaluate(() => window.__som.analise());
   const nCards = await P.nCards();
-  ok(m.len > 0 && g.orfaos.length === 0 && g.saida != null && esp.pixelsAcesos > 500 && esp.nDescs === 5 && nCards === g.nNos,
+  /* um marcador (laco, espaco, saida) também vira card, mas não é nó do grafo */
+  const marcadores = (await import(pathToFileURL(join(REPO, 'pecas-som', `${arq}.js`)).href)).PASSOS.filter(([op]) => ['laco', 'espaco', 'saida'].includes(op)).length;
+  ok(m.len > 0 && g.orfaos.length === 0 && g.saida != null && esp.pixelsAcesos > 500 && esp.nDescs === 5 && nCards === g.nNos + marcadores,
     `${arq}: carrega EDITÁVEL (${g.nNos} cards/nós · saída='${g.saida}' · 0 órfão) + espectrograma desenhado (S3.5)`,
     `dur ${f(an.duracao, 2)}s · brilho ${f(an.centroide, 0)}Hz · ${esp.pixelsAcesos}px · ${nCards} cards`);
 }
