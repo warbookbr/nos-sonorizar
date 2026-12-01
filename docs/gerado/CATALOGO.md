@@ -162,6 +162,33 @@ A operação `soma` é um processador de áudio, que transforma o sinal que rece
 
 Não tem parâmetros.
 
+## compressor
+
+Compressor: quando o nível passa do limiar, baixa o ganho por alguns milissegundos em vez de achatar cada amostra, o que sobe o volume médio sem mudar o timbre (com compensação). Calculado amostra a amostra pelo núcleo e tocado num AudioWorklet, igual em todo navegador; não atrasa o sinal.
+
+A operação `compressor` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Nenhum parâmetro dela pode ser mirado por um modulador.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `limiar` | num | dBFS | `-24` | -60 a 0 | Nível de pico a partir do qual o ganho baixa. |
+| `razao` | num | n:1 | `4` | 1 a 30 | Quanto o excesso acima do limiar é dividido: 4 faz 8 dB acima virarem 2 dB acima; 20 ou mais já age como limitador. |
+| `joelho` | num | dB | `6` | 0 a 24 | Largura da transição suave em torno do limiar; 0 é joelho duro. |
+| `ataque` | num | s | `0.005` | 0.0001 a 0.2 | Constante de tempo com que a redução chega ao valor pedido (63% em um ataque); ataque curto segura o estalo, longo deixa passar o transiente. |
+| `soltura` | num | s | `0.1` | 0.005 a 2 | Constante de tempo com que o ganho volta depois que o nível cai (a redução cai a 37% em cerca de soltura mais ataque). |
+| `compensacao` | num | dB | `0` | 0 a 30 | Ganho aplicado depois da redução, para devolver o volume. |
+
+## limitador
+
+Limitador com olhar adiante: garante que nenhuma amostra passe do teto, baixando o ganho em rampa um pouco antes do pico e devolvendo-o com a soltura, sem distorcer. Calculado pelo núcleo e tocado num AudioWorklet; atrasa o sinal de `adiante`.
+
+A operação `limitador` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Nenhum parâmetro dela pode ser mirado por um modulador.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `teto` | num | dBFS | `-1` | -30 a 0 | Pico de amostra máximo da saída. |
+| `soltura` | num | s | `0.05` | 0.005 a 2 | Constante de tempo com que o ganho volta depois do pico. |
+| `adiante` | num | s | `0.002` | 0.0005 a 0.01 | Olhar adiante: quanto antes do pico o ganho começa a descer, e o atraso que o limitador põe no sinal (soma à duração). |
+
 ## espaco
 
 Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral, e, desde a revisão 7, as de eco de terreno vale e montanha, de poucos ecos discretos e tardios (tabela em docs/gerado/CATALOGO.md).

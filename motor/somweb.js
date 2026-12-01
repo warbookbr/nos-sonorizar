@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -131,6 +131,59 @@ export function ligarEnvios(ctx, envios) {
   const usados = new Map();
   for (const e of envios) { const b = criarEspaco(ctx, e.sala); e.no.connect(b.entrada); usados.set(e.sala, b); }
   return usados;
+}
+
+/* ----------------------------------------------------------------------------
+   O PROCESSADOR DE DINÂMICA (revisão 8). O compressor e o limitador são calculados pelo núcleo
+   (`criarDinamica`), e o adaptador os toca num AudioWorkletNode cujo módulo é o texto dessa mesma função
+   mais um invólucro que a chama a cada bloco; o módulo vira uma URL de Blob, então o runtime continua em
+   dois arquivos. Carregar um módulo de AudioWorklet é assíncrono e `construirGrafo` é síncrono, por isso
+   o engine espera `carregarDinamica(ctx)` (ou `carregar(receita, ctx)`) uma vez por contexto antes do
+   primeiro disparo de uma receita com dinâmica; sem isso `construirGrafo` lança um erro claro em vez de
+   tocar o som sem a dinâmica. O processador encerra quando o relógio passa de `fim` (o fim das fontes
+   mais uma folga, ou o que `voz.parar` mandar pela porta), para uma voz terminada não ficar processando
+   silêncio no contexto ao vivo.
+---------------------------------------------------------------------------- */
+export const PROCESSADOR_DINAMICA = 'somnucleo-dinamica-8';
+const OPS_DINAMICA = new Set(['compressor', 'limitador']);
+const _dinamica = new WeakMap();      // ctx -> Promise do módulo
+const _dinamicaPronta = new WeakSet(); // contextos com o módulo carregado
+export function fonteDoProcessadorDinamica() {
+  return `const criarDinamica = ${criarDinamica.toString()};
+registerProcessor('${PROCESSADOR_DINAMICA}', class extends AudioWorkletProcessor {
+  constructor(o) {
+    super();
+    const p = o.processorOptions;
+    this.fim = p.fim;
+    this.d = criarDinamica(p.tipo, p.params, sampleRate, p.canais);
+    this.port.onmessage = (e) => { if (e.data && typeof e.data.fim === 'number') this.fim = Math.min(this.fim, e.data.fim); };
+  }
+  process(entradas, saidas) {
+    const s = saidas[0];
+    this.d(entradas[0] || [], s, s[0].length);
+    return currentTime < this.fim;
+  }
+});
+`;
+}
+/* carrega o processador de dinâmica no contexto (uma vez por contexto) */
+export function carregarDinamica(ctx) {
+  let p = _dinamica.get(ctx);
+  if (!p) {
+    const url = URL.createObjectURL(new Blob([fonteDoProcessadorDinamica()], { type: 'text/javascript' }));
+    p = ctx.audioWorklet.addModule(url).then(() => { _dinamicaPronta.add(ctx); URL.revokeObjectURL(url); });
+    _dinamica.set(ctx, p);
+  }
+  return p;
+}
+const usaDinamica = (grafo) => grafo.nos.some((n) => OPS_DINAMICA.has(n.tipo));
+
+/* carregar(receitaOuGrafo, ctx): o que `preparar` faz e, se a receita usa dinâmica, a espera do
+   processador no contexto; devolve (numa Promise) o grafo, pronto para `construirGrafo` */
+export async function carregar(receitaOuGrafo, ctx) {
+  const grafo = preparar(receitaOuGrafo, ctx);
+  if (usaDinamica(grafo)) await carregarDinamica(ctx);
+  return grafo;
 }
 
 /* preparar(receitaOuGrafo, ctx): gera antes do disparo o que o som precisa; devolve o grafo */
@@ -293,6 +346,9 @@ const ADAPTADORES = {
       return { entrada: elos[0], entradaDe: (i) => (i < 2 ? elos[0] : elos[i - 1]), saida: ultimo, params: { ganho: ultimo.gain }, fontes: [] };
     },
   },
+  /* a dinâmica (revisão 8) num AudioWorkletNode com o processador do núcleo; ver PROCESSADOR DE DINÂMICA */
+  compressor: { montar: (ctx, no, opts) => montarDinamica(ctx, no, opts) },
+  limitador: { montar: (ctx, no, opts) => montarDinamica(ctx, no, opts) },
   alturaEnv: {   // modulador sem nó próprio: varre a frequência do alvo
     agendar(no, _m, montados, quando) {
       const freq = no.alvo && montados.get(no.alvo.no)?.params.freq;
@@ -300,6 +356,17 @@ const ADAPTADORES = {
     },
   },
 };
+
+function montarDinamica(ctx, no, { fim }) {
+  if (!_dinamicaPronta.has(ctx)) return undefined;   // só numa receita recusada (sem saída), que não toca
+  const canais = no.canais ?? 1;
+  const n = new AudioWorkletNode(ctx, PROCESSADOR_DINAMICA, {
+    numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [canais],
+    channelCount: canais, channelCountMode: 'explicit', channelInterpretation: 'speakers',
+    processorOptions: { tipo: no.tipo, params: no.params, canais, fim },
+  });
+  return { entrada: n, saida: n, params: {}, fontes: [], parar: (t) => n.port.postMessage({ fim: t }) };
+}
 
 /* ----------------------------------------------------------------------------
    construirGrafo(grafo, ctx, quando=0): cria e liga os nós; agenda os envelopes,
@@ -313,10 +380,13 @@ export function construirGrafo(grafo, ctx, quando = 0) {
   const sr = ctx.sampleRate;
   const fimFontes = quando + dur + 0.03;   // cauda curta pra o decaimento fechar
   const montados = new Map();               // id -> { entrada, saida, params:{freq,ganho,q}, fontes:[], controle }
+  if (grafo.saida != null && usaDinamica(grafo) && !_dinamicaPronta.has(ctx)) throw new Error('som: a receita usa compressor ou limitador e o processador de dinâmica não foi carregado neste contexto; espere carregarDinamica(ctx) ou carregar(receita, ctx) antes de construirGrafo');
+  /* o processador de dinâmica encerra um pouco depois das fontes (o atraso do limitador e uma folga) */
+  const fim = fimFontes + 0.1;
 
   /* ---- passo A: cada nó vira Web Audio pela tabela ADAPTADORES ---- */
   for (const no of grafo.nos) {
-    const m = ADAPTADORES[no.tipo]?.montar?.(ctx, no, { grafo, dur });
+    const m = ADAPTADORES[no.tipo]?.montar?.(ctx, no, { grafo, dur, fim });
     if (m) montados.set(no.id, m);
   }
 
@@ -365,6 +435,7 @@ export function construirGrafo(grafo, ctx, quando = 0) {
       g.setTargetAtTime(0, t, Math.max(1e-3, soltura) / 4);
       for (const e of envios) { const ge = e.no.gain; ge.cancelScheduledValues(t); ge.setValueAtTime(ge.value, t); ge.setTargetAtTime(0, t, Math.max(1e-3, soltura) / 4); }
       for (const m of montados.values()) for (const f of m.fontes) { try { f.stop(t + soltura); } catch { /* já parado */ } }
+      for (const m of montados.values()) m.parar?.(t + soltura + 0.1);
     },
     /* move um parâmetro modulável de um nó, por nome 'no.param' (ex.: 'corte.freq'), até `valor` a
        partir de `t`, numa rampa de `rampa` segundos; devolve false se o nome não existe */
@@ -442,6 +513,7 @@ export async function renderarOffline(evento, opts = {}) {
   const total = Math.max(1, Math.ceil(sr * (dur + cauda + extra)));
   const Off = (typeof OfflineAudioContext !== 'undefined') ? OfflineAudioContext : globalThis.webkitOfflineAudioContext;
   const ctx = new Off(comEspaco ? 2 : 1, total, sr);
+  if (usaDinamica(grafo) && grafo.saida != null) await carregarDinamica(ctx);
   const { saida, envios } = construirGrafo(grafo, ctx, 0);
   if (saida) saida.connect(ctx.destination);
   if (comEspaco) for (const b of ligarEnvios(ctx, envios).values()) b.saida.connect(ctx.destination);

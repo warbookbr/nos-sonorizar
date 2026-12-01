@@ -23,8 +23,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    o marcador `espaco`, que manda parte de um nó para uma sala (reverberação por convolução num barramento
    do engine) e a tabela de salas `ESPACOS`; a 7 acrescenta a operação `nuvem`, uma fonte que gera num nó
    só centenas a milhares de impulsos (o trovão, e depois cascalho, chuva, fogo e detritos), e as salas de
-   eco de terreno `vale` e `montanha`, de poucas reflexões discretas e tardias. */
-export const REVISAO_RUNTIME = 7;
+   eco de terreno `vale` e `montanha`, de poucas reflexões discretas e tardias; a 8 acrescenta a dinâmica,
+   as operações `compressor` e `limitador`, calculadas amostra a amostra aqui (`criarDinamica`) e tocadas
+   num AudioWorklet que roda este mesmo código. */
+export const REVISAO_RUNTIME = 8;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -531,6 +533,112 @@ export function nuvemAmostras(params, semente, sr = 44100) {
 }
 
 /* ----------------------------------------------------------------------------
+   DINÂMICA (revisão 8): compressor e limitador. O DynamicsCompressorNode do Web Audio não serve, porque
+   o detector, o joelho e o olhar adiante dele não são especificados e mudam entre navegadores; aqui a
+   dinâmica é matemática pura, amostra a amostra, e o adaptador a toca num AudioWorklet que roda ESTE
+   código (o texto de `criarDinamica`, sem tradução), de modo que o render no navegador e o cálculo no
+   Node (`dinamicaAmostras`) saem bit a bit iguais. O estado é por amostra, então o resultado não depende
+   do tamanho do bloco em que o áudio chega. Com mais de um canal o detector é ligado: lê o maior valor
+   absoluto entre os canais e aplica o mesmo ganho a todos, para a imagem estéreo não andar.
+     compressor   limiar (dBFS), razao (n:1), joelho (dB, largura da transição suave em torno do
+                  limiar), ataque e soltura (s) e compensacao (dB, ganho depois da redução). A curva
+                  estática é a de Giannoulis, Massberg e Reiss (JAES, 2012): abaixo de limiar - joelho/2
+                  nada muda, acima de limiar + joelho/2 o excesso cai pela razão, e no meio a transição é
+                  quadrática. O detector é o de pico suave desacoplado do mesmo artigo, aplicado à
+                  redução em dB: um seguidor que sobe na hora e desce com a constante de tempo `soltura`,
+                  seguido de um passa-baixa de um polo com a constante de tempo `ataque`. Assim um degrau
+                  de nível leva a redução a 63% do valor final em `ataque` segundos, e ela volta a 37% em
+                  cerca de `soltura` mais `ataque` segundos. Sem olhar adiante, sem atraso: um seno abaixo
+                  do joelho sai exatamente igual (ganho 1).
+     limitador    teto (dBFS), soltura (s) e adiante (s, o olhar adiante). O ganho pedido por amostra é
+                  teto / |x| (no máximo 1); o mínimo dele numa janela de L = adiante * sr amostras passa
+                  por uma soltura exponencial (sobe com a constante de tempo `soltura`, desce na hora) e
+                  por uma média móvel de L amostras, e o sinal sai atrasado de L - 1 amostras. Cada um dos
+                  L valores somados na média já cobre a amostra que está saindo, então a média também
+                  fica abaixo do ganho que ela pede: o pico de amostra nunca passa do teto, e o ganho
+                  desce em rampa ao longo de `adiante` em vez de saltar. Um corte final no teto só pega
+                  arredondamento. O atraso de L - 1 amostras soma `adiante` à duração do grafo.
+   criarDinamica(tipo, params, sr, canais) devolve processar(entradas, saidas, n), que lê n amostras de
+   cada canal de `entradas` (lista de Float32Array; lista vazia é silêncio) e escreve em `saidas`. Ela não
+   usa nada de fora de si mesma (o adaptador a envia ao AudioWorklet como texto); o teste prova isso. */
+export function criarDinamica(tipo, params, sr, canais = 1) {
+  const nc = Math.max(1, Math.floor(canais) || 1);
+  const coef = (t) => (t > 0 ? Math.exp(-1 / (t * sr)) : 0);
+  const p = params || {};
+  if (tipo === 'limitador') {
+    const L = Math.max(1, Math.round((p.adiante ?? 0.002) * sr));
+    const teto = Math.pow(10, (p.teto ?? -1) / 20);
+    const alvo = teto * (1 - 1e-6);
+    const aR = coef(p.soltura ?? 0.05);
+    const atraso = Array.from({ length: nc }, () => new Float64Array(L));
+    const pedido = new Float64Array(L).fill(1), suave = new Float64Array(L).fill(1);
+    let i = 0, hs = 1;
+    return function processar(entradas, saidas, n) {
+      for (let k = 0; k < n; k++) {
+        let nivel = 0;
+        for (let c = 0; c < nc; c++) {
+          const e = entradas[c] ?? entradas[0];
+          const x = e ? e[k] : 0;
+          atraso[c][i] = x;
+          const a = x < 0 ? -x : x;
+          if (a > nivel) nivel = a;
+        }
+        pedido[i] = nivel > alvo ? alvo / nivel : 1;
+        let m = 1;
+        for (let j = 0; j < L; j++) if (pedido[j] < m) m = pedido[j];
+        hs = m < hs ? m : hs + (m - hs) * (1 - aR);
+        suave[i] = hs;
+        let soma = 0;
+        for (let j = 0; j < L; j++) soma += suave[j];
+        const g = soma / L;
+        const sai = i + 1 === L ? 0 : i + 1;
+        for (let c = 0; c < nc; c++) {
+          let y = atraso[c][sai] * g;
+          if (y > teto) y = teto; else if (y < -teto) y = -teto;
+          if (saidas[c]) saidas[c][k] = y;
+        }
+        i = sai;
+      }
+    };
+  }
+  const T = p.limiar ?? -24, R = Math.max(1, p.razao ?? 4), W = Math.max(0, p.joelho ?? 6), comp = p.compensacao ?? 0;
+  const aA = coef(p.ataque ?? 0.005), aR = coef(p.soltura ?? 0.1);
+  const inclina = 1 - 1 / R;
+  let y1 = 0, y = 0;
+  return function processar(entradas, saidas, n) {
+    for (let k = 0; k < n; k++) {
+      let nivel = 0;
+      for (let c = 0; c < nc; c++) {
+        const e = entradas[c] ?? entradas[0];
+        const x = e ? e[k] : 0;
+        const a = x < 0 ? -x : x;
+        if (a > nivel) nivel = a;
+      }
+      const d = (nivel > 1e-10 ? 20 * Math.log10(nivel) : -200) - T;
+      const red = 2 * d <= -W ? 0 : 2 * d < W ? inclina * (d + W / 2) * (d + W / 2) / (2 * W) : inclina * d;
+      const solto = aR * y1 + (1 - aR) * red;
+      y1 = red > solto ? red : solto;
+      y = aA * y + (1 - aA) * y1;
+      const g = Math.pow(10, (comp - y) / 20);
+      for (let c = 0; c < nc; c++) {
+        const e = entradas[c] ?? entradas[0];
+        if (saidas[c]) saidas[c][k] = (e ? e[k] : 0) * g;
+      }
+    }
+  };
+}
+
+/* dinamicaAmostras(tipo, params, canais, sr): aplica a dinâmica a uma lista de canais (Float32Array) de
+   uma vez e devolve os canais processados. É o mesmo cálculo que o AudioWorklet faz bloco a bloco. */
+export function dinamicaAmostras(tipo, params, canais, sr = 44100) {
+  const lista = Array.isArray(canais) ? canais : [canais];
+  const n = lista[0]?.length ?? 0;
+  const fora = lista.map(() => new Float32Array(n));
+  criarDinamica(tipo, params, sr, lista.length)(lista, fora, n);
+  return fora;
+}
+
+/* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
      - audio-fonte      : produz áudio, sem entrada (`oscilador`, `ruido`)
@@ -571,6 +679,14 @@ function inicioMontante(g, no) {
   visita(no);
   return m;
 }
+/* a maior duração entre os nós a montante de `no` (o que chega a ele), para o atraso do limitador */
+function duracaoMontante(g, no) {
+  const porId = new Map(g.nos.map((n) => [n.id, n])), visto = new Set([no.id]);
+  let m = 0;
+  const visita = (n) => { if (visto.has(n.id)) return; visto.add(n.id); m = Math.max(m, OPS[n.tipo]?.duracao?.(n.params, n, g) ?? 0); for (const d of n.de) if (porId.has(d)) visita(porId.get(d)); };
+  for (const d of no.de) if (porId.has(d)) visita(porId.get(d));
+  return m;
+}
 const OPS = {
   oscilador: { papel: 'audio-fonte', desde: 1, entrada: 'nenhuma', modulaveis: ['freq'],
     campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 440 }, inicio: INICIO } },
@@ -597,6 +713,14 @@ const OPS = {
     campos: { modos: { lista: MODO, min: 1, max: 16, padrao: [{ freq: 440, ganho: 1, decaimento: 0.3 }], desde: 5 }, ganho: { num: true, padrao: 1, desde: 5 } },
     duracao: (p, no, g) => inicioMontante(g, no) + Math.max(...p.modos.map((m) => m.decaimento)) },
   soma: { papel: 'audio-proc', desde: 1, entrada: 'muitos', modulaveis: ['ganho'], campos: {} },
+  /* dinâmica (revisão 8): os campos estão descritos acima, em DINÂMICA. O compressor não atrasa o sinal;
+     o limitador o atrasa de `adiante`, que soma à duração do que chega a ele. */
+  compressor: { papel: 'audio-proc', desde: 8, entrada: 'um', modulaveis: [],
+    campos: { limiar: { num: true, padrao: -24, desde: 8 }, razao: { num: true, padrao: 4, desde: 8 }, joelho: { num: true, padrao: 6, desde: 8 },
+      ataque: { num: true, padrao: 0.005, desde: 8 }, soltura: { num: true, padrao: 0.1, desde: 8 }, compensacao: { num: true, padrao: 0, desde: 8 } } },
+  limitador: { papel: 'audio-proc', desde: 8, entrada: 'um', modulaveis: [],
+    campos: { teto: { num: true, padrao: -1, desde: 8 }, soltura: { num: true, padrao: 0.05, desde: 8 }, adiante: { num: true, padrao: 0.002, desde: 8 } },
+    duracao: (p, no, g) => duracaoMontante(g, no) + p.adiante },
   /* nuvem de impulsos (revisão 7): fonte com o buffer calculado por `nuvemAmostras`; os campos estão
      descritos acima, em NUVEM DE IMPULSOS */
   nuvem: { papel: 'audio-fonte', desde: 7, entrada: 'nenhuma', modulaveis: [],

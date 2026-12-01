@@ -3175,7 +3175,7 @@
   "capacidades": {
     "dinamica": {
       "rotulo": "compressão e limitador",
-      "estado": "aberta",
+      "estado": "resolvida",
       "falta": "Uma operação de dinâmica, com ataque e soltura, que baixa o ganho quando o nível passa de um limiar e o devolve depois, sem distorção.",
       "afeta": "runtime"
     },

@@ -130,6 +130,25 @@ const DESCRICOES = {
     desc: 'Mistura várias fontes de áudio num só sinal.',
     params: {},
   },
+  compressor: {
+    desc: 'Compressor: quando o nível passa do limiar, baixa o ganho por alguns milissegundos em vez de achatar cada amostra, o que sobe o volume médio sem mudar o timbre (com compensação). Calculado amostra a amostra pelo núcleo e tocado num AudioWorklet, igual em todo navegador; não atrasa o sinal.',
+    params: {
+      limiar: { unidade: 'dBFS', faixa: [-60, 0], desc: 'Nível de pico a partir do qual o ganho baixa.' },
+      razao: { unidade: 'n:1', faixa: [1, 30], desc: 'Quanto o excesso acima do limiar é dividido: 4 faz 8 dB acima virarem 2 dB acima; 20 ou mais já age como limitador.' },
+      joelho: { unidade: 'dB', faixa: [0, 24], desc: 'Largura da transição suave em torno do limiar; 0 é joelho duro.' },
+      ataque: { unidade: 's', faixa: [0.0001, 0.2], desc: 'Constante de tempo com que a redução chega ao valor pedido (63% em um ataque); ataque curto segura o estalo, longo deixa passar o transiente.' },
+      soltura: { unidade: 's', faixa: [0.005, 2], desc: 'Constante de tempo com que o ganho volta depois que o nível cai (a redução cai a 37% em cerca de soltura mais ataque).' },
+      compensacao: { unidade: 'dB', faixa: [0, 30], desc: 'Ganho aplicado depois da redução, para devolver o volume.' },
+    },
+  },
+  limitador: {
+    desc: 'Limitador com olhar adiante: garante que nenhuma amostra passe do teto, baixando o ganho em rampa um pouco antes do pico e devolvendo-o com a soltura, sem distorcer. Calculado pelo núcleo e tocado num AudioWorklet; atrasa o sinal de `adiante`.',
+    params: {
+      teto: { unidade: 'dBFS', faixa: [-30, 0], desc: 'Pico de amostra máximo da saída.' },
+      soltura: { unidade: 's', faixa: [0.005, 2], desc: 'Constante de tempo com que o ganho volta depois do pico.' },
+      adiante: { unidade: 's', faixa: [0.0005, 0.01], desc: 'Olhar adiante: quanto antes do pico o ganho começa a descer, e o atraso que o limitador põe no sinal (soma à duração).' },
+    },
+  },
   espaco: {
     desc: 'Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral, e, desde a revisão 7, as de eco de terreno vale e montanha, de poucos ecos discretos e tardios (tabela em docs/gerado/CATALOGO.md).',
     params: {
