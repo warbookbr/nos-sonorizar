@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -205,15 +205,16 @@ const usaDinamica = (grafo) => grafo.nos.some((n) => OPS_DINAMICA.has(n.tipo));
 
 /* carregar(receitaOuGrafo, ctx): o que `preparar` faz e, se a receita usa dinâmica, a espera do
    processador no contexto; devolve (numa Promise) o grafo, pronto para `construirGrafo` */
-export async function carregar(receitaOuGrafo, ctx) {
-  const grafo = preparar(receitaOuGrafo, ctx);
+export async function carregar(receitaOuGrafo, ctx, opts = {}) {
+  const grafo = preparar(receitaOuGrafo, ctx, opts);
   if (usaDinamica(grafo)) await carregarDinamica(ctx);
   return grafo;
 }
 
-/* preparar(receitaOuGrafo, ctx): gera antes do disparo o que o som precisa; devolve o grafo */
-export function preparar(receitaOuGrafo, ctx) {
-  const grafo = receitaOuGrafo.PASSOS ? grafoDaReceita(receitaOuGrafo) : receitaOuGrafo;
+/* preparar(receitaOuGrafo, ctx, opts): gera antes do disparo o que o som precisa; devolve o grafo. Com
+   `opts.disparo` (revisão 11) prepara o disparo daquele número, cujo ruído muda com a semente dele. */
+export function preparar(receitaOuGrafo, ctx, opts = {}) {
+  const grafo = grafoDoDisparo(receitaOuGrafo.PASSOS ? grafoDaReceita(receitaOuGrafo) : receitaOuGrafo, opts.disparo);
   const dur = duracaoDoGrafo(grafo);
   for (const no of grafo.nos) if (no.tipo === 'ruido') bufferDeRuido(ctx, grafo, no, dur);
   for (const no of grafo.nos) if (no.tipo === 'saturacao') curvaDeSaturacao(ctx, no.params);
@@ -461,7 +462,10 @@ function montarDinamica(ctx, no, { fim }) {
    Dois passos: (A) cria cada nó e registra os AudioParams moduláveis; (B) liga as
    arestas de áudio, pluga a modulação e agenda as automações.
 ---------------------------------------------------------------------------- */
-export function construirGrafo(grafo, ctx, quando = 0) {
+/* opts.disparo (revisão 11): o número do disparo; numa receita com o marcador `variacao` o grafo tocado é o
+   desse disparo (`grafoDoDisparo`), com os parâmetros sorteados, e sem ele (ou sem o marcador) é o nominal. */
+export function construirGrafo(grafo, ctx, quando = 0, opts = {}) {
+  grafo = grafoDoDisparo(grafo, opts.disparo);
   const dur = duracaoDoGrafo(grafo);
   const sr = ctx.sampleRate;
   /* num laço (revisão 10) as fontes não param sozinhas: só voz.parar as encerra */
@@ -621,8 +625,12 @@ function agendarSweep(freqParam, { freq0, freq1, tempo }, t0) {
    com opts.estereo, o par [esquerdo, direito]; uma receita mono segue como antes.
    Uma receita com laço (revisão 10) devolve um ciclo de round(dur * sr) amostras em regime, que tocado em
    laço não tem emenda (opts.dur e opts.cauda não valem).
+   opts.disparo (revisão 11): o número do disparo de uma receita com o marcador `variacao` (ver `instanciar`);
+   o mesmo disparo sai sempre igual, e sem a opção o render é o nominal.
 ---------------------------------------------------------------------------- */
 export async function renderarOffline(evento, opts = {}) {
+  /* opts.disparo (revisão 11): renderiza o disparo daquele número de uma receita com variação */
+  evento = instanciar(evento, opts.disparo);
   const semente = opts.semente ?? evento.semente ?? 0;
   const grafo = somNucleo(evento.PASSOS, evento.PARAMS ?? {}, semente, { requer: evento.FORMATO?.runtime ?? 1 });
   const sr = opts.sampleRate ?? 44100;
@@ -656,10 +664,10 @@ export async function renderarOffline(evento, opts = {}) {
    na saída — o caminho que o passo da UI vai usar pra dar play imediato. Devolve o
    nó de saída e a duração; o chamador pode `parar()` (encerra o contexto se for
    dedicado). Mesma máquina do offline, só que num contexto que toca. */
-export function tocarEvento(evento, ctx, quando) {
+export function tocarEvento(evento, ctx, quando, opts = {}) {
   const t0 = quando ?? ctx.currentTime;
   const grafo = somNucleo(evento.PASSOS, evento.PARAMS ?? {}, evento.semente ?? 0, { requer: evento.FORMATO?.runtime ?? 1 });
-  const { saida, dur, voz, envios, montados } = construirGrafo(grafo, ctx, t0);
+  const { saida, dur, voz, envios, montados } = construirGrafo(grafo, ctx, t0, opts);
   if (saida) saida.connect(ctx.destination);
   /* os envios ficam soltos: o chamador os liga no barramento (`ligarEnvios`) e o barramento no seu mixer */
   return { saida, dur, voz, envios, montados, grafo };

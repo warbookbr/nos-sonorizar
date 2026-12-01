@@ -17,7 +17,7 @@ Este guia diz como montar um som ou uma família nova a partir do vocabulário d
 
 ## O vocabulário
 
-Uma receita é uma lista de passos `[op, args]` sobre um grafo de sinal, com parâmetros nomeados em `PARAMS` e uma semente. As operações estão em `docs/gerado/CATALOGO.md` e em `npm run som -- catalogo <operacao>`, com faixa e padrão de cada parâmetro. Em resumo, as fontes são `oscilador` (tom periódico), `ruido` (branco ou rosa, semeado) e `nuvem` (centenas a milhares de impulsos espalhados no tempo, pelo modelo `poisson` ou pelo modelo `raio`); os processadores são `filtro` (passa-baixa, passa-alta, passa-banda), `envelope` (sobe até o pico e decai, e define a duração), `ganho`, `saturacao` (tanh, dura, dobra), `ressonador` (banco de até 16 modos que soam e decaem por conta própria) e `soma`; os moduladores são `lfo` e `alturaEnv` (varredura de frequência no tempo); e os marcadores são `espaco` (envio para uma sala) e `saida`. Um efeito que não cabe aqui vira lacuna em `lacunas/`, e não operação inventada.
+Uma receita é uma lista de passos `[op, args]` sobre um grafo de sinal, com parâmetros nomeados em `PARAMS` e uma semente. As operações estão em `docs/gerado/CATALOGO.md` e em `npm run som -- catalogo <operacao>`, com faixa e padrão de cada parâmetro. Em resumo, as fontes são `oscilador` (tom periódico), `ruido` (branco ou rosa, semeado) e `nuvem` (centenas a milhares de impulsos espalhados no tempo, pelo modelo `poisson` ou pelo modelo `raio`); os processadores são `filtro` (passa-baixa, passa-alta, passa-banda), `envelope` (sobe até o pico e decai, e define a duração), `ganho`, `saturacao` (tanh, dura, dobra), `ressonador` (banco de até 16 modos que soam e decaem por conta própria) e `soma`; os moduladores são `lfo` e `alturaEnv` (varredura de frequência no tempo); e os marcadores são `espaco` (envio para uma sala), `laco` (laço contínuo sem emenda), `variacao` (parâmetros que mudam a cada disparo) e `saida`. Um efeito que não cabe aqui vira lacuna em `lacunas/`, e não operação inventada.
 
 ## Montar em camadas
 
@@ -38,6 +38,10 @@ O ressonador serve ao material: alimentado por um ruído curto ou um clique, cad
 ## PARAMS, razão e semente
 
 Todo número com significado vai para `PARAMS` com nome (`fundamental`, `decaimento`, `corteEstalo`), e os passos o citam pelo nome. Um modo ou um parcial que deve acompanhar outro usa a razão sobre parâmetro, `{ "de": "fundamental", "vezes": 2.76 }`, ou com `mais`; assim mudar a fundamental move todos os modos juntos, e o ajuste mexe em um número em vez de cinco. A semente decide o ruído e a nuvem; duas sementes do mesmo gerador são duas variações do mesmo som, o que serve para não repetir um passo ou um tiro. Nada de `Math.random` nem `Date`: o som tem de sair igual a cada render.
+
+## Variação por disparo
+
+Um som que o jogo dispara muitas vezes seguidas (passo, tiro, impacto, moeda, clique) cansa quando sai sempre igual. Em vez de gerar várias receitas, declare na própria receita o que varia, com o marcador `['variacao', { params: { <nome>: { desvio: 0.04 } | { faixa: [a, b] } }, semente: 'varia' }]`, em que cada nome é um parâmetro de `PARAMS`. O engine passa o número do disparo, e o runtime sorteia os parâmetros a partir dele: o mesmo número dá sempre o mesmo som. Varie pouco e o que o ouvido aceita como a mesma fonte: a altura de 2% a 5% (`desvio`), o corte de um filtro numa faixa, a força ou o ganho de 1 a 2 dB, e deixe `semente: 'varia'` para o ruído também mudar. A distribuição `normal` concentra os disparos perto do nominal e só às vezes chega às pontas, o que soa mais natural que a `uniforme` para altura. Na biblioteca, a repetição em sequência ("Mais", repetir 4 ou 8 vezes) toca o nominal e os disparos seguintes, e é onde se julga se a variação é demais ou de menos.
 
 ## Saturação
 

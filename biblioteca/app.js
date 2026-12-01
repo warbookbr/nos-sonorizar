@@ -121,7 +121,8 @@ function pararSequencia() { for (const s of tocando) { try { s.stop(); } catch {
 const proxSemente = (s) => (s * 1664525 + 1013904223) >>> 0;
 
 /* toca o som `estado.repetir` vezes a cada `estado.intervaloMs`; as variações são renderizadas antes
-   de começar, para o ritmo sair exato */
+   de começar, para o ritmo sair exato. Um som com o marcador `variacao` (revisão 11) varia como no jogo,
+   pelo número do disparo (1, 2, 3...), e o primeiro é o nominal; os outros variam a semente. */
 async function tocar(som) {
   if (!som.res) return;
   pararSequencia();
@@ -133,7 +134,8 @@ async function tocar(som) {
   for (let i = 1; i < estado.repetir; i++) {
     if (!estado.variar) { bufs.push(a); continue; }
     s = proxSemente(s);
-    const cru = await renderarOffline(som.receita, { sampleRate: som.res.sr, semente: s, ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    const qual = som.variacao ? { disparo: i } : { semente: s };
+    const cru = await renderarOffline(som.receita, { sampleRate: som.res.sr, ...qual, ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
     bufs.push(Array.isArray(cru) ? cru.map((c) => quantizar(c, som.res.bits)) : quantizar(cru, som.res.bits));
   }
   bufs.forEach((b, i) => tocarBuffer(b, sr, 0.03 + i * estado.intervaloMs / 1000));
@@ -910,7 +912,7 @@ function desenharCobertura() {
 function montar(indice) {
   CAPACIDADES = indice.capacidades ?? {};
   APROVACOES = indice.aprovacoes ?? {};
-  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco }; });
+  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco, variacao: !!g.variacao }; });
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
     const s = $(id);

@@ -29,8 +29,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    (posição de -1 a 1, constante ou numa trajetória) e `largura` (abre uma fonte mono em dois canais
    descorrelacionados), e o grafo passa a dizer quantos canais tem (`canais`); a 10 acrescenta o marcador
    `laco`, que faz a receita tocar em laço sem emenda (ruído periódico, nuvem circular, osciladores com
-   período que divide o do laço e envelopes que seguram), e o grafo passa a trazer `laco`. */
-export const REVISAO_RUNTIME = 10;
+   período que divide o do laço e envelopes que seguram), e o grafo passa a trazer `laco`; a 11 acrescenta
+   o marcador `variacao`, que declara quais parâmetros variam de um disparo para outro, e `instanciar`, que
+   sorteia a receita de um disparo a partir do número dele. */
+export const REVISAO_RUNTIME = 11;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -782,6 +784,71 @@ export function voltasDeAquecimento(g, sr = 44100, comEspaco = false) {
 }
 
 /* ----------------------------------------------------------------------------
+   VARIAÇÃO POR DISPARO (revisão 11): um som que se repete (passo, tiro, impacto) soa um pouco diferente a
+   cada vez. A receita declara, no marcador `['variacao', { params, semente }]`, quais parâmetros de PARAMS
+   variam e quanto, e `instanciar(receita, disparo)` devolve a receita do disparo número `disparo`, com
+   esses parâmetros sorteados; o mesmo disparo dá sempre o mesmo som, e sem disparo a receita é a nominal.
+     semente do disparo   sementeDoDisparo(semente, disparo), o hash de 'disparo|' + disparo com a semente
+                          da receita, e cada parâmetro sorteia com o rng semeado pelo hash do seu nome com
+                          a semente do disparo (ambos com um finalizador que espalha os bits), então o valor
+                          de um parâmetro não depende da ordem nem de quais outros variam;
+     desvio               relativo ao valor nominal v (o de PARAMS, resolvido): na distribuição uniforme o
+                          valor cai em v (1 + desvio u), u uniforme em [-1, 1) (o desvio é a meia largura,
+                          e o desvio padrão relativo é desvio / raiz de 3); na normal, em v (1 + desvio z), z
+                          normal padrão truncada em [-2, 2] (o desvio é o desvio padrão, e o valor nunca
+                          passa de dois desvios);
+     faixa [a, b]         uniforme em [a, b); na normal, centrada em (a + b) / 2 com desvio padrão (b - a) / 4,
+                          truncada em [a, b] (o valor nominal não conta);
+     semente              'varia' (o padrão) faz a semente da receita do disparo ser a semente do disparo, de
+                          modo que o ruído e as nuvens também mudam; 'fixa' mantém a semente da receita.
+   A normal sai por Box-Muller com rejeição fora de [-2, 2], com os sorteios do mesmo rng, então também é
+   determinística. O parâmetro sorteado vira número em PARAMS, e quem o cita (por nome ou por razão) segue
+   o valor novo; o resto da receita não muda. */
+/* o FNV-1a de `sementeDe` deixa sementes vizinhas (disparo 1 e 2) diferentes só nos bits altos, e os
+   primeiros sorteios do mulberry32 saíam parecidos; o finalizador do murmur3 espalha a diferença por todos
+   os bits */
+function misturar(h) {
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return (h ^ (h >>> 16)) >>> 0;
+}
+export function sementeDoDisparo(semente, disparo) { return misturar(sementeDe(semente >>> 0, `disparo|${disparo}`)); }
+function normalTruncada(prox) {
+  for (;;) {
+    const u1 = prox() || 1e-12, u2 = prox();
+    const z = Math.sqrt(-2 * Math.log(u1)) * Math.cos(2 * Math.PI * u2);
+    if (z >= -2 && z <= 2) return z;
+  }
+}
+/* o valor sorteado de um item da variação, a partir do valor nominal e do rng do parâmetro */
+export function sortearVariacao(item, nominal, prox) {
+  const normal = item.distribuicao === 'normal';
+  if (item.faixa) {
+    const [a, b] = item.faixa;
+    return normal ? Math.min(b, Math.max(a, (a + b) / 2 + normalTruncada(prox) * (b - a) / 4)) : a + prox() * (b - a);
+  }
+  return nominal * (1 + item.desvio * (normal ? normalTruncada(prox) : prox() * 2 - 1));
+}
+/* instanciar(receita, disparo): a receita do disparo, com os parâmetros do marcador `variacao` sorteados;
+   sem disparo (null ou undefined), ou numa receita sem variação, devolve a própria receita */
+export function instanciar(receita, disparo) {
+  if (disparo == null) return receita;
+  if (!Number.isInteger(disparo) || disparo < 0) throw new Error(`som: disparo ${JSON.stringify(disparo)} precisa ser um inteiro não negativo`);
+  const g = grafoDaReceita(receita);
+  if (!g.variacao) return receita;
+  const PARAMS = { ...(receita.PARAMS ?? {}) };
+  const nominal = resolvedor(receita.PARAMS ?? {});
+  const base = receita.semente ?? 0, sem = sementeDoDisparo(base, disparo);
+  for (const [nome, item] of Object.entries(g.variacao.params)) PARAMS[nome] = sortearVariacao(item, nominal(nome), rng(misturar(sementeDe(sem, nome))));
+  return { ...receita, PARAMS, semente: g.variacao.semente === 'fixa' ? base >>> 0 : sem };
+}
+/* o grafo do disparo a partir do grafo nominal (para `construirGrafo` com `disparo`); sem variação, o mesmo */
+export function grafoDoDisparo(g, disparo) {
+  if (disparo == null || !g.variacao || !g.receita) return g;
+  return grafoDaReceita(instanciar(g.receita, disparo));
+}
+
+/* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
      - audio-fonte      : produz áudio, sem entrada (`oscilador`, `ruido`)
@@ -900,7 +967,16 @@ const ESPACO = { papel: 'marcador', desde: 6, entrada: 'um', modulaveis: [],
 /* marcador `laco` (revisão 10): sem id e sem entrada; `dur` é o período do laço em segundos */
 const LACO = { papel: 'marcador', desde: 10, entrada: 'nenhuma', modulaveis: [],
   campos: { dur: { num: true, padrao: 1, desde: 10 } } };
-const MARCADORES = { saida: SAIDA, espaco: ESPACO, laco: LACO };
+/* marcador `variacao` (revisão 11): sem id e sem entrada. `params` liga o nome de um parâmetro de PARAMS a
+   como ele varia de um disparo para outro (ver VARIAÇÃO POR DISPARO); `semente` diz se a semente do ruído e
+   das nuvens também muda a cada disparo ('varia') ou fica a da receita ('fixa'). Um campo de estrutura
+   (`estrutura: 'mapa'` ou `'lista'`) tem itens com campos próprios, e um campo desconhecido dentro de um
+   item recusa a receita, como no resto do vocabulário. */
+export const DISTRIBUICOES = ['uniforme', 'normal'];
+const ITEM_VARIACAO = { desvio: { num: true, opcional: true }, faixa: { par: true, opcional: true }, distribuicao: { enum: DISTRIBUICOES, padrao: 'uniforme' } };
+const VARIACAO = { papel: 'marcador', desde: 11, entrada: 'nenhuma', modulaveis: [],
+  campos: { params: { estrutura: 'mapa', itens: ITEM_VARIACAO, desde: 11 }, semente: { enum: ['varia', 'fixa'], padrao: 'varia', desde: 11 } } };
+const MARCADORES = { saida: SAIDA, espaco: ESPACO, laco: LACO, variacao: VARIACAO };
 const especDe = (op) => MARCADORES[op] ?? OPS[op];
 const PARAM_MOD = Object.fromEntries(Object.entries(OPS).map(([op, t]) => [op, new Set(t.modulaveis)]));
 
@@ -922,12 +998,35 @@ export function vocabularioDoRuntime() {
   return Object.fromEntries([...Object.entries(OPS), ...Object.entries(MARCADORES)].map(([op, t]) => [op, {
     papel: t.papel, desde: t.desde, entrada: t.entrada, alvo: !!t.alvo, modulaveis: [...t.modulaveis],
     campos: camposAceitos(op),
-    params: Object.fromEntries(Object.entries(t.campos).map(([k, spec]) => [k, spec.lista ? {
+    params: Object.fromEntries(Object.entries(t.campos).map(([k, spec]) => [k, spec.estrutura ? estruturaNoVocabulario(spec) : spec.lista ? {
       tipo: 'lista', min: spec.min, max: spec.max, padrao: JSON.parse(JSON.stringify(spec.padrao)), desde: spec.desde ?? 1,
       itens: Object.fromEntries(Object.entries(spec.lista).map(([n, it]) => [n, { tipo: 'num', ...(it.obrigatorio ? { obrigatorio: true } : { padrao: it.padrao }) }])) } : {
       tipo: spec.enum ? 'enum' : 'num', ...(spec.enum ? { valores: [...spec.enum] } : {}),
       ...(spec.opcional ? { opcional: true } : spec.obrigatorio ? { obrigatorio: true } : { padrao: spec.padrao }), desde: spec.desde ?? 1 }])),
   }]));
+}
+
+/* um campo de estrutura (o mapa da variação, a lista de controles) em dados, com os campos de cada item */
+function estruturaNoVocabulario(spec) {
+  const item = (it) => (it.estrutura ? estruturaNoVocabulario(it) : {
+    tipo: it.enum ? 'enum' : it.par ? 'par' : it.texto ? 'texto' : 'num', ...(it.enum ? { valores: [...it.enum] } : {}),
+    ...(it.obrigatorio ? { obrigatorio: true } : it.padrao !== undefined ? { padrao: it.padrao } : {}) });
+  return { tipo: spec.estrutura, ...(spec.min != null ? { min: spec.min, max: spec.max } : {}), opcional: !spec.obrigatorio, ...(spec.obrigatorio ? { obrigatorio: true } : {}), desde: spec.desde ?? 1,
+    itens: Object.fromEntries(Object.entries(spec.itens).map(([n, it]) => [n, item(it)])) };
+}
+/* os itens de um campo de estrutura, como pares [rótulo, item]: as entradas de um mapa ou os itens de uma lista */
+const itensDaEstrutura = (c, v) => (c.estrutura === 'mapa' ? (ehObjeto(v) ? Object.entries(v) : []) : (Array.isArray(v) ? v.map((m, j) => [j, m]) : []));
+/* os campos desconhecidos dentro dos itens de um campo de estrutura, em todos os níveis: [[rótulo, campo]] */
+function camposEstranhos(c, v, rotulo) {
+  const fora = [];
+  for (const [r, m] of itensDaEstrutura(c, v)) {
+    if (!ehObjeto(m)) continue;
+    for (const kk of Object.keys(m)) {
+      if (!(kk in c.itens)) fora.push([`${rotulo} ${r}`, kk]);
+      else if (c.itens[kk].estrutura) fora.push(...camposEstranhos(c.itens[kk], m[kk], `${rotulo} ${r}.${kk}`));
+    }
+  }
+  return fora;
 }
 
 /* uma razão sobre parâmetro: `{ de: 'nome', vezes?, mais? }`, o valor num(de) * vezes + mais */
@@ -953,6 +1052,7 @@ export function revisaoExigida(PASSOS = [], PARAMS = {}) {
         if (!(kk in campo.lista)) return Infinity;
         if (ehObjeto(vv)) r = Math.max(r, 5);
       }
+      if (campo?.estrutura && camposEstranhos(campo, a[k], k).length) return Infinity;
     }
   }
   return r;
@@ -967,19 +1067,10 @@ function lerEnum(lista, padrao, v, grita, motivo) {
   return padrao;
 }
 
-/* ----------------------------------------------------------------------------
-   NÚCLEO: roda a lista de PASSOS e devolve o GRAFO resolvido em DADOS.
-   `num` resolve nome->número por PARAMS (recursivo), como na geometria — nome
-   inexistente é ERRO DURO (evento mal-formado), não órfão (órfão é referência a
-   ID de nó pendurada). Assinatura: somNucleo(PASSOS, PARAMS={}, semente=0).
----------------------------------------------------------------------------- */
-export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
-  /* opcoes.requer: a revisão que a receita declara (FORMATO.runtime). Revisão maior que a deste
-     runtime, ou campo que ele não conhece, RECUSA a receita: o grafo sai com `recusada` e saída null,
-     que o engine já ignora pelo contrato. */
-  /* `pilha` guarda os nomes em resolução, para um ciclo em PARAMS (a -> b -> a) dar erro claro em vez de
-     estourar a pilha. Um valor é número, nome de PARAMS ou razão `{ de, vezes, mais }` (revisão 5),
-     que vale num(de) * vezes + mais e deixa um parcial acompanhar a fundamental. */
+/* o resolvedor de valores de uma receita: número, nome de PARAMS (recursivo, com erro claro num ciclo) ou
+   razão `{ de, vezes, mais }` (revisão 5). O núcleo o usa em cada campo numérico, e `instanciar` (revisão
+   11) o usa para ler o valor nominal de um parâmetro que varia por disparo. */
+function resolvedor(PARAMS) {
   const num = (v, pilha = []) => {
     if (typeof v === 'number') return v;
     if (typeof v === 'string') {
@@ -995,6 +1086,23 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
     }
     throw new Error(`som: valor numérico inválido: ${JSON.stringify(v)}`);
   };
+  return num;
+}
+
+/* ----------------------------------------------------------------------------
+   NÚCLEO: roda a lista de PASSOS e devolve o GRAFO resolvido em DADOS.
+   `num` resolve nome->número por PARAMS (recursivo), como na geometria — nome
+   inexistente é ERRO DURO (evento mal-formado), não órfão (órfão é referência a
+   ID de nó pendurada). Assinatura: somNucleo(PASSOS, PARAMS={}, semente=0).
+---------------------------------------------------------------------------- */
+export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
+  /* opcoes.requer: a revisão que a receita declara (FORMATO.runtime). Revisão maior que a deste
+     runtime, ou campo que ele não conhece, RECUSA a receita: o grafo sai com `recusada` e saída null,
+     que o engine já ignora pelo contrato. */
+  /* `pilha` guarda os nomes em resolução, para um ciclo em PARAMS (a -> b -> a) dar erro claro em vez de
+     estourar a pilha. Um valor é número, nome de PARAMS ou razão `{ de, vezes, mais }` (revisão 5),
+     que vale num(de) * vezes + mais e deixa um parcial acompanhar a fundamental. */
+  const num = resolvedor(PARAMS);
   const opt = (v, def) => (v == null ? def : num(v));
   /* lista de itens (os modos do ressonador): de `min` a `max` objetos, cada campo número, nome ou razão;
      o que falta cai no padrão, e um campo obrigatório ausente é erro duro, como um nome inexistente */
@@ -1012,6 +1120,30 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
 
   const orfaos = [];
   const grita = (passo, op, ref, motivo) => orfaos.push({ passo, op, ref: ref ?? null, motivo });
+  /* o marcador `variacao` (revisão 11): cada parâmetro precisa existir em PARAMS e ter `desvio` (relativo, de
+     0 a 1) ou `faixa` ([mínimo, máximo]), um dos dois; o que não vale grita e fica de fora */
+  const lerVariacao = (a, i) => {
+    const out = {};
+    if (!ehObjeto(a.params) || !Object.keys(a.params).length) { grita(i, 'variacao', null, 'variacao sem `params`'); return null; }
+    for (const [nome, it] of Object.entries(a.params)) {
+      if (!(nome in PARAMS)) { grita(i, 'variacao', nome, `variacao: parâmetro '${nome}' não existe em PARAMS`); continue; }
+      if (!ehObjeto(it)) { grita(i, 'variacao', nome, `variacao: '${nome}' precisa ser um objeto { desvio } ou { faixa }`); continue; }
+      if ((it.desvio != null) === (it.faixa != null)) { grita(i, 'variacao', nome, `variacao: '${nome}' precisa de \`desvio\` ou de \`faixa\`, um dos dois`); continue; }
+      const distribuicao = lerEnum(DISTRIBUICOES, 'uniforme', it.distribuicao, (v, m) => grita(i, 'variacao', v, m), (v) => `distribuicao '${v}' desconhecida em '${nome}' -> 'uniforme'`);
+      if (it.desvio != null) {
+        const d = num(it.desvio);
+        if (!(d >= 0 && d < 1)) { grita(i, 'variacao', nome, `variacao: desvio ${d} de '${nome}' fora de [0, 1)`); continue; }
+        out[nome] = { desvio: d, distribuicao };
+      } else {
+        const f = it.faixa;
+        if (!Array.isArray(f) || f.length !== 2) { grita(i, 'variacao', nome, `variacao: faixa de '${nome}' precisa ser [mínimo, máximo]`); continue; }
+        const [lo, hi] = f.map((v) => num(v));
+        if (!(Number.isFinite(lo) && Number.isFinite(hi) && lo <= hi)) { grita(i, 'variacao', nome, `variacao: faixa [${lo}, ${hi}] de '${nome}' inválida`); continue; }
+        out[nome] = { faixa: [lo, hi], distribuicao };
+      }
+    }
+    return Object.keys(out).length ? { params: out, semente: lerEnum(['varia', 'fixa'], 'varia', a.semente, (v, m) => grita(i, 'variacao', v, m), (v) => `semente '${v}' desconhecida em variacao -> 'varia'`) } : null;
+  };
   let recusada = null;
   const requer = opcoes.requer ?? 1;
   if (requer > REVISAO_RUNTIME) recusada = `a receita exige runtime na revisão ${requer} e este está na ${REVISAO_RUNTIME}`;
@@ -1030,6 +1162,14 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
       }
     });
   });
+  /* dentro de um campo de estrutura (a variação, os controles) também */
+  PASSOS.forEach(([op, a = {}], i) => {
+    if (!a || typeof a !== 'object') return;
+    for (const [k, c] of Object.entries(especDe(op)?.campos ?? {})) if (c.estrutura) for (const [onde, kk] of camposEstranhos(c, a[k], k)) {
+      grita(i, op, kk, `campo '${kk}' desconhecido no item ${onde} em ${op} (runtime na revisão ${REVISAO_RUNTIME}): a receita pede um runtime mais novo`);
+      recusada ??= `campo '${kk}' desconhecido no item ${onde} em ${op}`;
+    }
+  });
   if (recusada && requer > REVISAO_RUNTIME) grita(-1, 'receita', null, recusada);
 
   const nos = new Map();     // id -> nó (ordem de declaração via insertion order)
@@ -1037,6 +1177,7 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   let saidaExplicita = null; // op ['saida', {de}]
   const enviosPend = [];     // marcadores ['espaco', {de, sala, envio}], validados no passo 4
   let laco = null;           // marcador ['laco', {dur}]
+  let variacao = null;       // marcador ['variacao', {params, semente}]
 
   /* ---- passo 1: registra ids + resolve enums/números; guarda refs cruas ---- */
   PASSOS.forEach((passo, i) => {
@@ -1060,6 +1201,11 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
       const d = opt(a.dur, LACO.campos.dur.padrao);
       if (!(d > 0 && d <= 600)) return grita(i, 'laco', null, `laco: dur ${d} fora de (0, 600] s`);
       laco = { dur: d };
+      return;
+    }
+    if (op === 'variacao') {   // marcador de variação por disparo (sem id — não é nó)
+      if (variacao) return grita(i, 'variacao', null, 'variacao repetida: a segunda foi ignorada');
+      variacao = lerVariacao(a, i);
       return;
     }
     const spec = OPS[op];
@@ -1195,7 +1341,12 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   for (const id of ordem) if (canalDe(id) === 2) nos.get(id).canais = 2;
   const estereo = !recusada && saida != null && canalDe(saida) === 2;
 
-  return { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada, envios: recusada ? [] : envios, ...(estereo ? { canais: 2 } : {}), ...(laco && !recusada ? { laco } : {}) };
+  const g = { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada, envios: recusada ? [] : envios, ...(estereo ? { canais: 2 } : {}), ...(laco && !recusada ? { laco } : {}),
+    ...(variacao && !recusada ? { variacao } : {}) };
+  /* um grafo com variação guarda, fora da enumeração (não entra no JSON nem no canônico), a receita de onde
+     saiu, para `construirGrafo` com `disparo` sortear os parâmetros dele (`grafoDoDisparo`) */
+  if (g.variacao) Object.defineProperty(g, 'receita', { value: { PASSOS, PARAMS, semente: semente >>> 0, FORMATO: { runtime: requer } }, enumerable: false });
+  return g;
 }
 
 /* atalho do contrato: a receita inteira (módulo ou JSON) vira grafo, já com a revisão que ela exige */
@@ -1224,6 +1375,8 @@ export function somCanonico(g) {
     ...(g.envios?.length ? { envios: g.envios.map((v) => [v.de, v.sala, v.nivel]) } : {}),
     /* só aparece num laço (revisão 10) */
     ...(g.laco ? { laco: [g.laco.dur] } : {}),
+    /* só aparece numa receita com variação por disparo (revisão 11) */
+    ...(g.variacao ? { variacao: [Object.keys(g.variacao.params).sort().map((k) => [k, g.variacao.params[k]]), g.variacao.semente] } : {}),
   };
 }
 

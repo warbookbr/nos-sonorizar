@@ -64,7 +64,7 @@ function secao(nome, op) {
   linhas.push('| parâmetro | tipo | unidade | padrão | faixa | descrição |', '| --- | --- | --- | --- | --- | --- |');
   for (const p of nomes) {
     const d = params[p];
-    const tipo = d.tipo === 'enum' ? `enum: ${(d.valores || []).map(valor).join(', ')}` : d.tipo === 'lista' ? `lista de ${d.min} a ${d.max} itens` : d.tipo;
+    const tipo = d.tipo === 'enum' ? `enum: ${(d.valores || []).map(valor).join(', ')}` : d.tipo === 'lista' ? (d.min != null ? `lista de ${d.min} a ${d.max} itens` : 'lista') : d.tipo === 'mapa' ? 'mapa de nome a objeto' : d.tipo;
     const padrao = d.obrigatorio ? 'obrigatório' : d.opcional || d.padrao === undefined ? 'não definido' : valor(d.padrao);
     const faixa = Array.isArray(d.faixa) ? `${d.faixa[0]} a ${d.faixa[1]}` : 'sem faixa';
     const cols = [cod(p), tipo, d.unidade || '', padrao, faixa, d.desc || ''];
@@ -75,11 +75,16 @@ function secao(nome, op) {
   for (const p of nomes) {
     const itens = params[p].itens;
     if (!itens) continue;
-    linhas.push(`Cada item de ${cod(p)} é um objeto com estes campos, e cada valor é número, nome de um parâmetro ou razão sobre parâmetro.`, '', '| campo | tipo | unidade | padrão | faixa | descrição |', '| --- | --- | --- | --- | --- | --- |');
+    /* os modos do ressonador só têm números; a variação e os controles (revisões 11 e 12) têm outros tipos */
+    const frase = params[p].tipo === 'mapa' ? `Cada entrada de ${cod(p)} liga um nome a um objeto com estes campos.`
+      : Object.values(itens).every((d) => d.tipo === 'num') ? `Cada item de ${cod(p)} é um objeto com estes campos, e cada valor é número, nome de um parâmetro ou razão sobre parâmetro.`
+        : `Cada item de ${cod(p)} é um objeto com estes campos.`;
+    linhas.push(frase, '', '| campo | tipo | unidade | padrão | faixa | descrição |', '| --- | --- | --- | --- | --- | --- |');
     for (const [c, d] of Object.entries(itens)) {
       const padrao = d.obrigatorio ? 'obrigatório' : d.padrao === undefined ? 'não definido' : valor(d.padrao);
       const faixa = Array.isArray(d.faixa) ? `${d.faixa[0]} a ${d.faixa[1]}` : 'sem faixa';
-      linhas.push(`| ${[cod(c), d.tipo, d.unidade || '', padrao, faixa, d.desc || ''].map(celula).join(' | ')} |`);
+      const tipo = d.tipo === 'enum' ? `enum: ${(d.valores || []).map(valor).join(', ')}` : d.tipo === 'par' ? 'par [a, b]' : d.tipo;
+      linhas.push(`| ${[cod(c), tipo, d.unidade || '', padrao, faixa, d.desc || ''].map(celula).join(' | ')} |`);
     }
     linhas.push('');
   }

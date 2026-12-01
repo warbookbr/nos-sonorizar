@@ -177,6 +177,20 @@ const DESCRICOES = {
       dur: { unidade: 's', faixa: [0.05, 60], desc: 'Período do laço; o ciclo assado tem round(dur * taxa) amostras. Um período maior repete menos (ruído de 2 s ou mais não se percebe repetido).' },
     },
   },
+  variacao: {
+    desc: 'Marcador sem id: declara quais parâmetros de PARAMS variam de um disparo para outro, para um som que se repete (passo, tiro, impacto, moeda) não soar igual a cada vez. O jogo passa o número do disparo e o runtime sorteia os parâmetros a partir dele (`instanciar`): o mesmo disparo dá sempre o mesmo som, e sem número de disparo toca a receita nominal. A biblioteca usa disparos diferentes na repetição em sequência.',
+    params: {
+      params: {
+        desc: 'Mapa do nome de um parâmetro de PARAMS a como ele varia: `{ desvio }` relativo ao valor nominal ou `{ faixa: [mínimo, máximo] }`, um dos dois, com `distribuicao` uniforme ou normal. O valor sorteado vira número em PARAMS, e quem cita o parâmetro, por nome ou por razão, segue o valor novo.',
+        itens: {
+          desvio: { unidade: 'fração', faixa: [0, 0.5], desc: 'Desvio relativo ao valor nominal: na uniforme, a meia largura (0,05 sorteia entre 95% e 105%); na normal, o desvio padrão, truncado em dois desvios.' },
+          faixa: { unidade: 'unidade do parâmetro', desc: 'Faixa [mínimo, máximo] em que o valor cai, qualquer que seja o nominal; na normal, centrada no meio com desvio padrão de um quarto da largura.' },
+          distribuicao: { desc: 'Uniforme (todo valor da faixa igualmente provável) ou normal truncada (mais perto do centro, raramente nas pontas).' },
+        },
+      },
+      semente: { desc: 'varia (o padrão) também muda a semente do ruído e das nuvens a cada disparo; fixa mantém a da receita, para variar só os parâmetros.' },
+    },
+  },
   saida: {
     desc: 'Marca qual nó é a saída do som quando ela não é óbvia. Não cria nó e não tem id.',
     params: {},
