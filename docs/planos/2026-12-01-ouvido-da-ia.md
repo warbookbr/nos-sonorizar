@@ -1,0 +1,33 @@
+---
+estado: ativo
+nucleo: sim
+areas: autoria, bancadas
+engine: nao
+sessao: session_01Gz8kbTupd7dXemAQzyFS2s
+assumido: 2026-12-01
+avanco: 2026-12-01
+---
+
+# Ouvido da IA
+
+## Objetivo
+
+A IA que cria e julga os sons não ouve e, até aqui, julgou por resumos. A pessoa definiu em 2026-12-01 que ela deve ganhar ouvido próprio, sem depender da pessoa e sem precisar aprender com milhares de exemplos: ler o som por inteiro (transcritor) e raciocinar pela física com um dicionário de fontes já traduzido. A direção está em `docs/pesquisa/2026-12-01-ouvido-direcao.md`, o projeto e o teste que a sustentam em `docs/pesquisa/2026-12-01-ouvido-projeto.md` (16 de 16 gravações de trovão e caixa separadas só pela partitura), e o material de base nos estudos `2026-12-01-ouvido-*` e `2026-12-01-acervos-*` (estes conferidos em parte na internet; número sem a marca de conferido não vira regra). A pessoa aprovou as sete etapas.
+
+## Etapas
+
+1. Transcritor no núcleo de análise (`nucleo/partitura.js`), com os níveis de uma linha, por faixa, linha do tempo e eventos, o comando `npm run som -- transcrever` e um gate de gabarito. Não toca no runtime nem no golden.
+2. Dicionário de fontes (`dicionario/` e `nucleo/dicionario.js`), primeiro grupo: trovão, caixa caindo, arrastar, lona e sacola, fogos distantes; vinte gravações por fonte, metade de prova, só números no repositório; gate de verbete conferido.
+3. Fluxo e crítico reformado: a skill de pedido de som ganha os passos de leitura; o crítico lê partitura e verbetes sem o rótulo e responde que fonte é; prova histórica com os vereditos de `aprovacoes/`. O trovão volta a ser trabalhado aqui.
+4. Provas de fidelidade como gates: ressíntese, separação pelos vereditos e invariância a ganho, taxa e compressão.
+5. Nível fino (bandas auditivas, estatísticas de textura) e distância entre partituras; as regras de textura e de camadas passam a apontar para verbetes.
+6. Os outros grupos do dicionário: impactos (casco, bolinha de gude, bota, martelo de plástico), passos e "bitizado", motor, helicóptero e borrifador, água e fermentação, rugido e chiado, ambientes.
+7. Apoios: classificador pequeno como alarme, otimizador contra a partitura de referência, partitura visível na biblioteca.
+
+## Pendências herdadas
+
+Do plano de capacidades: a curadoria das referências de passos e moedas da Freesound (a pessoa as ouviu como cópias de Minecraft e de Mario), e a atualização da cópia do runtime no engine até a revisão 21 com a pasta `amostras/`.
+
+## Passagens
+
+2026-12-01: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s, herdando as pendências de `2026-12-01-capacidades-de-som.md`.
