@@ -26,9 +26,17 @@
    As constantes do modelo (altura da nuvem, tortuosidade, largura do choque a 1 km, cortes, níveis de
    cada parte por distância) foram ajustadas medindo as versões perto, média e longe contra as gravações
    de gravacoes/trovao.json e olhando as pranchas de escuta; um ajuste novo muda estas constantes, nunca
-   os números de uma receita gerada. */
+   os números de uma receita gerada.
+
+   O ronco sustentado e o terreno são blocos de nucleo/blocos.js (`ronco` e `espaco`), com os nomes de
+   ids e parâmetros que o trovão sempre teve; os choques, a nuvem do modelo raio em ondas em N com a
+   saturação por distância, continuam específicos daqui, porque dependem da geometria do canal e
+   nenhum bloco genérico os reproduz sem mudar o som. */
 import { chegadasDaNuvem, sementeDe } from '../../motor/somnucleo.js';
 import { resolverParams, resolverSemente, montarReceita, curto } from './comum.js';
+import { blocos, juntar } from '../blocos.js';
+
+const { ronco } = blocos;
 
 const SR = 44100;
 const SALA = { aberto: 'ar-livre', vale: 'vale', montanha: 'montanha' };
@@ -109,39 +117,49 @@ const trovao = {
       distancia: m.nuvem.distancia, comprimento: m.nuvem.comprimento, altura: m.nuvem.altura, janela: Number(m.janela.toFixed(3)), duracao: dur,
       larguraChoque: Number(m.larguraMs.toFixed(3)), corteChoque: m.corteChoque, corteRonco: m.corteRonco,
       nivelChoques: Number(m.nivelChoques.toFixed(3)), nivelRonco: Number(m.nivelRonco.toFixed(3)), entradaRonco: Number(m.entradaRonco.toFixed(3)),
-      driveChoques: Number(m.driveChoques.toFixed(3)), fade: Number(m.fade.toFixed(3)), nivel: Number(m.nivel.toFixed(3)), envio: ENVIO[p.terreno],
+      driveChoques: Number(m.driveChoques.toFixed(3)), fade: Number(m.fade.toFixed(3)), nivel: Number(m.nivel.toFixed(3)),
     };
     const geo = { modelo: 'raio', distancia: 'distancia', comprimento: 'comprimento', altura: 'altura', tortuosidade: m.nuvem.tortuosidade, ramos: m.nuvem.ramos, segmento: m.nuvem.segmento, velocidade: m.nuvem.velocidade, sombra: m.nuvem.sombra, quedaCanal: m.nuvem.quedaCanal, polos: m.nuvem.polos, quedaCorte: m.nuvem.quedaCorte, variacao: m.nuvem.variacao, duracao: 'janela', canal: 1 };
-    const PASSOS = [
-      /* os choques: uma onda em N por trecho do canal, cada uma filtrada pela própria distância */
-      ['nuvem', { id: 'choques', ...geo, forma: 'onda-n', largura: 'larguraChoque', corte: 'corteChoque' }],
-      /* o choque forte não é linear: os picos dos estrondos mais coerentes saturam de leve */
-      ['saturacao', { id: 'choquesDenso', de: 'choques', tipo: 'tanh', drive: 'driveChoques', nivel: 1 }],
-      ['ganho', { id: 'choquesNivel', de: 'choquesDenso', valor: 'nivelChoques' }],
-      /* o ronco sustentado: a mesma geometria (canal 1) em grãos longos de ruído, muito grave */
-      ['nuvem', { id: 'ronco', ...geo, forma: 'grao', largura: 180, corte: 'corteChoque' }],
-      ['filtro', { id: 'roncoGrave', de: 'ronco', tipo: 'passa-baixa', freq: 'corteRonco', q: 0.6 }],
-      /* o ronco sustentado se forma à medida que mais trechos contribuem: perto, ele sobe em alguns
-         décimos de segundo e deixa o estalo do salto final aparecer sozinho */
-      ['envelope', { id: 'roncoEntra', de: 'roncoGrave', ataque: 'entradaRonco', pico: 1, decaimento: 'fade', duracao: 'duracao' }],
-      ['ganho', { id: 'roncoNivel', de: 'roncoEntra', valor: 'nivelRonco' }],
-      ['soma', { id: 'mistura', de: ['choquesNivel', 'roncoNivel'] }],
-      ['filtro', { id: 'limpo', de: 'mistura', tipo: 'passa-alta', freq: 22, q: 0.7 }],
-      /* o fim: segura o som inteiro e se apaga no último trecho, sem corte seco */
-      ['envelope', { id: 'cauda', de: 'limpo', ataque: 0.0005, pico: 1, decaimento: 'fade', duracao: 'duracao' }],
-      ['ganho', { id: 'nivelado', de: 'cauda', valor: 'nivel' }],
-      /* teto suave de mixagem: o pico de um estrondo coerente nunca passa de 0 dBFS */
-      ['saturacao', { id: 'saida', de: 'nivelado', tipo: 'tanh', drive: 1, nivel: 1 }],
+    /* os choques ficam específicos do trovão: são a nuvem do modelo raio em ondas em N, com a
+       saturação que depende da distância, e nenhum bloco genérico os cobre sem perder a geometria
+       do canal que o ronco compartilha */
+    const choques = {
+      bloco: 'choques', PARAMS, saida: 'choquesNivel',
+      PASSOS: [
+        /* os choques: uma onda em N por trecho do canal, cada uma filtrada pela própria distância */
+        ['nuvem', { id: 'choques', ...geo, forma: 'onda-n', largura: 'larguraChoque', corte: 'corteChoque' }],
+        /* o choque forte não é linear: os picos dos estrondos mais coerentes saturam de leve */
+        ['saturacao', { id: 'choquesDenso', de: 'choques', tipo: 'tanh', drive: 'driveChoques', nivel: 1 }],
+        ['ganho', { id: 'choquesNivel', de: 'choquesDenso', valor: 'nivelChoques' }],
+      ],
+    };
+    /* o ronco sustentado é o bloco `ronco` sobre a mesma geometria (canal 1) em grãos longos de ruído,
+       muito grave: perto, ele sobe em alguns décimos de segundo e deixa o estalo do salto final aparecer
+       sozinho */
+    const roncoBloco = ronco('ronco', { duracao: dur, corte: m.corteRonco, q: 0.6, largura: 180, entrada: Number(m.entradaRonco.toFixed(3)), fade: Number(m.fade.toFixed(3)), nivel: Number(m.nivelRonco.toFixed(3)) }, {
+      nuvem: { ...geo, corte: 'corteChoque' },
+      nomes: { nuvem: 'ronco', grave: 'roncoGrave', entra: 'roncoEntra', ganho: 'roncoNivel', corte: 'corteRonco', entrada: 'entradaRonco', nivel: 'nivelRonco', duracao: 'duracao', fade: 'fade', q: null, largura: null },
+    });
+    const { PASSOS, PARAMS: PARAMS_FINAL } = juntar([choques, roncoBloco], {
+      soma: 'mistura',
+      cadeia: [
+        ['filtro', { id: 'limpo', tipo: 'passa-alta', freq: 22, q: 0.7 }],
+        /* o fim: segura o som inteiro e se apaga no último trecho, sem corte seco */
+        ['envelope', { id: 'cauda', ataque: 0.0005, pico: 1, decaimento: 'fade', duracao: 'duracao' }],
+        ['ganho', { id: 'nivelado', valor: 'nivel' }],
+        /* teto suave de mixagem: o pico de um estrondo coerente nunca passa de 0 dBFS */
+        ['saturacao', { id: 'saida', tipo: 'tanh', drive: 1, nivel: 1 }],
+      ],
       /* o terreno: eco do descampado, do vale ou da montanha */
-      ['espaco', { de: 'saida', sala: SALA[p.terreno], envio: 'envio' }],
-    ];
+      espaco: { sala: SALA[p.terreno], envio: ENVIO[p.terreno] },
+    });
     const onde = p.distancia < 1 ? 'perto, com estalo e rasgo antes do ronco' : p.distancia < 3 ? 'a média distância, com um começo surdo e ronco que rola' : 'longe, só ronco grave que rola';
     const meta = {
       nome: 'trovao',
       desc: `Trovão gerado a ${curto(p.distancia)} km (${onde}): canal de ${curto(p.comprimento)} km, intensidade ${curto(p.intensidade)}, ${curto(dur)} s, terreno ${p.terreno}.`,
       alvo: 'trovao', finalidade: 'trovao', estilo: 'realista', qualidades: ['pesado', 'reverberante'],
     };
-    return montarReceita(trovao, { meta, PARAMS, PASSOS }, p, s, extra);
+    return montarReceita(trovao, { meta, PARAMS: PARAMS_FINAL, PASSOS }, p, s, extra);
   },
 };
 

@@ -6,8 +6,14 @@
    Cada nota é um `oscilador` com um `alturaEnv` (quando há varredura) e um `envelope`; a partir da
    segunda nota, oscilador, varredura e envelope recebem `inicio`, e uma `soma` junta as notas. O bipe
    não tem ruído, então a semente só vai para a receita e para `meta.gerador`: semente diferente dá o
-   mesmo som. */
+   mesmo som.
+
+   As notas são blocos `nota` (nucleo/blocos.js) postos em fila pelo bloco `ritmo` regular, com os nomes
+   de ids e parâmetros que o bipe sempre teve, e a receita sai idêntica à de antes dos blocos. */
 import { resolverParams, resolverSemente, montarReceita, curto } from './comum.js';
+import { blocos, juntar } from '../blocos.js';
+
+const { nota, ritmo } = blocos;
 
 const FREQ_MIN = 20, FREQ_MAX = 16000;
 
@@ -57,27 +63,25 @@ const bipe = {
     const p = resolverParams(bipe, params);
     const s = resolverSemente(bipe, semente);
     const razao = (st) => 2 ** (st / 12);
-    const notas = Array.from({ length: p.notas }, (_, i) => {
-      const f0 = p.tom * razao(p.salto * i);
-      return { f0, f1: f0 * razao(p.varredura), inicio: i * (p.duracao + p.pausa) };
-    });
-    for (const n of notas) for (const f of [n.f0, n.f1]) {
+    const freqs = Array.from({ length: p.notas }, (_, i) => p.tom * razao(p.salto * i));
+    for (const f0 of freqs) for (const f of [f0, f0 * razao(p.varredura)]) {
       if (f < FREQ_MIN || f > FREQ_MAX) throw new Error(`bipe: a combinação de tom, salto, notas e varredura leva uma nota a ${curto(f)} Hz, fora de ${FREQ_MIN} a ${FREQ_MAX} Hz; diminua o salto, a varredura ou o número de notas`);
     }
 
-    const PARAMS = { ataque: Math.min(0.003, p.duracao * 0.2), pico: p.volume, decaimento: p.duracao * 0.7, duracao: p.duracao };
-    const PASSOS = [], saidas = [];
-    notas.forEach((n, i) => {
-      const k = i + 1, ini = i ? { inicio: `ini${k}` } : {};
-      PARAMS[`f${k}`] = n.f0;
-      if (p.varredura) PARAMS[`f${k}fim`] = n.f1;
-      if (i) PARAMS[`ini${k}`] = n.inicio;
-      PASSOS.push(['oscilador', { id: `tom${k}`, tipo: p.onda, freq: `f${k}`, ...ini }]);
-      if (p.varredura) PASSOS.push(['alturaEnv', { id: `var${k}`, de: `tom${k}`, freq0: `f${k}`, freq1: `f${k}fim`, tempo: 'duracao', ...ini }]);
-      PASSOS.push(['envelope', { id: p.notas === 1 ? 'saida' : `env${k}`, de: `tom${k}`, ataque: 'ataque', pico: 'pico', decaimento: 'decaimento', duracao: 'duracao', ...ini }]);
-      saidas.push(`env${k}`);
+    /* cada nota é um bloco `nota` e o `ritmo` regular as põe uma depois da outra (a soma se chama
+       `saida`; com uma nota só, a própria envoltória é a `saida`). Os nomes são os de sempre: tom1,
+       var1, env1, f1, f1fim, ini2, e ataque, pico, decaimento e duracao compartilhados. */
+    const R = ritmo('', { padrao: 'regular', ciclos: p.notas, ciclo: p.duracao + p.pausa, variacao: 0 }, {
+      semente: s,
+      nomes: { soma: 'saida' },
+      golpe: ({ i, t }) => {
+        const k = i + 1;
+        return nota(`n${k}`, { onda: p.onda, tom: freqs[i], varredura: p.varredura, duracao: p.duracao, volume: p.volume, inicio: t }, {
+          nomes: { osc: `tom${k}`, alt: `var${k}`, env: p.notas === 1 ? 'saida' : `env${k}`, freq: `f${k}`, freqFim: `f${k}fim`, inicio: `ini${k}`, ataque: 'ataque', pico: 'pico', decaimento: 'decaimento', duracao: 'duracao' },
+        });
+      },
     });
-    if (p.notas > 1) PASSOS.push(['soma', { id: 'saida', de: saidas }]);
+    const { PASSOS, PARAMS } = juntar([R]);
 
     const mov = p.varredura > 0 ? `, subindo ${curto(p.varredura)} semitons em cada nota` : p.varredura < 0 ? `, caindo ${curto(-p.varredura)} semitons em cada nota` : '';
     const seq = p.notas > 1 ? `${p.notas} notas de ${curto(p.duracao)} s em onda ${p.onda}, a primeira em ${curto(p.tom)} Hz e cada uma ${p.salto >= 0 ? `${curto(p.salto)} semitons acima` : `${curto(-p.salto)} semitons abaixo`} da anterior` : `Uma nota de ${curto(p.duracao)} s em onda ${p.onda}, em ${curto(p.tom)} Hz`;
