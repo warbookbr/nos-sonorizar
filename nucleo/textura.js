@@ -299,6 +299,18 @@ export function itensTextura(descritores, finalidade, avaliar) {
      camada.modAgudo    a de 8 a 30 Hz no envelope de 1 a 4 kHz: o agudo que pisca (plástico, sacola).
      camada.agudo2k     fração da potência acima de 2 kHz (o rasgo grave e curto é madeira).
      camada.sustentaS   quanto tempo o envelope de 50 ms fica a menos de 12 dB do pico (o golpe curto de madeira).
+     camada.variacaoDb  o desvio, em dB, do RMS de 50 ms nos quadros a menos de 40 dB do pico: um fluxo de eventos
+                        de densidade constante (bolhas em Poisson liso) fica perto de 2,5 dB e soa robótico.
+
+   No ambiente, a pessoa ouviu em 2026-12-01 as válvulas do motor-carro sozinhas como "o barulho que parece
+   borrifador" (um borrifador automático de chão atrás do ronco), a espuma da _agua como "algo fermentando, de
+   maneira ruidosa" e as bolhas dela com "algum barulho dentro que está ruidoso" (no som inteiro, "fermentando
+   de maneira robótica"). Sem gravação de motor nem de riacho no acervo, as faixas separam a camada reprovada da
+   refeita pela causa medida: as válvulas eram ruído branco em 3,5 kHz, liso e contínuo (curtose de 1 a 4 kHz de
+   3,12, planicidade de 0,92, chiado sem corpo nos 4 s) e picotado a 15,7 Hz (0,43 da modulação num pico); a espuma, 1500 bolhas por
+   segundo de 0,25 a 1,5 mm, que somem em menos de 0,6 ms e soam como estalos, 0,85 da energia acima de 2 kHz
+   (o chiado de uma bebida que fermenta); as bolhas, 350 por segundo, a maioria de 0,8 a 1,5 mm, com o agudo
+   plano como ruído (0,65) e o volume quase constante (2,65 dB de desvio).
 
    As regras ficam em REGRAS_CAMADAS por finalidade e por nome de camada, com origem 'pessoa', a palavra dela e a
    faixa das gravações; a auditoria renderiza o solo de cada camada que tem regra e avisa antes de o som chegar
@@ -366,6 +378,10 @@ export function medidasDeCamada(amostras, sr) {
   for (let i = 0; i < x.length; i++) { total += x[i] * x[i]; alto += y[i] * y[i]; }
   const e50 = rmsQuadros(x, Math.round(0.05 * sr));
   let p50 = 0; for (const v of e50) if (v > p50) p50 = v;
+  /* o desvio, em dB, do RMS de 50 ms nos quadros a menos de 40 dB do mais forte: perto de 2 dB é um fluxo de
+     densidade constante, que soa mecânico */
+  const d50 = Array.from(e50).filter((v) => v >= p50 * 0.01).map(dbDe);
+  const m50 = d50.reduce((a, b) => a + b, 0) / (d50.length || 1);
   return {
     espectro: t.espectro,
     textura: t.textura,
@@ -375,13 +391,32 @@ export function medidasDeCamada(amostras, sr) {
       baque, modLento, modMedio, modAgudo,
       agudo2k: total > 0 ? alto / total : 0,
       sustentaS: Array.from(e50).filter((v) => v >= p50 * 10 ** (-12 / 20)).length * 0.05,
+      variacaoDb: d50.length ? Math.sqrt(d50.reduce((a, v) => a + (v - m50) ** 2, 0) / d50.length) : 0,
     },
   };
 }
 
 const P = 'pessoa';
 const PAPELAO = 'A pessoa ouviu o rolar sozinho como "uma caixa de papelão caindo" (trovao) e "um baque seco de algo caindo e depois rolando um pouco" (trovao-perto), em 2026-12-01. ';
+const BORRIFADOR = 'A pessoa ouviu as válvulas do motor-carro sozinhas como "o barulho que parece borrifador" (2026-12-01), "um daqueles borrifadores automáticos de chão que borrifam água" atrás do ronco. ';
+const FERMENTA = 'A pessoa ouviu a espuma da _agua sozinha como "algo fermentando, de maneira ruidosa" (2026-12-01). ';
+const RUIDOSO = 'A pessoa ouviu as bolhas da _agua sozinhas com "algum barulho dentro dela que está ruidoso", e o som inteiro como "algo fermentando de maneira robótica" (2026-12-01). ';
 export const REGRAS_CAMADAS = {
+  ambiente: {
+    'válvulas': {
+      'textura.curtoseAgudo': { min: 4, origem: P, etiqueta: 'borrifador', nota: BORRIFADOR + 'Ruído largo e liso de 1 a 4 kHz é o jato de água: curtose do agudo de 3,12 na camada reprovada (ruído branco num passa-banda em 3,5 kHz, o 3 do ruído gaussiano, com planicidade de 0,92). Tiques são eventos: a camada refeita, de toques de 2 ms num metal pequeno, mede 12,5.' },
+      'textura.modulacaoPeriodica': { max: 0.3, origem: P, etiqueta: 'borrifador', nota: BORRIFADOR + 'O chiado picotado num ritmo fixo é o tique-tique do borrifador girando: 0,43 da modulação num pico de 15,7 Hz na reprovada; tiques em instantes ao acaso, 0,11.' },
+      'textura.chiadoSemCorpoS': { max: 1, origem: P, etiqueta: 'borrifador', nota: BORRIFADOR + 'Chiado claro e liso sem corpo durante os 4 s do laço na reprovada.' },
+    },
+    espuma: {
+      'camada.agudo2k': { max: 0.6, origem: P, etiqueta: 'fermentando', nota: FERMENTA + 'Bolhas de menos de 1 mm somem em menos de um ciclo e viram estalos; aos milhares por segundo, são o chiado de uma bebida que fermenta: 0,85 da energia acima de 2 kHz na reprovada. A espuma de um riacho são bolhas de 1 a 2 mm, mais esparsas.' },
+      'espectro.planicidade1a4k': { max: 0.7, origem: P, etiqueta: 'ruidosa', nota: FERMENTA + 'Planicidade de 1 a 4 kHz de 0,79 na reprovada: o agudo plano de um ruído, e não bolhas com altura.' },
+    },
+    bolhas: {
+      'espectro.planicidade1a4k': { max: 0.4, origem: P, etiqueta: 'ruidoso', nota: RUIDOSO + 'O agudo das bolhas era plano como ruído (0,65): a maioria das bolhas tinha de 0,8 a 1,5 mm e soava como estalo. Com predominância de bolhas médias, de 1,2 a 6 mm, fica em 0,22.' },
+      'camada.variacaoDb': { min: 4, origem: P, etiqueta: 'robótico', nota: RUIDOSO + 'O volume de 50 ms quase não variava (2,65 dB de desvio): 350 bolhas por segundo em Poisson liso são um fluxo constante, de máquina. A água tropeça em golfadas irregulares.' },
+    },
+  },
   trovao: {
     rolar: {
       'camada.vaos': { max: 0.025, origem: P, etiqueta: 'papelão caindo', nota: PAPELAO + 'O volume some por instantes entre as chegadas: 0,029 e 0,035 nos reprovados; no estrondo das gravações boas, até 0,011 (o primeiro segundo de uma delas, com chuva, chega a 0,045).' },

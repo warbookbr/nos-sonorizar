@@ -21,8 +21,8 @@
     "ganhoSopro": 0.6,
     "pulsar": 0.15,
     "drive": 1.4,
-    "ganhoMecanica": 0.15,
-    "tique": 0.05,
+    "ganhoMecanica": 0.06,
+    "taxaTique": 100,
     "oscila": 0.5,
     "periodo": 4
   },
@@ -270,11 +270,52 @@
       }
     ],
     [
-      "ruido",
+      "nuvem",
+      {
+        "id": "tuchos",
+        "camada": "válvulas",
+        "modelo": "poisson",
+        "forma": "grao",
+        "largura": 2,
+        "taxa": "taxaTique",
+        "duracao": "periodo",
+        "variacao": 0.5,
+        "ganho": 1
+      }
+    ],
+    [
+      "ressonador",
       {
         "id": "metal",
         "camada": "válvulas",
-        "cor": "branco"
+        "de": "tuchos",
+        "modos": [
+          {
+            "freq": 820,
+            "ganho": 0.45,
+            "decaimento": 0.025
+          },
+          {
+            "freq": 1230,
+            "ganho": 0.55,
+            "decaimento": 0.02
+          },
+          {
+            "freq": 1710,
+            "ganho": 0.5,
+            "decaimento": 0.016
+          },
+          {
+            "freq": 2390,
+            "ganho": 0.35,
+            "decaimento": 0.012
+          },
+          {
+            "freq": 3170,
+            "ganho": 0.2,
+            "decaimento": 0.01
+          }
+        ]
       }
     ],
     [
@@ -283,9 +324,9 @@
         "id": "mecanica",
         "camada": "válvulas",
         "de": "metal",
-        "tipo": "passa-banda",
-        "freq": 3500,
-        "q": 0.6
+        "tipo": "passa-baixa",
+        "freq": 3000,
+        "q": 0.7
       }
     ],
     [
@@ -295,22 +336,6 @@
         "camada": "válvulas",
         "de": "mecanica",
         "valor": "ganhoMecanica"
-      }
-    ],
-    [
-      "lfo",
-      {
-        "id": "tique",
-        "tipo": "serra",
-        "freq": {
-          "de": "explosao",
-          "vezes": 0.5
-        },
-        "profundidade": "tique",
-        "alvo": {
-          "no": "gMecanica",
-          "param": "ganho"
-        }
       }
     ],
     [
@@ -340,7 +365,7 @@
         "id": "liga",
         "de": "limpo",
         "ataque": 0.08,
-        "pico": 0.75
+        "pico": 0.7
       }
     ],
     [
@@ -424,18 +449,10 @@
                 "no": "gMecanica",
                 "param": "ganho",
                 "faixa": [
-                  0.15,
-                  0.5
+                  0.06,
+                  0.16
                 ],
                 "curva": "exponencial"
-              },
-              {
-                "no": "tique",
-                "param": "freq",
-                "faixa": [
-                  15,
-                  108.33
-                ]
               },
               {
                 "no": "sopro",

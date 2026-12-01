@@ -12,7 +12,14 @@
    um cilindro mais fraco e o virabrequim desequilibrado põem componentes em um quarto e na metade da
    frequência de explosão, e esse desequilíbrio vaga ao acaso, como num motor de verdade. O ruído do
    escapamento acompanha os pulsos com pouca profundidade e o chiado mecânico é constante e baixo: nenhum
-   ruído picotado num ritmo fixo. O laço de 4 s faz o motor tocar até o jogo pará-lo. */
+   ruído picotado num ritmo fixo. O laço de 4 s faz o motor tocar até o jogo pará-lo.
+
+   Terceira versão (2026-12-01). A pessoa ouviu "atrás do ronco, um daqueles borrifadores automáticos de chão
+   que borrifam água", e na camada das válvulas sozinha, "esse é o barulho que parece borrifador". Medido no
+   solo: era ruído branco num passa-banda em 3,5 kHz, contínuo (planicidade de 1 a 4 kHz de 0,92, chiado sem
+   corpo durante os 4 s) e com o ganho serrado a 15 Hz (0,43 da modulação num pico de 15,7 Hz): o jato de um
+   borrifador girando. Agora a mecânica são tiques: toques curtos em instantes ao acaso num metal pequeno, sem chiado
+   e sem ritmo fixo (REGRAS_CAMADAS, nucleo/textura.js). */
 import { somNucleo, duracaoDoGrafo } from '../motor/somnucleo.js';
 import { construirGrafo } from '../motor/somweb.js';
 
@@ -28,8 +35,8 @@ export const PARAMS = {
   ganhoSopro: 0.6,
   pulsar: 0.15,        // profundidade do sopro que acompanha os pulsos (ganho)
   drive: 1.4,
-  ganhoMecanica: 0.15, // o chiado mecânico (válvulas, correia) acima de 1 kHz
-  tique: 0.05,         // profundidade do tique das válvulas, na metade da frequência de explosão (ganho)
+  ganhoMecanica: 0.06, // os tiques metálicos das válvulas e dos tuchos, de 0,8 a 3 kHz
+  taxaTique: 100,      // tiques das válvulas por segundo, em instantes ao acaso (Poisson)
   oscila: 0.5,         // Hz da oscilação lenta da rotação em marcha lenta (dois vaivéns por volta do laço)
   periodo: 4,          // s do laço
 };
@@ -69,16 +76,23 @@ export const PASSOS = [
   ['filtro', { id: 'sopro', camada: 'ruído do escapamento', de: 'ar', tipo: 'passa-banda', freq: { de: 'brilho', vezes: 1.4 }, q: 0.7 }],
   ['ganho', { id: 'gSopro', camada: 'ruído do escapamento', de: 'sopro', valor: 'ganhoSopro' }],
   ['lfo', { id: 'batida', tipo: 'serra', freq: 'explosao', profundidade: 'pulsar', alvo: { no: 'gSopro', param: 'ganho' } }],
-  /* o chiado mecânico baixo, com o tique das válvulas na metade da frequência de explosão (o comando de
-     válvulas gira na metade do virabrequim), raso: a profundidade fica abaixo da que soa como rotor */
-  ['ruido', { id: 'metal', camada: 'válvulas', cor: 'branco' }],
-  ['filtro', { id: 'mecanica', camada: 'válvulas', de: 'metal', tipo: 'passa-banda', freq: 3500, q: 0.6 }],
+  /* a mecânica: os tiques das válvulas e dos tuchos, cada um um toque de 2 ms num metal pequeno (ressonâncias
+     de 0,8 a 3,2 kHz que somem em 10 a 25 ms), em instantes irregulares; nenhum chiado contínuo e nenhum
+     portão de ruído no ritmo do motor, que soavam como um borrifador de jardim */
+  ['nuvem', { id: 'tuchos', camada: 'válvulas', modelo: 'poisson', forma: 'grao', largura: 2, taxa: 'taxaTique', duracao: 'periodo', variacao: 0.5, ganho: 1 }],
+  ['ressonador', { id: 'metal', camada: 'válvulas', de: 'tuchos', modos: [
+    { freq: 820, ganho: 0.45, decaimento: 0.025 },
+    { freq: 1230, ganho: 0.55, decaimento: 0.02 },
+    { freq: 1710, ganho: 0.5, decaimento: 0.016 },
+    { freq: 2390, ganho: 0.35, decaimento: 0.012 },
+    { freq: 3170, ganho: 0.2, decaimento: 0.01 },
+  ] }],
+  ['filtro', { id: 'mecanica', camada: 'válvulas', de: 'metal', tipo: 'passa-baixa', freq: 3000, q: 0.7 }],
   ['ganho', { id: 'gMecanica', camada: 'válvulas', de: 'mecanica', valor: 'ganhoMecanica' }],
-  ['lfo', { id: 'tique', tipo: 'serra', freq: { de: 'explosao', vezes: 0.5 }, profundidade: 'tique', alvo: { no: 'gMecanica', param: 'ganho' } }],
   /* mistura e limpeza do subgrave */
   ['soma', { id: 'mix', de: ['silencioso', 'gSopro', 'gMecanica'] }],
   ['filtro', { id: 'limpo', de: 'mix', tipo: 'passa-alta', freq: 45, q: 0.7 }],
-  ['envelope', { id: 'liga', de: 'limpo', ataque: 0.08, pico: 0.75 }],
+  ['envelope', { id: 'liga', de: 'limpo', ataque: 0.08, pico: 0.7 }],
   ['laco', { dur: 'periodo' }],
   ['controles', { lista: [
     { nome: 'rotacao', faixa: [900, 6500], padrao: 900, curva: 'linear', alvos: [
@@ -90,8 +104,7 @@ export const PASSOS = [
       { no: 'silencioso', param: 'freq', faixa: [700, 4000], curva: 'exponencial' },
       /* em rotação alta o escapamento sopra mais e a mecânica chia mais: o motor clareia */
       { no: 'gSopro', param: 'ganho', faixa: [0.6, 1.4] },
-      { no: 'gMecanica', param: 'ganho', faixa: [0.15, 0.5], curva: 'exponencial' },
-      { no: 'tique', param: 'freq', faixa: [15, 108.33] },
+      { no: 'gMecanica', param: 'ganho', faixa: [0.06, 0.16], curva: 'exponencial' },
       { no: 'sopro', param: 'freq', faixa: [700, 3500], curva: 'exponencial' },
     ] },
   ] }],

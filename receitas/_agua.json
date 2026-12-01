@@ -6,7 +6,7 @@
   },
   "meta": {
     "nome": "_agua",
-    "desc": "Água corrente: um riacho em laço de 12 s, feito de bolhas (corpo de 0,8 a 6 mm, espuma de 0,25 a 1,5 mm, gorgolejos graves) com o fluxo que sobe e desce ao acaso e um murmúrio de leito.",
+    "desc": "Água corrente: um riacho em laço de 12 s, feito de bolhas médias em golfadas irregulares (corpo de 1,5 a 6 mm, espuma de 1,2 a 2,6 mm, gorgolejos graves) sobre um leito grave e macio.",
     "alvo": "rio",
     "finalidade": "ambiente",
     "estilo": "realista"
@@ -20,13 +20,13 @@
         "camada": "bolhas",
         "modelo": "poisson",
         "forma": "bolha",
-        "taxa": 350,
+        "taxa": 140,
         "duracao": 12,
-        "raioMin": 0.8,
+        "raioMin": 1.2,
         "raioMax": 6,
-        "expoenteRaio": 2.2,
-        "subida": 0.1,
-        "variacao": 0.7,
+        "expoenteRaio": 1,
+        "subida": 0.12,
+        "variacao": 0.6,
         "ganho": 1
       }
     ],
@@ -56,20 +56,45 @@
       }
     ],
     [
+      "ganho",
+      {
+        "id": "golfada",
+        "camada": "bolhas",
+        "de": "fluxo",
+        "valor": 1
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "tropeca",
+        "tipo": "acaso",
+        "freq": 3,
+        "oitavas": 2,
+        "detalhe": 0.5,
+        "assimetria": 0.6,
+        "profundidade": 0.8,
+        "alvo": {
+          "no": "golfada",
+          "param": "ganho"
+        }
+      }
+    ],
+    [
       "nuvem",
       {
         "id": "espuma",
         "camada": "espuma",
         "modelo": "poisson",
         "forma": "bolha",
-        "taxa": 1500,
+        "taxa": 400,
         "duracao": 12,
-        "raioMin": 0.25,
-        "raioMax": 1.5,
-        "expoenteRaio": 1.5,
-        "subida": 0.1,
-        "variacao": 0.8,
-        "ganho": 0.9
+        "raioMin": 1.2,
+        "raioMax": 2.6,
+        "expoenteRaio": 0.5,
+        "subida": 0.12,
+        "variacao": 0.5,
+        "ganho": 0.6
       }
     ],
     [
@@ -78,7 +103,7 @@
         "id": "borrifo",
         "camada": "espuma",
         "de": "espuma",
-        "valor": 1
+        "valor": 0.9
       }
     ],
     [
@@ -90,7 +115,7 @@
         "oitavas": 3,
         "detalhe": 0.6,
         "canal": 1,
-        "profundidade": 0.5,
+        "profundidade": 0.3,
         "alvo": {
           "no": "borrifo",
           "param": "ganho"
@@ -129,9 +154,9 @@
         "id": "leito",
         "camada": "leito",
         "de": "corrente",
-        "tipo": "passa-banda",
-        "freq": 450,
-        "q": 0.5
+        "tipo": "passa-baixa",
+        "freq": 380,
+        "q": 0.6
       }
     ],
     [
@@ -140,7 +165,7 @@
         "id": "gLeito",
         "camada": "leito",
         "de": "leito",
-        "valor": 0.25
+        "valor": 0.2
       }
     ],
     [
@@ -148,7 +173,7 @@
       {
         "id": "agua",
         "de": [
-          "fluxo",
+          "golfada",
           "borrifo",
           "gorgolejo",
           "gLeito"

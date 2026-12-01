@@ -6,7 +6,7 @@
   "sons": [
     {
       "arquivo": "receitas/_agua.json",
-      "canonSha": "c3759e20f4247da156b1fd252147acd3b0d8ea560fc50f9740267bb53dc9b72c",
+      "canonSha": "1bb99ac7cb20c5302f4308cbd067d78de48dd8131a68d4aa82ecbec342038ce2",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -15,7 +15,7 @@
         },
         "meta": {
           "nome": "_agua",
-          "desc": "Água corrente: um riacho em laço de 12 s, feito de bolhas (corpo de 0,8 a 6 mm, espuma de 0,25 a 1,5 mm, gorgolejos graves) com o fluxo que sobe e desce ao acaso e um murmúrio de leito.",
+          "desc": "Água corrente: um riacho em laço de 12 s, feito de bolhas médias em golfadas irregulares (corpo de 1,5 a 6 mm, espuma de 1,2 a 2,6 mm, gorgolejos graves) sobre um leito grave e macio.",
           "alvo": "rio",
           "finalidade": "ambiente",
           "estilo": "realista"
@@ -29,13 +29,13 @@
               "camada": "bolhas",
               "modelo": "poisson",
               "forma": "bolha",
-              "taxa": 350,
+              "taxa": 140,
               "duracao": 12,
-              "raioMin": 0.8,
+              "raioMin": 1.2,
               "raioMax": 6,
-              "expoenteRaio": 2.2,
-              "subida": 0.1,
-              "variacao": 0.7,
+              "expoenteRaio": 1,
+              "subida": 0.12,
+              "variacao": 0.6,
               "ganho": 1
             }
           ],
@@ -65,20 +65,45 @@
             }
           ],
           [
+            "ganho",
+            {
+              "id": "golfada",
+              "camada": "bolhas",
+              "de": "fluxo",
+              "valor": 1
+            }
+          ],
+          [
+            "lfo",
+            {
+              "id": "tropeca",
+              "tipo": "acaso",
+              "freq": 3,
+              "oitavas": 2,
+              "detalhe": 0.5,
+              "assimetria": 0.6,
+              "profundidade": 0.8,
+              "alvo": {
+                "no": "golfada",
+                "param": "ganho"
+              }
+            }
+          ],
+          [
             "nuvem",
             {
               "id": "espuma",
               "camada": "espuma",
               "modelo": "poisson",
               "forma": "bolha",
-              "taxa": 1500,
+              "taxa": 400,
               "duracao": 12,
-              "raioMin": 0.25,
-              "raioMax": 1.5,
-              "expoenteRaio": 1.5,
-              "subida": 0.1,
-              "variacao": 0.8,
-              "ganho": 0.9
+              "raioMin": 1.2,
+              "raioMax": 2.6,
+              "expoenteRaio": 0.5,
+              "subida": 0.12,
+              "variacao": 0.5,
+              "ganho": 0.6
             }
           ],
           [
@@ -87,7 +112,7 @@
               "id": "borrifo",
               "camada": "espuma",
               "de": "espuma",
-              "valor": 1
+              "valor": 0.9
             }
           ],
           [
@@ -99,7 +124,7 @@
               "oitavas": 3,
               "detalhe": 0.6,
               "canal": 1,
-              "profundidade": 0.5,
+              "profundidade": 0.3,
               "alvo": {
                 "no": "borrifo",
                 "param": "ganho"
@@ -138,9 +163,9 @@
               "id": "leito",
               "camada": "leito",
               "de": "corrente",
-              "tipo": "passa-banda",
-              "freq": 450,
-              "q": 0.5
+              "tipo": "passa-baixa",
+              "freq": 380,
+              "q": 0.6
             }
           ],
           [
@@ -149,7 +174,7 @@
               "id": "gLeito",
               "camada": "leito",
               "de": "leito",
-              "valor": 0.25
+              "valor": 0.2
             }
           ],
           [
@@ -157,7 +182,7 @@
             {
               "id": "agua",
               "de": [
-                "fluxo",
+                "golfada",
                 "borrifo",
                 "gorgolejo",
                 "gLeito"
@@ -10083,7 +10108,7 @@
     },
     {
       "arquivo": "receitas/motor-carro.json",
-      "canonSha": "5f2c4c813ca09c0599478a8d5f005e8f0cf86eb4008ccc56aaa87930597e5be3",
+      "canonSha": "eb75398d56860e1463edd634be7e13148fc1db6bb8255bb8207b9296a184fe03",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -10107,8 +10132,8 @@
           "ganhoSopro": 0.6,
           "pulsar": 0.15,
           "drive": 1.4,
-          "ganhoMecanica": 0.15,
-          "tique": 0.05,
+          "ganhoMecanica": 0.06,
+          "taxaTique": 100,
           "oscila": 0.5,
           "periodo": 4
         },
@@ -10356,11 +10381,52 @@
             }
           ],
           [
-            "ruido",
+            "nuvem",
+            {
+              "id": "tuchos",
+              "camada": "válvulas",
+              "modelo": "poisson",
+              "forma": "grao",
+              "largura": 2,
+              "taxa": "taxaTique",
+              "duracao": "periodo",
+              "variacao": 0.5,
+              "ganho": 1
+            }
+          ],
+          [
+            "ressonador",
             {
               "id": "metal",
               "camada": "válvulas",
-              "cor": "branco"
+              "de": "tuchos",
+              "modos": [
+                {
+                  "freq": 820,
+                  "ganho": 0.45,
+                  "decaimento": 0.025
+                },
+                {
+                  "freq": 1230,
+                  "ganho": 0.55,
+                  "decaimento": 0.02
+                },
+                {
+                  "freq": 1710,
+                  "ganho": 0.5,
+                  "decaimento": 0.016
+                },
+                {
+                  "freq": 2390,
+                  "ganho": 0.35,
+                  "decaimento": 0.012
+                },
+                {
+                  "freq": 3170,
+                  "ganho": 0.2,
+                  "decaimento": 0.01
+                }
+              ]
             }
           ],
           [
@@ -10369,9 +10435,9 @@
               "id": "mecanica",
               "camada": "válvulas",
               "de": "metal",
-              "tipo": "passa-banda",
-              "freq": 3500,
-              "q": 0.6
+              "tipo": "passa-baixa",
+              "freq": 3000,
+              "q": 0.7
             }
           ],
           [
@@ -10381,22 +10447,6 @@
               "camada": "válvulas",
               "de": "mecanica",
               "valor": "ganhoMecanica"
-            }
-          ],
-          [
-            "lfo",
-            {
-              "id": "tique",
-              "tipo": "serra",
-              "freq": {
-                "de": "explosao",
-                "vezes": 0.5
-              },
-              "profundidade": "tique",
-              "alvo": {
-                "no": "gMecanica",
-                "param": "ganho"
-              }
             }
           ],
           [
@@ -10426,7 +10476,7 @@
               "id": "liga",
               "de": "limpo",
               "ataque": 0.08,
-              "pico": 0.75
+              "pico": 0.7
             }
           ],
           [
@@ -10510,18 +10560,10 @@
                       "no": "gMecanica",
                       "param": "ganho",
                       "faixa": [
-                        0.15,
-                        0.5
+                        0.06,
+                        0.16
                       ],
                       "curva": "exponencial"
-                    },
-                    {
-                      "no": "tique",
-                      "param": "freq",
-                      "faixa": [
-                        15,
-                        108.33
-                      ]
                     },
                     {
                       "no": "sopro",
@@ -32939,6 +32981,42 @@
             "tom.saliencia": 0.4294
           },
           "id": "bvr3x7qy2wf1szzptlso"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "c3759e20f4247da156b1fd252147acd3b0d8ea560fc50f9740267bb53dc9b72c",
+          "veredito": "reprovado",
+          "nota": "Essa parece ser o barulho de algo ferementando mas de maneira ruidoza também.",
+          "medidas": {
+            "bandas.grave": 0.02257,
+            "brilho.centroidePotenciaHz": 2104,
+            "decaimento.fimAudivelS": 11.99,
+            "envelope.retomadas": 6,
+            "eventos.lista.0.brilhoHz": 2211,
+            "nivel.rmsGlobalDb": -20.1,
+            "planicidade.media": 0.0551,
+            "tom.saliencia": 0.4294
+          },
+          "camada": "espuma",
+          "id": "o18fiy6m7amx34968sdp"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "c3759e20f4247da156b1fd252147acd3b0d8ea560fc50f9740267bb53dc9b72c",
+          "veredito": "reprovado",
+          "nota": "Tem alguma barulho dentro dela que esta ruidoso,",
+          "medidas": {
+            "bandas.grave": 0.02257,
+            "brilho.centroidePotenciaHz": 2104,
+            "decaimento.fimAudivelS": 11.99,
+            "envelope.retomadas": 6,
+            "eventos.lista.0.brilhoHz": 2211,
+            "nivel.rmsGlobalDb": -20.1,
+            "planicidade.media": 0.0551,
+            "tom.saliencia": 0.4294
+          },
+          "camada": "bolhas",
+          "id": "oi9nm5poccvaif500gru"
         }
       ]
     },
@@ -32983,6 +33061,22 @@
             "tom.saliencia": 0.3878
           },
           "id": "waz2ceay3qz0t17ukyfa"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "85bdcce7b4431c5af6449a34b648121bdb5d9e26f71753d43effa6020aa6f4c8",
+          "veredito": "aprovado",
+          "medidas": {
+            "bandas.grave": 0.04957,
+            "brilho.centroidePotenciaHz": 1295,
+            "decaimento.fimAudivelS": 23.99,
+            "envelope.retomadas": 2,
+            "eventos.lista.0.brilhoHz": 1300,
+            "nivel.rmsGlobalDb": -21.35,
+            "planicidade.media": 0.0006785,
+            "tom.saliencia": 0.4276
+          },
+          "id": "w0hggwfevtvn8vd0cuw0"
         }
       ]
     },
@@ -33146,6 +33240,23 @@
           "canonSha": "27182d9a3e4b0d6c27b9dcec7ad503003d8048a8e5bb2d73f713dcca674918b7",
           "veredito": "reprovado",
           "nota": "parece muito com o Mario (som marcante de jogo existente); precisa ser original"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "e08d839fe0a5480c20f0b310bf4b9c5eec031e113e2cfc2ed7a8681c52dfa628",
+          "veredito": "aprovado",
+          "medidas": {
+            "bandas.grave": 0.0000398,
+            "brilho.centroidePotenciaHz": 2421,
+            "decaimento.ate40dBMs": 121.9,
+            "decaimento.fimAudivelS": 0.18,
+            "envelope.retomadas": 0,
+            "eventos.lista.0.brilhoHz": 2007,
+            "nivel.rmsGlobalDb": -20.88,
+            "planicidade.media": 0.007343,
+            "tom.saliencia": 0.9818
+          },
+          "id": "rb7pa0e9ancnl063d3u8"
         }
       ]
     },
@@ -33189,6 +33300,24 @@
             "tom.saliencia": 0.2815
           },
           "id": "o3rhylmr4k4oy5icci9v"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "5f2c4c813ca09c0599478a8d5f005e8f0cf86eb4008ccc56aaa87930597e5be3",
+          "veredito": "reprovado",
+          "nota": "Esse é o barulho que parece borrifador",
+          "medidas": {
+            "bandas.grave": 0.7339,
+            "brilho.centroidePotenciaHz": 262.8,
+            "decaimento.fimAudivelS": 3.988,
+            "envelope.retomadas": 0,
+            "eventos.lista.0.brilhoHz": 341.3,
+            "nivel.rmsGlobalDb": -16,
+            "planicidade.media": 0.00344,
+            "tom.saliencia": 0.2815
+          },
+          "camada": "válvulas",
+          "id": "ee465k1l9k32flvdtd80"
         }
       ]
     },
@@ -33345,6 +33474,58 @@
         }
       ]
     },
+    "projetil-passando": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "projetil-passando",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "a39d4b871d493498bd2e7c2e2909c9510e849f5d53c3d43911aed3fc112270aa",
+          "veredito": "aprovado",
+          "medidas": {
+            "bandas.grave": 0.0111,
+            "brilho.centroidePotenciaHz": 1761,
+            "decaimento.ate40dBMs": 238,
+            "decaimento.fimAudivelS": 0.4818,
+            "envelope.retomadas": 0,
+            "eventos.lista.0.brilhoHz": 1794,
+            "nivel.rmsGlobalDb": -26.4,
+            "planicidade.media": 0.01026,
+            "tom.saliencia": 0.5402
+          },
+          "id": "xligd15iohgvnumulien"
+        }
+      ]
+    },
+    "retro-pulo": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "retro-pulo",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "134a76e4e136cbd2bc4187e97e60f7c71c280732bb9e2be25bb8544249f34556",
+          "veredito": "aprovado",
+          "medidas": {
+            "bandas.grave": 0.01215,
+            "brilho.centroidePotenciaHz": 893.9,
+            "decaimento.ate40dBMs": 145.1,
+            "decaimento.fimAudivelS": 0.1741,
+            "envelope.retomadas": 0,
+            "eventos.lista.0.brilhoHz": 895.5,
+            "nivel.rmsGlobalDb": -12.51,
+            "planicidade.media": 0.01357,
+            "tom.saliencia": 0.8374
+          },
+          "id": "sd64f5yr41fbkqiba7jz"
+        }
+      ]
+    },
     "rosnado-criatura": {
       "FORMATO": {
         "v": 1,
@@ -33435,6 +33616,32 @@
         }
       ]
     },
+    "sino-fm": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "sino-fm",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "f533df7ab8c5e517007a970aa5e954a00fce1296cf2b0cd5e7d8c3bca0e53365",
+          "veredito": "aprovado",
+          "medidas": {
+            "bandas.grave": 0.1058,
+            "brilho.centroidePotenciaHz": 1777,
+            "decaimento.ate40dBMs": 3982,
+            "decaimento.fimAudivelS": 4,
+            "envelope.retomadas": 0,
+            "eventos.lista.0.brilhoHz": 1808,
+            "nivel.rmsGlobalDb": -23.02,
+            "planicidade.media": 0.00003445,
+            "tom.saliencia": 0.8353
+          },
+          "id": "0k36cv3ms2fwebevvwo8"
+        }
+      ]
+    },
     "subir-nivel": {
       "FORMATO": {
         "v": 1,
@@ -33492,6 +33699,25 @@
             "tom.saliencia": 0.5717
           },
           "id": "bmghzfcfr42bwyz76162"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "0ab869254836599b3e0b443b97133f44d1c905a02d004ae77e15181e20ea76c8",
+          "veredito": "reprovado",
+          "nota": "Ainda parece uma caixa caindo no chão.",
+          "medidas": {
+            "bandas.grave": 0.6684,
+            "brilho.centroidePotenciaHz": 244.7,
+            "decaimento.ate40dBMs": 2972,
+            "decaimento.fimAudivelS": 4.836,
+            "envelope.retomadas": 6,
+            "eventos.lista.0.brilhoHz": 249.6,
+            "nivel.rmsGlobalDb": -37.71,
+            "planicidade.media": 6.038e-7,
+            "tom.saliencia": 0.6113
+          },
+          "camada": "rolar",
+          "id": "uk1aw586xxmeg2g04p2i"
         }
       ]
     },
@@ -33537,6 +33763,24 @@
             "eventos.lista.0.brilhoHz": 262.1
           },
           "id": "conversa-2026-12-01-lona-trovao-longe"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "cc4202cec132a159cd25b77ba50e7ece26d536a0ae5cfc4ce3488ba31c300bc2",
+          "veredito": "reprovado",
+          "nota": "rolar e cauda de ar livre parece que, quando um termina e o outro começa, um é a repetição do outro em outra frequencia.  Al´me disso o rolar acaba muito limpo, e não parecem ter um som de alta qualidade ainda.",
+          "medidas": {
+            "bandas.grave": 0.3675,
+            "brilho.centroidePotenciaHz": 402.8,
+            "decaimento.ate40dBMs": 3878,
+            "decaimento.fimAudivelS": 6.444,
+            "envelope.retomadas": 6,
+            "eventos.lista.0.brilhoHz": 408.7,
+            "nivel.rmsGlobalDb": -32.25,
+            "planicidade.media": 8.048e-7,
+            "tom.saliencia": 0.585
+          },
+          "id": "yl2z4kk50niq0pyb5hj3"
         }
       ]
     },
@@ -33668,6 +33912,44 @@
           },
           "camada": "cauda de ar livre",
           "id": "conversa-2026-12-01-trovao-montanha-cauda-aprovada"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "19c561e81c32b3a8fcaaacd24054a2b5b6f7900e74995aaa5c9abc8a8360600f",
+          "veredito": "reprovado",
+          "nota": "parece alguém mechendo com sacola dentro de uma sala com eco",
+          "medidas": {
+            "bandas.grave": 0.5685,
+            "brilho.centroidePotenciaHz": 261,
+            "decaimento.ate40dBMs": 3088,
+            "decaimento.fimAudivelS": 5.7,
+            "envelope.retomadas": 4,
+            "eventos.lista.0.brilhoHz": 264.8,
+            "nivel.rmsGlobalDb": -43.34,
+            "planicidade.media": 8.028e-8,
+            "tom.saliencia": 0.6112
+          },
+          "camada": "rolar",
+          "id": "3neu04uu5gsys9m7o56w"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "19c561e81c32b3a8fcaaacd24054a2b5b6f7900e74995aaa5c9abc8a8360600f",
+          "veredito": "reprovado",
+          "nota": "parece um ruido qualquer",
+          "medidas": {
+            "bandas.grave": 0.5685,
+            "brilho.centroidePotenciaHz": 261,
+            "decaimento.ate40dBMs": 3088,
+            "decaimento.fimAudivelS": 5.7,
+            "envelope.retomadas": 4,
+            "eventos.lista.0.brilhoHz": 264.8,
+            "nivel.rmsGlobalDb": -43.34,
+            "planicidade.media": 8.028e-8,
+            "tom.saliencia": 0.6112
+          },
+          "camada": "rolar",
+          "id": "2hrezvhhn927vc20qk2b"
         }
       ]
     },
@@ -33770,6 +34052,44 @@
           },
           "camada": "cauda de ar livre",
           "id": "hjjjs7rlc0acj31ibg4s"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "4b6f998cfd183f4e617d0020c212166ccb76cab2c34840693196b06e0921a8a8",
+          "veredito": "reprovado",
+          "nota": "parece um barulho de solda em lugar meio fechado meio aberto, não ta legal",
+          "medidas": {
+            "bandas.grave": 0.4423,
+            "brilho.centroidePotenciaHz": 451.3,
+            "decaimento.ate40dBMs": 2978,
+            "decaimento.fimAudivelS": 7.1,
+            "envelope.retomadas": 9,
+            "eventos.lista.0.brilhoHz": 458.1,
+            "nivel.rmsGlobalDb": -30.89,
+            "planicidade.media": 0.01476,
+            "tom.saliencia": 0.5677
+          },
+          "camada": "rasgo",
+          "id": "g2ix4jwnsdmg8ncbs3rv"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "4b6f998cfd183f4e617d0020c212166ccb76cab2c34840693196b06e0921a8a8",
+          "veredito": "reprovado",
+          "nota": "falta mais ocilasão nesse som e ta muito seco, parece uma caixa rolando ainda",
+          "medidas": {
+            "bandas.grave": 0.4423,
+            "brilho.centroidePotenciaHz": 451.3,
+            "decaimento.ate40dBMs": 2978,
+            "decaimento.fimAudivelS": 7.1,
+            "envelope.retomadas": 9,
+            "eventos.lista.0.brilhoHz": 458.1,
+            "nivel.rmsGlobalDb": -30.89,
+            "planicidade.media": 0.01476,
+            "tom.saliencia": 0.5677
+          },
+          "camada": "rolar",
+          "id": "rn48ptn5np0fupsak8yh"
         }
       ]
     },
@@ -33929,6 +34249,22 @@
             "tom.saliencia": 0.7576
           },
           "id": "07lujeycjo8hl9fa84o0"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "9d12d1a1fdbbe02d03b6e9924345e4c76e0955ad83c339a4895d28d78c38288a",
+          "veredito": "aprovado",
+          "medidas": {
+            "bandas.grave": 0.031,
+            "brilho.centroidePotenciaHz": 1843,
+            "decaimento.fimAudivelS": 23.99,
+            "envelope.retomadas": 2,
+            "eventos.lista.0.brilhoHz": 1849,
+            "nivel.rmsGlobalDb": -24.54,
+            "planicidade.media": 0.001119,
+            "tom.saliencia": 0.5684
+          },
+          "id": "ox7on52xf3hfrn0602u8"
         }
       ]
     },
@@ -33955,6 +34291,22 @@
             "tom.saliencia": 0.3928
           },
           "id": "a4tl8ezhn6d5mzhulv9n"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "8ad95175dbbb44f5be673e5b670f3f46c0543e8d7a5cdf43b3e5c69012672ee6",
+          "veredito": "aprovado",
+          "medidas": {
+            "bandas.grave": 0.2199,
+            "brilho.centroidePotenciaHz": 1439,
+            "decaimento.fimAudivelS": 23.99,
+            "envelope.retomadas": 3,
+            "eventos.lista.0.brilhoHz": 1451,
+            "nivel.rmsGlobalDb": -21.15,
+            "planicidade.media": 0.001282,
+            "tom.saliencia": 0.3906
+          },
+          "id": "lytl0k9ysaebn8lw79we"
         }
       ]
     }
