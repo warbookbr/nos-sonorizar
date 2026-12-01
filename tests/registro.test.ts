@@ -15,7 +15,9 @@ function receitaMinima(op: string, extra: Record<string, unknown> = {}) {
   const spec = OPS[op];
   const precisaFonte = spec.entrada !== 'nenhuma' || spec.alvo;
   const passos: any[] = precisaFonte ? [['oscilador', { id: 'fonte' }]] : [];
-  const a: any = { id: 'x', ...extra };
+  /* os campos obrigatórios recebem um valor válido do tipo (o sha256 de uma amostra, o fim do trecho) */
+  const obrig = Object.fromEntries(Object.entries<any>(spec.params).filter(([, p]) => p.obrigatorio && p.tipo !== 'lista').map(([n, p]) => [n, p.tipo === 'texto' ? '0'.repeat(64) : p.tipo === 'enum' ? p.valores[0] : 1]));
+  const a: any = { id: 'x', ...obrig, ...extra };
   if (spec.entrada === 'um') a.de = 'fonte';
   if (spec.entrada === 'muitos') a.de = ['fonte'];
   if (spec.alvo) a.alvo = a.alvo ?? { no: 'fonte', param: 'freq' };
@@ -45,7 +47,7 @@ describe('registro de operações', () => {
     for (const op of NOS) {
       const g = resolver(receitaMinima(op));
       expect(g.orfaos, op).toEqual([]);
-      const esperado = Object.fromEntries(Object.entries(OPS[op].params).filter(([, p]: any) => !p.opcional).map(([n, p]: any) => [n, p.padrao]));
+      const esperado = Object.fromEntries(Object.entries(OPS[op].params).filter(([, p]: any) => !p.opcional).map(([n, p]: any) => [n, p.obrigatorio ? (p.tipo === 'texto' ? '0'.repeat(64) : 1) : p.padrao]));
       expect(noX(g).params, op).toEqual(esperado);
     }
   });
@@ -99,7 +101,7 @@ describe('registro de operações', () => {
         expect(p.desc, `${op}.${nome}`).toBeTruthy();
         if (p.tipo !== 'num') continue;
         expect(typeof p.unidade, `${op}.${nome}`).toBe('string');
-        if (p.faixa && !p.opcional) expect(p.padrao >= p.faixa[0] && p.padrao <= p.faixa[1], `${op}.${nome}`).toBe(true);
+        if (p.faixa && !p.opcional && !p.obrigatorio) expect(p.padrao >= p.faixa[0] && p.padrao <= p.faixa[1], `${op}.${nome}`).toBe(true);
       }
     }
   });

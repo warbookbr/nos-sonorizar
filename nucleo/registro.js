@@ -115,6 +115,20 @@ const DESCRICOES = {
       ganho: { unidade: 'ganho', faixa: [0, 4], desc: 'Ganho linear geral, depois da soma das bandas.' },
     },
   },
+  amostra: {
+    desc: 'Trecho de uma gravação como fonte: o arquivo amostras/<sha256>.wav citado pelo sha256, tocado em mono de ini a fim, com ganho, altura (taxa de reprodução) e laço opcional, e daí em diante filtrado, ressoado, espacializado e variado como qualquer fonte. O adaptador o carrega de forma assíncrona e recusa arquivo que não bate com o hash. Só entra amostra CC0 ou produzida pelo projeto e aprovada pela pessoa (amostras/indice.json, conferido por tools/amostras.mjs).',
+    params: {
+      sha256: { desc: 'O sha256 do arquivo (64 hexadecimais minúsculos), que é também o nome dele em amostras/; obrigatório.' },
+      formato: { desc: 'Formato do arquivo; hoje só wav (PCM de 8 a 32 bits ou ponto flutuante de 32).' },
+      ini: { unidade: 's', faixa: [0, 600], desc: 'Começo do trecho, em segundos do arquivo.' },
+      fim: { unidade: 's', faixa: [0.001, 600], desc: 'Fim do trecho, em segundos do arquivo; obrigatório e maior que ini.' },
+      ganho: { unidade: 'ganho', faixa: [0, 4], desc: 'Ganho linear da amostra; modulável.' },
+      altura: { unidade: 'razão', faixa: [0.125, 8], desc: 'Taxa de reprodução: 2 toca uma oitava acima e na metade do tempo, 0,5 uma oitava abaixo e no dobro; modulável (o jogo pode mover a altura enquanto toca).' },
+      laco: { unidade: '', faixa: [0, 1], desc: '1 repete o trecho sem parar (até a duração ou o fim do som); 0 toca uma vez.' },
+      duracao: { unidade: 's', faixa: [0.001, 600], desc: 'Opcional: quanto tempo a fonte soa; sem ela vale o trecho dividido pela altura. Num trecho em laço é o que dá fim a ele.' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que a amostra começa a soar.' },
+    },
+  },
   lfo: {
     desc: 'Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira.',
     params: {

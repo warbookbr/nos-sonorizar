@@ -53,7 +53,7 @@ const NAVEGADOR = [...BASE, 'pecas-som/', 'receitas/'];
 const gates = [
   ['planos', ['node', 'tools/planos.mjs'], null, 5],
   ['typecheck', ['npm', 'run', '-s', 'typecheck'], [...BASE, 'tests/', 'tsconfig.json'], 5],
-  ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts', 'cobertura/', 'lacunas/', 'aprovacoes/', 'tools/som.mjs', 'tools/auditar.mjs', 'tools/vereditos.mjs', 'tools/prancha.mjs', 'tools/laboratorio.mjs', 'tools/critico.mjs', 'tools/golden.mjs', 'gravacoes/', '.claude/agents/'], 22],   // 2026-12-01: 20,7 s com 28 sons e as bancadas em paralelo (era 15)
+  ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts', 'cobertura/', 'lacunas/', 'aprovacoes/', 'tools/som.mjs', 'tools/auditar.mjs', 'tools/vereditos.mjs', 'tools/prancha.mjs', 'tools/laboratorio.mjs', 'tools/critico.mjs', 'tools/golden.mjs', 'gravacoes/', 'amostras/', '.claude/agents/'], 22],   // 2026-12-01: 20,7 s com 28 sons e as bancadas em paralelo (era 15)
   ['receitas em JSON em dia', ['node', 'tools/receitas.mjs'], [...BASE, 'pecas-som/', 'receitas/', 'tools/receitas.mjs'], 2],
   ['assinatura do runtime', ['node', 'tools/runtime.mjs'], ['motor/', 'docs/runtime.json', 'tools/runtime.mjs'], 2],
   ['catálogo e famílias em dia', ['node', 'tools/catalogo.mjs'], ['nucleo/', 'motor/', 'cobertura/', 'docs/gerado/', 'tools/catalogo.mjs'], 2],
@@ -75,6 +75,8 @@ const gates = [
   ['bancada controles', ['node', 'tools/bancadas/controles.mjs'], [...NAVEGADOR, 'biblioteca/', 'biblioteca.html', 'tools/bancadas/controles.mjs'], 25],
   ['bancada fm', ['node', 'tools/bancadas/fm.mjs'], [...NAVEGADOR, 'tools/bancadas/fm.mjs'], 5],   // 2026-12-01: 2,8 s
   ['bancada filtros', ['node', 'tools/bancadas/filtros.mjs'], [...NAVEGADOR, 'tools/bancadas/filtros.mjs'], 8],   // 2026-12-01: 4,8 s
+  ['amostras em ordem', ['node', 'tools/amostras.mjs'], ['amostras/', 'receitas/', 'nucleo/amostras.js', 'motor/somnucleo.js', 'tools/amostras.mjs'], 3],
+  ['bancada amostra', ['node', 'tools/bancadas/amostra.mjs'], [...NAVEGADOR, 'amostras/', 'tools/bancadas/amostra.mjs'], 6],   // 2026-12-01: 2,5 s sozinho
   ['bancada formantes', ['node', 'tools/bancadas/formantes.mjs'], [...NAVEGADOR, 'tools/bancadas/formantes.mjs'], 8],   // 2026-12-01: 3,4 s sozinho, 6,1 s com a bateria inteira
   ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
   ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 4],

@@ -42,8 +42,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    realimentação) e a operação `reducao` (bits e taxa, calculada aqui e tocada no mesmo AudioWorklet da
    dinâmica); a 16 acrescenta a voz, a fonte `glotal` (trem de pulsos com tremor, jitter, sub-harmônico e
    sopro, calculado aqui) e o banco `formantes` (ressonâncias em paralelo com trajetória entre vogais e
-   tratos de criatura). */
-export const REVISAO_RUNTIME = 16;
+   tratos de criatura); a 17 acrescenta a operação `amostra`, um trecho de gravação citado pelo sha256 do
+   arquivo, que o adaptador carrega de forma assíncrona, confere pelo hash e toca como uma fonte como as
+   outras. */
+export const REVISAO_RUNTIME = 17;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -1008,6 +1010,58 @@ export function glotalAmostras(params, semente, sr = 44100, opcoes = {}) {
   return out;
 }
 
+/* ----------------------------------------------------------------------------
+   AMOSTRAS (revisão 17): um trecho de gravação como matéria-prima. A receita cita a amostra pelo sha256 do
+   arquivo (`sha256`, 64 hexadecimais) e pelo `formato` (hoje só 'wav'); o arquivo mora em
+   `amostras/<sha256>.<formato>`, ao lado de `motor/`, e o engine precisa levá-lo junto. O adaptador o
+   carrega de forma assíncrona (como o processador da dinâmica), confere que o sha256 dos bytes é o citado,
+   lê o WAV aqui (`lerWav`, puro) e o toca num AudioBufferSourceNode, misturado em mono (toda fonte é mono),
+   na taxa do arquivo (o Web Audio converte para a do contexto). Campos: `ini` e `fim`, o trecho em
+   segundos do arquivo; `ganho`; `altura`, a taxa de reprodução (2 é uma oitava acima e dura a metade, e é
+   modulável, como o `ganho`); `laco`, 1 para repetir o trecho sem parar (até `duracao` ou o fim do som);
+   `duracao`, opcional, quanto tempo a fonte soa; e `inicio`, o atraso. A licença e a aprovação de cada
+   amostra são da autoria (nucleo/amostras.js e amostras/indice.json), não do runtime. */
+const SHA256 = /^[0-9a-f]{64}$/;
+/* lerWav(bytes): um WAV RIFF (PCM inteiro de 8, 16, 24 ou 32 bits, ou ponto flutuante de 32 bits) em
+   { sr, bits, canais: [Float32Array] }, com o inteiro dividido por 2^(bits-1) (o 16 bits vai de -1 a
+   32767/32768). Lança Error claro com WAV que não sabe ler. Puro: só aritmética sobre os bytes. */
+export function lerWav(bytes) {
+  const b = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  const v = new DataView(b.buffer, b.byteOffset, b.byteLength);
+  const txt = (o) => String.fromCharCode(b[o], b[o + 1], b[o + 2], b[o + 3]);
+  if (b.length < 12 || txt(0) !== 'RIFF' || txt(8) !== 'WAVE') throw new Error('som: a amostra não é um WAV (RIFF/WAVE)');
+  let fmt = null, dados = null;
+  for (let o = 12; o + 8 <= b.length;) {
+    const id = txt(o), tam = v.getUint32(o + 4, true);
+    if (id === 'fmt ') fmt = { tipo: v.getUint16(o + 8, true), nc: v.getUint16(o + 10, true), sr: v.getUint32(o + 12, true), bits: v.getUint16(o + 22, true) };
+    else if (id === 'data') dados = { o: o + 8, n: Math.min(tam, b.length - o - 8) };
+    o += 8 + tam + (tam % 2);
+  }
+  if (!fmt || !dados) throw new Error('som: o WAV da amostra não tem os blocos fmt e data');
+  const flutuante = fmt.tipo === 3;
+  if (!(fmt.tipo === 1 || fmt.tipo === 3) || !(flutuante ? fmt.bits === 32 : [8, 16, 24, 32].includes(fmt.bits))) throw new Error(`som: WAV de formato ${fmt.tipo} com ${fmt.bits} bits não é aceito (use PCM de 8 a 32 bits ou ponto flutuante de 32)`);
+  const passo = fmt.bits / 8, n = Math.floor(dados.n / (passo * fmt.nc));
+  const canais = Array.from({ length: fmt.nc }, () => new Float32Array(n));
+  for (let i = 0; i < n; i++) for (let c = 0; c < fmt.nc; c++) {
+    const o = dados.o + (i * fmt.nc + c) * passo;
+    let x;
+    if (flutuante) x = v.getFloat32(o, true);
+    else if (fmt.bits === 8) x = (b[o] - 128) / 128;
+    else if (fmt.bits === 16) x = v.getInt16(o, true) / 32768;
+    else if (fmt.bits === 24) x = ((b[o] | (b[o + 1] << 8) | (b[o + 2] << 16)) << 8 >> 8) / 8388608;
+    else x = v.getInt32(o, true) / 2147483648;
+    canais[c][i] = x;
+  }
+  return { sr: fmt.sr, bits: fmt.bits, canais };
+}
+/* a amostra em mono: o único canal, ou a média dos canais */
+export function monoDaAmostra(canais) {
+  if (canais.length === 1) return canais[0];
+  const n = canais[0].length, out = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (const c of canais) s += c[i]; out[i] = s / canais.length; }
+  return out;
+}
+
 /* quantos períodos inteiros o render de um laço descarta antes do ciclo que guarda */
 export function voltasDeAquecimento(g, sr = 44100, comEspaco = false) {
   const { periodo } = periodoDoLaco(g.laco.dur, sr);
@@ -1567,6 +1621,16 @@ const OPS = {
       depois: { enum: FORMAS_VOZ, opcional: true, desde: 16 }, tempoDepois: { num: true, padrao: 0.3, desde: 16 },
       bandas: { lista: BANDA, min: 3, max: 5, opcional: true, desde: 16 }, ganho: { num: true, padrao: 1, desde: 16 },
     } },
+  /* amostra (revisão 17): descrita acima, em AMOSTRAS. A duração é o trecho dividido pela altura, ou a
+     `duracao` quando dada (obrigatória para um trecho em laço não ter fim indefinido no grafo). */
+  amostra: { papel: 'audio-fonte', desde: 17, entrada: 'nenhuma', modulaveis: ['altura', 'ganho'],
+    campos: {
+      sha256: { texto: SHA256, obrigatorio: true, desde: 17 }, formato: { enum: ['wav'], padrao: 'wav', desde: 17 },
+      ini: { num: true, padrao: 0, desde: 17 }, fim: { num: true, obrigatorio: true, desde: 17 },
+      ganho: { num: true, padrao: 1, desde: 17 }, altura: { num: true, padrao: 1, desde: 17 }, laco: { num: true, padrao: 0, desde: 17 },
+      duracao: { num: true, opcional: true, desde: 17 }, inicio: INICIO,
+    },
+    duracao: (p) => atraso(p) + (p.duracao ?? Math.max(0, p.fim - p.ini) / Math.max(1e-6, p.altura)) },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
     campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 }, inicio: INICIO },
     duracao: (p) => atraso(p) + p.tempo },
@@ -1623,7 +1687,7 @@ export function vocabularioDoRuntime() {
     params: Object.fromEntries(Object.entries(t.campos).map(([k, spec]) => [k, spec.estrutura ? estruturaNoVocabulario(spec) : spec.lista ? {
       tipo: 'lista', min: spec.min, max: spec.max, ...(spec.opcional ? { opcional: true } : { padrao: JSON.parse(JSON.stringify(spec.padrao)) }), desde: spec.desde ?? 1,
       itens: Object.fromEntries(Object.entries(spec.lista).map(([n, it]) => [n, { tipo: 'num', ...(it.obrigatorio ? { obrigatorio: true } : { padrao: it.padrao }) }])) } : {
-      tipo: spec.enum ? 'enum' : 'num', ...(spec.enum ? { valores: [...spec.enum] } : {}),
+      tipo: spec.enum ? 'enum' : spec.texto ? 'texto' : 'num', ...(spec.enum ? { valores: [...spec.enum] } : {}), ...(spec.texto ? { expressao: spec.texto.source } : {}),
       ...(spec.opcional ? { opcional: true } : spec.obrigatorio ? { obrigatorio: true } : { padrao: spec.padrao }), desde: spec.desde ?? 1 }])),
   }]));
 }
@@ -1853,9 +1917,17 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
         const v = lerEnum(c.enum, c.opcional ? undefined : c.padrao, a[k], (x, m) => grita(i, op, x, m), (x) => `${k} de ${op} '${x}' ${c.feminino ? 'desconhecida' : 'desconhecido'} -> ${c.opcional ? 'ignorado' : `'${c.padrao}'`}`);
         if (v !== undefined) no.params[k] = v;
       } else if (c.lista) { const v = lerLista(c, a[k], `${op} '${a.id}'`, k); if (v !== undefined) no.params[k] = v; }
+      /* campo de texto (revisão 17, o sha256 da amostra): tem de casar com o padrão, ou a receita é malformada */
+      else if (c.texto) {
+        if (a[k] == null) { if (c.obrigatorio) throw new Error(`som: ${op} '${a.id}' sem '${k}'`); continue; }
+        if (typeof a[k] !== 'string' || !c.texto.test(a[k])) throw new Error(`som: ${op} '${a.id}': '${k}' inválido: ${JSON.stringify(a[k])}`);
+        no.params[k] = a[k];
+      } else if (c.obrigatorio) { if (a[k] == null) throw new Error(`som: ${op} '${a.id}' sem '${k}'`); no.params[k] = num(a[k]); }
       else if (c.opcional) { if (a[k] != null) no.params[k] = num(a[k]); }
       else no.params[k] = opt(a[k], c.padrao);
     }
+    /* o trecho de uma amostra precisa existir: 0 <= ini < fim e altura positiva */
+    if (op === 'amostra' && !(no.params.ini >= 0 && no.params.fim > no.params.ini && no.params.altura > 0)) grita(i, op, a.id, `amostra '${a.id}': trecho de ${no.params.ini} a ${no.params.fim} s com altura ${no.params.altura} inválido (0 <= ini < fim, altura > 0)`);
     if (spec.entrada === 'um') no._de = a.de ?? null;
     else if (spec.entrada === 'muitos') no._de = Array.isArray(a.de) ? a.de.slice() : (a.de == null ? [] : [a.de]);
     if (spec.alvo) no._alvo = a.alvo ?? null;

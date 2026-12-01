@@ -1,0 +1,23 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "amostras"
+  },
+  "amostras": {
+    "4da22a47211aca36c3d6f24cea3b6aea92e720fb8305cbd84f20d94a2828108c": {
+      "arquivo": "4da22a47211aca36c3d6f24cea3b6aea92e720fb8305cbd84f20d94a2828108c.wav",
+      "formato": "wav",
+      "licenca": "projeto",
+      "origem": "produzida pelo projeto: ruído rosa em passa-banda de 900 Hz com envelope, calculado por tools/amostras.mjs --gerar-exemplo (semente fixa)",
+      "autor": "Sonorizar",
+      "url": "",
+      "aprovacao": {
+        "estado": "pendente"
+      },
+      "duracao": 0.6,
+      "taxa": 44100,
+      "canais": 1,
+      "notas": "Amostra sintética de teste da revisão 17; a aprovação é da pessoa, que ainda não a ouviu."
+    }
+  }
+}

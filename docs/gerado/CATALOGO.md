@@ -127,6 +127,24 @@ Cada item de `bandas` é um objeto com estes campos, e cada valor é número, no
 | `largura` | num | Hz | `100` | 20 a 1000 | Largura de banda a -3 dB; o Q do filtro é freq / largura. |
 | `ganho` | num | ganho | `1` | 0 a 2 | Ganho do formante no pico. |
 
+## amostra
+
+Trecho de uma gravação como fonte: o arquivo amostras/<sha256>.wav citado pelo sha256, tocado em mono de ini a fim, com ganho, altura (taxa de reprodução) e laço opcional, e daí em diante filtrado, ressoado, espacializado e variado como qualquer fonte. O adaptador o carrega de forma assíncrona e recusa arquivo que não bate com o hash. Só entra amostra CC0 ou produzida pelo projeto e aprovada pela pessoa (amostras/indice.json, conferido por tools/amostras.mjs).
+
+A operação `amostra` é uma fonte de áudio, que gera sinal sem depender de outro nó. Não recebe entrada, e o passo não tem o campo `de`. Um modulador pode mirar os parâmetros `altura` e `ganho`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `sha256` | texto |  | obrigatório | sem faixa | O sha256 do arquivo (64 hexadecimais minúsculos), que é também o nome dele em amostras/; obrigatório. |
+| `formato` | enum: `'wav'` |  | `'wav'` | sem faixa | Formato do arquivo; hoje só wav (PCM de 8 a 32 bits ou ponto flutuante de 32). |
+| `ini` | num | s | `0` | 0 a 600 | Começo do trecho, em segundos do arquivo. |
+| `fim` | num | s | obrigatório | 0.001 a 600 | Fim do trecho, em segundos do arquivo; obrigatório e maior que ini. |
+| `ganho` | num | ganho | `1` | 0 a 4 | Ganho linear da amostra; modulável. |
+| `altura` | num | razão | `1` | 0.125 a 8 | Taxa de reprodução: 2 toca uma oitava acima e na metade do tempo, 0,5 uma oitava abaixo e no dobro; modulável (o jogo pode mover a altura enquanto toca). |
+| `laco` | num |  | `0` | 0 a 1 | 1 repete o trecho sem parar (até a duração ou o fim do som); 0 toca uma vez. |
+| `duracao` | num | s | não definido | 0.001 a 600 | Opcional: quanto tempo a fonte soa; sem ela vale o trecho dividido pela altura. Num trecho em laço é o que dá fim a ele. |
+| `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a amostra começa a soar. |
+
 ## lfo
 
 Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira.

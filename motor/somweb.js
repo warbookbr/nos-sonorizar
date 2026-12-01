@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, criarReducao, atrasoNoLaco, limitarRealimentacao, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle, curvasDoMovimento, glotalAmostras, bandasDosFormantes, qDaBanda } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, criarReducao, atrasoNoLaco, limitarRealimentacao, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle, curvasDoMovimento, glotalAmostras, bandasDosFormantes, qDaBanda, lerWav, monoDaAmostra } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -244,10 +244,77 @@ export function carregarDinamica(ctx) {
 }
 const usaDinamica = (grafo) => grafo.nos.some((n) => OPS_DINAMICA.has(n.tipo));
 
-/* carregar(receitaOuGrafo, ctx): o que `preparar` faz e, se a receita usa dinâmica, a espera do
-   processador no contexto; devolve (numa Promise) o grafo, pronto para `construirGrafo` */
-export async function carregar(receitaOuGrafo, ctx, opts = {}) {
-  const grafo = preparar(receitaOuGrafo, ctx, opts);
+/* ----------------------------------------------------------------------------
+   AS AMOSTRAS (revisão 17). Uma receita pode citar um trecho de gravação pelo sha256 do arquivo
+   (`amostras/<sha256>.<formato>`). Carregar o arquivo é assíncrono e `construirGrafo` é síncrono, como na
+   dinâmica: o engine espera `carregar(receita, ctx, opcoes)` (ou `carregarAmostras(receita, opcoes)`) antes do
+   primeiro disparo, e `construirGrafo` lança um erro que cita `carregar` se uma amostra da receita não foi
+   carregada, em vez de tocar o som sem ela. Carregar busca os bytes, confere que o sha256 deles é o
+   citado (crypto.subtle; recusa com erro claro se não bater), lê o WAV pelo núcleo (`lerWav`) e o guarda em
+   mono no módulo, uma vez por sha256 para todos os contextos. De onde vêm os bytes: `opcoes.amostras`,
+   uma função (sha256, formato) -> Promise de ArrayBuffer ou Uint8Array, ou uma URL base (texto ou URL)
+   onde mora `<sha256>.<formato>`; sem ela, a pasta `amostras/` irmã de `motor/`
+   (new URL('../amostras/', import.meta.url)), que é onde o engine deve copiar os arquivos.
+---------------------------------------------------------------------------- */
+const _amostras = new Map();         // sha256 -> Promise de { sr, dados }
+const _amostrasProntas = new Map();  // sha256 -> { sr, dados } já conferida
+const usaAmostra = (grafo) => grafo.nos.some((n) => n.tipo === 'amostra');
+const hex = (buf) => Array.from(new Uint8Array(buf), (x) => x.toString(16).padStart(2, '0')).join('');
+async function bytesDaAmostra(sha, formato, fonte) {
+  if (typeof fonte === 'function') return fonte(sha, formato);
+  const base = fonte ?? new URL('../amostras/', import.meta.url);
+  const r = await fetch(new URL(`${sha}.${formato}`, base));
+  if (!r.ok) throw new Error(`som: a amostra ${sha} não foi encontrada (${r.status} em ${r.url})`);
+  return r.arrayBuffer();
+}
+/* carrega e confere uma amostra; devolve (numa Promise) { sr, dados } com o trecho inteiro em mono */
+export function carregarAmostra(sha, formato = 'wav', opcoes = {}) {
+  let p = _amostras.get(sha);
+  if (!p) {
+    p = (async () => {
+      const cru = await bytesDaAmostra(sha, formato, opcoes.amostras);
+      const bytes = cru instanceof Uint8Array ? cru : new Uint8Array(cru);
+      const calculado = hex(await crypto.subtle.digest('SHA-256', bytes));
+      if (calculado !== sha) throw new Error(`som: o arquivo da amostra ${sha} não bate com o hash (sha256 ${calculado}); a amostra foi recusada`);
+      const w = lerWav(bytes);
+      const a = { sr: w.sr, dados: monoDaAmostra(w.canais) };
+      _amostrasProntas.set(sha, a);
+      return a;
+    })();
+    /* uma falha não fica no cache: a próxima tentativa busca de novo */
+    p.catch(() => { if (_amostras.get(sha) === p) _amostras.delete(sha); });
+    _amostras.set(sha, p);
+  }
+  return p;
+}
+/* carrega todas as amostras que a receita (ou o grafo) cita; devolve o grafo */
+export async function carregarAmostras(receitaOuGrafo, opcoes = {}) {
+  const grafo = receitaOuGrafo.PASSOS ? grafoDaReceita(receitaOuGrafo) : receitaOuGrafo;
+  await Promise.all(grafo.nos.filter((n) => n.tipo === 'amostra').map((n) => carregarAmostra(n.params.sha256, n.params.formato, opcoes)));
+  return grafo;
+}
+/* o AudioBuffer mono de uma amostra carregada, na taxa do arquivo, um por contexto */
+function bufferDaAmostra(ctx, sha) {
+  const a = _amostrasProntas.get(sha);
+  if (!a) return null;
+  const chave = `amostra|${sha}`, cache = cacheDe(ctx);
+  let buf = cache.get(chave);
+  if (!buf) {
+    buf = ctx.createBuffer(1, Math.max(1, a.dados.length), a.sr);
+    buf.getChannelData(0).set(a.dados);
+    cache.set(chave, buf);
+  }
+  return buf;
+}
+
+/* carregar(receitaOuGrafo, ctx, opcoes): o que `preparar` faz (com `opcoes.disparo`, o do disparo daquele
+   número) e, se a receita usa dinâmica ou amostras, a espera do processador no contexto e das amostras
+   (opcoes.amostras diz de onde vêm, ver AS AMOSTRAS); devolve (numa Promise) o grafo, pronto para
+   `construirGrafo` */
+export async function carregar(receitaOuGrafo, ctx, opcoes = {}) {
+  const g0 = receitaOuGrafo.PASSOS ? grafoDaReceita(receitaOuGrafo) : receitaOuGrafo;
+  if (usaAmostra(g0)) await carregarAmostras(g0, opcoes);
+  const grafo = preparar(g0, ctx, opcoes);
   if (usaDinamica(grafo)) await carregarDinamica(ctx);
   return grafo;
 }
@@ -263,6 +330,7 @@ export function preparar(receitaOuGrafo, ctx, opts = {}) {
   for (const no of grafo.nos) if (no.tipo === 'pan' || no.tipo === 'movimento') { curvaDoPan(ctx, 0); curvaDoPan(ctx, 1); }
   for (const no of grafo.nos) if (no.tipo === 'largura') bufferDaLargura(ctx, grafo, no);
   for (const no of grafo.nos) if (no.tipo === 'glotal') bufferDaGlotal(ctx, grafo, no);
+  for (const no of grafo.nos) if (no.tipo === 'amostra') bufferDaAmostra(ctx, no.params.sha256);
   for (const e of grafo.envios ?? []) criarEspaco(ctx, e.sala);
   return grafo;
 }
@@ -388,6 +456,30 @@ const ADAPTADORES = {
         /* o segundo trecho, de `ate` até `depois`, começa onde o primeiro termina */
         if (depois) { f.frequency.exponentialRampToValueAtTime(depois[k].freq, t2); f.Q.linearRampToValueAtTime(qDaBanda(depois[k]), t2); g.gain.linearRampToValueAtTime(depois[k].ganho, t2); }
       });
+    },
+  },
+  amostra: {
+    /* o trecho da amostra num AudioBufferSourceNode (taxa do arquivo; `altura` é a playbackRate) seguido de
+       um ganho. Sem laço toca de `ini` por fim - ini segundos do arquivo; com `laco` (ou numa receita com
+       laço) repete o trecho entre loopStart e loopEnd. `duracao`, quando dada, para a fonte depois dela. */
+    montar(ctx, { params: p }, { grafo }) {
+      const buffer = bufferDaAmostra(ctx, p.sha256);
+      if (!buffer) return undefined;   // só numa receita recusada (sem saída), que não toca
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      src.playbackRate.value = p.altura;
+      const repete = p.laco > 0 || !!grafo.laco;
+      if (repete) { src.loop = true; src.loopStart = p.ini; src.loopEnd = p.fim; }
+      const g = ctx.createGain();
+      g.gain.value = p.ganho;
+      src.connect(g);
+      /* `ate` é o fim das fontes do grafo (null num laço, que só voz.parar encerra) */
+      const iniciar = (t, ate) => {
+        if (repete) src.start(t, p.ini); else src.start(t, p.ini, p.fim - p.ini);
+        const fim = Math.min(ate ?? Infinity, p.duracao != null ? t + p.duracao : Infinity);
+        if (Number.isFinite(fim)) src.stop(fim);
+      };
+      return { entrada: null, saida: g, params: { altura: src.playbackRate, ganho: g.gain }, fontes: [src], iniciar };
     },
   },
   lfo: {
@@ -679,6 +771,7 @@ export function construirGrafo(grafo, ctx, quando = 0, opts = {}) {
   const fimFontes = laco ? Infinity : quando + dur + 0.03;   // cauda curta pra o decaimento fechar
   const montados = new Map();               // id -> { entrada, saida, params:{freq,ganho,q}, fontes:[], controle }
   if (grafo.saida != null && usaDinamica(grafo) && !_dinamicaPronta.has(ctx)) throw new Error('som: a receita usa compressor, limitador ou redução e o processador de dinâmica não foi carregado neste contexto; espere carregarDinamica(ctx) ou carregar(receita, ctx) antes de construirGrafo');
+  if (grafo.saida != null) for (const n of grafo.nos) if (n.tipo === 'amostra' && !_amostrasProntas.has(n.params.sha256)) throw new Error(`som: a amostra ${n.params.sha256} da receita não foi carregada; espere carregar(receita, ctx) ou carregarAmostras(receita) antes de construirGrafo`);
   /* o processador de dinâmica encerra um pouco depois das fontes (o atraso do limitador e uma folga) */
   const fim = fimFontes + 0.1;
 
@@ -700,7 +793,8 @@ export function construirGrafo(grafo, ctx, quando = 0, opts = {}) {
      na cauda — necessário pra tocar ao vivo; no offline o comprimento do contexto
      já corta, mas o stop explícito mantém o determinismo idêntico nos dois. */
   /* cada fonte entra em quando + `inicio` do seu nó (0 quando não declarado, e então nada muda) */
-  for (const [id, m] of montados) for (const f of m.fontes) { f.start(quando + (m.inicio ?? grafo.nos.find((n) => n.id === id)?.params.inicio ?? 0)); if (!laco) try { f.stop(fimFontes); } catch { /* já parado */ } }
+  /* uma fonte com `iniciar` (a amostra, revisão 12) se dispara sozinha, com o deslocamento no arquivo */
+  for (const [id, m] of montados) for (const f of m.fontes) { const t = quando + (m.inicio ?? grafo.nos.find((n) => n.id === id)?.params.inicio ?? 0); if (m.iniciar) { m.iniciar(t, laco ? null : fimFontes); continue; } f.start(t); if (!laco) try { f.stop(fimFontes); } catch { /* já parado */ } }
 
   const interna = grafo.saida ? (montados.get(grafo.saida)?.saida ?? null) : null;
   if (!interna) return { saida: null, dur, voz: null, envios: [], canais: 1, montados };
@@ -861,6 +955,8 @@ function agendarSweep(freqParam, { freq0, freq1, tempo }, t0) {
    opts.disparo (revisão 11): o número do disparo de uma receita com o marcador `variacao` (ver `instanciar`);
    o mesmo disparo sai sempre igual, e sem a opção o render é o nominal.
    opts.controles (revisão 12): os valores dos controles da receita, { nome: valor }; o que falta fica no padrão.
+   Uma receita com amostras (revisão 17) as carrega antes, de opts.amostras ou da pasta amostras/ (ver AS
+   AMOSTRAS).
 ---------------------------------------------------------------------------- */
 export async function renderarOffline(evento, opts = {}) {
   /* opts.disparo (revisão 11): renderiza o disparo daquele número de uma receita com variação */
@@ -882,6 +978,7 @@ export async function renderarOffline(evento, opts = {}) {
   const estereo = grafo.canais === 2;
   const ctx = new Off(comEspaco || estereo ? 2 : 1, total, sr);
   if (usaDinamica(grafo) && grafo.saida != null) await carregarDinamica(ctx);
+  if (usaAmostra(grafo) && grafo.saida != null) await carregarAmostras(grafo, opts);
   const { saida, envios } = construirGrafo(grafo, ctx, 0, opts.controles ? { controles: opts.controles } : {});
   if (saida) saida.connect(ctx.destination);
   if (comEspaco) for (const b of ligarEnvios(ctx, envios).values()) b.saida.connect(ctx.destination);
