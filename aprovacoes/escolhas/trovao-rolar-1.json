@@ -1,0 +1,47 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "escolhas"
+  },
+  "rodada": "trovao-rolar-1",
+  "som": "trovao",
+  "camada": "rolar",
+  "escolhas": [
+    {
+      "data": "2026-12-01",
+      "par": "p1",
+      "escolha": "nenhum",
+      "id": "xj91lc2v3pev3a413v9l"
+    },
+    {
+      "data": "2026-12-01",
+      "par": "p2",
+      "escolha": "nenhum",
+      "id": "vvjfb3l2zlt01udv7op2"
+    },
+    {
+      "data": "2026-12-01",
+      "par": "p3",
+      "escolha": "nenhum",
+      "id": "2vrtnolmnn83p7x5msn0"
+    },
+    {
+      "data": "2026-12-01",
+      "par": "p4",
+      "escolha": "nenhum",
+      "id": "xw0lwpipv8gn7p1pcb0h"
+    },
+    {
+      "data": "2026-12-01",
+      "par": "p5",
+      "escolha": "nenhum",
+      "id": "ltoh9q8iaz74njzb5nl6"
+    },
+    {
+      "data": "2026-12-01",
+      "par": "p6",
+      "escolha": "nenhum",
+      "id": "3rrw4ujxwws18svoet4d"
+    }
+  ]
+}
