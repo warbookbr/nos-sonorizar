@@ -58,10 +58,10 @@ const gates = [
   ['assinatura do runtime', ['node', 'tools/runtime.mjs'], ['motor/', 'docs/runtime.json', 'tools/runtime.mjs'], 2],
   ['catálogo e famílias em dia', ['node', 'tools/catalogo.mjs'], ['nucleo/', 'motor/', 'cobertura/', 'docs/gerado/', 'tools/catalogo.mjs'], 2],
   ['calibração em dia', ['node', 'tools/calibracao.mjs'], ['nucleo/', 'motor/', 'docs/gerado/', 'tools/calibracao.mjs'], 4],
-  ['golden dos presets', ['node', 'tools/golden.mjs'], [...NAVEGADOR, 'tests/golden/', 'tools/golden.mjs'], 20],   // 2026-12-01: 10,6 s com 25 sons (eram 17)
-  ['auditoria técnica das receitas', ['node', 'tools/auditar.mjs', '--todas'], [...NAVEGADOR, 'tools/auditar.mjs'], 26],
+  ['golden dos presets', ['node', 'tools/golden.mjs'], [...NAVEGADOR, 'tests/golden/', 'tools/golden.mjs'], 36],   // 2026-12-01: 30,0 e 32,1 s com 37 sons e as bancadas em paralelo (era 20)
+  ['auditoria técnica das receitas', ['node', 'tools/auditar.mjs', '--todas'], [...NAVEGADOR, 'tools/auditar.mjs'], 40],   // 2026-12-01: 32,2 e 33,7 s com 37 sons (era 26)
   ['índice da biblioteca em dia', ['node', 'tools/biblioteca.mjs'], ['receitas/', 'lacunas/', 'aprovacoes/', 'motor/somnucleo.js', 'biblioteca/indice.json', 'tools/biblioteca.mjs', 'tools/lib/aprovacoes.mjs', 'nucleo/aprovacoes.js', 'nucleo/etiquetas.js', 'nucleo/perfis.js'], 2],
-  ['bancada biblioteca', ['node', 'tools/bancadas/biblioteca.mjs'], [...NAVEGADOR, 'nucleo/', 'cobertura/', 'lacunas/', 'biblioteca/', 'biblioteca.html', 'tools/biblioteca.mjs', 'tools/bancadas/biblioteca.mjs'], 46],
+  ['bancada biblioteca', ['node', 'tools/bancadas/biblioteca.mjs'], [...NAVEGADOR, 'nucleo/', 'cobertura/', 'lacunas/', 'biblioteca/', 'biblioteca.html', 'tools/biblioteca.mjs', 'tools/bancadas/biblioteca.mjs'], 62],   // 2026-12-01: 50,7 e 51,7 s com 37 sons (era 46)
   ['bancada voz', ['node', 'tools/bancadas/voz.mjs'], [...NAVEGADOR, 'tools/bancadas/voz.mjs'], 4],
   ['bancada saturacao', ['node', 'tools/bancadas/saturacao.mjs'], [...NAVEGADOR, 'tools/bancadas/saturacao.mjs'], 4],
   ['bancada camadas', ['node', 'tools/bancadas/camadas.mjs'], [...NAVEGADOR, 'tools/bancadas/camadas.mjs'], 4],
@@ -79,8 +79,8 @@ const gates = [
   ['bancada amostra', ['node', 'tools/bancadas/amostra.mjs'], [...NAVEGADOR, 'amostras/', 'tools/bancadas/amostra.mjs'], 6],   // 2026-12-01: 2,5 s sozinho
   ['bancada formantes', ['node', 'tools/bancadas/formantes.mjs'], [...NAVEGADOR, 'tools/bancadas/formantes.mjs'], 8],   // 2026-12-01: 3,4 s sozinho, 6,1 s com a bateria inteira
   ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
-  ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 4],
-  ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 8],
+  ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 6],   // 2026-12-01: 4,2 e 4,4 s com a bateria inteira (era 4)
+  ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 15],   // 2026-12-01: 12,3 s duas vezes com a bateria inteira (era 8)
   ['bancada somexportar', ['node', 'tools/bancadas/somexportar.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somexportar.mjs'], 6],
 ];
 if (process.env.NOS_V3) gates.push(['bancada somab', ['node', 'tools/bancadas/somab.mjs'], null, 10]);

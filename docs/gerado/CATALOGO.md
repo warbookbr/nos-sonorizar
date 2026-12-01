@@ -166,10 +166,10 @@ A operação `filtro` é um processador de áudio, que transforma o sinal que re
 
 | parâmetro | tipo | unidade | padrão | faixa | descrição |
 | --- | --- | --- | --- | --- | --- |
-| `tipo` | enum: `'passa-baixa'`, `'passa-alta'`, `'passa-banda'`, `'prateleira-grave'`, `'prateleira-aguda'`, `'pico'`, `'rejeita-faixa'`, `'passa-tudo'` |  | `'passa-baixa'` | sem faixa | Passa-baixa abafa, passa-alta afina, passa-banda isola uma região. Desde a revisão 12: prateleira-grave realça ou corta tudo abaixo de freq, prateleira-aguda tudo acima, pico faz um sino de realce ou corte em torno de freq, rejeita-faixa abre um entalhe estreito em freq, e passa-tudo deixa o ganho em 1 e muda só a fase. |
+| `tipo` | enum: `'passa-baixa'`, `'passa-alta'`, `'passa-banda'`, `'prateleira-grave'`, `'prateleira-aguda'`, `'pico'`, `'rejeita-faixa'`, `'passa-tudo'` |  | `'passa-baixa'` | sem faixa | Passa-baixa abafa, passa-alta afina, passa-banda isola uma região. Desde a revisão 15: prateleira-grave realça ou corta tudo abaixo de freq, prateleira-aguda tudo acima, pico faz um sino de realce ou corte em torno de freq, rejeita-faixa abre um entalhe estreito em freq, e passa-tudo deixa o ganho em 1 e muda só a fase. |
 | `freq` | num | Hz | `800` | 20 a 20000 | Frequência de corte, ou o centro no passa-banda, no pico e no rejeita-faixa, ou a de transição das prateleiras (onde o ganho vale metade do pedido, em dB). |
 | `q` | num |  | `1` | 0.1 a 30 | Ressonância; valores altos estreitam a banda e criam um pico no corte. No passa-baixa e no passa-alta é em dB (Q = 10^(q/20)), nos outros tipos é linear, e as prateleiras o ignoram. |
-| `ganho` | num | dB | não definido | -24 a 24 | Opcional (revisão 12): o ganho em dB das prateleiras e do pico, positivo realça e negativo corta; nos outros tipos não tem efeito. |
+| `ganho` | num | dB | não definido | -24 a 24 | Opcional (revisão 15): o ganho em dB das prateleiras e do pico, positivo realça e negativo corta; nos outros tipos não tem efeito. |
 
 ## envelope
 

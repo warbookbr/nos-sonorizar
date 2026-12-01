@@ -189,3 +189,35 @@ Alvos do mapa de cobertura que a família realiza:
 | alvo | finalidade | parâmetros |
 | --- | --- | --- |
 | `vento` (Vento) | ambiente | `gerar vento --alvo vento`, que equivale a `--tipo brisa --intensidade 0.5` |
+
+## criatura
+
+Criatura. Voz não verbal de criatura ou personagem: rosnado, rugido e grunhido de esforço, pela fonte glotal e pelos formantes do runtime, com tamanho (formantes e fundamental), agressividade (fonte rasgada, ar e saturação) e sala opcional. Não faz fala nem palavras.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `tipo` | enum: `'rosnado'`, `'rugido'`, `'esforco'` |  | `'rosnado'` | sem faixa | O gesto: rosnado (longo, em empurrões de ar, de garganta fechada), rugido (a boca abre e fecha enquanto a altura sobe e cai) ou esforco (grunhido curto de pulo, golpe ou carga, com bafo e golpe de glote no começo). |
+| `tamanho` | num | m | `1.5` | 0.1 a 6 | Tamanho do corpo: 0,3 m é um gato, 1,7 m uma pessoa, 3 m um leão ou urso, 6 m um monstro. Desce os formantes e a fundamental. |
+| `agressividade` | num |  | `0.6` | 0 a 1 | De 0 (voz limpa, contida) a 1 (fonte rasgada, sub-harmônico, ar e saturação fortes). |
+| `duracao` | num | s | `1.5` | 0.1 a 6 | Duração da emissão; o esforço costuma ter de 0,2 a 0,5 s, o rugido de 1 a 3 s. |
+| `espaco` | enum: `'nenhum'`, `'sala-pequena'`, `'sala'`, `'caverna'`, `'ar-livre'`, `'catedral'`, `'vale'`, `'montanha'` |  | `'nenhum'` | sem faixa | Sala para onde vai parte do som; nenhum deixa o som seco. |
+
+Exemplos de pedido e os parâmetros que os atendem:
+
+- rosnado de cachorro bravo: `npm run som -- gerar criatura --tipo rosnado --tamanho 0.8 --agressividade 0.7 --duracao 1.5`
+- rosnado grave de monstro: `npm run som -- gerar criatura --tipo rosnado --tamanho 2.5 --agressividade 0.8 --duracao 2`
+- rugido de leão: `npm run som -- gerar criatura --tipo rugido --tamanho 3 --agressividade 0.7 --duracao 2`
+- rugido de dragão na caverna: `npm run som -- gerar criatura --tipo rugido --tamanho 6 --agressividade 0.9 --duracao 3 --espaco caverna`
+- grunhido de esforço ao pular: `npm run som -- gerar criatura --tipo esforco --tamanho 1.7 --agressividade 0.4 --duracao 0.3`
+- grunhido de golpe forte: `npm run som -- gerar criatura --tipo esforco --tamanho 1.8 --agressividade 0.8 --duracao 0.4`
+- bicho pequeno rosnando: `npm run som -- gerar criatura --tipo rosnado --tamanho 0.3 --agressividade 0.6 --duracao 1`
+
+Pedidos que caem nesta família: criatura, monstro, fera, bicho, rosnado, rosnar, rugido, rugir, urro, grunhido, grunhir, esforço, gemido de esforço, voz de monstro, cachorro rosnando, lobo rosnando, leão rugindo, urso, dragão, zumbi, orc, grito de esforço, pulo com grunhido, hup, creature, monster, growl, roar, grunt, effort, snarl, beast, zombie, dragon.
+
+Alvos do mapa de cobertura que a família realiza:
+
+| alvo | finalidade | parâmetros |
+| --- | --- | --- |
+| `rugido` (Rugido) | voz-criatura | `gerar criatura --alvo rugido`, que equivale a `--tipo rugido --tamanho 3 --agressividade 0.7 --duracao 2` |
+| `rosnado` (Rosnado) | voz-criatura | `gerar criatura --alvo rosnado`, que equivale a `--tipo rosnado --tamanho 1.5 --agressividade 0.7 --duracao 1.5` |
+| `esforco` (Esforço não verbal) | voz-criatura | `gerar criatura --alvo esforco`, que equivale a `--tipo esforco --tamanho 1.7 --agressividade 0.4 --duracao 0.3` |

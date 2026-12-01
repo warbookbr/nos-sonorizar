@@ -71,8 +71,10 @@ describe('gravações de referência', () => {
     expect(gravacoesBoas({ gravacoes: [{ id: 1 }, { id: 2, pessoa: { veredito: 'descartada' } }, { id: 3, pessoa: { veredito: 'boa' } }] }).map((g: any) => g.id)).toEqual([1, 3]);
   });
 
-  it('nenhum arquivo de áudio está versionado', () => {
+  /* as gravações de referência não são versionadas; os trechos de `amostras/` (revisão 17) são, porque só
+     entram CC0 ou produzidos pelo projeto e aprovados pela pessoa, conferidos pelo gate `amostras em ordem` */
+  it('nenhum arquivo de áudio está versionado fora de amostras/', () => {
     const versionados = execFileSync('git', ['ls-files'], { cwd: join(DIR, '..') }).toString().split('\n').filter(Boolean);
-    expect(versionados.filter((f) => EXTENSOES_AUDIO.test(f) && !f.startsWith('node_modules/'))).toEqual([]);
+    expect(versionados.filter((f) => EXTENSOES_AUDIO.test(f) && !f.startsWith('node_modules/') && !f.startsWith('amostras/'))).toEqual([]);
   });
 });

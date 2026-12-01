@@ -6039,7 +6039,7 @@
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 11
+          "runtime": 16
         },
         "meta": {
           "nome": "esforco-pulo",
@@ -7924,7 +7924,7 @@
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 11
+          "runtime": 14
         },
         "meta": {
           "nome": "magia-fm",
@@ -13241,7 +13241,7 @@
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 12
+          "runtime": 15
         },
         "meta": {
           "nome": "retro-pulo",
@@ -13371,13 +13371,668 @@
       }
     },
     {
+      "arquivo": "receitas/rosnado-criatura.json",
+      "canonSha": "956cf66af842d917f67de7b051f334af71718f1e35012394c351f2c6767749ec",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 16
+        },
+        "meta": {
+          "nome": "rosnado-criatura",
+          "desc": "Rosnado gerado de criatura de 1,5 m (fundamental de 102 a 119 Hz, formantes na escala 1,11), agressividade 0,7, 1,5 s.",
+          "alvo": "rosnado",
+          "finalidade": "voz-criatura",
+          "estilo": "realista",
+          "gerador": {
+            "familia": "criatura",
+            "params": {
+              "tipo": "rosnado",
+              "tamanho": 1.5,
+              "agressividade": 0.7,
+              "duracao": 1.5,
+              "espaco": "nenhum"
+            },
+            "semente": 1
+          }
+        },
+        "PARAMS": {
+          "voz1Freq": 98.3,
+          "voz1Duracao": 0.522,
+          "voz1Escala": 1.11,
+          "voz1Nivel": 0.502,
+          "voz2Inicio": 0.442,
+          "voz2Freq": 103,
+          "voz2Duracao": 0.649,
+          "voz2Escala": 1.11,
+          "voz2Nivel": 0.749,
+          "voz3Inicio": 1.01,
+          "voz3Freq": 105,
+          "voz3Duracao": 0.489,
+          "voz3Escala": 1.11,
+          "voz3Nivel": 0.984,
+          "peitoCorte": 284,
+          "peitoNivel": 0.47,
+          "arCentro": 2630,
+          "arNivel": 0.259
+        },
+        "PASSOS": [
+          [
+            "glotal",
+            {
+              "id": "voz1Fonte",
+              "freq": "voz1Freq",
+              "duracao": "voz1Duracao",
+              "freqPico": 115,
+              "tempoPico": 0.4,
+              "freqFim": 93,
+              "tremor": 0.84,
+              "taxaTremor": 11,
+              "deriva": 1.8,
+              "jitter": 0.075,
+              "shimmer": 0.225,
+              "abertura": 0.44,
+              "sopro": 0.39,
+              "subharmonico": 0.665
+            }
+          ],
+          [
+            "formantes",
+            {
+              "id": "voz1Trato",
+              "de": "voz1Fonte",
+              "forma": "rosnado",
+              "escala": "voz1Escala",
+              "ate": "ó",
+              "tempo": 0.235,
+              "depois": "rosnado",
+              "tempoDepois": 0.261
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "voz1Env",
+              "de": "voz1Trato",
+              "ataque": 0.209,
+              "pico": 1,
+              "decaimento": 0.261,
+              "duracao": "voz1Duracao"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "voz1Ganho",
+              "de": "voz1Env",
+              "valor": "voz1Nivel"
+            }
+          ],
+          [
+            "glotal",
+            {
+              "id": "voz2Fonte",
+              "freq": "voz2Freq",
+              "duracao": "voz2Duracao",
+              "freqPico": 120,
+              "tempoPico": 0.4,
+              "freqFim": 97.5,
+              "tremor": 0.84,
+              "taxaTremor": 11,
+              "deriva": 1.8,
+              "jitter": 0.075,
+              "shimmer": 0.225,
+              "abertura": 0.44,
+              "sopro": 0.39,
+              "subharmonico": 0.665,
+              "inicio": "voz2Inicio"
+            }
+          ],
+          [
+            "formantes",
+            {
+              "id": "voz2Trato",
+              "de": "voz2Fonte",
+              "forma": "rosnado",
+              "escala": "voz2Escala",
+              "ate": "é",
+              "tempo": 0.292,
+              "inicio": 0.442,
+              "depois": "rosnado",
+              "tempoDepois": 0.325
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "voz2Env",
+              "de": "voz2Trato",
+              "ataque": 0.26,
+              "pico": 1,
+              "decaimento": 0.325,
+              "duracao": "voz2Duracao",
+              "inicio": "voz2Inicio"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "voz2Ganho",
+              "de": "voz2Env",
+              "valor": "voz2Nivel"
+            }
+          ],
+          [
+            "glotal",
+            {
+              "id": "voz3Fonte",
+              "freq": "voz3Freq",
+              "duracao": "voz3Duracao",
+              "freqPico": 123,
+              "tempoPico": 0.4,
+              "freqFim": 99.4,
+              "tremor": 0.84,
+              "taxaTremor": 11,
+              "deriva": 1.8,
+              "jitter": 0.075,
+              "shimmer": 0.225,
+              "abertura": 0.44,
+              "sopro": 0.39,
+              "subharmonico": 0.665,
+              "inicio": "voz3Inicio"
+            }
+          ],
+          [
+            "formantes",
+            {
+              "id": "voz3Trato",
+              "de": "voz3Fonte",
+              "forma": "rosnado",
+              "escala": "voz3Escala",
+              "ate": "a",
+              "tempo": 0.22,
+              "inicio": 1.01,
+              "depois": "rosnado",
+              "tempoDepois": 0.244
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "voz3Env",
+              "de": "voz3Trato",
+              "ataque": 0.196,
+              "pico": 1,
+              "decaimento": 0.367,
+              "duracao": "voz3Duracao",
+              "inicio": "voz3Inicio"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "voz3Ganho",
+              "de": "voz3Env",
+              "valor": "voz3Nivel"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "voz1Peito",
+              "de": "voz1Fonte",
+              "tipo": "passa-baixa",
+              "freq": "peitoCorte",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "voz1PeitoEnv",
+              "de": "voz1Peito",
+              "ataque": 0.209,
+              "pico": "peitoNivel",
+              "decaimento": 0.261,
+              "duracao": "voz1Duracao"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "voz1ArRuido",
+              "cor": "branco",
+              "dur": 0.522
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "voz1ArFiltro",
+              "de": "voz1ArRuido",
+              "tipo": "passa-banda",
+              "freq": "arCentro",
+              "q": 0.8
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "voz1ArEnv",
+              "de": "voz1ArFiltro",
+              "ataque": 0.209,
+              "pico": "arNivel",
+              "decaimento": 0.261,
+              "duracao": 0.522
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "voz2Peito",
+              "de": "voz2Fonte",
+              "tipo": "passa-baixa",
+              "freq": "peitoCorte",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "voz2PeitoEnv",
+              "de": "voz2Peito",
+              "ataque": 0.26,
+              "pico": "peitoNivel",
+              "decaimento": 0.325,
+              "duracao": "voz2Duracao",
+              "inicio": "voz2Inicio"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "voz2ArRuido",
+              "cor": "branco",
+              "dur": 0.649,
+              "inicio": "voz2Inicio"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "voz2ArFiltro",
+              "de": "voz2ArRuido",
+              "tipo": "passa-banda",
+              "freq": "arCentro",
+              "q": 0.8
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "voz2ArEnv",
+              "de": "voz2ArFiltro",
+              "ataque": 0.26,
+              "pico": "arNivel",
+              "decaimento": 0.325,
+              "duracao": 0.649,
+              "inicio": "voz2Inicio"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "voz3Peito",
+              "de": "voz3Fonte",
+              "tipo": "passa-baixa",
+              "freq": "peitoCorte",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "voz3PeitoEnv",
+              "de": "voz3Peito",
+              "ataque": 0.196,
+              "pico": "peitoNivel",
+              "decaimento": 0.367,
+              "duracao": "voz3Duracao",
+              "inicio": "voz3Inicio"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "voz3ArRuido",
+              "cor": "branco",
+              "dur": 0.489,
+              "inicio": "voz3Inicio"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "voz3ArFiltro",
+              "de": "voz3ArRuido",
+              "tipo": "passa-banda",
+              "freq": "arCentro",
+              "q": 0.8
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "voz3ArEnv",
+              "de": "voz3ArFiltro",
+              "ataque": 0.196,
+              "pico": "arNivel",
+              "decaimento": 0.367,
+              "duracao": 0.489,
+              "inicio": "voz3Inicio"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "mistura",
+              "de": [
+                "voz1Ganho",
+                "voz2Ganho",
+                "voz3Ganho",
+                "voz1PeitoEnv",
+                "voz1ArEnv",
+                "voz2PeitoEnv",
+                "voz2ArEnv",
+                "voz3PeitoEnv",
+                "voz3ArEnv"
+              ]
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "pulso",
+              "de": "mistura",
+              "valor": 0.852
+            }
+          ],
+          [
+            "lfo",
+            {
+              "id": "pulsar",
+              "tipo": "seno",
+              "freq": 11.2,
+              "profundidade": 0.148,
+              "alvo": {
+                "no": "pulso",
+                "param": "ganho"
+              }
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "rasgo",
+              "de": "pulso",
+              "tipo": "tanh",
+              "drive": 4.5,
+              "nivel": 1
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "limpo",
+              "de": "rasgo",
+              "tipo": "passa-alta",
+              "freq": 40,
+              "q": 0.7
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "nivelado",
+              "de": "limpo",
+              "valor": 1.32
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "teto",
+              "de": "nivelado",
+              "tipo": "tanh",
+              "drive": 1,
+              "nivel": 0.8
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "saida",
+              "de": "teto",
+              "tipo": "passa-alta",
+              "freq": 20,
+              "q": 0.7
+            }
+          ]
+        ],
+        "semente": 1
+      }
+    },
+    {
+      "arquivo": "receitas/rugido-grande.json",
+      "canonSha": "7d29e5acdf236817c193047bf9725ea4fdcf2a0b6fc4f3ee4df9a331cc44448f",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 16
+        },
+        "meta": {
+          "nome": "rugido-grande",
+          "desc": "Rugido gerado de criatura de 4 m (fundamental de 53,6 a 107 Hz, formantes na escala 0,598), agressividade 0,8, 2,5 s.",
+          "alvo": "rugido",
+          "finalidade": "voz-criatura",
+          "estilo": "realista",
+          "gerador": {
+            "familia": "criatura",
+            "params": {
+              "tipo": "rugido",
+              "tamanho": 4,
+              "agressividade": 0.8,
+              "duracao": 2.5,
+              "espaco": "nenhum"
+            },
+            "semente": 1
+          }
+        },
+        "PARAMS": {
+          "vozFreq": 53.6,
+          "vozDuracao": 2.5,
+          "vozEscala": 0.598,
+          "vozNivel": 1,
+          "peitoCorte": 179,
+          "peitoNivel": 0.48,
+          "arCentro": 1930,
+          "arNivel": 0.44
+        },
+        "PASSOS": [
+          [
+            "glotal",
+            {
+              "id": "vozFonte",
+              "freq": "vozFreq",
+              "duracao": "vozDuracao",
+              "freqPico": 107,
+              "tempoPico": 0.35,
+              "freqFim": 60.7,
+              "tremor": 0.84,
+              "taxaTremor": 7,
+              "deriva": 2.6,
+              "jitter": 0.15,
+              "shimmer": 0.35,
+              "abertura": 0.41,
+              "sopro": 0.56,
+              "subharmonico": 0.76
+            }
+          ],
+          [
+            "formantes",
+            {
+              "id": "vozTrato",
+              "de": "vozFonte",
+              "forma": "rosnado",
+              "escala": "vozEscala",
+              "ate": "a",
+              "tempo": 0.875,
+              "depois": "u",
+              "tempoDepois": 1.38
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "vozEnv",
+              "de": "vozTrato",
+              "ataque": 0.35,
+              "pico": 1,
+              "decaimento": 1.5,
+              "duracao": "vozDuracao"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "vozGanho",
+              "de": "vozEnv",
+              "valor": "vozNivel"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "vozPeito",
+              "de": "vozFonte",
+              "tipo": "passa-baixa",
+              "freq": "peitoCorte",
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "vozPeitoEnv",
+              "de": "vozPeito",
+              "ataque": 0.35,
+              "pico": "peitoNivel",
+              "decaimento": 1.5,
+              "duracao": "vozDuracao"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "vozArRuido",
+              "cor": "branco",
+              "dur": 2.25
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "vozArFiltro",
+              "de": "vozArRuido",
+              "tipo": "passa-banda",
+              "freq": "arCentro",
+              "q": 1.4
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "vozArEnv",
+              "de": "vozArFiltro",
+              "ataque": 0.35,
+              "pico": "arNivel",
+              "decaimento": 1.35,
+              "duracao": 2.25
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "mistura",
+              "de": [
+                "vozGanho",
+                "vozPeitoEnv",
+                "vozArEnv"
+              ]
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "rasgo",
+              "de": "mistura",
+              "tipo": "tanh",
+              "drive": 5,
+              "nivel": 1
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "limpo",
+              "de": "rasgo",
+              "tipo": "passa-alta",
+              "freq": 40,
+              "q": 0.7
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "nivelado",
+              "de": "limpo",
+              "valor": 0.984
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "teto",
+              "de": "nivelado",
+              "tipo": "tanh",
+              "drive": 1,
+              "nivel": 0.8
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "saida",
+              "de": "teto",
+              "tipo": "passa-alta",
+              "freq": 20,
+              "q": 0.7
+            }
+          ]
+        ],
+        "semente": 1
+      }
+    },
+    {
       "arquivo": "receitas/sino-fm.json",
       "canonSha": "f533df7ab8c5e517007a970aa5e954a00fce1296cf2b0cd5e7d8c3bca0e53365",
       "receita": {
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 11
+          "runtime": 14
         },
         "meta": {
           "nome": "sino-fm",

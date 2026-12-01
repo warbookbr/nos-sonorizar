@@ -793,7 +793,7 @@ export function construirGrafo(grafo, ctx, quando = 0, opts = {}) {
      na cauda — necessário pra tocar ao vivo; no offline o comprimento do contexto
      já corta, mas o stop explícito mantém o determinismo idêntico nos dois. */
   /* cada fonte entra em quando + `inicio` do seu nó (0 quando não declarado, e então nada muda) */
-  /* uma fonte com `iniciar` (a amostra, revisão 12) se dispara sozinha, com o deslocamento no arquivo */
+  /* uma fonte com `iniciar` (a amostra, revisão 17) se dispara sozinha, com o deslocamento no arquivo */
   for (const [id, m] of montados) for (const f of m.fontes) { const t = quando + (m.inicio ?? grafo.nos.find((n) => n.id === id)?.params.inicio ?? 0); if (m.iniciar) { m.iniciar(t, laco ? null : fimFontes); continue; } f.start(t); if (!laco) try { f.stop(fimFontes); } catch { /* já parado */ } }
 
   const interna = grafo.saida ? (montados.get(grafo.saida)?.saida ?? null) : null;
