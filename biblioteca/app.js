@@ -38,6 +38,7 @@ import { rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
 import { cobertura } from '../nucleo/cobertura.js';
 import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
 import { ETIQUETAS, rotuloEtiqueta, medidasDoVeredito, regrasDaPessoa } from '../nucleo/etiquetas.js';
+import { camadasDaReceita, receitaDaCamada } from '../nucleo/camadas.js';
 
 /* 0 = o render recomendado pelo estilo do som (nucleo/perfis/estilos.js) */
 const TAXAS = [0, 44100, 22050, 11025, 8000];
@@ -48,7 +49,7 @@ const estado = {
   sr: 0, bits: 0, finalidade: null, qualidade: null, estilo: null, busca: '', vista: 'sons',
   selecionado: null, repetir: 1, intervaloMs: 500, variar: true,
   vel: 1, tom: false, laco: false, modoSel: false, abaDet: 'ouvir', espaco: true,
-  preescuta: true, filtrosAbertos: false, fechados: new Set(),
+  preescuta: true, filtrosAbertos: false, fechados: new Set(), camadasAbertas: false,
 };
 const $ = (sel) => document.querySelector(sel);
 function el(tag, attrs = {}, ...filhos) {
@@ -373,6 +374,7 @@ function redesenharEditor() {
   desenharGrade(regua, ticks, true);
   desenharOndaJanela(onda); desenharGrade(onda, ticks, false);
   desenharEspecJanela(espec); desenharGrade(espec, ticks, false);
+  desenharFaixas();
   area.dataset.passoMs = String(passo * 1000);
   area.dataset.divisoes = String(ticks.length);
   area.dataset.vistaMs = String(Math.round(ed.vd * 1000));
@@ -387,19 +389,19 @@ function posicionarSelecao() {
   const { selecao, selinfo, area } = ed.dom, W = area.clientWidth;
   const lim = document.getElementById('limpar-sel');
   if (lim) lim.hidden = !ed.sel;
-  if (!ed.sel) { selecao.hidden = true; selinfo.textContent = 'sem seleção'; return; }
+  const sobras = [selecao, ...(ed.dom.faixas ?? []).map((f) => f.selecao)];
+  atualizarTrechoDoVeredito();
+  if (!ed.sel) { for (const s of sobras) s.hidden = true; selinfo.textContent = 'sem seleção'; return; }
   const { a, b } = ed.sel;
   const x0 = (a - ed.vi) / ed.vd * W, x1 = (b - ed.vi) / ed.vd * W;
-  selecao.hidden = false;
-  selecao.style.left = `${x0}px`; selecao.style.width = `${Math.max(1, x1 - x0)}px`;
+  for (const s of sobras) { s.hidden = false; s.style.left = `${x0}px`; s.style.width = `${Math.max(1, x1 - x0)}px`; }
   selinfo.textContent = `início ${fmtMs(a)} · fim ${fmtMs(b)} · duração ${fmtMs(b - a)}`;
 }
 function posicionarCabeca() {
   if (!ed?.dom) return;
   const { cabecaEl, area, pos } = ed.dom, W = area.clientWidth;
   const x = (ed.cabeca - ed.vi) / ed.vd * W;
-  cabecaEl.hidden = x < -1 || x > W + 1;
-  cabecaEl.style.transform = `translateX(${x}px)`;
+  for (const c of [cabecaEl, ...(ed.dom.faixas ?? []).map((f) => f.cabeca)]) { c.hidden = x < -1 || x > W + 1; c.style.transform = `translateX(${x}px)`; }
   cabecaEl.dataset.t = ed.cabeca.toFixed(4);
   pos.textContent = fmtPos(ed.cabeca);
 }
@@ -446,7 +448,9 @@ function pararEd(voltar) {
   posicionarCabeca(); marcarTransporte();
 }
 function iniciarEd(de) {
-  const { res } = ed;
+  /* o que toca é a escuta escolhida no painel Camadas (só uma camada, ou o som sem ela) ou o som inteiro;
+     a linha do tempo, o zoom, a seleção e a cabeça são os mesmos */
+  const res = ed.escuta?.res ?? ed.res;
   pararEd(false);
   let a = 0, b = ed.dur;
   if (ed.sel) { a = ed.sel.a; b = ed.sel.b; }
@@ -573,36 +577,41 @@ function montarEditor(som, e) {
 
   /* ponteiro: o botão do meio rola, Shift (ou o modo selecionar) seleciona, o resto move a cabeça */
   let arr = null;
-  const tempoDe = (ev) => { const r = area.getBoundingClientRect(); return e.vi + preso((ev.clientX - r.left) / r.width, 0, 1) * e.vd; };
-  area.addEventListener('pointerdown', (ev) => {
-    if (ev.button !== 0 && ev.button !== 1) return;
-    ev.preventDefault();
-    area.setPointerCapture(ev.pointerId);
-    if (ev.button === 1) arr = { modo: 'rolar', x0: ev.clientX, vi0: e.vi };
-    else if (ev.shiftKey || estado.modoSel) arr = { modo: 'sel', t0: tempoDe(ev), arrastou: false };
-    else { arr = { modo: 'cabeca', tocava: !!e.pb }; if (e.pb) pararEd(false); moverCabeca(tempoDe(ev)); }
-  });
-  area.addEventListener('pointermove', (ev) => {
-    if (!arr) return;
-    if (arr.modo === 'rolar') { e.vi = arr.vi0 - (ev.clientX - arr.x0) / area.clientWidth * e.vd; redesenharEditor(); }
-    else if (arr.modo === 'cabeca') moverCabeca(tempoDe(ev));
-    else { const t = tempoDe(ev); arr.arrastou = arr.arrastou || Math.abs(t - arr.t0) > 0.0005; if (arr.arrastou) { e.sel = { a: Math.min(arr.t0, t), b: Math.max(arr.t0, t) }; posicionarSelecao(); } }
-  });
-  const soltar = () => {
-    if (!arr) return;
-    const a = arr; arr = null;
-    if (a.modo === 'sel' && !a.arrastou) limparSelecao();
-    if (a.modo === 'cabeca' && a.tocava) iniciarEd(e.cabeca);
+  /* a linha do tempo e as faixas do painel Camadas respondem igual: estão no mesmo eixo e no mesmo zoom */
+  const ligar = (alvo) => {
+    const tempoDe = (ev) => { const r = alvo.getBoundingClientRect(); return e.vi + preso((ev.clientX - r.left) / r.width, 0, 1) * e.vd; };
+    alvo.addEventListener('pointerdown', (ev) => {
+      if (ev.button !== 0 && ev.button !== 1) return;
+      ev.preventDefault();
+      alvo.setPointerCapture(ev.pointerId);
+      if (ev.button === 1) arr = { modo: 'rolar', x0: ev.clientX, vi0: e.vi };
+      else if (ev.shiftKey || estado.modoSel) arr = { modo: 'sel', t0: tempoDe(ev), arrastou: false };
+      else { arr = { modo: 'cabeca', tocava: !!e.pb }; if (e.pb) pararEd(false); moverCabeca(tempoDe(ev)); }
+    });
+    alvo.addEventListener('pointermove', (ev) => {
+      if (!arr) return;
+      if (arr.modo === 'rolar') { e.vi = arr.vi0 - (ev.clientX - arr.x0) / alvo.clientWidth * e.vd; redesenharEditor(); }
+      else if (arr.modo === 'cabeca') moverCabeca(tempoDe(ev));
+      else { const t = tempoDe(ev); arr.arrastou = arr.arrastou || Math.abs(t - arr.t0) > 0.0005; if (arr.arrastou) { e.sel = { a: Math.min(arr.t0, t), b: Math.max(arr.t0, t) }; posicionarSelecao(); } }
+    });
+    const soltar = () => {
+      if (!arr) return;
+      const a = arr; arr = null;
+      if (a.modo === 'sel' && !a.arrastou) limparSelecao();
+      if (a.modo === 'cabeca' && a.tocava) iniciarEd(e.cabeca);
+    };
+    alvo.addEventListener('pointerup', soltar);
+    alvo.addEventListener('pointercancel', soltar);
+    alvo.addEventListener('wheel', (ev) => {
+      ev.preventDefault();
+      const r = alvo.getBoundingClientRect(), frac = preso((ev.clientX - r.left) / r.width, 0, 1);
+      if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { e.vi += (ev.deltaX || ev.deltaY) / r.width * e.vd * 0.5; redesenharEditor(); }
+      else zoomEm(Math.exp(-ev.deltaY * 0.0015), e.vi + frac * e.vd, frac);
+    }, { passive: false });
+    alvo.addEventListener('auxclick', (ev) => ev.preventDefault());
   };
-  area.addEventListener('pointerup', soltar);
-  area.addEventListener('pointercancel', soltar);
-  area.addEventListener('wheel', (ev) => {
-    ev.preventDefault();
-    const r = area.getBoundingClientRect(), frac = preso((ev.clientX - r.left) / r.width, 0, 1);
-    if (ev.shiftKey || Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { e.vi += (ev.deltaX || ev.deltaY) / r.width * e.vd * 0.5; redesenharEditor(); }
-    else zoomEm(Math.exp(-ev.deltaY * 0.0015), e.vi + frac * e.vd, frac);
-  }, { passive: false });
-  area.addEventListener('auxclick', (ev) => ev.preventDefault());
+  ligar(area);
+  e.ligar = ligar;
 
   const mais = el('details', { class: 'mais', id: 'mais' },
     el('summary', { class: 'botao' }, 'Mais'),
@@ -622,7 +631,140 @@ function montarEditor(som, e) {
     camposControles(som),
     area,
     el('div', { class: 'leitura' }, rolar, el('span', { class: 'selecao-info' }, selinfo, limpar)),
+    painelCamadas(som, e),
     el('p', { class: 'escala num' }, `${pt(res.sr / 1000, res.sr % 1000 ? 1 : 0)} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente}${comEspaco(som) ? ` · com sala ${nomesDasSalas(som).toLowerCase()}` : ''}`));
+}
+
+/* ---------------- camadas ----------------
+   O painel "Camadas" do detalhe (aba Ouvir): uma linha por camada do som (nucleo/camadas.js), com o nome, os
+   botões "só esta" e "sem esta" e a forma de onda da camada sozinha, alinhada à linha do tempo, no mesmo zoom
+   e na mesma escala do som inteiro. Os dois botões só escolhem o que o transporte toca (a escuta) e começam a
+   tocar da cabeça, ou da seleção; o lugar de tocar, pausar e parar continua um só. Clicar de novo no botão
+   ativo, ou em "som inteiro", volta ao som inteiro. Os renders de cada camada ficam guardados por taxa, bits,
+   semente, controles e espaço, e as faixas só são calculadas com o painel aberto (o estado aberto vale para
+   todos os sons). Com banco, "julgar" leva a camada para o veredito, junto com o trecho selecionado. */
+const NOMES_NAO_LINEARES = { saturacao: 'saturação', compressor: 'compressão', limitador: 'limitador', reducao: 'redução de bits' };
+const monoDe = (canais) => { const m = new Float32Array(canais[0].length); for (let i = 0; i < m.length; i++) m[i] = (canais[0][i] + canais[1][i]) / 2; return m; };
+const rmsDe = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i]; return Math.sqrt(s / Math.max(1, a.length)); };
+const chaveCamadas = (som) => `${som.res.sr}|${som.res.bits}|${som.semente}|${JSON.stringify(som.valores)}|${comEspaco(som)}`;
+function cacheCamadas(som) {
+  const k = chaveCamadas(som);
+  if (som.cacheCamadas?.chave !== k) som.cacheCamadas = { chave: k, renders: new Map(), pendentes: new Map() };
+  return som.cacheCamadas;
+}
+/* o som com só a camada (`so`) ou sem ela (`sem`), renderizado como o som inteiro: mesma taxa, bits, semente,
+   controles, espaço e comprimento */
+function renderCamada(som, nome, modo) {
+  const c = cacheCamadas(som), k = `${modo}|${nome}`;
+  if (c.renders.has(k)) return Promise.resolve(c.renders.get(k));
+  if (!c.pendentes.has(k)) c.pendentes.set(k, (async () => {
+    const semente = som.semente === (som.receita.semente ?? 0) ? undefined : som.semente;
+    const { sr, bits } = som.res;
+    const cru = await renderarOffline(receitaDaCamada(som.receita, nome, modo), { sampleRate: sr, ...(semente != null ? { semente } : {}), ...valoresDe(som), ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    const canais = Array.isArray(cru) ? cru.map((x) => quantizar(x, bits)) : null;
+    const r = { a: canais ? quantizar(monoDe(cru), bits) : quantizar(cru, bits), canais, sr, bits, buf: null, urlWav: null };
+    if (som.cacheCamadas === c) c.renders.set(k, r);
+    c.pendentes.delete(k);
+    return r;
+  })());
+  return c.pendentes.get(k);
+}
+const textoEscuta = (esc) => (!esc ? 'som inteiro' : esc.modo === 'so' ? `só ${esc.nome}` : `sem ${esc.nome}`);
+function marcarEscuta() {
+  const p = document.getElementById('camadas');
+  if (!p || !ed) return;
+  const esc = ed.escuta, car = ed.carregando;
+  p.dataset.escuta = esc ? `${esc.modo}:${esc.nome}` : '';
+  p.querySelector('.escuta-atual').textContent = car ? `preparando ${car.modo === 'so' ? 'só' : 'sem'} ${car.nome}…` : `ouvindo: ${textoEscuta(esc)}`;
+  p.querySelector('#som-inteiro').hidden = !esc;
+  for (const b of p.querySelectorAll('button[data-modo]')) {
+    const ativo = !!esc && esc.modo === b.dataset.modo && esc.nome === b.dataset.camada;
+    b.setAttribute('aria-pressed', String(ativo));
+  }
+  for (const l of p.querySelectorAll('.camada')) l.dataset.ativa = String(!!esc && esc.nome === l.dataset.camada);
+}
+async function escutarCamada(som, nome, modo) {
+  if (!editorDe(som)) return;
+  const tocava = ed.pb ? posicaoAtual() : null;
+  if (!nome || (ed.escuta && ed.escuta.nome === nome && ed.escuta.modo === modo)) {
+    ed.escuta = null; ed.carregando = null; marcarEscuta();
+    if (tocava != null) iniciarEd(tocava);
+    return;
+  }
+  const meu = ed;
+  ed.carregando = { nome, modo }; marcarEscuta();
+  const r = await renderCamada(som, nome, modo);
+  if (ed !== meu || ed.som !== som) return;   // trocou de som enquanto renderizava
+  ed.carregando = null;
+  ed.escuta = { nome, modo, res: r };
+  marcarEscuta();
+  iniciarEd(tocava ?? undefined);
+}
+/* a onda de uma faixa: a camada sozinha, no zoom da vista e na escala do som inteiro */
+function desenharFaixa(cv, a) {
+  const [W, H] = ajustarCanvas(cv), g = cv.getContext('2d'), { sr } = ed.res;
+  const k = ed.pico > 0 ? 0.95 / ed.pico : 1, s0 = ed.vi * sr, por = (ed.vd * sr) / W, meio = H / 2;
+  g.clearRect(0, 0, W, H);
+  g.fillStyle = cor('--acento');
+  g.globalAlpha = 0.35; g.fillRect(0, Math.round(meio), W, 1); g.globalAlpha = 1;
+  for (let x = 0; x < W; x++) {
+    const i0 = Math.floor(s0 + x * por), i1 = Math.min(a.length, Math.max(i0 + 1, Math.floor(s0 + (x + 1) * por)));
+    let mn = 0, mx = 0;
+    for (let i = i0; i < i1; i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
+    g.fillRect(x, meio - mx * k * H / 2, 1, Math.max(1, (mx - mn) * k * H / 2));
+  }
+}
+function desenharFaixas() {
+  for (const f of ed?.dom?.faixas ?? []) {
+    const r = ed.som.cacheCamadas?.chave === chaveCamadas(ed.som) ? ed.som.cacheCamadas.renders.get(`so|${f.nome}`) : null;
+    if (r) { desenharFaixa(f.cv, r.a); f.wrap.dataset.pronta = '1'; f.wrap.dataset.rms = rmsDe(r.a).toPrecision(4); }
+  }
+}
+/* calcula, uma a uma, as faixas que faltam, enquanto o painel está aberto e o som é o mesmo */
+async function prepararFaixas(som) {
+  const meu = ed;
+  for (const c of som.camadas.camadas) {
+    if (ed !== meu || !estado.camadasAbertas || !ed?.dom?.faixas) return;
+    await renderCamada(som, c.nome, 'so');
+    if (ed === meu) desenharFaixas();
+  }
+  if (ed === meu && ed.dom) document.getElementById('camadas')?.setAttribute('data-faixas', 'prontas');
+}
+function painelCamadas(som, e) {
+  const info = som.camadas;
+  if (!info?.camadas.length) return null;
+  const faixas = [];
+  const linhasCam = info.camadas.map((c) => {
+    const cv = el('canvas', { class: 'faixa-onda', 'aria-label': `forma de onda da camada ${c.nome}` });
+    const selecao = el('div', { class: 'selecao', hidden: true }), cabeca = el('div', { class: 'cabeca' });
+    const wrap = el('div', { class: 'faixa', title: `${c.nome}: a camada sozinha, no mesmo tempo e zoom da linha do tempo` }, cv, selecao, cabeca);
+    faixas.push({ nome: c.nome, cv, selecao, cabeca, wrap });
+    e.ligar(wrap);
+    const botao = (modo, rot, dica) => el('button', { type: 'button', class: 'botao pequeno', 'data-modo': modo, 'data-camada': c.nome, 'aria-pressed': 'false', title: dica,
+      onclick: (ev) => { ev.currentTarget.blur(); escutarCamada(som, c.nome, modo); } }, rot);
+    return el('div', { class: 'camada', 'data-camada': c.nome },
+      el('div', { class: 'camada-cab' },
+        el('span', { class: 'camada-nome' }, c.nome),
+        el('span', { class: 'camada-acoes' },
+          botao('so', 'só esta', `tocar só a camada ${c.nome}`),
+          botao('sem', 'sem esta', `tocar o som sem a camada ${c.nome}`),
+          BANCO ? el('button', { type: 'button', class: 'botao pequeno', 'data-julgar': c.nome, title: `dar o veredito sobre a camada ${c.nome} (e o trecho selecionado, se houver)`,
+            onclick: (ev) => { ev.currentTarget.blur(); julgarCamada(som, c.nome); } }, 'julgar') : null)),
+      wrap);
+  });
+  const nl = [...new Set(info.naoLineares.map((id) => som.receita.PASSOS.find(([, a]) => a?.id === id)?.[0]))].map((t) => NOMES_NAO_LINEARES[t] ?? t);
+  const notas = [
+    info.origem === 'padrao' ? 'Este som não tem camadas etiquetadas: cada linha é uma entrada da mistura final, com o nome da operação que a produz.' : null,
+    nl.length ? `A saída deste som passa por ${nl.join(' e ')}: cada camada sozinha soa um pouco diferente de como soa dentro do som inteiro.` : null,
+  ].filter(Boolean);
+  const inteiro = el('button', { type: 'button', class: 'botao pequeno', id: 'som-inteiro', hidden: true, title: 'voltar a ouvir o som inteiro', onclick: (ev) => { ev.currentTarget.blur(); escutarCamada(som, null); } }, 'som inteiro');
+  const det = el('details', { class: 'camadas', id: 'camadas', open: estado.camadasAbertas || null, 'data-origem': info.origem, 'data-linear': String(info.linear),
+    ontoggle: (ev) => { estado.camadasAbertas = ev.currentTarget.open; if (estado.camadasAbertas) { redesenharEditor(); prepararFaixas(som); } } },
+    el('summary', {}, el('span', { class: 'rotulo-sec' }, `Camadas (${info.camadas.length})`), el('span', { class: 'escuta-atual num' }, 'ouvindo: som inteiro'), inteiro),
+    el('div', { class: 'camadas-corpo' }, linhasCam, notas.map((n) => el('p', { class: 'nota-camadas' }, n))));
+  e.dom = { ...(e.dom ?? {}), faixas };
+  if (estado.camadasAbertas) queueMicrotask(() => prepararFaixas(som));
+  return det;
 }
 
 const ABAS_DET = [['ouvir', 'Ouvir'], ['medidas', 'Medidas'], ['auditoria', 'Auditoria']];
@@ -667,7 +809,7 @@ function desenharDetalhe(som) {
       ABAS_DET.map(([id, rot]) => el('button', { id: `aba-${id}`, role: 'tab', type: 'button', 'aria-selected': String(aba === id),
         onclick: () => { estado.abaDet = id; desenharDetalhe(som); } }, rot))),
     corpo);
-  if (res && aba === 'ouvir') { redesenharEditor(); marcarTransporte(); }
+  if (res && aba === 'ouvir') { redesenharEditor(); marcarTransporte(); marcarEscuta(); }
 }
 
 /* o último veredicto da pessoa sobre esta versão do som (aprovacoes/), discreto no cabeçalho; uma versão
@@ -687,7 +829,10 @@ let BANCO = null, USUARIO = null;
 const VEREDITOS_DB = new Map(); // id do documento -> dados do documento
 const rascunhos = new Map(); // som -> { etiquetas: Set, nota, msg, gravando }
 const nomeDoSom = (som) => som.receita.meta?.nome;
-const rascunhoDe = (som) => { const n = nomeDoSom(som); if (!rascunhos.has(n)) rascunhos.set(n, { etiquetas: new Set(), nota: '', msg: '', gravando: false }); return rascunhos.get(n); };
+const rascunhoDe = (som) => { const n = nomeDoSom(som); if (!rascunhos.has(n)) rascunhos.set(n, { etiquetas: new Set(), nota: '', msg: '', gravando: false, camada: '', usarTrecho: false }); return rascunhos.get(n); };
+/* o trecho selecionado na linha do tempo deste som, em segundos com milissegundos, ou null */
+const trechoDe = (som) => (ed?.som === som && ed.sel && ed.sel.b - ed.sel.a >= 0.001 ? { inicio: Number(ed.sel.a.toFixed(3)), fim: Number(ed.sel.b.toFixed(3)) } : null);
+const textoTrecho = (t) => `de ${pt(t.inicio, 3)} a ${pt(t.fim, 3)} s`;
 
 /* o último veredito desta versão do som vindo do banco; sem ele, o do registro do repositório */
 function ultimoVeredito(som) {
@@ -710,6 +855,7 @@ function textoUltimo(som) {
   const meu = u.origem === 'banco' && USUARIO && u.usuario === USUARIO ? ', por você' : '';
   return el('span', { class: 'vp-ultimo', 'data-v': u.veredito },
     'Último veredito desta versão: ', el('strong', {}, u.veredito), ` em ${quando}${meu} (${u.origem})`,
+    u.camada ? ` · camada ${u.camada}` : '', u.trecho ? ` · ${textoTrecho(u.trecho)}` : '',
     etiquetas.length ? ` · ${etiquetas.join(', ')}` : '', u.nota ? ` · “${u.nota}”` : '');
 }
 
@@ -724,6 +870,10 @@ async function gravarVeredito(som, veredito) {
     data: new Date().toISOString(), usuario: USUARIO,
     medidas: som.res?.seco?.descritores ? medidasDoVeredito(som.res.seco.descritores) : {},
   };
+  /* a parte do som que a pessoa julgou: uma camada e um trecho de tempo, cada um opcional */
+  if (r.camada && som.camadas?.camadas.some((c) => c.nome === r.camada)) doc.camada = r.camada;
+  const trecho = r.usarTrecho ? trechoDe(som) : null;
+  if (trecho) doc.trecho = trecho;
   try {
     const ref = await BANCO.collection('vereditos').add(doc);
     VEREDITOS_DB.set(ref.id, doc);
@@ -754,11 +904,39 @@ function painelVeredito(som) {
       el('button', { type: 'button', class: 'botao aprova', 'data-acao': 'aprovado', disabled: r.gravando || !pronto, onclick: () => gravarVeredito(som, 'aprovado') }, 'Aprovar'),
       el('button', { type: 'button', class: 'botao reprova', 'data-acao': 'reprovado', disabled: r.gravando || !pronto, onclick: () => gravarVeredito(som, 'reprovado') }, 'Reprovar'),
       textoUltimo(som)),
-    el('details', { class: 'vp-mais', open: r.aberto || r.etiquetas.size > 0 || r.nota !== '' ? true : null, ontoggle: (ev) => { r.aberto = ev.currentTarget.open; } },
-      el('summary', {}, 'etiquetas e nota'),
+    el('details', { class: 'vp-mais', open: r.aberto || r.etiquetas.size > 0 || r.nota !== '' || r.camada ? true : null, ontoggle: (ev) => { r.aberto = ev.currentTarget.open; } },
+      el('summary', {}, 'etiquetas, parte do som e nota'),
+      parteDoVeredito(som, r),
       el('div', { class: 'chips', role: 'group', 'aria-label': 'Etiquetas' }, ETIQUETAS.map(chip)),
       nota),
     r.msg ? el('div', { class: 'aviso-vp', role: 'status' }, r.msg) : null);
+}
+
+/* a parte do som que o veredito julga: o som inteiro ou uma camada, e opcionalmente o trecho selecionado */
+function parteDoVeredito(som, r) {
+  const nomes = som.camadas?.camadas.map((c) => c.nome) ?? [];
+  const sel = el('select', { 'aria-label': 'Parte do som julgada', 'data-vp-camada': '', disabled: r.gravando, onchange: (ev) => { r.camada = ev.target.value; } },
+    el('option', { value: '' }, 'o som inteiro'), nomes.map((n) => el('option', { value: n, selected: n === r.camada }, `camada ${n}`)));
+  const trecho = trechoDe(som);
+  const caixa = el('input', { type: 'checkbox', 'data-vp-trecho': '', checked: r.usarTrecho && !!trecho, disabled: r.gravando || !trecho, onchange: (ev) => { r.usarTrecho = ev.target.checked; } });
+  return el('div', { class: 'vp-parte' },
+    el('label', {}, 'Sobre ', sel),
+    el('label', { class: 'vp-trecho' }, caixa, ' só o trecho ', el('span', { id: 'vp-trecho-texto', class: 'num' }, trecho ? textoTrecho(trecho) : '(marque um trecho na linha do tempo)')));
+}
+/* a seleção mudou: o painel do veredito mostra o trecho novo sem se redesenhar */
+function atualizarTrechoDoVeredito() {
+  const t = document.getElementById('vp-trecho-texto');
+  if (!t || !ed) return;
+  const som = ed.som, trecho = trechoDe(som), caixa = document.querySelector('.vp [data-vp-trecho]'), r = rascunhoDe(som);
+  t.textContent = trecho ? textoTrecho(trecho) : '(marque um trecho na linha do tempo)';
+  if (caixa) { caixa.disabled = r.gravando || !trecho; caixa.checked = r.usarTrecho && !!trecho; }
+}
+/* "julgar" numa camada: leva a camada, e o trecho selecionado se houver, para o painel do veredito */
+function julgarCamada(som, nome) {
+  const r = rascunhoDe(som);
+  r.camada = nome; r.usarTrecho = !!trechoDe(som); r.aberto = true;
+  atualizarPainel(som);
+  document.querySelector('#detalhe .vp')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
 }
 
 /* obtém o banco e o usuário sem bloquear a primeira pintura, com limite de 10 s */
@@ -934,7 +1112,7 @@ function desenharCobertura() {
 function montar(indice) {
   CAPACIDADES = indice.capacidades ?? {};
   APROVACOES = indice.aprovacoes ?? {};
-  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco, variacao: !!g.variacao, controles: g.controles ?? null, valores: {}, silencioFisicoMs: atrasoInicialDoGrafo(g) * 1000 }; });
+  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco, variacao: !!g.variacao, controles: g.controles ?? null, valores: {}, silencioFisicoMs: atrasoInicialDoGrafo(g) * 1000, camadas: camadasDaReceita(s.receita), cacheCamadas: null }; });
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
     const s = $(id);
@@ -956,6 +1134,39 @@ function montar(indice) {
   desenharTudo();
   processarTodos(SONS);
 }
+
+/* gancho das bancadas: a medida do que o painel Camadas toca, calculada na própria página (as amostras não
+   saem dela). `tocadoIgualEscuta` compara, amostra a amostra, o buffer que o transporte está tocando com o render
+   da escuta escolhida; `difSoma` é o maior desvio entre a soma dos solos e o som inteiro, e `difSem` o da
+   escuta "sem" contra o som inteiro menos o solo, ambos sobre o pico do som inteiro. */
+globalThis.__BIBLIOTECA_TESTE__ = {
+  camadas() {
+    if (!ed?.som?.camadas) return null;
+    const cache = ed.som.cacheCamadas?.chave === chaveCamadas(ed.som) ? ed.som.cacheCamadas.renders : new Map();
+    const solos = {};
+    for (const c of ed.som.camadas.camadas) { const r = cache.get(`so|${c.nome}`); if (r) solos[c.nome] = r.a; }
+    const inteiro = ed.res.a, pico = ed.pico || 1, nomes = Object.keys(solos);
+    let difSoma = null;
+    if (nomes.length === ed.som.camadas.camadas.length) {
+      difSoma = 0;
+      for (let i = 0; i < inteiro.length; i++) { let s = 0; for (const n of nomes) s += solos[n][i]; difSoma = Math.max(difSoma, Math.abs(s - inteiro[i])); }
+      difSoma /= pico;
+    }
+    const esc = ed.escuta;
+    let difSem = null;
+    if (esc?.modo === 'sem' && solos[esc.nome]) { difSem = 0; for (let i = 0; i < inteiro.length; i++) difSem = Math.max(difSem, Math.abs(esc.res.a[i] - (inteiro[i] - solos[esc.nome][i]))); difSem /= pico; }
+    const buf = ed.pb?.src?.buffer ?? null, tocado = buf ? buf.getChannelData(0) : null;
+    const fonte = esc ? (esc.res.canais?.[0] ?? esc.res.a) : (ed.res.canais?.[0] ?? ed.res.a);
+    let igual = !!tocado && tocado.length === fonte.length;
+    if (igual) for (let i = 0; i < fonte.length; i++) if (tocado[i] !== fonte[i]) { igual = false; break; }
+    /* com bits abaixo de 32, cada render é quantizado por conta própria: a soma dos solos pode se afastar do
+       inteiro em até meio degrau por render (`tolerancia`, sobre o pico), além do arredondamento do float */
+    const tolerancia = (ed.res.bits >= 32 ? 0 : (nomes.length + 1) * 2 ** -(ed.res.bits - 1) / 2 / pico) + 1e-4;
+    return { som: ed.som.receita.meta?.nome, escuta: esc ? `${esc.modo}:${esc.nome}` : '', linear: ed.som.camadas.linear, n: inteiro.length, bits: ed.res.bits, tolerancia,
+      rmsInteiro: rmsDe(inteiro), rms: Object.fromEntries(nomes.map((n) => [n, rmsDe(solos[n])])), rmsEscuta: esc ? rmsDe(esc.res.a) : null,
+      difSoma, difSem, tocando: !!tocado, tocadoIgualEscuta: igual };
+  },
+};
 
 const indice = globalThis.__INDICE__ ?? await (await fetch(new URL('./indice.json', import.meta.url))).json();
 montar(indice);

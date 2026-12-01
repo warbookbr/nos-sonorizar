@@ -188,6 +188,28 @@
   .leitura input[type="range"]::-moz-range-thumb { width: 28px; height: 9px; border: 0; border-radius: 4px; background: var(--fraco); }
   .leitura input[type="range"]:disabled { opacity: .35; }
   .selecao-info { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+  details.camadas { border-top: 1px solid var(--linha); padding-top: 6px; min-width: 0; }
+  details.camadas > summary { list-style: none; cursor: pointer; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; min-height: 26px; }
+  details.camadas > summary::-webkit-details-marker { display: none; }
+  details.camadas > summary .rotulo-sec { margin: 0; }
+  details.camadas > summary .rotulo-sec::before { content: "▸ "; }
+  details.camadas[open] > summary .rotulo-sec::before { content: "▾ "; }
+  .escuta-atual { font-size: 12px; color: var(--fraco); }
+  details.camadas:not([data-escuta=""]) .escuta-atual { color: var(--acento); font-weight: 600; }
+  .camadas-corpo { display: grid; gap: 10px; margin-top: 8px; min-width: 0; }
+  .camada { display: grid; gap: 3px; min-width: 0; }
+  .camada-cab { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 10px; font-size: 12px; }
+  .camada-nome { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .camada[data-ativa="true"] .camada-nome { color: var(--acento); }
+  .camada-acoes { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .faixa { position: relative; overflow: hidden; height: 34px; border-radius: 6px; background: var(--afundado); touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+  .faixa canvas { width: 100%; height: 100%; display: block; }
+  .faixa:not([data-pronta])::after { content: "calculando…"; position: absolute; left: 8px; top: 9px; font-size: 11px; color: var(--fraco); }
+  .camada[data-ativa="true"] .faixa { box-shadow: inset 0 0 0 1px var(--acento); }
+  .nota-camadas { margin: 0; font-size: 11px; color: var(--fraco); }
+  .vp-parte { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .vp-parte select { background: var(--superficie); border: 1px solid var(--linha); border-radius: 6px; padding: 2px 6px; max-width: 100%; }
+  .vp-trecho input { accent-color: var(--acento); vertical-align: middle; margin: 0; }
   .escala { font-size: 11px; color: var(--fraco); margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .medidas { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; margin: 0; }
   .medidas div { min-width: 0; }
@@ -276,6 +298,8 @@
         <p><kbd>espaço</kbd> toca e pausa, <kbd>Esc</kbd> para, <kbd>Home</kbd> volta ao início, <kbd>+</kbd> <kbd>-</kbd> dão zoom.</p>
         <p class="tit">Linha do tempo</p>
         <p>A roda dá zoom no cursor; Shift + roda ou o botão do meio rolam a vista; clicar ou arrastar move a cabeça; Shift + arrastar seleciona um trecho (em telas de toque, use o botão selecionar); Shift + clicar limpa a seleção.</p>
+        <p class="tit">Camadas</p>
+        <p>Abaixo da linha do tempo, o painel Camadas mostra cada parte do som com a onda dela no mesmo tempo e zoom. "só esta" toca só aquela parte e "sem esta" toca o som sem ela, pelo mesmo botão de tocar; clicar de novo, ou em "som inteiro", volta ao som todo.</p>
       </div>
     </details>
   </div>

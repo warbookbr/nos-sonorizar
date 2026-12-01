@@ -91,3 +91,26 @@ describe('importação de vereditos', () => {
     expect(regrasPessoaDe({ meta: { nome: 'outro' } }, r.registros)).toEqual([]);
   });
 });
+
+describe('veredito sobre uma camada e um trecho', () => {
+  it('aceita e grava a camada e o trecho, e recusa os malformados', () => {
+    const r = importar([entrada('c1', doc({ camada: 'eco', trecho: { inicio: 1.25, fim: 3.5 } }))], base());
+    expect(r.erros).toEqual([]);
+    expect(r.registros.trovao.veredictos[1]).toMatchObject({ camada: 'eco', trecho: { inicio: 1.25, fim: 3.5 }, id: 'c1' });
+    expect(validarAprovacoes(r.registros.trovao, 'trovao.json')).toEqual([]);
+    for (const [id, extra] of [['c2', { camada: '' }], ['c3', { camada: 7 }], ['c4', { trecho: { inicio: 2, fim: 1 } }], ['c5', { trecho: { inicio: 0, fim: 1, x: 1 } }], ['c6', { trecho: [0, 1] }], ['c7', { trecho: { inicio: -1, fim: 1 } }]] as const) {
+      const x = importar([entrada(id, doc(extra))], base());
+      expect(x.adicionados, id).toEqual([]);
+      expect(x.erros.length, id).toBeGreaterThan(0);
+    }
+  });
+  it('confere a camada contra as camadas da versão julgada, quando as conhece', () => {
+    const camadasDe = (som: string, sha: string) => (sha === SHA ? ['rolar', 'eco'] : null);
+    expect(importar([entrada('c8', doc({ camada: 'eco' }))], base(), { camadasDe }).adicionados).toHaveLength(1);
+    const ruim = importar([entrada('c9', doc({ camada: 'rasgo' }))], base(), { camadasDe });
+    expect(ruim.adicionados).toEqual([]);
+    expect(ruim.erros[0]).toMatch(/não tem a camada "rasgo"/);
+    /* versão antiga: só a forma é conferida */
+    expect(importar([entrada('c10', doc({ camada: 'rasgo', canonSha: SHA2 }))], base(), { camadasDe }).adicionados).toHaveLength(1);
+  });
+});

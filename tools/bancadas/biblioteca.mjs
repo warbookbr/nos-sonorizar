@@ -11,6 +11,8 @@ import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { REPO } from '../lib/repo.mjs';
 import { carregarPlaywright, lancar } from '../lib/navegador.mjs';
+import { importar, camadasDoRepositorio } from '../vereditos.mjs';
+import { validarAprovacoes } from '../../nucleo/aprovacoes.js';
 
 execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--pacote'], { stdio: 'ignore' });
 const OUT = join(REPO, 'scratchpad/biblioteca');
@@ -127,7 +129,67 @@ async function bancadaEditor(page) {
   await page.keyboard.press('Home');
   ok((await cabeca()) === 0, 'Home volta ao início');
   await page.click('.linha-som[data-arquivo$="subir-nivel.json"]'); // restaura a seleção do som
+  await bancadaCamadas(page);
   await page.setChecked('#preescuta', true);
+}
+
+/* o painel Camadas do subir-nivel (melodia, acorde, corpo e cintilação, cadeia de saída linear): aparece fechado,
+   abre com uma faixa por camada alinhada à linha do tempo, "só esta" toca pelo transporte único exatamente o
+   render da camada sozinha, "sem esta" toca o inteiro menos ela, a soma dos solos é o som inteiro, e clicar de
+   novo volta ao som inteiro */
+async function bancadaCamadas(page) {
+  const medida = () => page.evaluate(() => globalThis.__BIBLIOTECA_TESTE__.camadas());
+  ok(await page.$eval('#camadas', (d) => !d.open && /Camadas \(4\)/.test(d.querySelector('summary').textContent)), 'o painel Camadas aparece fechado, com o número de camadas');
+  await page.click('#camadas summary');
+  await page.waitForSelector('#camadas[data-faixas="prontas"]', { timeout: 20000 });
+  const nomes = await page.$$eval('#camadas .camada', (ls) => ls.map((l) => l.dataset.camada));
+  ok(JSON.stringify(nomes) === JSON.stringify(['melodia', 'acorde', 'corpo', 'cintilação']), `uma linha por camada, com o nome em linguagem comum (${nomes.join(', ')})`);
+  const geo = await page.evaluate(() => {
+    const o = document.querySelector('#linha-tempo .onda').getBoundingClientRect();
+    const fs = [...document.querySelectorAll('#camadas .faixa')].map((f) => { const r = f.getBoundingClientRect(); return { x: r.x, w: r.width, pronta: f.dataset.pronta === '1', rms: Number(f.dataset.rms) }; });
+    const caixas = [...document.querySelectorAll('#camadas .camada-cab > *, #camadas .camada-acoes > *')].map((e) => e.getBoundingClientRect());
+    let cruza = false;
+    for (const cab of document.querySelectorAll('#camadas .camada-acoes')) {
+      const bs = [...cab.children].map((b) => b.getBoundingClientRect());
+      for (let i = 0; i < bs.length; i++) for (let j = i + 1; j < bs.length; j++) if (bs[i].left < bs[j].right - 1 && bs[j].left < bs[i].right - 1 && bs[i].top < bs[j].bottom - 1 && bs[j].top < bs[i].bottom - 1) cruza = true;
+    }
+    return { o: { x: o.x, w: o.width }, fs, cruza, n: caixas.length, plays: document.querySelectorAll('[aria-label="Tocar"], [aria-label="Pausar"]').length };
+  });
+  ok(geo.fs.every((f) => f.pronta && f.rms > 0 && Math.abs(f.x - geo.o.x) < 1 && Math.abs(f.w - geo.o.w) < 1), `cada faixa tem a onda da camada, com a mesma largura e a mesma origem da onda da linha do tempo (${geo.fs.map((f) => f.rms).join(', ')} de RMS)`);
+  ok(!geo.cruza && geo.plays === 1, 'os botões das camadas não se sobrepõem e o botão de tocar continua um só');
+  const vz0 = await page.$eval('#linha-tempo', (a) => Number(a.dataset.vistaMs));
+  await page.click('#zoom-mais');
+  const f1 = await page.$eval('#camadas .faixa canvas', (c) => c.toDataURL());
+  await page.click('#ajustar');
+  const f2 = await page.$eval('#camadas .faixa canvas', (c) => c.toDataURL());
+  ok(f1 !== f2 && vz0 > 0, 'o zoom da linha do tempo redesenha as faixas na mesma janela de tempo');
+
+  await page.click('#camadas .camada[data-camada="cintilação"] [data-modo="so"]');
+  await page.waitForFunction(() => document.getElementById('camadas').dataset.escuta === 'so:cintilação' && document.getElementById('tocar').getAttribute('aria-pressed') === 'true');
+  const so = await medida();
+  ok(so.tocando && so.tocadoIgualEscuta, '"só esta" toca pelo transporte exatamente o render da camada sozinha (amostra a amostra)');
+  ok(so.rmsEscuta > 0 && so.rmsEscuta < so.rmsInteiro * 0.5 && Math.abs(so.rmsEscuta - so.rms['cintilação']) < 1e-9, `a cintilação sozinha tem RMS ${so.rmsEscuta.toFixed(4)} contra ${so.rmsInteiro.toFixed(4)} do som inteiro`);
+  ok(so.linear && so.difSoma != null && so.difSoma < so.tolerancia, `a soma dos quatro solos é o som inteiro (maior desvio ${so.difSoma?.toExponential(2)} do pico, tolerância ${so.tolerancia.toExponential(2)} em ${so.bits} bits)`);
+  ok(/só cintilação/.test(await page.$eval('#camadas .escuta-atual', (e) => e.textContent)) && await page.$eval('#som-inteiro', (b) => !b.hidden), 'o painel diz o que está tocando e oferece voltar ao som inteiro');
+  await page.click('#camadas .camada[data-camada="melodia"] [data-modo="sem"]');
+  await page.waitForFunction(() => document.getElementById('camadas').dataset.escuta === 'sem:melodia');
+  await page.waitForTimeout(80);
+  const sem = await medida();
+  ok(sem.tocadoIgualEscuta && sem.difSem != null && sem.difSem < sem.tolerancia, `"sem esta" toca o som inteiro menos a melodia (maior desvio ${sem.difSem?.toExponential(2)} do pico)`);
+  await page.click('#camadas .camada[data-camada="melodia"] [data-modo="sem"]');
+  await page.waitForFunction(() => document.getElementById('camadas').dataset.escuta === '');
+  await page.waitForTimeout(80);
+  const volta = await medida();
+  ok(volta.escuta === '' && (!volta.tocando || volta.tocadoIgualEscuta), 'clicar de novo no botão ativo volta ao som inteiro');
+  await page.click('#parar');
+  await page.evaluate(() => document.getElementById('camadas').scrollIntoView({ block: 'center' }));
+  await page.screenshot({ path: join(OUT, 'camadas.png') });
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.waitForTimeout(100);
+  const escuro = await page.$eval('#camadas .faixa', (f) => getComputedStyle(f).backgroundColor);
+  await page.screenshot({ path: join(OUT, 'camadas-escuro.png') });
+  await page.emulateMedia({ colorScheme: 'light' });
+  ok(escuro === 'rgb(15, 19, 24)', `no tema escuro as faixas seguem o fundo afundado do tema (${escuro})`);
 }
 
 /* o botão "espaço" da aba Ouvir: só aparece no som com envio para uma sala, mostra o nome da sala, e
@@ -219,6 +281,32 @@ async function bancadaVeredito(browser, erros) {
   await p.click('.linha-som[data-arquivo$="moeda.json"]');
   ok(/Sem veredito desta versão/.test(await p.$eval('.vp-ultimo', (e) => e.textContent)), 'outro som não herda o veredito');
   await p.screenshot({ path: join(OUT, 'biblioteca-veredito.png') });
+
+  /* o veredito de uma camada num trecho: seleciona um trecho, "julgar" na camada leva os dois ao painel, e o
+     documento gravado passa no importador, que grava a camada e o trecho em aprovacoes/ (em memória) */
+  await p.click('.linha-som[data-arquivo$="subir-nivel.json"]');
+  await p.click('#camadas summary');
+  const o = await p.$eval('#linha-tempo .onda', (e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  await p.mouse.move(o.x + o.w * 0.3, o.y + o.h / 2);
+  await p.keyboard.down('Shift'); await p.mouse.down();
+  await p.mouse.move(o.x + o.w * 0.7, o.y + o.h / 2, { steps: 5 });
+  await p.mouse.up(); await p.keyboard.up('Shift');
+  await p.click('#camadas .camada[data-camada="cintilação"] [data-julgar]');
+  const parte = await p.$eval('.vp', (v) => ({ camada: v.querySelector('[data-vp-camada]').value, trecho: v.querySelector('[data-vp-trecho]').checked, texto: v.querySelector('#vp-trecho-texto').textContent }));
+  ok(parte.camada === 'cintilação' && parte.trecho && /^de \d+,\d{3} a \d+,\d{3} s$/.test(parte.texto), `"julgar" leva a camada e o trecho selecionado ao veredito (${parte.camada}, ${parte.texto})`);
+  await p.click('.vp [data-etiqueta="fraco"]');
+  await p.click('.vp [data-acao="reprovado"]');
+  await p.waitForFunction(() => window.__docs.size === 3);
+  const d3 = await p.evaluate(() => [...window.__docs.values()][2]);
+  const dur = await p.$eval('#linha-tempo', (a) => Number(a.dataset.vistaMs) / 1000);
+  ok(d3.camada === 'cintilação' && d3.trecho && Math.abs(d3.trecho.inicio - dur * 0.3) < dur * 0.03 && Math.abs(d3.trecho.fim - dur * 0.7) < dur * 0.03, `o documento leva a camada e o trecho (${d3.camada}, ${d3.trecho?.inicio} a ${d3.trecho?.fim} s)`);
+  ok(/camada cintilação/.test(await p.$eval('.vp-ultimo', (e) => e.textContent)), 'o último veredito mostra a camada julgada');
+  const imp = importar([{ id: 'teste-camada', arquivo: 'teste-camada.json', doc: d3 }], {}, { somExiste: () => true, camadasDe: camadasDoRepositorio });
+  const v = imp.registros[d3.som]?.veredictos?.[0];
+  ok(imp.erros.length === 0 && imp.adicionados.length === 1 && v?.camada === 'cintilação' && v.trecho?.fim === d3.trecho.fim && validarAprovacoes(imp.registros[d3.som], `${d3.som}.json`).length === 0, `o importador aceita o veredito com camada e trecho e o grava em aprovacoes/ (${JSON.stringify({ camada: v?.camada, trecho: v?.trecho })})`);
+  const ruim = importar([{ id: 'teste-ruim', arquivo: 'teste-ruim.json', doc: { ...d3, camada: 'rasgo' } }], {}, { somExiste: () => true, camadasDe: camadasDoRepositorio });
+  ok(ruim.adicionados.length === 0 && /não tem a camada/.test(ruim.erros[0] ?? ''), 'e recusa uma camada que o som não tem');
+  await p.screenshot({ path: join(OUT, 'biblioteca-veredito-camada.png') });
   await p.close();
 }
 

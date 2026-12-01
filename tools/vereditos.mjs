@@ -3,7 +3,9 @@
      npm run vereditos:importar -- <pasta-ou-arquivo-json> [--seco]
    Cada veredito é um documento da coleção `vereditos` do banco do artefato, e a sessão principal os baixa
    com a ferramenta ArtifactData (out_dir: <pasta>), que grava <pasta>/vereditos/<doc_id>.json com os campos do
-   documento: { som, canonSha, veredito, etiquetas, nota, data, usuario, medidas }. Aceita uma pasta (lê
+   documento: { som, canonSha, veredito, etiquetas, nota, data, usuario, medidas, camada?, trecho? }; `camada` e
+   `trecho` ({ inicio, fim } em segundos) dizem a parte do som que a pessoa julgou, quando não foi o som inteiro,
+   e a camada tem de ser uma das camadas da receita (nucleo/camadas.js) quando a versão julgada é a atual. Aceita uma pasta (lê
    todo .json dentro dela, em qualquer profundidade) ou um arquivo; o id do documento é o nome do arquivo.
    Também entende o documento embrulhado em { id, data: { ... } }. O que não valida é recusado com o motivo
    e nada dele é gravado; o que já está em aprovacoes/ (pelo id do documento) é pulado, então rodar duas
@@ -13,8 +15,9 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join, basename, resolve } from 'node:path';
 import { REPO } from './lib/repo.mjs';
-import { lerAprovacoes } from './lib/aprovacoes.mjs';
-import { FORMATO_APROVACAO, VEREDITOS, validarAprovacoes } from '../nucleo/aprovacoes.js';
+import { lerAprovacoes, canonShaDe } from './lib/aprovacoes.mjs';
+import { FORMATO_APROVACAO, VEREDITOS, validarAprovacoes, errosDoTrecho } from '../nucleo/aprovacoes.js';
+import { ehEtiquetaCamada, nomesDasCamadas } from '../nucleo/camadas.js';
 import { IDS_ETIQUETAS, MEDIDAS_ETIQUETA } from '../nucleo/etiquetas.js';
 
 const NOTA_MAX = 2000;
@@ -60,6 +63,8 @@ export function converter(entrada) {
   if (doc.nota != null && (typeof doc.nota !== 'string' || doc.nota.length > NOTA_MAX)) e(`nota deve ser texto de até ${NOTA_MAX} letras`);
   const medidas = doc.medidas ?? null;
   if (medidas != null && (typeof medidas !== 'object' || Array.isArray(medidas) || Object.entries(medidas).some(([k, v]) => !MEDIDAS_ETIQUETA.includes(k) || typeof v !== 'number' || !Number.isFinite(v)))) e('medidas inválidas');
+  if (doc.camada != null && !ehEtiquetaCamada(doc.camada)) e('camada deve ser o nome curto de uma camada');
+  if (doc.trecho != null) for (const m of errosDoTrecho(doc.trecho)) e(m);
   if (erros.length) return { erros };
   const nota = (doc.nota ?? '').trim();
   const veredicto = {
@@ -67,14 +72,18 @@ export function converter(entrada) {
     ...(nota ? { nota } : {}),
     ...(etiquetas.length ? { etiquetas: [...new Set(etiquetas)] } : {}),
     ...(medidas && Object.keys(medidas).length ? { medidas } : {}),
+    ...(doc.camada != null ? { camada: doc.camada } : {}),
+    ...(doc.trecho != null ? { trecho: { inicio: doc.trecho.inicio, fim: doc.trecho.fim } } : {}),
     id,
   };
   return { veredicto, som: doc.som, iso: String(doc.data) };
 }
 
 /* acrescenta os documentos aos registros (objeto { som: registro }); devolve { registros, adicionados,
-   duplicados, erros } sem tocar nos registros recebidos. `somExiste(som)` confere que o som existe. */
-export function importar(entradas, registros, { somExiste = () => true } = {}) {
+   duplicados, erros } sem tocar nos registros recebidos. `somExiste(som)` confere que o som existe, e
+   `camadasDe(som, canonSha)`, quando dado, devolve os nomes das camadas da versão julgada (null quando não a
+   conhece, e então a camada só tem a forma conferida). */
+export function importar(entradas, registros, { somExiste = () => true, camadasDe = () => null } = {}) {
   const novos = structuredClone(registros);
   const conhecidos = new Set(Object.values(novos).flatMap((r) => (r.veredictos ?? []).map((v) => v.id).filter(Boolean)));
   const adicionados = [], duplicados = [], erros = [];
@@ -84,6 +93,8 @@ export function importar(entradas, registros, { somExiste = () => true } = {}) {
   for (const { en, c } of validos) {
     if (conhecidos.has(en.id)) { duplicados.push(en.id); continue; }
     if (!somExiste(c.som)) { erros.push(`${en.id}: o som "${c.som}" não existe em pecas-som/`); continue; }
+    const nomes = c.veredicto.camada != null ? camadasDe(c.som, c.veredicto.canonSha) : null;
+    if (nomes && !nomes.includes(c.veredicto.camada)) { erros.push(`${en.id}: o som "${c.som}" não tem a camada "${c.veredicto.camada}" (tem ${nomes.join(', ')})`); continue; }
     const atual = novos[c.som] ?? { FORMATO: FORMATO_APROVACAO, som: c.som, veredictos: [] };
     const lista = [...atual.veredictos];
     let i = lista.length;
@@ -99,6 +110,14 @@ export function importar(entradas, registros, { somExiste = () => true } = {}) {
   return { registros: novos, adicionados, duplicados, erros };
 }
 
+/* os nomes das camadas da receita atual de um som, se a versão julgada for ela; senão null */
+export function camadasDoRepositorio(som, canonSha) {
+  const arq = join(REPO, 'receitas', `${som}.json`);
+  if (!existsSync(arq)) return null;
+  const receita = JSON.parse(readFileSync(arq, 'utf8'));
+  return canonShaDe(receita) === canonSha ? nomesDasCamadas(receita) : null;
+}
+
 export function principal(args) {
   const seco = args.includes('--seco');
   const caminho = args.find((a) => !a.startsWith('--'));
@@ -109,7 +128,7 @@ export function principal(args) {
   if (!entradas.length) { console.error(`vereditos: nenhum .json em ${caminho}`); return 2; }
   const { registros, erros: errosLeitura } = lerAprovacoes();
   if (errosLeitura.length) { console.error(errosLeitura.join('\n')); return 1; }
-  const r = importar(entradas, registros, { somExiste: (som) => existsSync(join(REPO, 'pecas-som', `${som}.js`)) });
+  const r = importar(entradas, registros, { somExiste: (som) => existsSync(join(REPO, 'pecas-som', `${som}.js`)), camadasDe: camadasDoRepositorio });
   const mudados = new Set(r.adicionados.map((a) => a.som));
   if (!seco) for (const som of mudados) writeFileSync(join(REPO, 'aprovacoes', `${som}.json`), JSON.stringify(r.registros[som], null, 2) + '\n');
   for (const a of r.adicionados) console.log(`${seco ? 'entraria' : 'entrou'}: ${a.som} ${a.veredito} (${a.id})`);
