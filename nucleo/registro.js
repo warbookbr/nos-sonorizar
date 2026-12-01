@@ -171,6 +171,12 @@ const DESCRICOES = {
       envio: { unidade: 'ganho', faixa: [0, 1], desc: 'Quanto do nó vai para a sala, de 0 a 1; a resposta da sala tem energia unitária, então 1 devolve a mesma energia do som, espalhada pela cauda.' },
     },
   },
+  laco: {
+    desc: 'Marcador sem id: a receita toca em laço contínuo, sem fim e sem emenda, até o jogo pará-la (chuva, fogo, rio, motor, zumbido de portal). O ruído vira um buffer periódico, a nuvem dá a volta, as frequências dos osciladores e lfos são levadas às que fecham um número inteiro de ciclos no período, e os envelopes sobem e seguram. O que acontece uma vez só (um início atrasado, uma varredura, uma trajetória de pan) fica no aquecimento. A biblioteca e a auditoria medem um ciclo em regime e a costura dele.',
+    params: {
+      dur: { unidade: 's', faixa: [0.05, 60], desc: 'Período do laço; o ciclo assado tem round(dur * taxa) amostras. Um período maior repete menos (ruído de 2 s ou mais não se percebe repetido).' },
+    },
+  },
   saida: {
     desc: 'Marca qual nó é a saída do som quando ela não é óbvia. Não cria nó e não tem id.',
     params: {},

@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -23,14 +23,16 @@ const _cache = new WeakMap();   // ctx -> Map(chave -> AudioBuffer)
 const cacheDe = (ctx) => { let c = _cache.get(ctx); if (!c) { c = new Map(); _cache.set(ctx, c); } return c; };
 function bufferDeRuido(ctx, grafo, no, dur) {
   const p = no.params, sr = ctx.sampleRate;
-  const n = Math.max(1, Math.floor(sr * (p.dur || dur)));
+  /* num laço (revisão 10) o buffer tem o período do laço e é periódico */
+  const laco = grafo.laco ? periodoDoLaco(grafo.laco.dur, sr) : null;
+  const n = laco ? laco.n : Math.max(1, Math.floor(sr * (p.dur || dur)));
   const sem = sementeDe(grafo.semente, no.id);
-  const chave = `ruido|${sem}|${p.cor}|${p.k}|${n}`;
+  const chave = `ruido|${sem}|${p.cor}|${p.k}|${n}${laco ? '|laco' : ''}`;
   const cache = cacheDe(ctx);
   let buf = cache.get(chave);
   if (!buf) {
     buf = ctx.createBuffer(1, n, sr);
-    buf.getChannelData(0).set(ruidoAmostras(n, p.cor, p.k, rng(sem), sr));
+    buf.getChannelData(0).set((laco ? ruidoPeriodico : ruidoAmostras)(n, p.cor, p.k, rng(sem), sr));
     cache.set(chave, buf);
   }
   return buf;
@@ -44,11 +46,11 @@ function bufferDeRuido(ctx, grafo, no, dur) {
 const _nuvens = new Map();
 const LIMITE_NUVENS = 96 * 1024 * 1024;
 let _bytesNuvens = 0;
-function amostrasDeNuvem(campos, sem, sr) {
-  const chave = `nuvem|${sem}|${sr}|${JSON.stringify(Object.keys(campos).sort().map((k) => [k, campos[k]]))}`;
+function amostrasDeNuvem(campos, sem, sr, circular = false) {
+  const chave = `nuvem|${sem}|${sr}|${JSON.stringify(Object.keys(campos).sort().map((k) => [k, campos[k]]))}${circular ? '|circular' : ''}`;
   let a = _nuvens.get(chave);
   if (a) { _nuvens.delete(chave); _nuvens.set(chave, a); return a; }
-  a = nuvemAmostras(campos, sem, sr);
+  a = nuvemAmostras(campos, sem, sr, circular ? { circular: true } : {});
   _nuvens.set(chave, a);
   _bytesNuvens += a.byteLength;
   while (_bytesNuvens > LIMITE_NUVENS && _nuvens.size > 1) {
@@ -60,11 +62,14 @@ function amostrasDeNuvem(campos, sem, sr) {
 function bufferDeNuvem(ctx, grafo, no) {
   const sr = ctx.sampleRate, sem = sementeDaNuvem(grafo.semente, no);
   const { inicio: _i, ...campos } = no.params;
-  const chave = `nuvem|${sem}|${sr}|${JSON.stringify(Object.keys(campos).sort().map((k) => [k, campos[k]]))}`;
+  /* num laço (revisão 10) a nuvem dura um período e a cauda dos impulsos dá a volta */
+  const laco = grafo.laco ? periodoDoLaco(grafo.laco.dur, sr) : null;
+  if (laco) campos.duracao = laco.periodo;
+  const chave = `nuvem|${sem}|${sr}|${JSON.stringify(Object.keys(campos).sort().map((k) => [k, campos[k]]))}${laco ? '|laco' : ''}`;
   const cache = cacheDe(ctx);
   let buf = cache.get(chave);
   if (!buf) {
-    const a = amostrasDeNuvem(campos, sem, sr);
+    const a = amostrasDeNuvem(campos, sem, sr, !!laco);
     buf = ctx.createBuffer(1, a.length, sr);
     buf.getChannelData(0).set(a);
     cache.set(chave, buf);
@@ -233,17 +238,17 @@ const FILTRO_WEB = { 'passa-baixa': 'lowpass', 'passa-alta': 'highpass', 'passa-
 ---------------------------------------------------------------------------- */
 const ADAPTADORES = {
   oscilador: {
-    montar(ctx, { params: p }) {
+    montar(ctx, { params: p }, { laco }) {
       const osc = ctx.createOscillator();
       osc.type = OSC_WEB[p.tipo] || 'sine';
-      osc.frequency.value = p.freq;
+      osc.frequency.value = laco ? freqNoLaco(p.freq, laco.periodo) : p.freq;
       return { entrada: null, saida: osc, params: { freq: osc.frequency }, fontes: [osc] };
     },
   },
   ruido: {
     montar(ctx, no, { grafo, dur }) {
       const src = ctx.createBufferSource();
-      src.buffer = bufferDeRuido(ctx, grafo, no, dur); src.loop = false;
+      src.buffer = bufferDeRuido(ctx, grafo, no, dur); src.loop = !!grafo.laco;
       return { entrada: null, saida: src, params: {}, fontes: [src] };
     },
   },
@@ -251,15 +256,15 @@ const ADAPTADORES = {
     /* a nuvem de impulsos toca o buffer que o núcleo calculou (bufferDeNuvem, com cache por contexto) */
     montar(ctx, no, { grafo }) {
       const src = ctx.createBufferSource();
-      src.buffer = bufferDeNuvem(ctx, grafo, no); src.loop = false;
+      src.buffer = bufferDeNuvem(ctx, grafo, no); src.loop = !!grafo.laco;
       return { entrada: null, saida: src, params: {}, fontes: [src] };
     },
   },
   lfo: {
-    montar(ctx, { params: p }) {
+    montar(ctx, { params: p }, { laco }) {
       const osc = ctx.createOscillator();
       osc.type = OSC_WEB[p.tipo] || 'sine';
-      osc.frequency.value = p.freq;
+      osc.frequency.value = laco ? freqNoLaco(p.freq, laco.periodo) : p.freq;
       const prof = ctx.createGain();
       prof.gain.value = p.profundidade;      // profundidade nas UNIDADES do param alvo
       osc.connect(prof);
@@ -285,7 +290,13 @@ const ADAPTADORES = {
       g.gain.value = 0;   // agendado em agendar
       return { entrada: g, saida: g, params: { ganho: g.gain }, fontes: [], env: p };
     },
-    agendar(no, m, _montados, quando) { if (m) agendarEnvelope(m.params.ganho, no.params, quando + (no.params.inicio ?? 0)); },
+    agendar(no, m, _montados, quando, { laco }) {
+      if (!m) return;
+      const t0 = quando + (no.params.inicio ?? 0);
+      /* num laço o envelope sobe até o pico e segura */
+      if (laco) { const g = m.params.ganho; g.cancelScheduledValues(t0); g.setValueAtTime(0, t0); g.linearRampToValueAtTime(Math.max(0, no.params.pico), t0 + Math.max(0, no.params.ataque)); }
+      else agendarEnvelope(m.params.ganho, no.params, t0);
+    },
   },
   ganho: {
     montar(ctx, { params: p }) {
@@ -424,9 +435,10 @@ const ADAPTADORES = {
     },
   },
   alturaEnv: {   // modulador sem nó próprio: varre a frequência do alvo
-    agendar(no, _m, montados, quando) {
+    agendar(no, _m, montados, quando, { laco }) {
       const freq = no.alvo && montados.get(no.alvo.no)?.params.freq;
-      if (freq) agendarSweep(freq, no.params, quando + (no.params.inicio ?? 0));
+      const p = laco ? { ...no.params, freq0: freqNoLaco(no.params.freq0, laco.periodo), freq1: freqNoLaco(no.params.freq1, laco.periodo) } : no.params;
+      if (freq) agendarSweep(freq, p, quando + (no.params.inicio ?? 0));
     },
   },
 };
@@ -452,7 +464,9 @@ function montarDinamica(ctx, no, { fim }) {
 export function construirGrafo(grafo, ctx, quando = 0) {
   const dur = duracaoDoGrafo(grafo);
   const sr = ctx.sampleRate;
-  const fimFontes = quando + dur + 0.03;   // cauda curta pra o decaimento fechar
+  /* num laço (revisão 10) as fontes não param sozinhas: só voz.parar as encerra */
+  const laco = grafo.laco ? periodoDoLaco(grafo.laco.dur, sr) : null;
+  const fimFontes = laco ? Infinity : quando + dur + 0.03;   // cauda curta pra o decaimento fechar
   const montados = new Map();               // id -> { entrada, saida, params:{freq,ganho,q}, fontes:[], controle }
   if (grafo.saida != null && usaDinamica(grafo) && !_dinamicaPronta.has(ctx)) throw new Error('som: a receita usa compressor ou limitador e o processador de dinâmica não foi carregado neste contexto; espere carregarDinamica(ctx) ou carregar(receita, ctx) antes de construirGrafo');
   /* o processador de dinâmica encerra um pouco depois das fontes (o atraso do limitador e uma folga) */
@@ -460,7 +474,7 @@ export function construirGrafo(grafo, ctx, quando = 0) {
 
   /* ---- passo A: cada nó vira Web Audio pela tabela ADAPTADORES ---- */
   for (const no of grafo.nos) {
-    const m = ADAPTADORES[no.tipo]?.montar?.(ctx, no, { grafo, dur, fim });
+    const m = ADAPTADORES[no.tipo]?.montar?.(ctx, no, { grafo, dur, fim, laco });
     if (m) montados.set(no.id, m);
   }
 
@@ -469,14 +483,14 @@ export function construirGrafo(grafo, ctx, quando = 0) {
     const m = montados.get(no.id);
     // áudio: cada `de` entra na entrada deste nó (soma mixa somando no mesmo GainNode)
     if (m && m.entrada) no.de.forEach((d, i) => { const src = montados.get(d); if (src && src.saida) src.saida.connect(m.entradaDe ? m.entradaDe(i) : m.entrada); });
-    ADAPTADORES[no.tipo]?.agendar?.(no, m, montados, quando);
+    ADAPTADORES[no.tipo]?.agendar?.(no, m, montados, quando, { laco });
   }
 
   /* dispara todas as fontes (osciladores, ruído, lfos) em `quando` e as encerra
      na cauda — necessário pra tocar ao vivo; no offline o comprimento do contexto
      já corta, mas o stop explícito mantém o determinismo idêntico nos dois. */
   /* cada fonte entra em quando + `inicio` do seu nó (0 quando não declarado, e então nada muda) */
-  for (const [id, m] of montados) for (const f of m.fontes) { f.start(quando + (m.inicio ?? grafo.nos.find((n) => n.id === id)?.params.inicio ?? 0)); try { f.stop(fimFontes); } catch { /* já parado */ } }
+  for (const [id, m] of montados) for (const f of m.fontes) { f.start(quando + (m.inicio ?? grafo.nos.find((n) => n.id === id)?.params.inicio ?? 0)); if (!laco) try { f.stop(fimFontes); } catch { /* já parado */ } }
 
   const interna = grafo.saida ? (montados.get(grafo.saida)?.saida ?? null) : null;
   if (!interna) return { saida: null, dur, voz: null, envios: [], canais: 1, montados };
@@ -525,7 +539,32 @@ export function construirGrafo(grafo, ctx, quando = 0) {
     get controles() { return [...montados].flatMap(([id, m]) => Object.keys(m.params).map((p) => `${id}.${p}`)); },
   };
   /* `canais` (revisão 9): 2 quando a receita termina estéreo (a saída leva dois canais), 1 no mais */
-  return { saida: mestre, dur, voz, envios, canais: grafo.canais ?? 1, montados };
+  return { saida: mestre, dur, voz, envios, canais: grafo.canais ?? 1, ...(laco ? { laco: { dur: laco.periodo } } : {}), montados };
+}
+
+/* tocarAssado(buffer, ctx, quando, opts): toca um AudioBuffer assado (por `assar`) com a mesma voz de
+   `construirGrafo`, só com `parar`. Com opts.laco o buffer toca em laço (o ciclo de uma receita com laço,
+   que já fecha sem emenda) até `voz.parar`. Devolve { saida, dur, voz }; o engine liga `saida` no seu
+   barramento, como a de construirGrafo. */
+export function tocarAssado(buffer, ctx, quando = ctx.currentTime, opts = {}) {
+  const src = ctx.createBufferSource();
+  src.buffer = buffer; src.loop = !!opts.laco;
+  const mestre = ctx.createGain();
+  src.connect(mestre);
+  src.start(quando);
+  let parada = false;
+  const voz = {
+    parar(t = ctx.currentTime, soltura = 0.03) {
+      if (parada) return;
+      parada = true;
+      const g = mestre.gain;
+      g.cancelScheduledValues(t); g.setValueAtTime(g.value, t); g.setTargetAtTime(0, t, Math.max(1e-3, soltura) / 4);
+      try { src.stop(t + soltura); } catch { /* já parado */ }
+    },
+    definir() { return false; },
+    get controles() { return []; },
+  };
+  return { saida: mestre, dur: buffer.duration, voz };
 }
 
 /* assar(evento, ctx, opts): renderiza a receita uma vez, fora do tempo real, num AudioBuffer na taxa
@@ -580,6 +619,8 @@ function agendarSweep(freqParam, { freq0, freq1, tempo }, t0) {
    receita sem envio, o render é o seco de sempre, byte a byte.
    Uma receita estéreo (revisão 9, `grafo.canais` 2) renderiza em dois canais e devolve a média mono, ou,
    com opts.estereo, o par [esquerdo, direito]; uma receita mono segue como antes.
+   Uma receita com laço (revisão 10) devolve um ciclo de round(dur * sr) amostras em regime, que tocado em
+   laço não tem emenda (opts.dur e opts.cauda não valem).
 ---------------------------------------------------------------------------- */
 export async function renderarOffline(evento, opts = {}) {
   const semente = opts.semente ?? evento.semente ?? 0;
@@ -589,7 +630,11 @@ export async function renderarOffline(evento, opts = {}) {
   const dur = opts.dur ?? duracaoDoGrafo(grafo);
   const comEspaco = !!opts.espaco && grafo.saida != null && grafo.envios.length > 0;
   const extra = comEspaco ? duracaoComEspaco(grafo) - duracaoDoGrafo(grafo) : 0;
-  const total = Math.max(1, Math.ceil(sr * (dur + cauda + extra)));
+  /* num laço (revisão 10) renderiza o aquecimento, um número inteiro de períodos, e mais um período, e
+     devolve só esse último: o ciclo em regime, que fecha sem emenda */
+  const laco = grafo.laco && grafo.saida != null ? periodoDoLaco(grafo.laco.dur, sr) : null;
+  const voltas = laco ? voltasDeAquecimento(grafo, sr, comEspaco) : 0;
+  const total = laco ? (voltas + 1) * laco.n : Math.max(1, Math.ceil(sr * (dur + cauda + extra)));
   const Off = (typeof OfflineAudioContext !== 'undefined') ? OfflineAudioContext : globalThis.webkitOfflineAudioContext;
   const estereo = grafo.canais === 2;
   const ctx = new Off(comEspaco || estereo ? 2 : 1, total, sr);
@@ -598,11 +643,12 @@ export async function renderarOffline(evento, opts = {}) {
   if (saida) saida.connect(ctx.destination);
   if (comEspaco) for (const b of ligarEnvios(ctx, envios).values()) b.saida.connect(ctx.destination);
   const buf = await ctx.startRendering();
-  if (!comEspaco && !estereo) return buf.getChannelData(0);
-  const E = buf.getChannelData(0), D = buf.getChannelData(1);
+  const canal = (c) => (laco ? buf.getChannelData(c).slice(voltas * laco.n) : buf.getChannelData(c));
+  if (!comEspaco && !estereo) return canal(0);
+  const E = canal(0), D = canal(1);
   if (opts.estereo) return [E, D];
-  const mono = new Float32Array(total);
-  for (let i = 0; i < total; i++) mono[i] = (E[i] + D[i]) / 2;
+  const mono = new Float32Array(E.length);
+  for (let i = 0; i < E.length; i++) mono[i] = (E[i] + D[i]) / 2;
   return mono;
 }
 

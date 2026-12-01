@@ -14,7 +14,7 @@
        planicidade espectral (0 é tom puro, perto de 1 é ruído) e fração de energia por banda.
    frasesDescritores(descritores): os rótulos em linguagem de gente, os mesmos na aba e nas bancadas.
    Com opts.estereo = [esquerdo, direito], acrescenta `estereo` (correlação, largura, balanço e posição;
-   ver estereoDe), sem mudar nenhum dos outros. */
+   ver estereoDe), sem mudar nenhum dos outros; com opts.laco, acrescenta `costura` (ver costuraDoLaco). */
 
 /* parâmetros PADRÃO da STFT — mexer aqui muda a resolução de tempo×frequência de
    TODO mundo (aba + bancada), então ficam nomeados num lugar só. Hann 1024 @ 44.1k
@@ -322,8 +322,77 @@ export function analisar(amostras, sr, opts = {}) {
     eventos,
     /* só com opts.estereo = [esquerdo, direito] (uma receita estéreo): largura e posição */
     ...(opts.estereo ? { estereo: estereoDe(opts.estereo[0], opts.estereo[1], sr, N, hop) } : {}),
+    /* só com opts.laco (o ciclo de uma receita com laço): a costura entre o fim e o começo */
+    ...(opts.laco ? { costura: costuraDoLaco(amostras, sr) } : {}),
   };
   return { espectrograma, descritores };
+}
+
+/* ---------------------------------------------------------------------------
+   COSTURA de um laço (revisão 10 do runtime): quanto a passagem do fim do ciclo para o começo, que é o que
+   se ouve a cada volta, difere das passagens de dentro do próprio ciclo. O ciclo é cortado em janelas de
+   COSTURA_JANELA_S, e de cada janela se mede o nível (RMS em dB) e a forma do espectro em bandas de oitava
+   de 100 Hz a Nyquist (Welch com Hann de 512 e passo de 256, cada banda relativa à energia da janela, de
+   modo que só o timbre conta e não o volume):
+     nivelDb           o nível da última janela menos o da primeira (o fim sobre o começo), em dB.
+     espectroDb        a diferença média, em dB, entre as formas do espectro da última e da primeira janela,
+                       só nas bandas a menos de 50 dB da mais forte.
+     nivelVizinhoDb,   o percentil 90 das mesmas diferenças entre janelas vizinhas dentro do ciclo: um ruído,
+     espectroVizinhoDb uma nuvem ou um tremolo variam de uma janela para a outra, e a volta só é emenda se
+                       variar mais que quase todas as passagens de dentro.
+     saltoRelativo     o degrau da última amostra para a primeira dividido pelo RMS do degrau entre amostras
+                       vizinhas no ciclo inteiro; perto de 1 ou abaixo, a volta é um passo como outro
+                       qualquer, e muito acima disso ela estala.
+     emenda            verdadeiro quando |nivelDb| passa de nivelVizinhoDb mais COSTURA_LIMITES.nivelDb, ou
+                       espectroDb passa de espectroVizinhoDb mais COSTURA_LIMITES.espectroDb, ou o
+                       saltoRelativo passa de COSTURA_LIMITES.saltoRelativo. */
+export const COSTURA_JANELA_S = 0.05;
+export const COSTURA_LIMITES = { nivelDb: 1, espectroDb: 1.5, saltoRelativo: 4 };
+const OITAVAS_COSTURA = [100, 200, 400, 800, 1600, 3200, 6400, 12800];
+function bandasDeOitava(x, sr) {
+  const F = 512, passo = 256, w = hann(F), re = new Float64Array(F), im = new Float64Array(F);
+  const limites = [...OITAVAS_COSTURA.filter((f) => f < sr / 2), sr / 2];
+  const pot = new Float64Array(limites.length - 1);
+  const quadros = x.length >= F ? Math.floor((x.length - F) / passo) + 1 : 1;
+  for (let q = 0; q < quadros; q++) {
+    for (let i = 0; i < F; i++) { const k = q * passo + i; re[i] = (k < x.length ? x[k] : 0) * w[i]; im[i] = 0; }
+    fft(re, im);
+    for (let k = 1; k <= F / 2; k++) {
+      const f = k * sr / F;
+      for (let b = 0; b < pot.length; b++) if (f >= limites[b] && f < limites[b + 1]) { pot[b] += re[k] * re[k] + im[k] * im[k]; break; }
+    }
+  }
+  const total = pot.reduce((t, p) => t + p, 0) + 1e-30;
+  return Array.from(pot, (p) => 10 * Math.log10(p / total + 1e-30));
+}
+export function costuraDoLaco(a, sr, janelaS = COSTURA_JANELA_S) {
+  const n = a.length;
+  const W = Math.max(64, Math.min(Math.floor(n / 8), Math.round(janelaS * sr)));
+  const nivel = (x) => { let s = 0; for (let i = 0; i < x.length; i++) s += x[i] * x[i]; return 10 * Math.log10(s / x.length + 1e-30); };
+  const difEspectro = (x, y) => {
+    const bx = bandasDeOitava(x, sr), by = bandasDeOitava(y, sr), topo = Math.max(...bx, ...by);
+    let soma = 0, nb = 0;
+    for (let b = 0; b < bx.length; b++) if (Math.max(bx[b], by[b]) > topo - 50) { soma += Math.abs(bx[b] - by[b]); nb++; }
+    return nb ? soma / nb : 0;
+  };
+  const ini = a.subarray(0, W), fim = a.subarray(n - W);
+  const M = Math.floor(n / W);
+  const dn = [], ds = [];
+  for (let j = 0; j + 1 < M; j++) {
+    const x = a.subarray(j * W, (j + 1) * W), y = a.subarray((j + 1) * W, (j + 2) * W);
+    dn.push(Math.abs(nivel(y) - nivel(x))); ds.push(difEspectro(x, y));
+  }
+  const p90 = (v) => { if (!v.length) return 0; const o = [...v].sort((p, q) => p - q); return o[Math.min(o.length - 1, Math.floor(0.9 * o.length))]; };
+  let somaD = 0;
+  for (let i = 1; i < n; i++) { const d = a[i] - a[i - 1]; somaD += d * d; }
+  const rmsD = n > 1 ? Math.sqrt(somaD / (n - 1)) : 0;
+  const r = {
+    nivelDb: nivel(fim) - nivel(ini), espectroDb: difEspectro(fim, ini),
+    nivelVizinhoDb: p90(dn), espectroVizinhoDb: p90(ds),
+    saltoRelativo: rmsD > 0 ? Math.abs(a[0] - a[n - 1]) / rmsD : 0, janelaS: W / sr,
+  };
+  r.emenda = Math.abs(r.nivelDb) > r.nivelVizinhoDb + COSTURA_LIMITES.nivelDb || r.espectroDb > r.espectroVizinhoDb + COSTURA_LIMITES.espectroDb || r.saltoRelativo > COSTURA_LIMITES.saltoRelativo;
+  return r;
 }
 
 /* ---------------------------------------------------------------------------

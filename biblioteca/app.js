@@ -157,16 +157,18 @@ async function processar(som) {
      como todo som, mais a largura e a posição */
   const medir = async (espaco) => {
     const cru = await renderarOffline(som.receita, { sampleRate: sr, ...(semente != null ? { semente } : {}), ...(espaco ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    /* num laço (revisão 10) o render é um ciclo em regime, e a medida traz a costura dele */
+    const laco = som.laco ? { laco: true } : {};
     if (!Array.isArray(cru)) {
       const a = quantizar(cru, bits);
-      const { espectrograma, descritores } = analisar(a, sr);
+      const { espectrograma, descritores } = analisar(a, sr, laco);
       return { a, espectrograma, descritores };
     }
     const canais = cru.map((c) => quantizar(c, bits));
     const mono = new Float32Array(cru[0].length);
     for (let i = 0; i < mono.length; i++) mono[i] = (cru[0][i] + cru[1][i]) / 2;
     const a = quantizar(mono, bits);
-    const { espectrograma, descritores } = analisar(a, sr, { estereo: canais });
+    const { espectrograma, descritores } = analisar(a, sr, { estereo: canais, ...laco });
     return { a, canais, espectrograma, descritores };
   };
   const seco = await medir(false);
@@ -252,6 +254,8 @@ const MEDIDAS_DETALHE = ['decaimento.fimAudivelS', 'eventos.n', 'eventos.subidaM
   'decaimento.ate40dBMs', 'nivel.picoAmostraDb', 'nivel.rmsGlobalDb', 'nivel.cristaDb', 'tom.saliencia'];
 /* as medidas de imagem de um som estéreo (revisão 9) */
 const MEDIDAS_ESTEREO = ['estereo.posicao.inicio', 'estereo.posicao.fim', 'estereo.largura', 'estereo.balanco'];
+/* e as da costura de um laço (revisão 10) */
+const MEDIDAS_LACO = ['costura.emenda', 'costura.nivelDb', 'costura.nivelVizinhoDb', 'costura.espectroDb', 'costura.espectroVizinhoDb', 'costura.saltoRelativo'];
 const BANDAS = [['grave', '--acento', .95], ['medio', '--acento', .7], ['agudo', '--acento', .45], ['brilho', '--acento', .25]];
 
 /* ---------------- editor de linha do tempo ----------------
@@ -444,7 +448,8 @@ function iniciarEd(de) {
   if (ed.sel) { a = ed.sel.a; b = ed.sel.b; }
   let ini = de ?? ed.cabeca;
   if (ini < a || ini >= b - 0.002) ini = a;
-  const vel = estado.vel, laco = estado.laco;
+  /* um som com laço (revisão 10) toca sempre em laço: o ciclo fecha sem emenda */
+  const vel = estado.vel, laco = estado.laco || !!ed.som.laco;
   const p = { ini, a, b, vel, laco, src: null, audio: null, t0: 0 };
   if (estado.tom && vel !== 1) {
     res.urlWav ??= URL.createObjectURL(wav(res.canais ?? res.a, res.sr, 16));
@@ -606,7 +611,7 @@ function desenharDetalhe(som) {
   const ds = res?.descritores;
   const val = (cam) => cam.split('.').reduce((o, k) => o?.[k], ds);
   const tonal = ds?.tom?.tonal;
-  const medidas = [...MEDIDAS_DETALHE.filter((c) => tonal || !c.startsWith('tom.f0') && c !== 'tom.inclinacaoSemitons'), ...(ds?.estereo ? MEDIDAS_ESTEREO : [])];
+  const medidas = [...MEDIDAS_DETALHE.filter((c) => tonal || !c.startsWith('tom.f0') && c !== 'tom.inclinacaoSemitons'), ...(ds?.estereo ? MEDIDAS_ESTEREO : []), ...(ds?.costura ? MEDIDAS_LACO : [])];
   const e = res ? editorDe(som) : null;
   const aba = res ? estado.abaDet : 'ouvir';
 
@@ -905,7 +910,7 @@ function desenharCobertura() {
 function montar(indice) {
   CAPACIDADES = indice.capacidades ?? {};
   APROVACOES = indice.aprovacoes ?? {};
-  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2 }; });
+  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco }; });
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
     const s = $(id);

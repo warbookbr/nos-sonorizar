@@ -3193,7 +3193,7 @@
     },
     "laco-continuo": {
       "rotulo": "laço contínuo",
-      "estado": "aberta",
+      "estado": "resolvida",
       "falta": "Uma forma de a receita declarar que é um laço, com duração e emenda sem descontinuidade, e uma medida de costura na auditoria.",
       "afeta": "contrato"
     },

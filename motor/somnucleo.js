@@ -27,8 +27,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    as operações `compressor` e `limitador`, calculadas amostra a amostra aqui (`criarDinamica`) e tocadas
    num AudioWorklet que roda este mesmo código; a 9 acrescenta a saída estéreo, com as operações `pan`
    (posição de -1 a 1, constante ou numa trajetória) e `largura` (abre uma fonte mono em dois canais
-   descorrelacionados), e o grafo passa a dizer quantos canais tem (`canais`). */
-export const REVISAO_RUNTIME = 9;
+   descorrelacionados), e o grafo passa a dizer quantos canais tem (`canais`); a 10 acrescenta o marcador
+   `laco`, que faz a receita tocar em laço sem emenda (ruído periódico, nuvem circular, osciladores com
+   período que divide o do laço e envelopes que seguram), e o grafo passa a trazer `laco`. */
+export const REVISAO_RUNTIME = 10;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -81,6 +83,32 @@ export function ruidoAmostras(n, cor = 'branco', k = 0.02, prox = Math.random, s
     for (let i = 0; i < n; i++) { const x = d[i]; ya = x - xa + R * ya; xa = x; d[i] = ya; soma += ya * ya; }
   }
   const ganho = 0.183 / (Math.sqrt(soma / n) || 1);   // 0.183 = RMS-alvo do som.js
+  for (let i = 0; i < n; i++) d[i] *= ganho;
+  return d;
+}
+
+/* ruído PERIÓDICO para o laço (revisão 10): n amostras que, tocadas em laço, não têm emenda. O branco é o
+   mesmo de ruidoAmostras (o ruído cru já é periódico no buffer). No rosa, o filtro de um polo e o
+   bloqueador de DC teriam no fim um estado diferente do começo, o que daria um degrau a cada volta; aqui
+   eles correm sobre o buffer duas vezes, a segunda partindo do estado em que a primeira terminou, e só a
+   segunda volta é guardada, que é a resposta em regime a um ruído que se repete. Mesmo RMS-alvo. */
+export function ruidoPeriodico(n, cor = 'branco', k = 0.02, prox = Math.random, sr = 44100) {
+  const w = new Float64Array(n);
+  for (let i = 0; i < n; i++) w[i] = prox() * 2 - 1;
+  const d = new Float32Array(n);
+  let soma = 0;
+  if (cor !== 'rosa') {
+    for (let i = 0; i < n; i++) { d[i] = w[i]; soma += w[i] * w[i]; }
+  } else {
+    const R = 1 - 2 * Math.PI * 20 / sr;
+    let last = 0, xa = 0, ya = 0;
+    for (let volta = 0; volta < 2; volta++) for (let i = 0; i < n; i++) {
+      last = (last + k * w[i]) / (1 + k);
+      ya = last - xa + R * ya; xa = last;
+      if (volta === 1) { d[i] = ya; soma += ya * ya; }
+    }
+  }
+  const ganho = 0.183 / (Math.sqrt(soma / n) || 1);
   for (let i = 0; i < n; i++) d[i] *= ganho;
   return d;
 }
@@ -461,7 +489,10 @@ export function chegadasDaNuvem(params, semente, sr = 44100) {
 
 /* nuvemAmostras(params, semente, sr): o buffer da nuvem, Float32Array de duracao * sr amostras com pico
    `ganho` (ver o comentário acima). Puro e headless, como ruidoAmostras. */
-export function nuvemAmostras(params, semente, sr = 44100) {
+export function nuvemAmostras(params, semente, sr = 44100, opcoes = {}) {
+  /* opcoes.circular (o laço, revisão 10): a cauda de um impulso que passa do fim volta pelo começo do
+     buffer, que então toca em laço sem emenda; sem a opção nada muda */
+  const circular = !!opcoes.circular;
   const p = paramsDaNuvem(params);
   const n = Math.max(1, Math.floor(sr * p.duracao));
   const buf = new Float64Array(n);
@@ -507,7 +538,7 @@ export function nuvemAmostras(params, semente, sr = 44100) {
         const c2 = c * cd - sn * sd; sn = sn * cd + c * sd; c = c2;
       }
     }
-    const fim = Math.min(L + M - 1 + cauda * nPolos, n - i0);
+    const fim = Math.min(L + M - 1 + cauda * nPolos, circular ? n : n - i0);
     const amp = ch.amp;
     let corrida = 0, y0 = 0, y1 = 0, y2 = 0, y3 = 0;
     for (let k = 0; k < fim; k++) {
@@ -523,7 +554,8 @@ export function nuvemAmostras(params, semente, sr = 44100) {
           }
         }
       }
-      buf[i0 + k] += amp * x;
+      const j = i0 + k;
+      buf[j < n ? j : j - n] += amp * x;
     }
   }
   let pico = 0;
@@ -703,6 +735,53 @@ export function ganhosDaLargura(abertura) {
 }
 
 /* ----------------------------------------------------------------------------
+   LAÇO (revisão 10): o marcador `['laco', { dur }]` faz a receita tocar em laço, sem fim e sem emenda,
+   até o engine pará-la. O período do laço é um número inteiro de amostras, n = round(dur * sr), e tudo o
+   que soa passa a se repetir a cada n amostras:
+     ruído        buffer de n amostras de `ruidoPeriodico`, tocado em laço (o `dur` do nó não vale);
+     nuvem        buffer de n amostras com a cauda dos impulsos dando a volta (`nuvemAmostras` circular),
+                  tocado em laço (a `duracao` do nó não vale);
+     oscilador    a frequência vira a mais próxima com um número inteiro de ciclos no período
+     e lfo        (`freqNoLaco`), de modo que a fase no fim do laço é a do começo; as pontas de um
+                  `alturaEnv` também;
+     envelope     sobe até `pico` em `ataque` e segura (o decaimento e a duração não valem);
+     o resto      filtros, ressonadores, saturação, dinâmica e salas são invariantes no tempo, e com a
+                  entrada periódica a saída também fica periódica depois de assentar.
+   O que não se repete (um `inicio`, uma trajetória de pan, uma varredura) acontece uma vez, na entrada, e
+   pertence ao aquecimento: `aquecimentoDoLaco` diz quantos segundos o grafo leva para assentar, e o ciclo
+   que se assa é o que vem depois de um número inteiro de períodos que cubra esse tempo. */
+export function periodoDoLaco(dur, sr = 44100) {
+  const n = Math.max(1, Math.round(dur * sr));
+  return { n, periodo: n / sr };
+}
+export function freqNoLaco(freq, periodo) {
+  if (!(freq > 0) || !(periodo > 0)) return freq;
+  return Math.max(1, Math.round(freq * periodo)) / periodo;
+}
+/* segundos até o grafo de um laço assentar: o maior entre o `inicio` mais o ataque de cada envelope, o
+   início de cada fonte, a cauda dos ressonadores, as varreduras e trajetórias, cinco solturas da dinâmica,
+   50 ms dos filtros e, com o espaço, a cauda da maior sala */
+export function aquecimentoDoLaco(g, comEspaco = false) {
+  let a = 0.05;
+  for (const n of g.nos) {
+    const p = n.params, i = p.inicio ?? 0;
+    if (n.tipo === 'envelope') a = Math.max(a, i + p.ataque);
+    else if (n.tipo === 'alturaEnv' || (n.tipo === 'pan' && p.ate != null)) a = Math.max(a, i + p.tempo);
+    else if (n.tipo === 'ressonador') a = Math.max(a, inicioMontante(g, n) + Math.max(...p.modos.map((m) => m.decaimento)));
+    else if (n.tipo === 'compressor') a = Math.max(a, p.ataque + 5 * p.soltura);
+    else if (n.tipo === 'limitador') a = Math.max(a, p.adiante + 5 * p.soltura);
+    else a = Math.max(a, i);
+  }
+  if (comEspaco) a += Math.max(0, ...(g.envios ?? []).map((v) => caudaDoEspaco(v.sala)));
+  return a + 0.05;
+}
+/* quantos períodos inteiros o render de um laço descarta antes do ciclo que guarda */
+export function voltasDeAquecimento(g, sr = 44100, comEspaco = false) {
+  const { periodo } = periodoDoLaco(g.laco.dur, sr);
+  return Math.max(1, Math.ceil(aquecimentoDoLaco(g, comEspaco) / periodo));
+}
+
+/* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
      - audio-fonte      : produz áudio, sem entrada (`oscilador`, `ruido`)
@@ -818,7 +897,10 @@ const SAIDA = { papel: 'marcador', desde: 1, entrada: 'um', modulaveis: [], camp
    uma das de ESPACOS (obrigatória) e `envio` o nível, de 0 a 1, do que vai para a sala */
 const ESPACO = { papel: 'marcador', desde: 6, entrada: 'um', modulaveis: [],
   campos: { sala: { enum: SALAS, obrigatorio: true, desde: 6 }, envio: { num: true, padrao: 0.3, desde: 6 } } };
-const MARCADORES = { saida: SAIDA, espaco: ESPACO };
+/* marcador `laco` (revisão 10): sem id e sem entrada; `dur` é o período do laço em segundos */
+const LACO = { papel: 'marcador', desde: 10, entrada: 'nenhuma', modulaveis: [],
+  campos: { dur: { num: true, padrao: 1, desde: 10 } } };
+const MARCADORES = { saida: SAIDA, espaco: ESPACO, laco: LACO };
 const especDe = (op) => MARCADORES[op] ?? OPS[op];
 const PARAM_MOD = Object.fromEntries(Object.entries(OPS).map(([op, t]) => [op, new Set(t.modulaveis)]));
 
@@ -954,6 +1036,7 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   const ordem = [];          // ids na ordem em que foram declarados
   let saidaExplicita = null; // op ['saida', {de}]
   const enviosPend = [];     // marcadores ['espaco', {de, sala, envio}], validados no passo 4
+  let laco = null;           // marcador ['laco', {dur}]
 
   /* ---- passo 1: registra ids + resolve enums/números; guarda refs cruas ---- */
   PASSOS.forEach((passo, i) => {
@@ -970,6 +1053,13 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
       let nivel = opt(a.envio, ESPACO.campos.envio.padrao);
       if (!(nivel >= 0 && nivel <= 1)) { grita(i, 'espaco', a.sala, `espaco: envio ${nivel} fora de 0 a 1`); nivel = Math.min(1, Math.max(0, Number.isFinite(nivel) ? nivel : 0)); }
       enviosPend.push({ passo: i, de: a.de, sala: a.sala, nivel });
+      return;
+    }
+    if (op === 'laco') {   // marcador de laço (sem id — não é nó)
+      if (laco) return grita(i, 'laco', null, 'laco repetido: o segundo foi ignorado');
+      const d = opt(a.dur, LACO.campos.dur.padrao);
+      if (!(d > 0 && d <= 600)) return grita(i, 'laco', null, `laco: dur ${d} fora de (0, 600] s`);
+      laco = { dur: d };
       return;
     }
     const spec = OPS[op];
@@ -1105,7 +1195,7 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   for (const id of ordem) if (canalDe(id) === 2) nos.get(id).canais = 2;
   const estereo = !recusada && saida != null && canalDe(saida) === 2;
 
-  return { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada, envios: recusada ? [] : envios, ...(estereo ? { canais: 2 } : {}) };
+  return { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada, envios: recusada ? [] : envios, ...(estereo ? { canais: 2 } : {}), ...(laco && !recusada ? { laco } : {}) };
 }
 
 /* atalho do contrato: a receita inteira (módulo ou JSON) vira grafo, já com a revisão que ela exige */
@@ -1132,6 +1222,8 @@ export function somCanonico(g) {
     orfaos: g.orfaos.map((o) => ({ passo: o.passo, op: o.op, ref: o.ref ?? null, motivo: o.motivo })),
     /* só aparece quando há envio, para o hash dos sons sem espaço não mudar */
     ...(g.envios?.length ? { envios: g.envios.map((v) => [v.de, v.sala, v.nivel]) } : {}),
+    /* só aparece num laço (revisão 10) */
+    ...(g.laco ? { laco: [g.laco.dur] } : {}),
   };
 }
 
@@ -1145,6 +1237,8 @@ export function duracaoComEspaco(g, minimo = 0.3) {
 }
 
 export function duracaoDoGrafo(g, minimo = 0.3) {
+  /* num laço a duração é o período (o som não acaba; o ciclo assado tem esse comprimento) */
+  if (g.laco) return g.laco.dur;
   let d = 0;
   for (const n of g.nos) d = Math.max(d, OPS[n.tipo]?.duracao?.(n.params, n, g) ?? 0);
   return Math.max(d, minimo);

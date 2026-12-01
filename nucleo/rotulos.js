@@ -44,6 +44,13 @@ export const MEDIDAS = {
   'estereo.largura': { rotulo: 'Largura estéreo (0 ponto, 1 largo)', casas: 2 },
   'estereo.correlacao': { rotulo: 'Correlação entre canais', casas: 2 },
   'estereo.balanco': { rotulo: 'Balanço (-1 esquerda, 1 direita)', casas: 2 },
+  /* só num laço (revisão 10 do runtime) */
+  'costura.nivelDb': { rotulo: 'Costura: nível do fim sobre o começo', unidade: 'dB', casas: 2 },
+  'costura.nivelVizinhoDb': { rotulo: 'Costura: variação de nível dentro do ciclo', unidade: 'dB', casas: 2 },
+  'costura.espectroDb': { rotulo: 'Costura: diferença de timbre', unidade: 'dB', casas: 2 },
+  'costura.espectroVizinhoDb': { rotulo: 'Costura: variação de timbre dentro do ciclo', unidade: 'dB', casas: 2 },
+  'costura.saltoRelativo': { rotulo: 'Costura: degrau na volta (relativo)', casas: 2 },
+  'costura.emenda': { rotulo: 'Costura: emenda audível' },
 };
 
 export const rotuloDe = (caminho) => MEDIDAS[caminho]?.rotulo ?? caminho;

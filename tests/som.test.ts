@@ -17,7 +17,7 @@ describe('npm run som', () => {
     expect(som('perfis', 'passo', 'pesado')).toMatch(/85 a 800 Hz/);
     expect(som('perfis', 'passo', 'leve', 'pesado')).toMatch(/conflito/);
   });
-  it('lacunas lista as abertas', () => { expect(som('lacunas')).toMatch(/laco-continuo/); });
+  it('lacunas lista as abertas', () => { expect(som('lacunas')).toMatch(/musica-sequencia/); expect(som('lacunas')).not.toMatch(/laco-continuo/); });
   it('aprovacoes lista o último veredicto de cada som', () => { expect(som('aprovacoes')).toMatch(/explosao\s+sem veredito\s+2026-11-30 \(versão anterior: reprovado\)/); });
   it('cobertura mostra o mapa e o resumo', () => { expect(som('cobertura', 'interface')).toMatch(/possível hoje/); expect(som('cobertura')).toMatch(/feitos, .* possíveis hoje/); });
   it('perfis mostra o render do estilo', () => { expect(som('perfis', 'coleta', 'retro')).toMatch(/11025 Hz, 8 bits/); });

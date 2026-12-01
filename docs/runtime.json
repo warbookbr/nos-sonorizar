@@ -3,9 +3,9 @@
     "v": 1,
     "tipo": "som"
   },
-  "revisao": 9,
+  "revisao": 10,
   "arquivos": {
-    "motor/somnucleo.js": "d43adc8f7868831816681e97b30b51dcca3a58e1420a4699bac0f3096fb4ceef",
-    "motor/somweb.js": "dda7b9b3f4b5ee8e72c3587d1a5b0c5604ea8422df4e5e28296a311dcab5143e"
+    "motor/somnucleo.js": "94c41fc3a6a0b31da83f6cd6a46a0fa09196ac367d535a4e130c9febce8723d1",
+    "motor/somweb.js": "2df261b59aaa8906515acc9168302946aab4e5e6fbd886d5abc90825e6e35c35"
   }
 }

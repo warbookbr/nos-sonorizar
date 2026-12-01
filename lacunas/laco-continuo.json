@@ -6,7 +6,7 @@
   "id": "laco-continuo",
   "rotulo": "laço contínuo",
   "data": "2026-11-30",
-  "estado": "aberta",
+  "estado": "resolvida",
   "afeta": "contrato",
   "intencao": "Ambientes e sons contínuos que tocam em laço sem emenda audível.",
   "sons": [
@@ -19,5 +19,6 @@
   ],
   "tentativa": "Uma receita tem duração fixa e as fontes param no fim; repetir a receita deixa a emenda audível.",
   "falta": "Uma forma de a receita declarar que é um laço, com duração e emenda sem descontinuidade, e uma medida de costura na auditoria.",
-  "proposta": "Campo `laco: {dur}` na receita, com fontes que fecham o ciclo (ruído periódico no buffer) e descritor de costura entre fim e começo."
+  "proposta": "Campo `laco: {dur}` na receita, com fontes que fecham o ciclo (ruído periódico no buffer) e descritor de costura entre fim e começo.",
+  "resolucao": "Marcador `laco` (revisão 10 do runtime), `['laco', { dur }]`, sem id como `saida` e `espaco`: a receita toca em laço até `voz.parar`, com período de round(dur * sr) amostras, e o grafo traz `laco`. As fontes fecham o ciclo: o ruído é um buffer periódico (`ruidoPeriodico`, com o filtro do rosa e o bloqueador de DC em regime) e a nuvem é circular (a cauda dos impulsos dá a volta), ambos tocados com `loop`; osciladores, lfos e as pontas de `alturaEnv` vão para a frequência mais próxima com ciclos inteiros no período (`freqNoLaco`); o envelope sobe e segura. O engine toca o laço pelo ciclo assado (`assar` devolve um ciclo em regime depois de `voltasDeAquecimento` períodos, e `tocarAssado(buffer, ctx, quando, { laco: true })` o toca em laço) ou pelas fontes em laço de `construirGrafo`, e para com `voz.parar`. O descritor `costuraDoLaco` (nucleo/descritores.js, em `analisar` com `laco: true`) mede a diferença de nível e de timbre entre a última e a primeira janela de 50 ms contra o percentil 90 das janelas vizinhas dentro do ciclo, e o degrau da última amostra para a primeira. A bancada `laco` mede no Chromium um laço de ruído rosa filtrado de 2 s (nível 0,63 dB e timbre 0,71 dB na volta, contra 1,27 e 1,80 entre vizinhas, degrau 0,37: sem emenda) e um laço de serra com tremolo de 1,5 s (nível -3,08 dB contra 3,52 de um tremolo que varia dentro do ciclo, timbre 0,09, degrau 0,13), contra o mesmo ruído sem laço (-52,6 dB na volta) e o mesmo oscilador sem laço (degrau 31,6); prova também que as fontes em laço ao vivo repetem o ciclo assado, que `voz.parar` cala o laço e que dois renders saem iguais. Os sons existentes não mudaram."
 }
