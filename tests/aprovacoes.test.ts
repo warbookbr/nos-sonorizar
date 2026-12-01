@@ -45,6 +45,19 @@ describe('aprovações', () => {
     expect(situacaoAprovacao(undefined, OUTRO)).toEqual({ situacao: 'sem-veredito', ultimo: null, anterior: null });
   });
 
+  it('um veredicto anulado pela pessoa fica no registro, mas não conta nem vira regra', () => {
+    const anulado = { data: '2026-12-01', canonSha: SHA, veredito: 'aprovado', anulado: { data: '2026-12-01', nota: 'quis aprovar só uma camada' } };
+    const r = { FORMATO: { v: 1, tipo: 'aprovacao' }, som: 'x', veredictos: [{ data: '2026-12-01', canonSha: SHA, veredito: 'reprovado', nota: 'lona' }, anulado] };
+    expect(validarAprovacoes(r, 'x.json')).toEqual([]);
+    expect(situacaoAprovacao(r, SHA)).toMatchObject({ situacao: 'reprovado', ultimo: { nota: 'lona' } });
+    expect(situacaoAprovacao({ veredictos: [anulado] }, SHA)).toMatchObject({ situacao: 'sem-veredito', ultimo: null, anterior: null });
+    expect(validarAprovacoes({ ...r, veredictos: [{ ...anulado, anulado: { data: 'ontem' } }] }, 'x.json').join('\n')).toMatch(/anulado\.data[\s\S]*anulado\.nota/);
+    // o aprovado do trovao-montanha sem camada foi anulado, e a camada que a pessoa quis aprovar está registrada
+    const m = JSON.parse(readFileSync(new URL('trovao-montanha.json', pasta), 'utf8'));
+    expect(m.veredictos.find((v: any) => v.id === '6swjt89cg6zrfsvw9j8v').anulado.nota).toMatch(/só uma camada/);
+    expect(m.veredictos.find((v: any) => v.veredito === 'aprovado' && !v.anulado)).toMatchObject({ camada: 'cauda de ar livre' });
+  });
+
   it('os três sons reprovados em 2026-11-30 têm o veredicto registrado', () => {
     for (const som of ['disparo-pistola', 'explosao', 'trovao']) {
       const r = JSON.parse(readFileSync(new URL(`${som}.json`, pasta), 'utf8'));

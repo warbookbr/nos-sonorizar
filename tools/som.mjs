@@ -264,7 +264,7 @@ const comandos = {
       console.log(`${som} (versão atual ${sha.slice(0, 12)})`);
       const vs = registros[som]?.veredictos ?? [];
       if (!vs.length) console.log('  sem veredicto');
-      tabela([['data', 'versão', 'veredito', 'nota'], ...vs.map((v) => [v.data, `${v.canonSha.slice(0, 12)}${v.canonSha === sha ? ' (atual)' : ''}`, v.veredito, v.nota ?? ''])].filter((l, i) => i || vs.length));
+      tabela([['data', 'versão', 'veredito', 'nota'], ...vs.map((v) => [v.data, `${v.canonSha.slice(0, 12)}${v.canonSha === sha ? ' (atual)' : ''}`, v.anulado ? `${v.veredito} (anulado em ${v.anulado.data}: ${v.anulado.nota})` : `${v.veredito}${v.camada ? ` (camada ${v.camada})` : ''}`, v.nota ?? ''])].filter((l, i) => i || vs.length));
       return 0;
     }
     const ls = nomes.map((n) => {

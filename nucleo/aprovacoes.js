@@ -12,7 +12,13 @@
    `id` do documento de origem no banco do artefato, que impede importar o mesmo duas vezes. Quando a pessoa
    julga uma parte do som, e não o som inteiro, o veredicto traz `camada`, o nome da camada (nucleo/camadas.js),
    e `trecho`, `{ inicio, fim }` em segundos, o pedaço da linha do tempo que ela marcou; os dois são opcionais e
-   independentes. */
+   independentes.
+
+   ANULADO. Um veredicto que a pessoa desfaz (porque não disse o que ela quis dizer, como o aprovado do
+   trovao-montanha em 2026-12-01, que ela quis dar a uma camada só e foi gravado para o som inteiro) não é
+   apagado: ganha `anulado: { data, nota }`, com a data e o motivo nas palavras da pessoa. Um veredicto anulado
+   fica no registro como história, mas não conta na situação do som, não vira regra de pessoa e não é
+   importado de novo (o `id` dele continua conhecido). */
 import { IDS_ETIQUETAS, MEDIDAS_ETIQUETA } from './etiquetas.js';
 import { ehEtiquetaCamada } from './camadas.js';
 
@@ -20,7 +26,7 @@ import { ehEtiquetaCamada } from './camadas.js';
 export const FORMATO_APROVACAO = { v: 1, tipo: 'aprovacao' };
 export const VEREDITOS = ['aprovado', 'reprovado'];
 const CAMPOS = new Set(['FORMATO', 'som', 'veredictos']);
-const CAMPOS_VEREDICTO = new Set(['data', 'canonSha', 'veredito', 'nota', 'etiquetas', 'medidas', 'id', 'camada', 'trecho']);
+const CAMPOS_VEREDICTO = new Set(['data', 'canonSha', 'veredito', 'nota', 'etiquetas', 'medidas', 'id', 'camada', 'trecho', 'anulado']);
 /* o trecho mais longo aceito, em segundos (o laço mais longo do runtime tem 600 s) */
 export const TRECHO_MAX_S = 600;
 
@@ -61,6 +67,14 @@ export function validarAprovacoes(r, arquivo) {
     if (v.id != null && !/^[A-Za-z0-9_.~:@+-]{1,200}$/.test(v.id)) ev('id inválido');
     if (v.camada != null && !ehEtiquetaCamada(v.camada)) ev('camada deve ser o nome curto de uma camada');
     if (v.trecho != null) for (const m of errosDoTrecho(v.trecho)) ev(m);
+    if (v.anulado != null) {
+      const a = v.anulado;
+      if (!a || typeof a !== 'object' || Array.isArray(a) || Object.keys(a).some((k) => k !== 'data' && k !== 'nota')) ev('anulado deve ser { data, nota }');
+      else {
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(a.data ?? '')) ev('anulado.data deve ser AAAA-MM-DD');
+        if (typeof a.nota !== 'string' || !a.nota) ev('anulado.nota deve dizer o motivo');
+      }
+    }
     if (v.veredito === 'reprovado' && !v.nota && !v.etiquetas?.length) ev('veredicto reprovado precisa da nota com o que a pessoa disse ou de etiquetas');
   });
   return erros;
@@ -68,8 +82,12 @@ export function validarAprovacoes(r, arquivo) {
 
 /* a situação da versão atual de um som (canonSha `atual`) diante do registro: o último veredicto
    dado a ela, ou 'sem-veredito' com o último veredicto de uma versão anterior, se houver */
+export const ehAnulado = (v) => v?.anulado != null;
+/* os veredictos que valem: todos menos os anulados */
+export const veredictosValidos = (registro) => (registro?.veredictos ?? []).filter((v) => !ehAnulado(v));
+
 export function situacaoAprovacao(registro, atual) {
-  const lista = registro?.veredictos ?? [];
+  const lista = veredictosValidos(registro);
   const desta = lista.filter((v) => v.canonSha === atual);
   if (desta.length) return { situacao: desta[desta.length - 1].veredito, ultimo: desta[desta.length - 1], anterior: null };
   return { situacao: 'sem-veredito', ultimo: null, anterior: lista.length ? lista[lista.length - 1] : null };

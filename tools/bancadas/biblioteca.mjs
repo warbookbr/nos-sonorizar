@@ -259,6 +259,7 @@ async function bancadaVeredito(browser, erros) {
   ok(await p.$('.vp [data-acao="aprovado"]') !== null && await p.$('.vp [data-acao="reprovado"]') !== null, 'com banco o cabeçalho mostra aprovar e reprovar');
   ok((await p.$$eval('.vp [data-etiqueta]', (b) => b.length)) === 14, 'as 14 etiquetas aparecem para marcar');
   ok(/Sem veredito desta versão/.test(await p.$eval('.vp-ultimo', (e) => e.textContent)), 'sem veredito da versão, o painel diz que não há');
+  ok(await p.$eval('.vp [data-vp-alvo]', (e) => e.dataset.vpAlvo === '' && /Veredito para: som inteiro/.test(e.textContent)) && /Aprovar o som inteiro/.test(await p.$eval('.vp [data-acao="aprovado"]', (b) => b.textContent)), 'o painel diz, junto dos botões, que o veredito vai para o som inteiro');
   await p.click('.vp [data-acao="reprovado"]');
   ok(/marque o que ouviu/.test(await p.$eval('.aviso-vp', (e) => e.textContent)) && (await p.evaluate(() => window.__docs.size)) === 0, 'reprovar sem etiqueta nem nota não grava e pede um motivo');
   await p.click('.vp [data-etiqueta="parece-prato"]');
@@ -306,6 +307,24 @@ async function bancadaVeredito(browser, erros) {
   ok(imp.erros.length === 0 && imp.adicionados.length === 1 && v?.camada === 'cintilação' && v.trecho?.fim === d3.trecho.fim && validarAprovacoes(imp.registros[d3.som], `${d3.som}.json`).length === 0, `o importador aceita o veredito com camada e trecho e o grava em aprovacoes/ (${JSON.stringify({ camada: v?.camada, trecho: v?.trecho })})`);
   const ruim = importar([{ id: 'teste-ruim', arquivo: 'teste-ruim.json', doc: { ...d3, camada: 'rasgo' } }], {}, { somExiste: () => true, camadasDe: camadasDoRepositorio });
   ok(ruim.adicionados.length === 0 && /não tem a camada/.test(ruim.erros[0] ?? ''), 'e recusa uma camada que o som não tem');
+  /* o aprovado do trovao-montanha (2026-12-01) foi gravado sem camada quando a pessoa queria aprovar uma:
+     ouvir uma camada sozinha leva o veredito para ela, o painel e os botões dizem para quem vai, o aprovado
+     leva a camada como o reprovado, e voltar ao som inteiro devolve o veredito ao som inteiro */
+  await p.click('#camadas .camada[data-camada="melodia"] [data-modo="so"]');
+  await p.waitForFunction(() => document.getElementById('camadas').dataset.escuta === 'so:melodia');
+  const alvoSo = await p.$eval('.vp', (v) => ({ alvo: v.querySelector('[data-vp-alvo]').dataset.vpAlvo, texto: v.querySelector('[data-vp-alvo]').textContent, aprova: v.querySelector('[data-acao="aprovado"]').textContent, sel: v.querySelector('[data-vp-camada]').value }));
+  ok(alvoSo.alvo === 'melodia' && /Veredito para: camada melodia/.test(alvoSo.texto) && alvoSo.aprova === 'Aprovar a camada melodia' && alvoSo.sel === 'melodia', `"só esta" leva o veredito para a camada ouvida, e o painel e o botão dizem isso (${alvoSo.texto}; ${alvoSo.aprova})`);
+  await p.click('.vp [data-acao="aprovado"]');
+  await p.waitForFunction(() => window.__docs.size === 4);
+  const d4 = await p.evaluate(() => [...window.__docs.values()][3]);
+  ok(d4.veredito === 'aprovado' && d4.camada === 'melodia', `o aprovado leva a camada escolhida, como o reprovado (${d4.veredito}, camada ${d4.camada})`);
+  ok(await p.$eval('.vp [data-vp-alvo]', (e) => e.dataset.vpAlvo) === 'melodia', 'depois de gravar, o veredito continua apontando a camada que se ouve');
+  await p.click('#som-inteiro');
+  await p.waitForFunction(() => document.getElementById('camadas').dataset.escuta === '');
+  ok(await p.$eval('.vp [data-vp-alvo]', (e) => e.dataset.vpAlvo === '' && /som inteiro/.test(e.textContent)), 'voltar ao som inteiro devolve o veredito ao som inteiro');
+  await p.click('.vp [data-acao="aprovado"]');
+  await p.waitForFunction(() => window.__docs.size === 5);
+  ok(!('camada' in await p.evaluate(() => [...window.__docs.values()][4])), 'e o aprovado do som inteiro vai sem camada');
   await p.screenshot({ path: join(OUT, 'biblioteca-veredito-camada.png') });
   await p.close();
 }

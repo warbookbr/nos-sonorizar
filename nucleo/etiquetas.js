@@ -94,7 +94,7 @@ export function regrasDeEtiquetas(etiquetas, medidas) {
 export function regrasDaPessoa(registro, atual = null) {
   const vistas = new Set(), regras = [];
   for (const v of registro?.veredictos ?? []) {
-    if (v.veredito !== 'reprovado' || !v.etiquetas?.length || !v.medidas || v.canonSha === atual) continue;
+    if (v.anulado != null || v.veredito !== 'reprovado' || !v.etiquetas?.length || !v.medidas || v.canonSha === atual) continue;
     for (const r of regrasDeEtiquetas(v.etiquetas, v.medidas)) {
       const chave = `${r.descritor}|${JSON.stringify(r.regra)}`;
       if (vistas.has(chave)) continue;

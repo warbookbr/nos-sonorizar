@@ -57,7 +57,30 @@
         "planicidade.media": 1.741e-7,
         "tom.saliencia": 0.5702
       },
-      "id": "6swjt89cg6zrfsvw9j8v"
+      "id": "6swjt89cg6zrfsvw9j8v",
+      "anulado": {
+        "data": "2026-12-01",
+        "nota": "a pessoa quis aprovar só uma camada; a camada não foi registrada"
+      }
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "5e52c132dd623978a5354ceede1bd514c83d661d98dcbdd297f07cf4a441ef98",
+      "veredito": "aprovado",
+      "nota": "camada informada pela pessoa na conversa",
+      "medidas": {
+        "bandas.grave": 0.6863,
+        "brilho.centroidePotenciaHz": 229.6,
+        "decaimento.ate40dBMs": 2798,
+        "decaimento.fimAudivelS": 6.676,
+        "envelope.retomadas": 10,
+        "eventos.lista.0.brilhoHz": 234,
+        "nivel.rmsGlobalDb": -42.12,
+        "planicidade.media": 1.741e-7,
+        "tom.saliencia": 0.5702
+      },
+      "camada": "cauda de ar livre",
+      "id": "conversa-2026-12-01-trovao-montanha-cauda-aprovada"
     }
   ]
 }

@@ -686,12 +686,17 @@ function marcarEscuta() {
 async function escutarCamada(som, nome, modo) {
   if (!editorDe(som)) return;
   const tocava = ed.pb ? posicaoAtual() : null;
+  /* ouvir uma camada sozinha leva o veredito para ela, e voltar ao som inteiro o devolve ao som inteiro: o que
+     se ouve é o que se julga (a pessoa aprovou o trovao-montanha inteiro ouvindo uma camada só) */
+  const julgada = (c) => { if (!BANCO) return; const r = rascunhoDe(som); if (r.camada !== c) { r.camada = c; atualizarPainel(som); } };
   if (!nome || (ed.escuta && ed.escuta.nome === nome && ed.escuta.modo === modo)) {
+    if (ed.escuta?.modo === 'so') julgada('');
     ed.escuta = null; ed.carregando = null; marcarEscuta();
     if (tocava != null) iniciarEd(tocava);
     return;
   }
   const meu = ed;
+  julgada(modo === 'so' ? nome : '');
   ed.carregando = { nome, modo }; marcarEscuta();
   const r = await renderCamada(som, nome, modo);
   if (ed !== meu || ed.som !== som) return;   // trocou de som enquanto renderizava
@@ -830,6 +835,8 @@ const VEREDITOS_DB = new Map(); // id do documento -> dados do documento
 const rascunhos = new Map(); // som -> { etiquetas: Set, nota, msg, gravando }
 const nomeDoSom = (som) => som.receita.meta?.nome;
 const rascunhoDe = (som) => { const n = nomeDoSom(som); if (!rascunhos.has(n)) rascunhos.set(n, { etiquetas: new Set(), nota: '', msg: '', gravando: false, camada: '', usarTrecho: false }); return rascunhos.get(n); };
+/* a camada escolhida para o veredito, se o som a tem; '' é o som inteiro */
+const parteValida = (som, nome) => (nome && som.camadas?.camadas.some((c) => c.nome === nome) ? nome : '');
 /* o trecho selecionado na linha do tempo deste som, em segundos com milissegundos, ou null */
 const trechoDe = (som) => (ed?.som === som && ed.sel && ed.sel.b - ed.sel.a >= 0.001 ? { inicio: Number(ed.sel.a.toFixed(3)), fim: Number(ed.sel.b.toFixed(3)) } : null);
 const textoTrecho = (t) => `de ${pt(t.inicio, 3)} a ${pt(t.fim, 3)} s`;
@@ -871,13 +878,17 @@ async function gravarVeredito(som, veredito) {
     medidas: som.res?.seco?.descritores ? medidasDoVeredito(som.res.seco.descritores) : {},
   };
   /* a parte do som que a pessoa julgou: uma camada e um trecho de tempo, cada um opcional */
-  if (r.camada && som.camadas?.camadas.some((c) => c.nome === r.camada)) doc.camada = r.camada;
+  const parte = parteValida(som, r.camada);
+  if (parte) doc.camada = parte;
   const trecho = r.usarTrecho ? trechoDe(som) : null;
   if (trecho) doc.trecho = trecho;
   try {
     const ref = await BANCO.collection('vereditos').add(doc);
     VEREDITOS_DB.set(ref.id, doc);
+    /* o rascunho recomeça, mas a parte julgada fica: quem julga camada por camada segue na mesma até trocar */
+    const parte = r.camada;
     rascunhos.delete(nomeDoSom(som));
+    if (parte) rascunhoDe(som).camada = parte;
   } catch (err) {
     r.msg = `Não gravou (${err?.code ?? 'erro'}). Tente de novo.`;
   }
@@ -899,10 +910,15 @@ function painelVeredito(som) {
   const nota = el('textarea', { rows: 2, maxlength: 2000, 'aria-label': 'Nota sobre o som (opcional)', placeholder: 'O que você ouviu? (opcional)', disabled: r.gravando });
   nota.value = r.nota;
   nota.addEventListener('input', () => { r.nota = nota.value; });
+  /* para quem vai o veredito fica sempre à vista, junto dos botões, e os botões dizem o mesmo: o aprovado do
+     trovao-montanha (2026-12-01) foi gravado para o som inteiro quando a pessoa queria aprovar uma camada */
+  const camada = parteValida(som, r.camada);
+  const alvo = camada ? `a camada ${camada}` : 'o som inteiro';
   return el('div', { class: 'vp', 'data-vp': nomeDoSom(som) },
     el('div', { class: 'vp-linha' },
-      el('button', { type: 'button', class: 'botao aprova', 'data-acao': 'aprovado', disabled: r.gravando || !pronto, onclick: () => gravarVeredito(som, 'aprovado') }, 'Aprovar'),
-      el('button', { type: 'button', class: 'botao reprova', 'data-acao': 'reprovado', disabled: r.gravando || !pronto, onclick: () => gravarVeredito(som, 'reprovado') }, 'Reprovar'),
+      el('span', { class: 'vp-alvo', 'data-vp-alvo': camada || '' }, 'Veredito para: ', el('strong', {}, camada ? `camada ${camada}` : 'som inteiro')),
+      el('button', { type: 'button', class: 'botao aprova', 'data-acao': 'aprovado', disabled: r.gravando || !pronto, title: `aprovar ${alvo}`, onclick: () => gravarVeredito(som, 'aprovado') }, `Aprovar ${alvo}`),
+      el('button', { type: 'button', class: 'botao reprova', 'data-acao': 'reprovado', disabled: r.gravando || !pronto, title: `reprovar ${alvo}`, onclick: () => gravarVeredito(som, 'reprovado') }, `Reprovar ${alvo}`),
       textoUltimo(som)),
     el('details', { class: 'vp-mais', open: r.aberto || r.etiquetas.size > 0 || r.nota !== '' || r.camada ? true : null, ontoggle: (ev) => { r.aberto = ev.currentTarget.open; } },
       el('summary', {}, 'etiquetas, parte do som e nota'),
@@ -915,7 +931,7 @@ function painelVeredito(som) {
 /* a parte do som que o veredito julga: o som inteiro ou uma camada, e opcionalmente o trecho selecionado */
 function parteDoVeredito(som, r) {
   const nomes = som.camadas?.camadas.map((c) => c.nome) ?? [];
-  const sel = el('select', { 'aria-label': 'Parte do som julgada', 'data-vp-camada': '', disabled: r.gravando, onchange: (ev) => { r.camada = ev.target.value; } },
+  const sel = el('select', { 'aria-label': 'Parte do som julgada', 'data-vp-camada': '', disabled: r.gravando, onchange: (ev) => { r.camada = ev.target.value; atualizarPainel(som); } },
     el('option', { value: '' }, 'o som inteiro'), nomes.map((n) => el('option', { value: n, selected: n === r.camada }, `camada ${n}`)));
   const trecho = trechoDe(som);
   const caixa = el('input', { type: 'checkbox', 'data-vp-trecho': '', checked: r.usarTrecho && !!trecho, disabled: r.gravando || !trecho, onchange: (ev) => { r.usarTrecho = ev.target.checked; } });
