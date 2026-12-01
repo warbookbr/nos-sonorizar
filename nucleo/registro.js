@@ -149,6 +149,21 @@ const DESCRICOES = {
       adiante: { unidade: 's', faixa: [0.0005, 0.01], desc: 'Olhar adiante: quanto antes do pico o ganho começa a descer, e o atraso que o limitador põe no sinal (soma à duração).' },
     },
   },
+  pan: {
+    desc: 'Posição estéreo: põe o som mono que recebe num ponto entre a esquerda e a direita pela lei de potência constante, parado ou numa trajetória (um projétil que passa, um carro que cruza). Daí em diante o grafo é estéreo; a entrada estéreo é misturada em mono antes.',
+    params: {
+      posicao: { unidade: '', faixa: [-1, 1], desc: 'Posição de -1 (só à esquerda) a 1 (só à direita); 0 é o centro, com 0,7071 em cada canal. Um lfo pode mirá-la (o som vai e volta) e o jogo pode movê-la com voz.definir.' },
+      ate: { unidade: '', faixa: [-1, 1], desc: 'Opcional: a posição final de uma trajetória, alcançada em rampa linear a partir de `posicao`.' },
+      tempo: { unidade: 's', faixa: [0.001, 30], desc: 'Duração da trajetória de `posicao` a `ate`; sem `ate` não tem efeito.' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Opcional: instante, a partir do início do som, em que a trajetória começa; antes dele o som fica em `posicao`. Não atrasa o som.' },
+    },
+  },
+  largura: {
+    desc: 'Abre uma fonte mono em dois canais: soma e subtrai dela uma cópia descorrelacionada (ruído aveludado de 20 ms, semeado), o que dá um som largo sem eco audível e sem cancelamento na soma mono. Daí em diante o grafo é estéreo.',
+    params: {
+      abertura: { unidade: '', faixa: [0, 1], desc: 'De 0 (o mesmo sinal nos dois canais) a 1 (canais quase sem correlação); a correlação entre os canais fica perto de cos(abertura * 90°) e a energia total não muda.' },
+    },
+  },
   espaco: {
     desc: 'Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral, e, desde a revisão 7, as de eco de terreno vale e montanha, de poucos ecos discretos e tardios (tabela em docs/gerado/CATALOGO.md).',
     params: {

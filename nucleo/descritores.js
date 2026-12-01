@@ -12,7 +12,9 @@
        por quadro, com pico e instante) e duração. Para a auditoria, acrescenta nível (pico de amostra,
        RMS e fator de crista em dBFS), decaimento (tempo até -20, -40 e -60 dB a partir do pico),
        planicidade espectral (0 é tom puro, perto de 1 é ruído) e fração de energia por banda.
-   frasesDescritores(descritores): os rótulos em linguagem de gente, os mesmos na aba e nas bancadas. */
+   frasesDescritores(descritores): os rótulos em linguagem de gente, os mesmos na aba e nas bancadas.
+   Com opts.estereo = [esquerdo, direito], acrescenta `estereo` (correlação, largura, balanço e posição;
+   ver estereoDe), sem mudar nenhum dos outros. */
 
 /* parâmetros PADRÃO da STFT — mexer aqui muda a resolução de tempo×frequência de
    TODO mundo (aba + bancada), então ficam nomeados num lugar só. Hann 1024 @ 44.1k
@@ -318,8 +320,51 @@ export function analisar(amostras, sr, opts = {}) {
     ataque,
     tom,
     eventos,
+    /* só com opts.estereo = [esquerdo, direito] (uma receita estéreo): largura e posição */
+    ...(opts.estereo ? { estereo: estereoDe(opts.estereo[0], opts.estereo[1], sr, N, hop) } : {}),
   };
   return { espectrograma, descritores };
+}
+
+/* ---------------------------------------------------------------------------
+   ESTÉREO: a imagem de um som de dois canais, medida só quando ele é estéreo (os descritores de um som
+   mono não mudam).
+     correlacao   correlação de Pearson sem média entre os canais, sum(E D) / raiz(sum(E²) sum(D²)): 1 é o
+                  mesmo sinal nos dois (mono, qualquer que seja o pan), perto de 0 é largo, -1 é fase
+                  invertida. Quando um canal está em silêncio (menos de 1e-6 da energia do outro) a fonte é
+                  um ponto na borda, e a correlação vale 1.
+     largura      1 - |correlacao|: 0 é uma fonte pontual, perto de 1 é largo.
+     balanco      (energia D - energia E) / (energia D + energia E), de -1 (tudo à esquerda) a 1.
+     posicao      a posição de pan equivalente pela lei de potência constante, (4 / pi) atan(raiz(eD / eE)) - 1,
+                  que devolve exatamente a posição de um `pan` de fonte mono. `posicao.media` é a do som
+                  inteiro, `inicio` e `fim` são as médias, pesadas por energia, do primeiro e do último
+                  décimo dos quadros com som (acima de -40 dB do quadro mais forte), `movimento` é fim menos
+                  início, e `trilha` é a posição por quadro (a mesma janela e o mesmo hop da STFT). */
+const posicaoDe = (eE, eD) => (eE + eD > 0 ? (4 / Math.PI) * Math.atan2(Math.sqrt(eD), Math.sqrt(eE)) - 1 : 0);
+export function estereoDe(E, D, sr, N = JANELA, hop = HOP) {
+  const len = Math.min(E.length, D.length);
+  let ee = 0, dd = 0, ed = 0;
+  for (let i = 0; i < len; i++) { ee += E[i] * E[i]; dd += D[i] * D[i]; ed += E[i] * D[i]; }
+  const pontual = Math.min(ee, dd) < 1e-6 * Math.max(ee, dd);
+  const correlacao = ee + dd === 0 || pontual ? 1 : ed / Math.sqrt(ee * dd);
+  const quadros = len >= N ? Math.floor((len - N) / hop) + 1 : 1;
+  const trilha = new Float64Array(quadros), energia = new Float64Array(quadros);
+  for (let q = 0; q < quadros; q++) {
+    let qe = 0, qd = 0;
+    for (let i = q * hop; i < Math.min(len, q * hop + N); i++) { qe += E[i] * E[i]; qd += D[i] * D[i]; }
+    trilha[q] = posicaoDe(qe, qd); energia[q] = qe + qd;
+  }
+  const max = energia.reduce((m, v) => Math.max(m, v), 0);
+  const ativos = [];
+  for (let q = 0; q < quadros; q++) if (max > 0 && energia[q] >= max * 1e-4) ativos.push(q);
+  const media = (qs) => { let s = 0, w = 0; for (const q of qs) { s += trilha[q] * energia[q]; w += energia[q]; } return w > 0 ? s / w : 0; };
+  const decimo = Math.max(1, Math.ceil(ativos.length / 10));
+  const inicio = media(ativos.slice(0, decimo)), fim = media(ativos.slice(-decimo));
+  return {
+    correlacao, largura: 1 - Math.abs(correlacao),
+    balanco: ee + dd > 0 ? (dd - ee) / (dd + ee) : 0,
+    posicao: { media: posicaoDe(ee, dd), inicio, fim, movimento: fim - inicio, trilha },
+  };
 }
 
 /* ---------------------------------------------------------------------------

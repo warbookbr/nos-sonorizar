@@ -25,8 +25,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    só centenas a milhares de impulsos (o trovão, e depois cascalho, chuva, fogo e detritos), e as salas de
    eco de terreno `vale` e `montanha`, de poucas reflexões discretas e tardias; a 8 acrescenta a dinâmica,
    as operações `compressor` e `limitador`, calculadas amostra a amostra aqui (`criarDinamica`) e tocadas
-   num AudioWorklet que roda este mesmo código. */
-export const REVISAO_RUNTIME = 8;
+   num AudioWorklet que roda este mesmo código; a 9 acrescenta a saída estéreo, com as operações `pan`
+   (posição de -1 a 1, constante ou numa trajetória) e `largura` (abre uma fonte mono em dois canais
+   descorrelacionados), e o grafo passa a dizer quantos canais tem (`canais`). */
+export const REVISAO_RUNTIME = 9;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -639,6 +641,68 @@ export function dinamicaAmostras(tipo, params, canais, sr = 44100) {
 }
 
 /* ----------------------------------------------------------------------------
+   ESTÉREO (revisão 9). Toda fonte é mono, e um grafo só passa a ter dois canais num `pan` ou numa
+   `largura`; daí em diante os nós que recebem o sinal (filtro, ganho, envelope, saturação, dinâmica,
+   soma) processam os dois canais, e o grafo declara `canais: 2`. Um nó mono somado a um estéreo entra
+   igual nos dois canais (a regra de mistura do Web Audio). Uma receita sem pan nem largura segue mono.
+     pan          a lei de potência constante: a posição p, de -1 (esquerda) a 1 (direita), dá os ganhos
+                  cos((p + 1) pi / 4) à esquerda e sen((p + 1) pi / 4) à direita, de modo que a soma das
+                  potências é 1 em qualquer posição e o centro dá 0,7071 em cada canal. A curva sai de
+                  `curvaPan(canal)`, uma tabela que o adaptador põe num WaveShaperNode alimentado pela
+                  posição, que é um AudioParam (constante, numa rampa linear de `posicao` a `ate` em `tempo`
+                  segundos a partir de `inicio`, ou movida por um lfo ou por `voz.definir`). A entrada é
+                  misturada em mono antes (a média dos canais, se já vier estéreo).
+     largura      abre uma fonte mono M em E = cos(t) M + sen(t) S e D = cos(t) M - sen(t) S, com
+                  t = abertura * pi / 4 e S a fonte passada por um descorrelacionador de ruído aveludado
+                  (`respostaDaLargura`: impulsos esparsos de sinal sorteado, de 1 a 20 ms, com envelope
+                  que cai, energia 1, semeados pela semente da receita e pelo id do nó). Como S tem a
+                  energia de M e quase nenhuma correlação com ele, a correlação entre os canais fica perto de
+                  cos(abertura * pi / 2): 1 com abertura 0 (mono nos dois canais) e perto de 0 com abertura 1;
+                  a energia total não muda com a abertura e a soma E + D é 2 cos(t) M, sem cancelamento. */
+export function curvaPan(canal = 0, n = 2049) {
+  const m = Math.max(3, Math.floor(n) | 1);
+  const c = new Float32Array(m);
+  for (let i = 0; i < m; i++) {
+    const a = (i / (m - 1)) * Math.PI / 2;
+    c[i] = canal === 0 ? Math.cos(a) : Math.sin(a);
+  }
+  /* as pontas exatas: totalmente à esquerda o canal direito é zero, e vice-versa */
+  if (canal === 0) { c[0] = 1; c[m - 1] = 0; } else { c[0] = 0; c[m - 1] = 1; }
+  return c;
+}
+/* os dois ganhos do pan numa posição (sem a interpolação da tabela) */
+export function ganhosDoPan(posicao) {
+  const p = Math.max(-1, Math.min(1, posicao)), a = (p + 1) * Math.PI / 4;
+  return [Math.cos(a), Math.sin(a)];
+}
+export const LARGURA_MS = 20;
+export function respostaDaLargura(semente, sr = 44100) {
+  const n = Math.max(2, Math.round(LARGURA_MS / 1000 * sr));
+  const prox = rng(semente);
+  const h = new Float64Array(n);
+  /* ruído aveludado: um impulso por célula de ~0,67 ms (1500 por segundo), em posição sorteada dentro da
+     célula, com sinal sorteado e envelope que cai com constante de 6 ms; a primeira célula começa em 1 ms,
+     então não há caminho direto (o que deixaria S correlacionado com M) */
+  const celula = sr / 1500, ini = Math.round(0.001 * sr);
+  let soma = 0;
+  for (let k = 0; ini + k * celula < n; k++) {
+    const pos = Math.min(n - 1, Math.floor(ini + (k + prox()) * celula));
+    const v = (prox() < 0.5 ? -1 : 1) * Math.exp(-(pos / sr) / 0.006);
+    h[pos] += v;
+  }
+  for (let i = 0; i < n; i++) soma += h[i] * h[i];
+  const g = 1 / (Math.sqrt(soma) || 1);
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = h[i] * g;
+  return out;
+}
+/* os ganhos de M e de S da largura: [cos(t), sen(t)], t = abertura * pi / 4 */
+export function ganhosDaLargura(abertura) {
+  const t = Math.max(0, Math.min(1, abertura)) * Math.PI / 4;
+  return [Math.cos(t), Math.sin(t)];
+}
+
+/* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
      - audio-fonte      : produz áudio, sem entrada (`oscilador`, `ruido`)
@@ -739,6 +803,12 @@ const OPS = {
       canal: { num: true, opcional: true, desde: 7 }, inicio: INICIO,
     },
     duracao: (p) => atraso(p) + p.duracao },
+  /* estéreo (revisão 9): descritos acima, em ESTÉREO. `inicio` do pan é o instante em que a trajetória
+     começa, e não atrasa o som. */
+  pan: { papel: 'audio-proc', desde: 9, entrada: 'um', modulaveis: ['posicao'], estereo: true,
+    campos: { posicao: { num: true, padrao: 0, desde: 9 }, ate: { num: true, opcional: true, desde: 9 }, tempo: { num: true, padrao: 1, desde: 9 }, inicio: { num: true, opcional: true, desde: 9 } } },
+  largura: { papel: 'audio-proc', desde: 9, entrada: 'um', modulaveis: [], estereo: true,
+    campos: { abertura: { num: true, padrao: 0.7, desde: 9 } } },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
     campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 }, inicio: INICIO },
     duracao: (p) => atraso(p) + p.tempo },
@@ -1019,7 +1089,23 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
     envios.push({ sala: v.sala, nivel: v.nivel, de: v.de });
   }
 
-  return { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada, envios: recusada ? [] : envios };
+  /* ---- passo 6: CANAIS (revisão 9). Fonte é mono; pan e largura são estéreo; os demais herdam o maior
+     número de canais das entradas. Só os nós estéreo e o grafo estéreo ganham o campo, então um grafo
+     mono sai como antes. */
+  const canaisDe = new Map();
+  const canalDe = (id, pilha = new Set()) => {
+    if (canaisDe.has(id)) return canaisDe.get(id);
+    const n = nos.get(id);
+    if (!n || pilha.has(id)) return 1;
+    pilha.add(id);
+    const c = OPS[n.tipo]?.estereo ? 2 : Math.max(1, ...n.de.map((d) => canalDe(d, pilha)));
+    canaisDe.set(id, c);
+    return c;
+  };
+  for (const id of ordem) if (canalDe(id) === 2) nos.get(id).canais = 2;
+  const estereo = !recusada && saida != null && canalDe(saida) === 2;
+
+  return { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada, envios: recusada ? [] : envios, ...(estereo ? { canais: 2 } : {}) };
 }
 
 /* atalho do contrato: a receita inteira (módulo ou JSON) vira grafo, já com a revisão que ela exige */

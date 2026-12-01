@@ -38,6 +38,12 @@ export const MEDIDAS = {
   'bandas.medio': { rotulo: 'Energia média (250 Hz a 2 kHz)', unidade: '%', fracao: true },
   'bandas.agudo': { rotulo: 'Energia aguda (2 a 6 kHz)', unidade: '%', fracao: true },
   'bandas.brilho': { rotulo: 'Energia de brilho (> 6 kHz)', unidade: '%', fracao: true },
+  /* só num som estéreo (revisão 9 do runtime) */
+  'estereo.posicao.inicio': { rotulo: 'Posição no início (-1 esquerda, 1 direita)', casas: 2 },
+  'estereo.posicao.fim': { rotulo: 'Posição no fim (-1 esquerda, 1 direita)', casas: 2 },
+  'estereo.largura': { rotulo: 'Largura estéreo (0 ponto, 1 largo)', casas: 2 },
+  'estereo.correlacao': { rotulo: 'Correlação entre canais', casas: 2 },
+  'estereo.balanco': { rotulo: 'Balanço (-1 esquerda, 1 direita)', casas: 2 },
 };
 
 export const rotuloDe = (caminho) => MEDIDAS[caminho]?.rotulo ?? caminho;

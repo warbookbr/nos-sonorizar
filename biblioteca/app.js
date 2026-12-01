@@ -82,28 +82,36 @@ const renderDe = (som) => ({
 const rotuloPerfil = (id) => (id === SEM_FIN ? 'Sem finalidade' : PERFIS[id]?.rotulo ?? id);
 
 /* ---------------- áudio ---------------- */
+/* `a` é um canal (Float32Array) ou a lista de canais de um som estéreo, gravados entrelaçados */
 function wav(a, sr, bits) {
+  const canais = Array.isArray(a) ? a : [a], nc = canais.length, n = canais[0].length;
   const flutuante = bits >= 32, bps = flutuante ? 4 : bits <= 8 ? 1 : 2;
-  const buf = new ArrayBuffer(44 + a.length * bps), v = new DataView(buf);
+  const buf = new ArrayBuffer(44 + n * nc * bps), v = new DataView(buf);
   const txt = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  txt(0, 'RIFF'); v.setUint32(4, 36 + a.length * bps, true); txt(8, 'WAVE'); txt(12, 'fmt ');
-  v.setUint32(16, 16, true); v.setUint16(20, flutuante ? 3 : 1, true); v.setUint16(22, 1, true);
-  v.setUint32(24, sr, true); v.setUint32(28, sr * bps, true); v.setUint16(32, bps, true); v.setUint16(34, bps * 8, true);
-  txt(36, 'data'); v.setUint32(40, a.length * bps, true);
-  for (let i = 0, o = 44; i < a.length; i++, o += bps) {
-    const x = Math.max(-1, Math.min(1, a[i]));
-    if (flutuante) v.setFloat32(o, a[i], true);
+  txt(0, 'RIFF'); v.setUint32(4, 36 + n * nc * bps, true); txt(8, 'WAVE'); txt(12, 'fmt ');
+  v.setUint32(16, 16, true); v.setUint16(20, flutuante ? 3 : 1, true); v.setUint16(22, nc, true);
+  v.setUint32(24, sr, true); v.setUint32(28, sr * bps * nc, true); v.setUint16(32, bps * nc, true); v.setUint16(34, bps * 8, true);
+  txt(36, 'data'); v.setUint32(40, n * nc * bps, true);
+  for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < nc; c++, o += bps) {
+    const s = canais[c][i], x = Math.max(-1, Math.min(1, s));
+    if (flutuante) v.setFloat32(o, s, true);
     else if (bps === 1) v.setUint8(o, Math.round((x * 0.5 + 0.5) * 255));
     else v.setInt16(o, Math.round(x * 32767), true);
   }
   return new Blob([buf], { type: 'audio/wav' });
 }
+/* um AudioBuffer com um canal ou com os dois canais de um som estéreo */
+function bufferDe(ctx, a, sr) {
+  const canais = Array.isArray(a) ? a : [a];
+  const b = ctx.createBuffer(canais.length, canais[0].length, sr);
+  canais.forEach((c, i) => b.getChannelData(i).set(c));
+  return b;
+}
 let ctxAudio = null;
 const tocando = new Set();
 function tocarBuffer(a, sr, atraso = 0) {
   ctxAudio ??= new AudioContext();
-  const b = ctxAudio.createBuffer(1, a.length, sr);
-  b.getChannelData(0).set(a);
+  const b = bufferDe(ctxAudio, a, sr);
   const src = ctxAudio.createBufferSource();
   src.buffer = b; src.connect(ctxAudio.destination);
   src.start(atraso ? ctxAudio.currentTime + atraso : 0);
@@ -117,7 +125,7 @@ const proxSemente = (s) => (s * 1664525 + 1013904223) >>> 0;
 async function tocar(som) {
   if (!som.res) return;
   pararSequencia();
-  const { a, sr } = som.res;
+  const { sr } = som.res, a = som.res.canais ?? som.res.a;
   if (estado.repetir <= 1) { if (editorDe(som)) iniciarEd(); return; }
   pararEd(false);
   const bufs = [a];
@@ -125,7 +133,8 @@ async function tocar(som) {
   for (let i = 1; i < estado.repetir; i++) {
     if (!estado.variar) { bufs.push(a); continue; }
     s = proxSemente(s);
-    bufs.push(quantizar(await renderarOffline(som.receita, { sampleRate: som.res.sr, semente: s, ...(comEspaco(som) ? { espaco: true } : {}) }), som.res.bits));
+    const cru = await renderarOffline(som.receita, { sampleRate: som.res.sr, semente: s, ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    bufs.push(Array.isArray(cru) ? cru.map((c) => quantizar(c, som.res.bits)) : quantizar(cru, som.res.bits));
   }
   bufs.forEach((b, i) => tocarBuffer(b, sr, 0.03 + i * estado.intervaloMs / 1000));
 }
@@ -139,16 +148,26 @@ const nomesDasSalas = (som) => [...new Set(som.envios.map((e) => ESPACOS[e.sala]
    gera um `res` novo, para o editor, o buffer e o WAV recomeçarem dela */
 function vistaDe(res, som) {
   const v = comEspaco(som) && res.espaco ? res.espaco : res.seco;
-  return { ...res, a: v.a, espectrograma: v.espectrograma, descritores: v.descritores, buf: null, espImg: null, urlWav: null };
+  return { ...res, a: v.a, canais: v.canais ?? null, espectrograma: v.espectrograma, descritores: v.descritores, buf: null, espImg: null, urlWav: null };
 }
 async function processar(som) {
   const semente = som.semente === (som.receita.semente ?? 0) ? undefined : som.semente;
   const { sr, bits } = renderDe(som);
+  /* um som estéreo (revisão 9) é renderizado em dois canais: toca e desenha os dois, e mede a média mono
+     como todo som, mais a largura e a posição */
   const medir = async (espaco) => {
-    const cru = await renderarOffline(som.receita, { sampleRate: sr, ...(semente != null ? { semente } : {}), ...(espaco ? { espaco: true } : {}) });
-    const a = quantizar(cru, bits);
-    const { espectrograma, descritores } = analisar(a, sr);
-    return { a, espectrograma, descritores };
+    const cru = await renderarOffline(som.receita, { sampleRate: sr, ...(semente != null ? { semente } : {}), ...(espaco ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    if (!Array.isArray(cru)) {
+      const a = quantizar(cru, bits);
+      const { espectrograma, descritores } = analisar(a, sr);
+      return { a, espectrograma, descritores };
+    }
+    const canais = cru.map((c) => quantizar(c, bits));
+    const mono = new Float32Array(cru[0].length);
+    for (let i = 0; i < mono.length; i++) mono[i] = (cru[0][i] + cru[1][i]) / 2;
+    const a = quantizar(mono, bits);
+    const { espectrograma, descritores } = analisar(a, sr, { estereo: canais });
+    return { a, canais, espectrograma, descritores };
   };
   const seco = await medir(false);
   const espaco = som.envios.length ? await medir(true) : null;
@@ -178,22 +197,29 @@ function ajustarCanvas(cv) {
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   return [w, h];
 }
+/* `a` é um canal ou a lista dos canais de um som estéreo, desenhados em faixas (esquerdo em cima) com a
+   mesma escala */
 function desenharOnda(cv, a) {
   const [W, H] = ajustarCanvas(cv), g = cv.getContext('2d');
+  const canais = Array.isArray(a) ? a : [a];
+  cv.dataset.canais = String(canais.length);
   g.clearRect(0, 0, W, H);
   g.fillStyle = cor('--acento');
   /* a onda é desenhada proporcional ao próprio pico, para som baixo também mostrar forma; o nível
      real está nas medidas */
   let pico = 0;
-  for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > pico) pico = v; }
+  for (const c of canais) for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pico) pico = v; }
   const k = pico > 0 ? 0.95 / pico : 1;
-  const por = a.length / W;
-  for (let x = 0; x < W; x++) {
-    let mn = 0, mx = 0;
-    const i1 = Math.min(a.length, Math.floor((x + 1) * por));
-    for (let i = Math.floor(x * por); i < i1; i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
-    g.fillRect(x, H / 2 - mx * k * H / 2, 1, Math.max(1, (mx - mn) * k * H / 2));
-  }
+  const hf = H / canais.length;
+  canais.forEach((c, j) => {
+    const meio = hf * j + hf / 2, por = c.length / W;
+    for (let x = 0; x < W; x++) {
+      let mn = 0, mx = 0;
+      const i1 = Math.min(c.length, Math.floor((x + 1) * por));
+      for (let i = Math.floor(x * por); i < i1; i++) { if (c[i] < mn) mn = c[i]; if (c[i] > mx) mx = c[i]; }
+      g.fillRect(x, meio - mx * k * hf / 2, 1, Math.max(1, (mx - mn) * k * hf / 2));
+    }
+  });
 }
 function pill(rel, texto = false) {
   if (!rel) return el('span', { class: 'veredito', 'data-v': '' }, '…');
@@ -217,13 +243,15 @@ function atualizarLinha(som) {
   const l = linhas.get(som.arquivo);
   if (!l || !som.res) return;
   l.dataset.pronto = '1';
-  if (l.isConnected) desenharOnda(l.querySelector('canvas'), som.res.a);
+  if (l.isConnected) desenharOnda(l.querySelector('canvas'), som.res.canais ?? som.res.a);
   l.querySelector('.dur').textContent = formatar('decaimento.fimAudivelS', som.res.descritores.decaimento.fimAudivelS);
   l.querySelector('.veredito').replaceWith(pill(som.res.rel));
 }
 
 const MEDIDAS_DETALHE = ['decaimento.fimAudivelS', 'eventos.n', 'eventos.subidaMaxMs', 'brilho.centroidePotenciaHz', 'tom.f0MedianaHz', 'tom.inclinacaoSemitons',
   'decaimento.ate40dBMs', 'nivel.picoAmostraDb', 'nivel.rmsGlobalDb', 'nivel.cristaDb', 'tom.saliencia'];
+/* as medidas de imagem de um som estéreo (revisão 9) */
+const MEDIDAS_ESTEREO = ['estereo.posicao.inicio', 'estereo.posicao.fim', 'estereo.largura', 'estereo.balanco'];
 const BANDAS = [['grave', '--acento', .95], ['medio', '--acento', .7], ['agudo', '--acento', .45], ['brilho', '--acento', .25]];
 
 /* ---------------- editor de linha do tempo ----------------
@@ -253,7 +281,7 @@ function editorDe(som) {
     pararEd(false);
     const dur = som.res.a.length / som.res.sr;
     let pico = 0;
-    for (let i = 0; i < som.res.a.length; i++) { const v = Math.abs(som.res.a[i]); if (v > pico) pico = v; }
+    for (const c of som.res.canais ?? [som.res.a]) for (let i = 0; i < c.length; i++) { const v = Math.abs(c[i]); if (v > pico) pico = v; }
     ed = { som, res: som.res, dur, pico, vi: 0, vd: dur, fmax: Math.max(1, Math.min(256, dur / 0.004)), cabeca: 0, sel: null, pb: null, raf: 0, dom: null };
   }
   return ed;
@@ -272,28 +300,35 @@ function imagemEspec(res) {
 }
 
 function desenharOndaJanela(cv) {
-  const [W, H] = ajustarCanvas(cv), g = cv.getContext('2d'), { a, sr } = ed.res;
+  const [W, H] = ajustarCanvas(cv), g = cv.getContext('2d'), { sr } = ed.res;
+  const canais = ed.res.canais ?? [ed.res.a];
+  cv.dataset.canais = String(canais.length);
   const dpr = W / Math.max(1, cv.clientWidth), k = ed.pico > 0 ? 0.95 / ed.pico : 1;
   const s0 = ed.vi * sr, por = (ed.vd * sr) / W;
   g.clearRect(0, 0, W, H);
   g.fillStyle = cor('--acento'); g.strokeStyle = cor('--acento');
-  g.globalAlpha = 0.35; g.fillRect(0, Math.round(H / 2), W, 1); g.globalAlpha = 1;
-  if (por < 1) {
-    g.lineWidth = dpr; g.beginPath();
-    let primeiro = true;
-    for (let i = Math.max(0, Math.floor(s0)); i <= Math.min(a.length - 1, Math.ceil(s0 + W * por)); i++) {
-      const x = (i - s0) / por, y = H / 2 - a[i] * k * H / 2;
-      if (primeiro) { g.moveTo(x, y); primeiro = false; } else g.lineTo(x, y);
+  /* um som estéreo tem uma faixa por canal, o esquerdo em cima */
+  const hf = H / canais.length;
+  canais.forEach((a, j) => {
+    const meio = hf * j + hf / 2;
+    g.globalAlpha = 0.35; g.fillRect(0, Math.round(meio), W, 1); g.globalAlpha = 1;
+    if (por < 1) {
+      g.lineWidth = dpr; g.beginPath();
+      let primeiro = true;
+      for (let i = Math.max(0, Math.floor(s0)); i <= Math.min(a.length - 1, Math.ceil(s0 + W * por)); i++) {
+        const x = (i - s0) / por, y = meio - a[i] * k * hf / 2;
+        if (primeiro) { g.moveTo(x, y); primeiro = false; } else g.lineTo(x, y);
+      }
+      g.stroke();
+    } else {
+      for (let x = 0; x < W; x++) {
+        const i0 = Math.floor(s0 + x * por), i1 = Math.min(a.length, Math.max(i0 + 1, Math.floor(s0 + (x + 1) * por)));
+        let mn = 0, mx = 0;
+        for (let i = i0; i < i1; i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
+        g.fillRect(x, meio - mx * k * hf / 2, 1, Math.max(1, (mx - mn) * k * hf / 2));
+      }
     }
-    g.stroke();
-  } else {
-    for (let x = 0; x < W; x++) {
-      const i0 = Math.floor(s0 + x * por), i1 = Math.min(a.length, Math.max(i0 + 1, Math.floor(s0 + (x + 1) * por)));
-      let mn = 0, mx = 0;
-      for (let i = i0; i < i1; i++) { if (a[i] < mn) mn = a[i]; if (a[i] > mx) mx = a[i]; }
-      g.fillRect(x, H / 2 - mx * k * H / 2, 1, Math.max(1, (mx - mn) * k * H / 2));
-    }
-  }
+  });
 }
 function desenharEspecJanela(cv) {
   const [W, H] = ajustarCanvas(cv), g = cv.getContext('2d'), img = imagemEspec(ed.res);
@@ -412,7 +447,7 @@ function iniciarEd(de) {
   const vel = estado.vel, laco = estado.laco;
   const p = { ini, a, b, vel, laco, src: null, audio: null, t0: 0 };
   if (estado.tom && vel !== 1) {
-    res.urlWav ??= URL.createObjectURL(wav(res.a, res.sr, 16));
+    res.urlWav ??= URL.createObjectURL(wav(res.canais ?? res.a, res.sr, 16));
     const au = new Audio(res.urlWav);
     au.preservesPitch = true; au.mozPreservesPitch = true; au.webkitPreservesPitch = true;
     au.playbackRate = vel;
@@ -423,7 +458,7 @@ function iniciarEd(de) {
   } else {
     ctxAudio ??= new AudioContext();
     if (ctxAudio.state === 'suspended') ctxAudio.resume();
-    if (!res.buf || res.buf.sampleRate !== res.sr) { res.buf = ctxAudio.createBuffer(1, res.a.length, res.sr); res.buf.getChannelData(0).set(res.a); }
+    if (!res.buf || res.buf.sampleRate !== res.sr) res.buf = bufferDe(ctxAudio, res.canais ?? res.a, res.sr);
     const src = ctxAudio.createBufferSource();
     src.buffer = res.buf; src.playbackRate.value = vel; src.connect(ctxAudio.destination);
     p.t0 = ctxAudio.currentTime + 0.01;
@@ -571,7 +606,7 @@ function desenharDetalhe(som) {
   const ds = res?.descritores;
   const val = (cam) => cam.split('.').reduce((o, k) => o?.[k], ds);
   const tonal = ds?.tom?.tonal;
-  const medidas = MEDIDAS_DETALHE.filter((c) => tonal || !c.startsWith('tom.f0') && c !== 'tom.inclinacaoSemitons');
+  const medidas = [...MEDIDAS_DETALHE.filter((c) => tonal || !c.startsWith('tom.f0') && c !== 'tom.inclinacaoSemitons'), ...(ds?.estereo ? MEDIDAS_ESTEREO : [])];
   const e = res ? editorDe(som) : null;
   const aba = res ? estado.abaDet : 'ouvir';
 
@@ -739,7 +774,7 @@ function tabelaAuditoria(rel) {
 
 function baixar(som) {
   if (!som.res) return;
-  const url = URL.createObjectURL(wav(som.res.a, som.res.sr, som.res.bits));
+  const url = URL.createObjectURL(wav(som.res.canais ?? som.res.a, som.res.sr, som.res.bits));
   el('a', { href: url, download: `${nomeDe(som).toLowerCase()}-${som.res.sr}hz-${som.res.bits}bit.wav` }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
@@ -870,7 +905,7 @@ function desenharCobertura() {
 function montar(indice) {
   CAPACIDADES = indice.capacidades ?? {};
   APROVACOES = indice.aprovacoes ?? {};
-  SONS = indice.sons.map((s) => ({ ...s, semente: s.receita.semente ?? 0, res: null, envios: grafoDaReceita(s.receita).envios }));
+  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2 }; });
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
     const s = $(id);

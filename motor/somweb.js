@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -78,6 +78,26 @@ function curvaDeSaturacao(ctx, p) {
   let c = cache.get(chave);
   if (!c) { c = curvaSaturacao(p.tipo, p.drive); cache.set(chave, c); }
   return c;
+}
+/* as curvas do pan (revisão 9), uma por canal, iguais para todo pan; uma tabela por contexto */
+function curvaDoPan(ctx, canal) {
+  const chave = `pan|${canal}`, cache = cacheDe(ctx);
+  let c = cache.get(chave);
+  if (!c) { c = curvaPan(canal); cache.set(chave, c); }
+  return c;
+}
+/* o descorrelacionador de uma largura (revisão 9), semeado pela semente da receita e pelo id do nó */
+function bufferDaLargura(ctx, grafo, no) {
+  const sr = ctx.sampleRate, sem = sementeDe(grafo.semente, `largura|${no.id}`);
+  const chave = `largura|${sem}|${sr}`, cache = cacheDe(ctx);
+  let buf = cache.get(chave);
+  if (!buf) {
+    const h = respostaDaLargura(sem, sr);
+    buf = ctx.createBuffer(1, h.length, sr);
+    buf.getChannelData(0).set(h);
+    cache.set(chave, buf);
+  }
+  return buf;
 }
 /* a resposta ao impulso de uma sala como AudioBuffer estéreo (canal 0 e canal 1 decorrelacionados),
    uma por sala e taxa de cada contexto */
@@ -193,6 +213,8 @@ export function preparar(receitaOuGrafo, ctx) {
   for (const no of grafo.nos) if (no.tipo === 'ruido') bufferDeRuido(ctx, grafo, no, dur);
   for (const no of grafo.nos) if (no.tipo === 'saturacao') curvaDeSaturacao(ctx, no.params);
   for (const no of grafo.nos) if (no.tipo === 'nuvem') bufferDeNuvem(ctx, grafo, no);
+  for (const no of grafo.nos) if (no.tipo === 'pan') { curvaDoPan(ctx, 0); curvaDoPan(ctx, 1); }
+  for (const no of grafo.nos) if (no.tipo === 'largura') bufferDaLargura(ctx, grafo, no);
   for (const e of grafo.envios ?? []) criarEspaco(ctx, e.sala);
   return grafo;
 }
@@ -349,6 +371,58 @@ const ADAPTADORES = {
   /* a dinâmica (revisão 8) num AudioWorkletNode com o processador do núcleo; ver PROCESSADOR DE DINÂMICA */
   compressor: { montar: (ctx, no, opts) => montarDinamica(ctx, no, opts) },
   limitador: { montar: (ctx, no, opts) => montarDinamica(ctx, no, opts) },
+  pan: {
+    /* a posição é a saída de uma fonte constante (o AudioParam `posicao`, que o lfo, a trajetória e
+       voz.definir movem), passada pelas duas curvas de `curvaPan` em WaveShaperNodes sem sobreamostragem;
+       o resultado é o ganho de cada canal, aplicado à entrada mono, e os dois canais se juntam num
+       ChannelMergerNode. A fonte da posição começa em `quando` mesmo com `inicio`, que só marca o começo
+       da trajetória. */
+    montar(ctx, { params: p }) {
+      const entrada = ctx.createGain();
+      entrada.channelCount = 1; entrada.channelCountMode = 'explicit'; entrada.gain.value = 1;
+      const pos = ctx.createConstantSource();
+      pos.offset.value = p.posicao;
+      const junta = ctx.createChannelMerger(2);
+      for (let c = 0; c < 2; c++) {
+        const curva = ctx.createWaveShaper();
+        curva.curve = curvaDoPan(ctx, c); curva.oversample = 'none';
+        const g = ctx.createGain();
+        g.gain.value = 0;
+        pos.connect(curva); curva.connect(g.gain);
+        entrada.connect(g); g.connect(junta, 0, c);
+      }
+      return { entrada, saida: junta, params: { posicao: pos.offset }, fontes: [pos], inicio: 0 };
+    },
+    agendar(no, m, _montados, quando) {
+      const p = no.params;
+      if (!m || p.ate == null) return;
+      const t0 = quando + (p.inicio ?? 0), ap = m.params.posicao;
+      ap.setValueAtTime(p.posicao, t0);
+      ap.linearRampToValueAtTime(p.ate, t0 + Math.max(1e-4, p.tempo));
+    },
+  },
+  largura: {
+    /* M entra direto e passa por um ConvolverNode com o descorrelacionador do núcleo (normalize falso):
+       E = cos(t) M + sen(t) S e D = cos(t) M - sen(t) S, cada canal somado num ganho de duas entradas */
+    montar(ctx, no, { grafo }) {
+      const [gm, gs] = ganhosDaLargura(no.params.abertura);
+      const entrada = ctx.createGain();
+      entrada.channelCount = 1; entrada.channelCountMode = 'explicit'; entrada.gain.value = 1;
+      const conv = ctx.createConvolver();
+      conv.normalize = false;
+      conv.buffer = bufferDaLargura(ctx, grafo, no);
+      conv.channelCount = 1; conv.channelCountMode = 'explicit';
+      entrada.connect(conv);
+      const junta = ctx.createChannelMerger(2);
+      for (let c = 0; c < 2; c++) {
+        const m = ctx.createGain(), sd = ctx.createGain(), canal = ctx.createGain();
+        m.gain.value = gm; sd.gain.value = c === 0 ? gs : -gs; canal.gain.value = 1;
+        canal.channelCount = 1; canal.channelCountMode = 'explicit';
+        entrada.connect(m); conv.connect(sd); m.connect(canal); sd.connect(canal); canal.connect(junta, 0, c);
+      }
+      return { entrada, saida: junta, params: {}, fontes: [] };
+    },
+  },
   alturaEnv: {   // modulador sem nó próprio: varre a frequência do alvo
     agendar(no, _m, montados, quando) {
       const freq = no.alvo && montados.get(no.alvo.no)?.params.freq;
@@ -402,10 +476,10 @@ export function construirGrafo(grafo, ctx, quando = 0) {
      na cauda — necessário pra tocar ao vivo; no offline o comprimento do contexto
      já corta, mas o stop explícito mantém o determinismo idêntico nos dois. */
   /* cada fonte entra em quando + `inicio` do seu nó (0 quando não declarado, e então nada muda) */
-  for (const [id, m] of montados) for (const f of m.fontes) { f.start(quando + (grafo.nos.find((n) => n.id === id)?.params.inicio ?? 0)); try { f.stop(fimFontes); } catch { /* já parado */ } }
+  for (const [id, m] of montados) for (const f of m.fontes) { f.start(quando + (m.inicio ?? grafo.nos.find((n) => n.id === id)?.params.inicio ?? 0)); try { f.stop(fimFontes); } catch { /* já parado */ } }
 
   const interna = grafo.saida ? (montados.get(grafo.saida)?.saida ?? null) : null;
-  if (!interna) return { saida: null, dur, voz: null, envios: [], montados };
+  if (!interna) return { saida: null, dur, voz: null, envios: [], canais: 1, montados };
 
   /* os ENVIOS para salas: um ganho com o nível do envio, ligado à saída do nó indicado (antes do ganho
      mestre da voz); o engine o liga no barramento da sala. Sem marcador `espaco`, a lista é vazia. */
@@ -450,14 +524,17 @@ export function construirGrafo(grafo, ctx, quando = 0) {
     /* os nomes que `definir` aceita */
     get controles() { return [...montados].flatMap(([id, m]) => Object.keys(m.params).map((p) => `${id}.${p}`)); },
   };
-  return { saida: mestre, dur, voz, envios, montados };
+  /* `canais` (revisão 9): 2 quando a receita termina estéreo (a saída leva dois canais), 1 no mais */
+  return { saida: mestre, dur, voz, envios, canais: grafo.canais ?? 1, montados };
 }
 
 /* assar(evento, ctx, opts): renderiza a receita uma vez, fora do tempo real, num AudioBuffer na taxa
    do contexto, para tocar como amostra. É a saída para sons pesados (muitas vozes, granulares) e para
    disparos muito repetidos: o custo deixa de depender do número de nós. */
 export async function assar(evento, ctx, opts = {}) {
-  const a = await renderarOffline(evento, { ...opts, sampleRate: ctx.sampleRate });
+  /* uma receita estéreo assa em dois canais, a não ser que se peça `estereo: false` */
+  const estereo = opts.estereo ?? (evento.PASSOS ? grafoDaReceita(evento).canais === 2 : false);
+  const a = await renderarOffline(evento, { ...opts, ...(estereo ? { estereo: true } : {}), sampleRate: ctx.sampleRate });
   const canais = Array.isArray(a) ? a : [a];   // com `espaco` e `estereo` o render tem dois canais
   const buf = ctx.createBuffer(canais.length, canais[0].length, ctx.sampleRate);
   canais.forEach((c, i) => buf.getChannelData(i).set(c));
@@ -501,6 +578,8 @@ function agendarSweep(freqParam, { freq0, freq1, tempo }, t0) {
    mistura do som seco com a reverberação, com a duração estendida pela cauda da maior sala; o resultado é
    mono (a média dos dois canais) ou, com opts.estereo, o par [esquerdo, direito]. Sem a opção, ou numa
    receita sem envio, o render é o seco de sempre, byte a byte.
+   Uma receita estéreo (revisão 9, `grafo.canais` 2) renderiza em dois canais e devolve a média mono, ou,
+   com opts.estereo, o par [esquerdo, direito]; uma receita mono segue como antes.
 ---------------------------------------------------------------------------- */
 export async function renderarOffline(evento, opts = {}) {
   const semente = opts.semente ?? evento.semente ?? 0;
@@ -512,13 +591,14 @@ export async function renderarOffline(evento, opts = {}) {
   const extra = comEspaco ? duracaoComEspaco(grafo) - duracaoDoGrafo(grafo) : 0;
   const total = Math.max(1, Math.ceil(sr * (dur + cauda + extra)));
   const Off = (typeof OfflineAudioContext !== 'undefined') ? OfflineAudioContext : globalThis.webkitOfflineAudioContext;
-  const ctx = new Off(comEspaco ? 2 : 1, total, sr);
+  const estereo = grafo.canais === 2;
+  const ctx = new Off(comEspaco || estereo ? 2 : 1, total, sr);
   if (usaDinamica(grafo) && grafo.saida != null) await carregarDinamica(ctx);
   const { saida, envios } = construirGrafo(grafo, ctx, 0);
   if (saida) saida.connect(ctx.destination);
   if (comEspaco) for (const b of ligarEnvios(ctx, envios).values()) b.saida.connect(ctx.destination);
   const buf = await ctx.startRendering();
-  if (!comEspaco) return buf.getChannelData(0);
+  if (!comEspaco && !estereo) return buf.getChannelData(0);
   const E = buf.getChannelData(0), D = buf.getChannelData(1);
   if (opts.estereo) return [E, D];
   const mono = new Float32Array(total);
