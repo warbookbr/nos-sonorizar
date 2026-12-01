@@ -469,8 +469,6 @@ export function nuvemAmostras(params, semente, sr = 44100) {
   const ondaN = p.forma === 'onda-n', clique = p.forma === 'clique';
   const nPolos = Math.max(1, Math.min(4, Math.round(p.polos)));
   let forma = new Float64Array(1024);
-  /* a janela de Hann depende só do comprimento: guarda-se uma por L */
-  const janelas = new Map();
   for (const ch of chegadas) {
     const i0 = Math.round(ch.t * sr);
     if (i0 >= n) continue;
@@ -491,17 +489,18 @@ export function nuvemAmostras(params, semente, sr = 44100) {
     if (ondaN) for (let k = 0; k < L; k++) forma[k] = 1 - 2 * k / (L - 1);
     else if (clique) { forma[0] = sinal; forma[1] = -sinal; }
     else {
-      let w = janelas.get(L);
-      if (!w) {
-        w = new Float64Array(L);
-        for (let k = 0; k < L; k++) w[k] = 0.5 - 0.5 * Math.cos(2 * Math.PI * (k + 0.5) / L);
-        janelas.set(L, w);
-      }
+      /* janela de Hann por rotação: o cosseno de 2π(k+0,5)/L sai de uma recorrência de seno e cosseno, uma
+         multiplicação complexa por amostra no lugar de um Math.cos (o custo dominante da nuvem). Difere do
+         cosseno direto no último bit de Float32 de umas poucas amostras (no máximo 3,7e-9, cerca de 170 dB
+         abaixo do pico) e só nas nuvens de grãos. */
+      const d = 2 * Math.PI / L, cd = Math.cos(d), sd = Math.sin(d);
+      let c = Math.cos(d * 0.5), sn = Math.sin(d * 0.5);
       for (let k = 0; k < L; k++) {
         rs |= 0; rs = (rs + 0x6d2b79f5) | 0;
         let t = Math.imul(rs ^ (rs >>> 15), 1 | rs);
         t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-        forma[k] = ((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1) * w[k];
+        forma[k] = ((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1) * (0.5 - 0.5 * c);
+        const c2 = c * cd - sn * sd; sn = sn * cd + c * sd; c = c2;
       }
     }
     const fim = Math.min(L + M - 1 + cauda * nPolos, n - i0);
