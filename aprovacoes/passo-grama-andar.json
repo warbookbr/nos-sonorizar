@@ -1,0 +1,63 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "passo-grama-andar",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "177571817c5c28464825631ae088b3941985a1b8824ad275026ba39ab0897ef4",
+      "veredito": "reprovado",
+      "nota": "Parece aqueles som estourados, que chega a dirtorcer o som",
+      "medidas": {
+        "bandas.grave": 0.1101,
+        "brilho.centroidePotenciaHz": 2755,
+        "decaimento.ate40dBMs": 261.2,
+        "decaimento.fimAudivelS": 1.95,
+        "envelope.retomadas": 3,
+        "eventos.lista.0.brilhoHz": 2704,
+        "nivel.rmsGlobalDb": -32.68,
+        "planicidade.media": 0.05831,
+        "tom.saliencia": 0.3761
+      },
+      "id": "ez8rnb0r93o9r3yxcou3"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "177571817c5c28464825631ae088b3941985a1b8824ad275026ba39ab0897ef4",
+      "veredito": "reprovado",
+      "nota": "no caso se for limpado fica bom.",
+      "medidas": {
+        "bandas.grave": 0.1101,
+        "brilho.centroidePotenciaHz": 2755,
+        "decaimento.ate40dBMs": 261.2,
+        "decaimento.fimAudivelS": 1.95,
+        "envelope.retomadas": 3,
+        "eventos.lista.0.brilhoHz": 2704,
+        "nivel.rmsGlobalDb": -32.68,
+        "planicidade.media": 0.05831,
+        "tom.saliencia": 0.3761
+      },
+      "id": "d14nmqafft9i641yqb4x"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "177571817c5c28464825631ae088b3941985a1b8824ad275026ba39ab0897ef4",
+      "veredito": "reprovado",
+      "nota": "também parece estourado, se for limpado fica melhor, consigo escutar o passao na grama, mas estourado/ distorcido.",
+      "medidas": {
+        "bandas.grave": 0.1101,
+        "brilho.centroidePotenciaHz": 2755,
+        "decaimento.ate40dBMs": 261.2,
+        "decaimento.fimAudivelS": 1.95,
+        "envelope.retomadas": 3,
+        "eventos.lista.0.brilhoHz": 2704,
+        "nivel.rmsGlobalDb": -32.68,
+        "planicidade.media": 0.05831,
+        "tom.saliencia": 0.3761
+      },
+      "id": "dkehs2h53ehizciuqjnq"
+    }
+  ]
+}

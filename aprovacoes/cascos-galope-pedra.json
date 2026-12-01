@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "cascos-galope-pedra",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "0356fca507990dfe92ed9f917a1331f0b0d62da74d4c138563c0d39df5706bbd",
+      "veredito": "reprovado",
+      "nota": "parece mais com um estalo de estatica/ choque.",
+      "medidas": {
+        "bandas.grave": 0.3747,
+        "brilho.centroidePotenciaHz": 2494,
+        "decaimento.ate40dBMs": 75.46,
+        "decaimento.fimAudivelS": 2.183,
+        "envelope.retomadas": 11,
+        "eventos.lista.0.brilhoHz": 2116,
+        "nivel.rmsGlobalDb": -30.39,
+        "planicidade.media": 0.031,
+        "tom.saliencia": 0.3206
+      },
+      "id": "9sxsfb40xz3qxy0tlww3"
+    }
+  ]
+}

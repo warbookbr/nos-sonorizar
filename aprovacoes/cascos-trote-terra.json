@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "cascos-trote-terra",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "db72c2fc21fa358eeb79788e2291fc1b4a313b5d46fc06a899ef0a691198ebaa",
+      "veredito": "reprovado",
+      "nota": "também esta estourado/ distorcido",
+      "medidas": {
+        "bandas.grave": 0.7664,
+        "brilho.centroidePotenciaHz": 504.9,
+        "decaimento.ate40dBMs": 139.3,
+        "decaimento.fimAudivelS": 2.635,
+        "envelope.retomadas": 7,
+        "eventos.lista.0.brilhoHz": 589.7,
+        "nivel.rmsGlobalDb": -44.16,
+        "planicidade.media": 0.008346,
+        "tom.saliencia": 0.293
+      },
+      "id": "j2djdlreq93h331pup17"
+    }
+  ]
+}

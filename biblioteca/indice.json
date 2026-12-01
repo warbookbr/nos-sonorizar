@@ -11884,6 +11884,87 @@
     }
   ],
   "aprovacoes": {
+    "_vento": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "_vento",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "f25ac34f621205b6f8d4a594cda0d8f52a3efd9c946b0966f30fe2e35dfb42d2",
+          "veredito": "reprovado",
+          "nota": "esta variando muito em um espaço curto de tempo, não tem problema variar a onda dele, mas precisa ser na cadencia e do jeito certo e não apenas repetido",
+          "medidas": {
+            "bandas.grave": 0.12,
+            "brilho.centroidePotenciaHz": 721.2,
+            "decaimento.ate40dBMs": 1457,
+            "decaimento.fimAudivelS": 3.593,
+            "envelope.retomadas": 0,
+            "eventos.lista.0.brilhoHz": 723.2,
+            "nivel.rmsGlobalDb": -16.65,
+            "planicidade.media": 0.00005627,
+            "tom.saliencia": 0.4976
+          },
+          "id": "hinfx0m213082d1qn1pr"
+        }
+      ]
+    },
+    "cascos-galope-pedra": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "cascos-galope-pedra",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "0356fca507990dfe92ed9f917a1331f0b0d62da74d4c138563c0d39df5706bbd",
+          "veredito": "reprovado",
+          "nota": "parece mais com um estalo de estatica/ choque.",
+          "medidas": {
+            "bandas.grave": 0.3747,
+            "brilho.centroidePotenciaHz": 2494,
+            "decaimento.ate40dBMs": 75.46,
+            "decaimento.fimAudivelS": 2.183,
+            "envelope.retomadas": 11,
+            "eventos.lista.0.brilhoHz": 2116,
+            "nivel.rmsGlobalDb": -30.39,
+            "planicidade.media": 0.031,
+            "tom.saliencia": 0.3206
+          },
+          "id": "9sxsfb40xz3qxy0tlww3"
+        }
+      ]
+    },
+    "cascos-trote-terra": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "cascos-trote-terra",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "db72c2fc21fa358eeb79788e2291fc1b4a313b5d46fc06a899ef0a691198ebaa",
+          "veredito": "reprovado",
+          "nota": "também esta estourado/ distorcido",
+          "medidas": {
+            "bandas.grave": 0.7664,
+            "brilho.centroidePotenciaHz": 504.9,
+            "decaimento.ate40dBMs": 139.3,
+            "decaimento.fimAudivelS": 2.635,
+            "envelope.retomadas": 7,
+            "eventos.lista.0.brilhoHz": 589.7,
+            "nivel.rmsGlobalDb": -44.16,
+            "planicidade.media": 0.008346,
+            "tom.saliencia": 0.293
+          },
+          "id": "j2djdlreq93h331pup17"
+        }
+      ]
+    },
     "disparo-pistola": {
       "FORMATO": {
         "v": 1,
@@ -11914,6 +11995,177 @@
         }
       ]
     },
+    "passo-cascalho-correr": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "passo-cascalho-correr",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "aea689686bcb7e9f1aa5bbf6ebf9e6b933d81691241533f89f0b2f66d4cf30ed",
+          "veredito": "reprovado",
+          "nota": "também parece estourado, se ficar mais limpo fica bom,",
+          "medidas": {
+            "bandas.grave": 0.2365,
+            "brilho.centroidePotenciaHz": 3150,
+            "decaimento.ate40dBMs": 174.1,
+            "decaimento.fimAudivelS": 1.707,
+            "envelope.retomadas": 5,
+            "eventos.lista.0.brilhoHz": 2970,
+            "nivel.rmsGlobalDb": -28.52,
+            "planicidade.media": 0.07796,
+            "tom.saliencia": 0.4044
+          },
+          "id": "rkq4fpxpe39lmvur3sas"
+        }
+      ]
+    },
+    "passo-grama-andar": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "passo-grama-andar",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "177571817c5c28464825631ae088b3941985a1b8824ad275026ba39ab0897ef4",
+          "veredito": "reprovado",
+          "nota": "Parece aqueles som estourados, que chega a dirtorcer o som",
+          "medidas": {
+            "bandas.grave": 0.1101,
+            "brilho.centroidePotenciaHz": 2755,
+            "decaimento.ate40dBMs": 261.2,
+            "decaimento.fimAudivelS": 1.95,
+            "envelope.retomadas": 3,
+            "eventos.lista.0.brilhoHz": 2704,
+            "nivel.rmsGlobalDb": -32.68,
+            "planicidade.media": 0.05831,
+            "tom.saliencia": 0.3761
+          },
+          "id": "ez8rnb0r93o9r3yxcou3"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "177571817c5c28464825631ae088b3941985a1b8824ad275026ba39ab0897ef4",
+          "veredito": "reprovado",
+          "nota": "no caso se for limpado fica bom.",
+          "medidas": {
+            "bandas.grave": 0.1101,
+            "brilho.centroidePotenciaHz": 2755,
+            "decaimento.ate40dBMs": 261.2,
+            "decaimento.fimAudivelS": 1.95,
+            "envelope.retomadas": 3,
+            "eventos.lista.0.brilhoHz": 2704,
+            "nivel.rmsGlobalDb": -32.68,
+            "planicidade.media": 0.05831,
+            "tom.saliencia": 0.3761
+          },
+          "id": "d14nmqafft9i641yqb4x"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "177571817c5c28464825631ae088b3941985a1b8824ad275026ba39ab0897ef4",
+          "veredito": "reprovado",
+          "nota": "também parece estourado, se for limpado fica melhor, consigo escutar o passao na grama, mas estourado/ distorcido.",
+          "medidas": {
+            "bandas.grave": 0.1101,
+            "brilho.centroidePotenciaHz": 2755,
+            "decaimento.ate40dBMs": 261.2,
+            "decaimento.fimAudivelS": 1.95,
+            "envelope.retomadas": 3,
+            "eventos.lista.0.brilhoHz": 2704,
+            "nivel.rmsGlobalDb": -32.68,
+            "planicidade.media": 0.05831,
+            "tom.saliencia": 0.3761
+          },
+          "id": "dkehs2h53ehizciuqjnq"
+        }
+      ]
+    },
+    "trovao-longe": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "trovao-longe",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "29654de31e726c191bddda81cf925443526d680df253cc7804a387713bd45410",
+          "veredito": "reprovado",
+          "nota": "Mesmo problema que os demais trovões, parece foquete estourando longe.",
+          "medidas": {
+            "bandas.grave": 0.6277,
+            "brilho.centroidePotenciaHz": 210.1,
+            "decaimento.ate40dBMs": 7187,
+            "decaimento.fimAudivelS": 10.21,
+            "envelope.retomadas": 17,
+            "eventos.lista.0.brilhoHz": 206.4,
+            "nivel.rmsGlobalDb": -25.29,
+            "planicidade.media": 3.978e-10,
+            "tom.saliencia": 0.393
+          },
+          "id": "2l21m773iu6b85tze8p1"
+        }
+      ]
+    },
+    "trovao-medio": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "trovao-medio",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "5e3a2a1a2ec0650abf37b481eb8491a6c22ef8acf4d532c7a9db2a7dc33bf00d",
+          "veredito": "reprovado",
+          "nota": "Mesmo problema que os demais trovões",
+          "medidas": {
+            "bandas.grave": 0.6684,
+            "brilho.centroidePotenciaHz": 208.8,
+            "decaimento.ate40dBMs": 5904,
+            "decaimento.fimAudivelS": 7.169,
+            "envelope.retomadas": 12,
+            "eventos.lista.0.brilhoHz": 204.9,
+            "nivel.rmsGlobalDb": -27.47,
+            "planicidade.media": 1.263e-8,
+            "tom.saliencia": 0.3329
+          },
+          "id": "bpks88n6r0wj4kvibbww"
+        }
+      ]
+    },
+    "trovao-perto": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "trovao-perto",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "0ea9924f2879b287838b37331e1eb9f6853c99d9090384b523bf6f360b5f3a9f",
+          "veredito": "reprovado",
+          "nota": "Mesmo problema que o trovão, que indiquei agora ao rerprovar, só esta mais alto que ele.",
+          "medidas": {
+            "bandas.grave": 0.495,
+            "brilho.centroidePotenciaHz": 278.2,
+            "decaimento.ate40dBMs": 3529,
+            "decaimento.fimAudivelS": 3.93,
+            "envelope.retomadas": 7,
+            "eventos.lista.0.brilhoHz": 272.7,
+            "nivel.rmsGlobalDb": -27.37,
+            "planicidade.media": 0.000001476,
+            "tom.saliencia": 0.3184
+          },
+          "id": "cfw4dcsnxzo6wap9koxb"
+        }
+      ]
+    },
     "trovao": {
       "FORMATO": {
         "v": 1,
@@ -11932,6 +12184,24 @@
           "canonSha": "d6bb09e06ed69c3524a7e1064fdee6f1ed9669669d99d45c7761349e39ca0a60",
           "veredito": "reprovado",
           "nota": "começa parecendo que alguém bateu num disco metálico de bateria (prato), e o resto não parece trovão"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "5e3a2a1a2ec0650abf37b481eb8491a6c22ef8acf4d532c7a9db2a7dc33bf00d",
+          "veredito": "reprovado",
+          "nota": "Seco demais, sem reverbar, de inicio parece objeto caindo no chão, depois parece foquetes estourando longe.",
+          "medidas": {
+            "bandas.grave": 0.6684,
+            "brilho.centroidePotenciaHz": 208.8,
+            "decaimento.ate40dBMs": 5904,
+            "decaimento.fimAudivelS": 7.169,
+            "envelope.retomadas": 12,
+            "eventos.lista.0.brilhoHz": 204.9,
+            "nivel.rmsGlobalDb": -27.47,
+            "planicidade.media": 1.263e-8,
+            "tom.saliencia": 0.3329
+          },
+          "id": "dcrvxiz0q3qy8vddepx9"
         }
       ]
     }

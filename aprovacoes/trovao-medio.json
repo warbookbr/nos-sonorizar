@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "trovao-medio",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "5e3a2a1a2ec0650abf37b481eb8491a6c22ef8acf4d532c7a9db2a7dc33bf00d",
+      "veredito": "reprovado",
+      "nota": "Mesmo problema que os demais trovões",
+      "medidas": {
+        "bandas.grave": 0.6684,
+        "brilho.centroidePotenciaHz": 208.8,
+        "decaimento.ate40dBMs": 5904,
+        "decaimento.fimAudivelS": 7.169,
+        "envelope.retomadas": 12,
+        "eventos.lista.0.brilhoHz": 204.9,
+        "nivel.rmsGlobalDb": -27.47,
+        "planicidade.media": 1.263e-8,
+        "tom.saliencia": 0.3329
+      },
+      "id": "bpks88n6r0wj4kvibbww"
+    }
+  ]
+}

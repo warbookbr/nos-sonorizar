@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "trovao-perto",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "0ea9924f2879b287838b37331e1eb9f6853c99d9090384b523bf6f360b5f3a9f",
+      "veredito": "reprovado",
+      "nota": "Mesmo problema que o trovão, que indiquei agora ao rerprovar, só esta mais alto que ele.",
+      "medidas": {
+        "bandas.grave": 0.495,
+        "brilho.centroidePotenciaHz": 278.2,
+        "decaimento.ate40dBMs": 3529,
+        "decaimento.fimAudivelS": 3.93,
+        "envelope.retomadas": 7,
+        "eventos.lista.0.brilhoHz": 272.7,
+        "nivel.rmsGlobalDb": -27.37,
+        "planicidade.media": 0.000001476,
+        "tom.saliencia": 0.3184
+      },
+      "id": "cfw4dcsnxzo6wap9koxb"
+    }
+  ]
+}

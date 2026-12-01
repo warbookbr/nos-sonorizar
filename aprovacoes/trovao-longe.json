@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "trovao-longe",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "29654de31e726c191bddda81cf925443526d680df253cc7804a387713bd45410",
+      "veredito": "reprovado",
+      "nota": "Mesmo problema que os demais trovões, parece foquete estourando longe.",
+      "medidas": {
+        "bandas.grave": 0.6277,
+        "brilho.centroidePotenciaHz": 210.1,
+        "decaimento.ate40dBMs": 7187,
+        "decaimento.fimAudivelS": 10.21,
+        "envelope.retomadas": 17,
+        "eventos.lista.0.brilhoHz": 206.4,
+        "nivel.rmsGlobalDb": -25.29,
+        "planicidade.media": 3.978e-10,
+        "tom.saliencia": 0.393
+      },
+      "id": "2l21m773iu6b85tze8p1"
+    }
+  ]
+}

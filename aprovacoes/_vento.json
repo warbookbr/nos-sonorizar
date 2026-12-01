@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "_vento",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "f25ac34f621205b6f8d4a594cda0d8f52a3efd9c946b0966f30fe2e35dfb42d2",
+      "veredito": "reprovado",
+      "nota": "esta variando muito em um espaço curto de tempo, não tem problema variar a onda dele, mas precisa ser na cadencia e do jeito certo e não apenas repetido",
+      "medidas": {
+        "bandas.grave": 0.12,
+        "brilho.centroidePotenciaHz": 721.2,
+        "decaimento.ate40dBMs": 1457,
+        "decaimento.fimAudivelS": 3.593,
+        "envelope.retomadas": 0,
+        "eventos.lista.0.brilhoHz": 723.2,
+        "nivel.rmsGlobalDb": -16.65,
+        "planicidade.media": 0.00005627,
+        "tom.saliencia": 0.4976
+      },
+      "id": "hinfx0m213082d1qn1pr"
+    }
+  ]
+}
