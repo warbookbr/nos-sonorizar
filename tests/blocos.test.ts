@@ -12,7 +12,7 @@ import { GERADORES } from '../nucleo/geradores.js';
 // @ts-expect-error — módulo .js do motor (sem tipos)
 import { receitaParaJSON, validarReceita, duracaoDe } from '../motor/receita.js';
 // @ts-expect-error — módulo .js do motor (sem tipos)
-import { grafoDaReceita, somCanonico } from '../motor/somnucleo.js';
+import { grafoDaReceita, somCanonico, revisaoExigida } from '../motor/somnucleo.js';
 
 /* um pedido válido de cada bloco (os que processam sinal recebem a entrada) */
 const ENTRADA = { de: 'entrada' };
@@ -34,6 +34,14 @@ function receitaDoBloco(nome: string, pedaco: any) {
   const entrada = { bloco: 'entrada', PASSOS: [['oscilador', { id: 'entrada', tipo: 'seno', freq: 300 }]], PARAMS: {}, saida: nome === 'espaco' ? 'entrada' : null };
   return montar([entrada, pedaco], { semente: 3 });
 }
+/* a receita sem as etiquetas de camada (revisão 21): elas não mudam o som e não existiam na fixture, e a
+   revisão exigida volta a ser a dos passos sem elas */
+const semCamadas = (r: any) => {
+  const PASSOS = r.PASSOS.map(([op, a]: any) => [op, a && typeof a === 'object' ? Object.fromEntries(Object.entries(a).filter(([k]) => k !== 'camada')) : a]);
+  const rev = revisaoExigida(PASSOS, r.PARAMS ?? {});
+  const { runtime: _r, ...F } = r.FORMATO;
+  return { ...r, FORMATO: rev > 1 ? { ...F, runtime: rev } : F, PASSOS };
+};
 const ordenado = (v: any): any => (Array.isArray(v) ? v.map(ordenado) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, ordenado(v[k])])) : v);
 
 describe('declaração dos blocos', () => {
@@ -290,8 +298,10 @@ describe('geradores sobre os blocos: mesma receita de antes', () => {
   });
 
   it.each(ANTES.map((c, i) => [`${c.familia} ${c.pedido} semente ${c.semente} (${i})`, c]))('%s', (_n, c: any) => {
-    const nova = GERADORES[c.familia].gerar(c.params, c.semente);
+    const etiquetada = GERADORES[c.familia].gerar(c.params, c.semente);
+    const nova = semCamadas(etiquetada);
     const antiga = JSON.parse(c.json);
+    expect(somCanonico(grafoDaReceita(etiquetada))).toEqual(somCanonico(grafoDaReceita(antiga)));
     expect(ordenado(nova)).toEqual(ordenado(antiga));
     expect(somCanonico(grafoDaReceita(nova))).toEqual(somCanonico(grafoDaReceita(antiga)));
     expect(nova.PASSOS.map((s: any) => s[1].id ?? s[0])).toEqual(antiga.PASSOS.map((s: any) => s[1].id ?? s[0]));

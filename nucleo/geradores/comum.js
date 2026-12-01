@@ -8,6 +8,7 @@
    família sabe soar, e é nesse espaço que o ajuste por referência vai buscar. Puro e headless, sem
    disco nem Web Audio, para rodar no Node e na biblioteca. */
 import { receitaDe } from '../../motor/receita.js';
+import { etiquetarPorId } from '../camadas.js';
 
 export const TIPOS_PARAM = ['num', 'inteiro', 'enum'];
 
@@ -70,13 +71,15 @@ export function resolverSemente(gerador, semente) {
 
 /* monta a receita final (o mesmo objeto de receitaDe, JSON-seguro e com FORMATO.runtime calculado dos
    passos), com o meta do gerador sobrescrito pelo `extra` de quem pede (nome, alvo, finalidade, estilo,
-   qualidades) e `meta.gerador` com a família, os parâmetros resolvidos e a semente */
+   qualidades) e `meta.gerador` com a família, os parâmetros resolvidos e a semente. As camadas saem
+   etiquetadas pelas regras do gerador (`gerador.camadas`, [expressão do id, nome], nucleo/camadas.js), o que
+   não muda uma amostra do som. */
 export function montarReceita(gerador, { meta, PARAMS, PASSOS }, params, semente, extra = {}) {
   const m = { ...meta };
   for (const k of ['nome', 'desc', 'alvo', 'finalidade', 'estilo']) if (typeof extra[k] === 'string' && extra[k]) m[k] = extra[k];
   if (Array.isArray(extra.qualidades) && extra.qualidades.length) m.qualidades = [...extra.qualidades];
   m.gerador = { familia: gerador.id, params: { ...params }, semente };
-  return receitaDe({ FORMATO: { v: 1, tipo: 'som' }, meta: m, PARAMS, PASSOS, semente });
+  return receitaDe({ FORMATO: { v: 1, tipo: 'som' }, meta: m, PARAMS, PASSOS: gerador.camadas ? etiquetarPorId(PASSOS, gerador.camadas) : PASSOS, semente });
 }
 
 /* texto curto de um número, sem lixo de ponto flutuante (para descrições, nunca para PARAMS) */

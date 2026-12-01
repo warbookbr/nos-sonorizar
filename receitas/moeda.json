@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 5
+    "runtime": 21
   },
   "meta": {
     "nome": "moeda",
@@ -33,6 +33,7 @@
       "ruido",
       {
         "id": "clique0",
+        "camada": "tilintar",
         "cor": "branco",
         "dur": 0.002
       }
@@ -41,6 +42,7 @@
       "envelope",
       {
         "id": "clique0Env",
+        "camada": "tilintar",
         "de": "clique0",
         "ataque": 0.0002,
         "pico": 1,
@@ -52,6 +54,7 @@
       "ressonador",
       {
         "id": "tilintar0Res",
+        "camada": "tilintar",
         "de": "clique0Env",
         "ganho": "tilintar0",
         "modos": [
@@ -70,6 +73,7 @@
       "oscilador",
       {
         "id": "tri1",
+        "camada": "primeira nota",
         "tipo": "triangular",
         "freq": "nota1"
       }
@@ -78,6 +82,7 @@
       "oscilador",
       {
         "id": "pul1",
+        "camada": "primeira nota",
         "tipo": "quadrada",
         "freq": "nota1"
       }
@@ -86,6 +91,7 @@
       "ganho",
       {
         "id": "pul1g",
+        "camada": "primeira nota",
         "de": "pul1",
         "valor": "pulso"
       }
@@ -94,6 +100,7 @@
       "soma",
       {
         "id": "n1",
+        "camada": "primeira nota",
         "de": [
           "tri1",
           "pul1g"
@@ -104,6 +111,7 @@
       "envelope",
       {
         "id": "n1Env",
+        "camada": "primeira nota",
         "de": "n1",
         "ataque": "ataque",
         "pico": "pico1",
@@ -115,6 +123,7 @@
       "oscilador",
       {
         "id": "tri2",
+        "camada": "segunda nota",
         "tipo": "triangular",
         "freq": "nota2",
         "inicio": "entrada"
@@ -124,6 +133,7 @@
       "oscilador",
       {
         "id": "har2",
+        "camada": "segunda nota",
         "tipo": "seno",
         "freq": {
           "de": "nota2",
@@ -136,6 +146,7 @@
       "ganho",
       {
         "id": "har2g",
+        "camada": "segunda nota",
         "de": "har2",
         "valor": "harmonico"
       }
@@ -144,6 +155,7 @@
       "oscilador",
       {
         "id": "pul2",
+        "camada": "segunda nota",
         "tipo": "quadrada",
         "freq": "nota2",
         "inicio": "entrada"
@@ -153,6 +165,7 @@
       "ganho",
       {
         "id": "pul2g",
+        "camada": "segunda nota",
         "de": "pul2",
         "valor": "pulso2"
       }
@@ -161,6 +174,7 @@
       "soma",
       {
         "id": "n2",
+        "camada": "segunda nota",
         "de": [
           "tri2",
           "har2g",
@@ -172,6 +186,7 @@
       "envelope",
       {
         "id": "n2Env",
+        "camada": "segunda nota",
         "de": "n2",
         "ataque": "ataque",
         "pico": "pico2",
@@ -184,6 +199,7 @@
       "ruido",
       {
         "id": "clique",
+        "camada": "tilintar",
         "cor": "branco",
         "dur": 0.002,
         "inicio": "entrada"
@@ -193,6 +209,7 @@
       "envelope",
       {
         "id": "cliqueEnv",
+        "camada": "tilintar",
         "de": "clique",
         "ataque": 0.0002,
         "pico": 1,
@@ -205,6 +222,7 @@
       "ressonador",
       {
         "id": "tilintarRes",
+        "camada": "tilintar",
         "de": "cliqueEnv",
         "ganho": "tilintar",
         "modos": [

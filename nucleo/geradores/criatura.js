@@ -138,6 +138,8 @@ const criatura = {
     { pedido: 'bicho pequeno rosnando', params: { tipo: 'rosnado', tamanho: 0.3, agressividade: 0.6, duracao: 1 } },
   ],
   alvos: ['rugido', 'rosnado', 'esforco'],
+  /* as camadas que a pessoa ouve em separado na biblioteca (nucleo/camadas.js) */
+  camadas: [[/^voz\d*Peito/, 'peito'], [/^voz\d*Ar/, 'ar'], [/^voz/, 'voz'], [/^bafo/, 'fôlego'], [/^expira/, 'sopro']],
 
   gerar(params = {}, semente, extra = {}) {
     const p = resolverParams(criatura, params);

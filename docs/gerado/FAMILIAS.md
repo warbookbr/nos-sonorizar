@@ -31,6 +31,8 @@ Exemplos de pedido e os parâmetros que os atendem:
 
 Pedidos que caem nesta família: bipe, bip, blip, apito curto, som de botão, clique de interface, clique de menu, som de menu, confirmação, som de confirmar, som de erro, notificação, aviso curto, plim, interface, voltar no menu, hover, beep, blip sound, ui click, button click, menu sound, confirm sound, error beep, notification, chime, ping, ui sound.
 
+Camadas que a família etiqueta, para ouvir e julgar cada uma na biblioteca: nota N.
+
 Alvos do mapa de cobertura que a família realiza:
 
 | alvo | finalidade | parâmetros |
@@ -69,6 +71,8 @@ Exemplos de pedido e os parâmetros que os atendem:
 
 Pedidos que caem nesta família: trovão, trovao, trovoada, trovões, ronco de trovão, estrondo de trovão, raio caindo, raio caindo perto, trovão distante, trovão rolando, trovão atrás da montanha, thunder, thunderclap, thunder crack, rolling thunder, distant thunder, thunderstorm rumble, lightning strike.
 
+Camadas que a família etiqueta, para ouvir e julgar cada uma na biblioteca: rasgo, rolar, leito, eco, cauda de ar livre, fundo de tempestade.
+
 Alvos do mapa de cobertura que a família realiza:
 
 | alvo | finalidade | parâmetros |
@@ -104,6 +108,8 @@ Exemplos de pedido e os parâmetros que os atendem:
 - saco pesado caindo na terra: `npm run som -- gerar impacto --material terra --forca 0.9 --tamanho 0.8 --dureza 0.2`
 
 Pedidos que caem nesta família: impacto, batida, pancada, baque, golpe, colisão, soco, murro, chute, bloqueio, defesa, bater na madeira, bater no metal, pancada em metal, objeto caindo, queda de objeto, coisa caindo no chão, batida em vidro, pedra batendo, impacto em armadura, escudo bloqueando, tapa, impact, hit, thud, knock, punch, kick, block, clang, bonk, wood hit, metal hit, object drop, body hit.
+
+Camadas que a família etiqueta, para ouvir e julgar cada uma na biblioteca: estalo, ressonância, baque, chiado, cauda, cacos, chão.
 
 Alvos do mapa de cobertura que a família realiza:
 
@@ -151,6 +157,8 @@ Exemplos de pedido e os parâmetros que os atendem:
 
 Pedidos que caem nesta família: passo, passos, pisada, pisando, andando, andar, caminhando, correndo, corrida, pegada, passos na grama, passos no cascalho, passos na neve, passos na madeira, passos de bota, salto alto, pés descalços, cascos, cascos de cavalo, cavalo galopando, galope, trote, cavalgada, chapinhar, pisando na água, footstep, footsteps, walking, running, steps, hooves, horse gallop, horse trot, galloping, stomp.
 
+Camadas que a família etiqueta, para ouvir e julgar cada uma na biblioteca: estalo, ponta do pé, toque, baque, corpo, piso, superfície.
+
 Alvos do mapa de cobertura que a família realiza:
 
 | alvo | finalidade | parâmetros |
@@ -184,6 +192,8 @@ Exemplos de pedido e os parâmetros que os atendem:
 
 Pedidos que caem nesta família: vento, ventania, brisa, vento forte, vento leve, rajada de vento, vento uivando, uivo do vento, assobio do vento, vento na fresta, vento na janela, tempestade de vento, ar livre, ambiente de vento, wind, breeze, gust, howling wind, wind whistle, windy.
 
+Camadas que a família etiqueta, para ouvir e julgar cada uma na biblioteca: ar, assobio, ronco.
+
 Alvos do mapa de cobertura que a família realiza:
 
 | alvo | finalidade | parâmetros |
@@ -213,6 +223,8 @@ Exemplos de pedido e os parâmetros que os atendem:
 - bicho pequeno rosnando: `npm run som -- gerar criatura --tipo rosnado --tamanho 0.3 --agressividade 0.6 --duracao 1`
 
 Pedidos que caem nesta família: criatura, monstro, fera, bicho, rosnado, rosnar, rugido, rugir, urro, grunhido, grunhir, esforço, gemido de esforço, voz de monstro, cachorro rosnando, lobo rosnando, leão rugindo, urso, dragão, zumbi, orc, grito de esforço, pulo com grunhido, hup, creature, monster, growl, roar, grunt, effort, snarl, beast, zombie, dragon.
+
+Camadas que a família etiqueta, para ouvir e julgar cada uma na biblioteca: peito, ar, voz, fôlego, sopro.
 
 Alvos do mapa de cobertura que a família realiza:
 

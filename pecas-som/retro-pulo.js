@@ -22,12 +22,12 @@ export const semente = 1;
    Exportado (não `const` privado): sem isto a aba não relê a lista e o som não reabre. */
 export const PASSOS = [
   /* a voz principal: uma quadrada que sobe de 370 a 1100 Hz em 0,14 s e a triangular uma oitava abaixo que sobe com ela */
-  ['oscilador', { id: 'voz', tipo: 'quadrada', freq: 'inicio' }],
-  ['alturaEnv', { id: 'vozSobe', de: 'voz', freq0: 'inicio', freq1: 'fim', tempo: 'tempoVarredura' }],
-  ['envelope', { id: 'vozEnv', de: 'voz', ataque: 0.001, pico: 'pico', decaimento: 'decaimento', duracao: 'duracao' }],
-  ['oscilador', { id: 'base', tipo: 'triangular', freq: { de: 'inicio', vezes: 0.5 } }],
-  ['alturaEnv', { id: 'baseSobe', de: 'base', freq0: { de: 'inicio', vezes: 0.5 }, freq1: { de: 'fim', vezes: 0.5 }, tempo: 'tempoVarredura' }],
-  ['envelope', { id: 'baseEnv', de: 'base', ataque: 0.001, pico: 'picoGrave', decaimento: 'decaimento', duracao: 'duracao' }],
+  ['oscilador', { id: 'voz', camada: 'nota', tipo: 'quadrada', freq: 'inicio' }],
+  ['alturaEnv', { id: 'vozSobe', camada: 'nota', de: 'voz', freq0: 'inicio', freq1: 'fim', tempo: 'tempoVarredura' }],
+  ['envelope', { id: 'vozEnv', camada: 'nota', de: 'voz', ataque: 0.001, pico: 'pico', decaimento: 'decaimento', duracao: 'duracao' }],
+  ['oscilador', { id: 'base', camada: 'oitava abaixo', tipo: 'triangular', freq: { de: 'inicio', vezes: 0.5 } }],
+  ['alturaEnv', { id: 'baseSobe', camada: 'oitava abaixo', de: 'base', freq0: { de: 'inicio', vezes: 0.5 }, freq1: { de: 'fim', vezes: 0.5 }, tempo: 'tempoVarredura' }],
+  ['envelope', { id: 'baseEnv', camada: 'oitava abaixo', de: 'base', ataque: 0.001, pico: 'picoGrave', decaimento: 'decaimento', duracao: 'duracao' }],
   ['soma', { id: 'nota', de: ['vozEnv', 'baseEnv'] }],
   /* a redução dá o grão do retrô: 5 bits (32 níveis) e uma taxa de 8 kHz, com as imagens espectrais de quem amostra devagar */
   ['reducao', { id: 'grao', de: 'nota', bits: 'bits', taxa: 'taxa' }],

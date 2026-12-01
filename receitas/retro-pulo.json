@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 15
+    "runtime": 21
   },
   "meta": {
     "nome": "retro-pulo",
@@ -27,6 +27,7 @@
       "oscilador",
       {
         "id": "voz",
+        "camada": "nota",
         "tipo": "quadrada",
         "freq": "inicio"
       }
@@ -35,6 +36,7 @@
       "alturaEnv",
       {
         "id": "vozSobe",
+        "camada": "nota",
         "de": "voz",
         "freq0": "inicio",
         "freq1": "fim",
@@ -45,6 +47,7 @@
       "envelope",
       {
         "id": "vozEnv",
+        "camada": "nota",
         "de": "voz",
         "ataque": 0.001,
         "pico": "pico",
@@ -56,6 +59,7 @@
       "oscilador",
       {
         "id": "base",
+        "camada": "oitava abaixo",
         "tipo": "triangular",
         "freq": {
           "de": "inicio",
@@ -67,6 +71,7 @@
       "alturaEnv",
       {
         "id": "baseSobe",
+        "camada": "oitava abaixo",
         "de": "base",
         "freq0": {
           "de": "inicio",
@@ -83,6 +88,7 @@
       "envelope",
       {
         "id": "baseEnv",
+        "camada": "oitava abaixo",
         "de": "base",
         "ataque": 0.001,
         "pico": "picoGrave",

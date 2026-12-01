@@ -6,6 +6,8 @@ import { describe, it, expect } from 'vitest';
 import { glotalAmostras, pulsosGlotais, revisaoExigida, somNucleo } from '../motor/somnucleo.js';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { gerar } from '../nucleo/geradores.js';
+// @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
+import { revisaoSemEtiquetas } from '../nucleo/camadas.js';
 
 const SR = 22050;
 const BASE = { freq: 100, duracao: 0.5, sopro: 0.4, subharmonico: 0.4 };
@@ -38,7 +40,8 @@ describe('glotal: sopro escuro e caos', () => {
       const gl = r.PASSOS.filter(([op]: any) => op === 'glotal').map(([, d]: any) => d);
       expect(gl.every((d: any) => d.corteSopro > 0 && d.caos > 0)).toBe(true);
       expect(r.PASSOS.some(([op, d]: any) => op === 'filtro' && d.tipo === 'passa-banda' && /Ar/.test(d.id))).toBe(false);
-      expect(r.FORMATO.runtime).toBe(19);
+      /* sem as etiquetas de camada (revisão 21), a glotal nova pede a 19 */
+      expect(revisaoSemEtiquetas(r)).toBe(19);
     }
     const e = gerar('criatura', { tipo: 'esforco' }, 1);
     expect(e.PASSOS.some(([op, d]: any) => op === 'glotal' && (d.caos != null || d.corteSopro != null))).toBe(false);

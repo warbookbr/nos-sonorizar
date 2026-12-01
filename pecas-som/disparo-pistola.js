@@ -27,24 +27,24 @@ export const semente = 9;
    limitador de um tiro de jogo. */
 export const PASSOS = [
   /* o estampido: ruído branco de 12 ms, sem grave, cortado quase em degrau pela saturação dura */
-  ['ruido', { id: 'estampido', cor: 'branco', dur: 0.014 }],
-  ['filtro', { id: 'estampidoAgudo', de: 'estampido', tipo: 'passa-alta', freq: 'corteEstampido', q: 0.7 }],
-  ['envelope', { id: 'estampidoEnv', de: 'estampidoAgudo', ataque: 0.0001, pico: 1, decaimento: 0.011, duracao: 0.012 }],
-  ['saturacao', { id: 'estampidoDuro', de: 'estampidoEnv', tipo: 'dura', drive: 'driveEstampido', nivel: 1.4 }],
+  ['ruido', { id: 'estampido', camada: 'estampido', cor: 'branco', dur: 0.014 }],
+  ['filtro', { id: 'estampidoAgudo', camada: 'estampido', de: 'estampido', tipo: 'passa-alta', freq: 'corteEstampido', q: 0.7 }],
+  ['envelope', { id: 'estampidoEnv', camada: 'estampido', de: 'estampidoAgudo', ataque: 0.0001, pico: 1, decaimento: 0.011, duracao: 0.012 }],
+  ['saturacao', { id: 'estampidoDuro', camada: 'estampido', de: 'estampidoEnv', tipo: 'dura', drive: 'driveEstampido', nivel: 1.4 }],
   /* o punch: um seno que cai de 160 a 48 Hz em 45 ms, saturado até quase quadrado, que dá o peso */
-  ['oscilador', { id: 'punch', tipo: 'seno', freq: 'punch' }],
-  ['alturaEnv', { id: 'punchQueda', de: 'punch', freq0: 'punch', freq1: 'punchFim', tempo: 'quedaPunch' }],
-  ['envelope', { id: 'punchEnv', de: 'punch', ataque: 0.0006, pico: 1, decaimento: 0.07, duracao: 0.08 }],
-  ['saturacao', { id: 'punchSat', de: 'punchEnv', tipo: 'tanh', drive: 'drivePunch', nivel: 0.4 }],
+  ['oscilador', { id: 'punch', camada: 'soco grave', tipo: 'seno', freq: 'punch' }],
+  ['alturaEnv', { id: 'punchQueda', camada: 'soco grave', de: 'punch', freq0: 'punch', freq1: 'punchFim', tempo: 'quedaPunch' }],
+  ['envelope', { id: 'punchEnv', camada: 'soco grave', de: 'punch', ataque: 0.0006, pico: 1, decaimento: 0.07, duracao: 0.08 }],
+  ['saturacao', { id: 'punchSat', camada: 'soco grave', de: 'punchEnv', tipo: 'tanh', drive: 'drivePunch', nivel: 0.4 }],
   /* o corpo: ruído rosa claro e denso que segura 30 ms e cai em 250 ms, saturado para não ter buracos */
-  ['ruido', { id: 'corpo', cor: 'rosa', k: 0.5, dur: 0.3 }],
-  ['filtro', { id: 'corpoCor', de: 'corpo', tipo: 'passa-baixa', freq: 'corteCorpo', q: 0.7 }],
-  ['envelope', { id: 'corpoEnv', de: 'corpoCor', ataque: 0.0004, pico: 1, decaimento: 0.28, duracao: 0.28 }],
-  ['saturacao', { id: 'corpoSat', de: 'corpoEnv', tipo: 'tanh', drive: 'driveCorpo', nivel: 0.9 }],
+  ['ruido', { id: 'corpo', camada: 'corpo', cor: 'rosa', k: 0.5, dur: 0.3 }],
+  ['filtro', { id: 'corpoCor', camada: 'corpo', de: 'corpo', tipo: 'passa-baixa', freq: 'corteCorpo', q: 0.7 }],
+  ['envelope', { id: 'corpoEnv', camada: 'corpo', de: 'corpoCor', ataque: 0.0004, pico: 1, decaimento: 0.28, duracao: 0.28 }],
+  ['saturacao', { id: 'corpoSat', camada: 'corpo', de: 'corpoEnv', tipo: 'tanh', drive: 'driveCorpo', nivel: 0.9 }],
   /* a cauda do gás: ruído rosa escuro que entra logo depois e se apaga em meio segundo */
-  ['ruido', { id: 'cauda', cor: 'rosa', k: 0.12, dur: 0.6, inicio: 0.01 }],
-  ['filtro', { id: 'caudaCor', de: 'cauda', tipo: 'passa-baixa', freq: 'corteCauda', q: 0.7 }],
-  ['envelope', { id: 'caudaEnv', de: 'caudaCor', ataque: 0.004, pico: 0.5, decaimento: 0.5, duracao: 0.55, inicio: 0.01 }],
+  ['ruido', { id: 'cauda', camada: 'cauda de gás', cor: 'rosa', k: 0.12, dur: 0.6, inicio: 0.01 }],
+  ['filtro', { id: 'caudaCor', camada: 'cauda de gás', de: 'cauda', tipo: 'passa-baixa', freq: 'corteCauda', q: 0.7 }],
+  ['envelope', { id: 'caudaEnv', camada: 'cauda de gás', de: 'caudaCor', ataque: 0.004, pico: 0.5, decaimento: 0.5, duracao: 0.55, inicio: 0.01 }],
   ['soma', { id: 'mistura', de: ['estampidoDuro', 'punchSat', 'corpoSat', 'caudaEnv'] }],
   /* um passa-alta bem baixo tira o deslocamento DC da queda do seno grave, antes da saturação mestra */
   ['filtro', { id: 'limpo', de: 'mistura', tipo: 'passa-alta', freq: 50, q: 0.7 }],

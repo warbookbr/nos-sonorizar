@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 16
+    "runtime": 21
   },
   "meta": {
     "nome": "esforco-pulo",
@@ -43,7 +43,8 @@
       {
         "id": "bafoRuido",
         "cor": "branco",
-        "dur": 0.024
+        "dur": 0.024,
+        "camada": "fôlego"
       }
     ],
     [
@@ -53,7 +54,8 @@
         "de": "bafoRuido",
         "tipo": "passa-banda",
         "freq": "bafoCentro",
-        "q": 0.9
+        "q": 0.9,
+        "camada": "fôlego"
       }
     ],
     [
@@ -64,7 +66,8 @@
         "ataque": 0.01,
         "pico": "bafoNivel",
         "decaimento": 0.0144,
-        "duracao": 0.024
+        "duracao": 0.024,
+        "camada": "fôlego"
       }
     ],
     [
@@ -84,7 +87,8 @@
         "abertura": 0.4,
         "sopro": 0.5,
         "subharmonico": 0.375,
-        "inicio": "vozInicio"
+        "inicio": "vozInicio",
+        "camada": "voz"
       }
     ],
     [
@@ -98,7 +102,8 @@
         "tempo": 0.0712,
         "inicio": 0.015,
         "depois": "ô",
-        "tempoDepois": 0.157
+        "tempoDepois": 0.157,
+        "camada": "voz"
       }
     ],
     [
@@ -110,7 +115,8 @@
         "pico": 1,
         "decaimento": 0.199,
         "duracao": "vozDuracao",
-        "inicio": "vozInicio"
+        "inicio": "vozInicio",
+        "camada": "voz"
       }
     ],
     [
@@ -118,7 +124,8 @@
       {
         "id": "vozGanho",
         "de": "vozEnv",
-        "valor": "vozNivel"
+        "valor": "vozNivel",
+        "camada": "voz"
       }
     ],
     [
@@ -128,7 +135,8 @@
         "de": "vozFonte",
         "tipo": "passa-baixa",
         "freq": "peitoCorte",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "peito"
       }
     ],
     [
@@ -140,7 +148,8 @@
         "pico": "peitoNivel",
         "decaimento": 0.199,
         "duracao": "vozDuracao",
-        "inicio": "vozInicio"
+        "inicio": "vozInicio",
+        "camada": "peito"
       }
     ],
     [
@@ -149,7 +158,8 @@
         "id": "vozArRuido",
         "cor": "branco",
         "dur": 0.257,
-        "inicio": "vozInicio"
+        "inicio": "vozInicio",
+        "camada": "ar"
       }
     ],
     [
@@ -159,7 +169,8 @@
         "de": "vozArRuido",
         "tipo": "passa-banda",
         "freq": "arCentro",
-        "q": 1.4
+        "q": 1.4,
+        "camada": "ar"
       }
     ],
     [
@@ -171,7 +182,8 @@
         "pico": "arNivel",
         "decaimento": 0.179,
         "duracao": 0.257,
-        "inicio": "vozInicio"
+        "inicio": "vozInicio",
+        "camada": "ar"
       }
     ],
     [
@@ -180,7 +192,8 @@
         "id": "expiraRuido",
         "cor": "branco",
         "dur": 0.114,
-        "inicio": 0.186
+        "inicio": 0.186,
+        "camada": "sopro"
       }
     ],
     [
@@ -190,7 +203,8 @@
         "de": "expiraRuido",
         "tipo": "passa-banda",
         "freq": "expiraCentro",
-        "q": 0.9
+        "q": 0.9,
+        "camada": "sopro"
       }
     ],
     [
@@ -202,7 +216,8 @@
         "pico": "expiraNivel",
         "decaimento": 0.0912,
         "duracao": 0.114,
-        "inicio": 0.186
+        "inicio": 0.186,
+        "camada": "sopro"
       }
     ],
     [

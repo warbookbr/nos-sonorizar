@@ -131,6 +131,8 @@ const impacto = {
     { pedido: 'saco pesado caindo na terra', params: { material: 'terra', forca: 0.9, tamanho: 0.8, dureza: 0.2 } },
   ],
   alvos: ['impacto-madeira', 'impacto-metal', 'impacto-vidro', 'impacto-pedra', 'impacto-plastico', 'impacto-carne', 'impacto-armadura', 'soco', 'chute', 'bloqueio', 'aterrissagem', 'quebra-vidro'],
+  /* as camadas que a pessoa ouve em separado na biblioteca (nucleo/camadas.js) */
+  camadas: [[/^estalo/, 'estalo'], [/^res[A-Z]/, 'ressonância'], [/^corpo/, 'baque'], [/^cauda/, 'chiado'], [/^sobra/, 'cauda'], [/^cacos/, 'cacos'], [/^chao/, 'chão']],
 
   gerar(params = {}, semente, extra = {}) {
     const p = resolverParams(impacto, params);

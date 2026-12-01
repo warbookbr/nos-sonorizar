@@ -58,6 +58,8 @@ const bipe = {
     { pedido: 'three-note rising chime', params: { tom: 660, duracao: 0.1, notas: 3, salto: 4, pausa: 0.01 } },
   ],
   alvos: ['clique', 'hover', 'confirmar', 'voltar', 'erro', 'notificacao'],
+  /* as camadas que a pessoa ouve em separado na biblioteca (nucleo/camadas.js): uma por nota */
+  camadas: [[/^(tom|var|env)(\d+)$/, (m) => `nota ${m[2]}`]],
 
   gerar(params = {}, semente, extra = {}) {
     const p = resolverParams(bipe, params);

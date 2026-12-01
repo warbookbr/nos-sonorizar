@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 19
+    "runtime": 21
   },
   "meta": {
     "nome": "rugido-grande",
@@ -51,7 +51,8 @@
         "sopro": 0.56,
         "subharmonico": 0.76,
         "corteSopro": 2170,
-        "caos": 0.54
+        "caos": 0.54,
+        "camada": "voz"
       }
     ],
     [
@@ -64,7 +65,8 @@
         "ate": "a",
         "tempo": 0.75,
         "depois": "u",
-        "tempoDepois": 1.5
+        "tempoDepois": 1.5,
+        "camada": "voz"
       }
     ],
     [
@@ -75,7 +77,8 @@
         "ataque": 0.45,
         "pico": 1,
         "decaimento": 1.5,
-        "duracao": "vozDuracao"
+        "duracao": "vozDuracao",
+        "camada": "voz"
       }
     ],
     [
@@ -83,7 +86,8 @@
       {
         "id": "vozGanho",
         "de": "vozEnv",
-        "valor": "vozNivel"
+        "valor": "vozNivel",
+        "camada": "voz"
       }
     ],
     [
@@ -93,7 +97,8 @@
         "de": "vozFonte",
         "tipo": "passa-baixa",
         "freq": "peitoCorte",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "peito"
       }
     ],
     [
@@ -104,7 +109,8 @@
         "ataque": 0.45,
         "pico": "peitoNivel",
         "decaimento": 1.5,
-        "duracao": "vozDuracao"
+        "duracao": "vozDuracao",
+        "camada": "peito"
       }
     ],
     [
@@ -112,7 +118,8 @@
       {
         "id": "vozArRuido",
         "cor": "branco",
-        "dur": 2.25
+        "dur": 2.25,
+        "camada": "ar"
       }
     ],
     [
@@ -122,7 +129,8 @@
         "de": "vozArRuido",
         "tipo": "passa-alta",
         "freq": 700,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "ar"
       }
     ],
     [
@@ -132,7 +140,8 @@
         "de": "vozArGrave",
         "tipo": "passa-baixa",
         "freq": "arCentro",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "ar"
       }
     ],
     [
@@ -143,7 +152,8 @@
         "ataque": 0.45,
         "pico": "arNivel",
         "decaimento": 1.35,
-        "duracao": 2.25
+        "duracao": 2.25,
+        "camada": "ar"
       }
     ],
     [

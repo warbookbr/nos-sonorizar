@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 18
+    "runtime": 21
   },
   "meta": {
     "nome": "motor-carro",
@@ -31,6 +31,7 @@
       "oscilador",
       {
         "id": "pulso",
+        "camada": "escapamento",
         "tipo": "serra",
         "freq": "explosao"
       }
@@ -39,6 +40,7 @@
       "ganho",
       {
         "id": "gPulso",
+        "camada": "escapamento",
         "de": "pulso",
         "valor": "ganhoPulso"
       }
@@ -47,6 +49,7 @@
       "oscilador",
       {
         "id": "meio",
+        "camada": "escapamento",
         "tipo": "serra",
         "freq": {
           "de": "explosao",
@@ -58,6 +61,7 @@
       "ganho",
       {
         "id": "gMeio",
+        "camada": "escapamento",
         "de": "meio",
         "valor": "ganhoMeio"
       }
@@ -66,6 +70,7 @@
       "oscilador",
       {
         "id": "cilindro",
+        "camada": "escapamento",
         "tipo": "serra",
         "freq": {
           "de": "explosao",
@@ -77,6 +82,7 @@
       "ganho",
       {
         "id": "gCilindro",
+        "camada": "escapamento",
         "de": "cilindro",
         "valor": "ganhoCilindro"
       }
@@ -222,6 +228,7 @@
       "ruido",
       {
         "id": "ar",
+        "camada": "ruído do escapamento",
         "cor": "rosa",
         "k": 0.1
       }
@@ -230,6 +237,7 @@
       "filtro",
       {
         "id": "sopro",
+        "camada": "ruído do escapamento",
         "de": "ar",
         "tipo": "passa-banda",
         "freq": {
@@ -243,6 +251,7 @@
       "ganho",
       {
         "id": "gSopro",
+        "camada": "ruído do escapamento",
         "de": "sopro",
         "valor": "ganhoSopro"
       }
@@ -264,6 +273,7 @@
       "ruido",
       {
         "id": "metal",
+        "camada": "válvulas",
         "cor": "branco"
       }
     ],
@@ -271,6 +281,7 @@
       "filtro",
       {
         "id": "mecanica",
+        "camada": "válvulas",
         "de": "metal",
         "tipo": "passa-banda",
         "freq": 3500,
@@ -281,6 +292,7 @@
       "ganho",
       {
         "id": "gMecanica",
+        "camada": "válvulas",
         "de": "mecanica",
         "valor": "ganhoMecanica"
       }

@@ -22,19 +22,19 @@ export const semente = 11;
    Exportado (não `const` privado): sem isto a aba não relê a lista e o som não reabre. */
 export const PASSOS = [
   /* o estalo: ruído branco curto e suave, a pele batendo, que começa o golpe */
-  ['ruido', { id: 'estalo', cor: 'branco', dur: 0.014 }],
-  ['filtro', { id: 'estaloMedio', de: 'estalo', tipo: 'passa-baixa', freq: 'corteEstalo', q: 0.7 }],
-  ['envelope', { id: 'estaloEnv', de: 'estaloMedio', ataque: 0.0006, pico: 1, decaimento: 0.01, duracao: 0.014 }],
-  ['ganho', { id: 'estaloForte', de: 'estaloEnv', valor: 'forcaEstalo' }],
+  ['ruido', { id: 'estalo', camada: 'estalo', cor: 'branco', dur: 0.014 }],
+  ['filtro', { id: 'estaloMedio', camada: 'estalo', de: 'estalo', tipo: 'passa-baixa', freq: 'corteEstalo', q: 0.7 }],
+  ['envelope', { id: 'estaloEnv', camada: 'estalo', de: 'estaloMedio', ataque: 0.0006, pico: 1, decaimento: 0.01, duracao: 0.014 }],
+  ['ganho', { id: 'estaloForte', camada: 'estalo', de: 'estaloEnv', valor: 'forcaEstalo' }],
   /* a pancada grave: um seno que cai de altura, entrando logo depois do estalo */
-  ['oscilador', { id: 'pancada', tipo: 'seno', freq: 340, inicio: 'pancadaInicio' }],
+  ['oscilador', { id: 'pancada', camada: 'pancada', tipo: 'seno', freq: 340, inicio: 'pancadaInicio' }],
   ['alturaEnv', { id: 'queda', de: 'pancada', freq0: 340, freq1: 110, tempo: 'queda', inicio: 'pancadaInicio' }],
-  ['envelope', { id: 'pancadaEnv', de: 'pancada', ataque: 0.001, pico: 0.2, decaimento: 0.14, duracao: 0.26, inicio: 'pancadaInicio' }],
+  ['envelope', { id: 'pancadaEnv', camada: 'pancada', de: 'pancada', ataque: 0.001, pico: 0.2, decaimento: 0.14, duracao: 0.26, inicio: 'pancadaInicio' }],
   /* o corpo: um empurrão de ruído grave excita três modos graves, múltiplos da fundamental */
-  ['ruido', { id: 'empurrao', cor: 'rosa', k: 0.1, dur: 0.004, inicio: 0.001 }],
-  ['filtro', { id: 'empurraoGrave', de: 'empurrao', tipo: 'passa-baixa', freq: 700, q: 0.7 }],
-  ['envelope', { id: 'excitacao', de: 'empurraoGrave', ataque: 0.001, pico: 0.9, decaimento: 0.003, duracao: 0.004, inicio: 0.001 }],
-  ['ressonador', { id: 'corpo', de: 'excitacao', ganho: 0.09, modos: [
+  ['ruido', { id: 'empurrao', camada: 'corpo', cor: 'rosa', k: 0.1, dur: 0.004, inicio: 0.001 }],
+  ['filtro', { id: 'empurraoGrave', camada: 'corpo', de: 'empurrao', tipo: 'passa-baixa', freq: 700, q: 0.7 }],
+  ['envelope', { id: 'excitacao', camada: 'corpo', de: 'empurraoGrave', ataque: 0.001, pico: 0.9, decaimento: 0.003, duracao: 0.004, inicio: 0.001 }],
+  ['ressonador', { id: 'corpo', camada: 'corpo', de: 'excitacao', ganho: 0.09, modos: [
     { freq: 'fundamental', ganho: 1, decaimento: 'decaimento' },
     { freq: { de: 'fundamental', vezes: 1.9 }, ganho: 0.7, decaimento: { de: 'decaimento', vezes: 0.7 } },
     { freq: { de: 'fundamental', vezes: 2.8 }, ganho: 0.4, decaimento: { de: 'decaimento', vezes: 0.45 } },

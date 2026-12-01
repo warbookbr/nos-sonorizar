@@ -53,15 +53,15 @@ const NAVEGADOR = [...BASE, 'pecas-som/', 'receitas/'];
 const gates = [
   ['planos', ['node', 'tools/planos.mjs'], null, 5],
   ['typecheck', ['npm', 'run', '-s', 'typecheck'], [...BASE, 'tests/', 'tsconfig.json'], 5],
-  ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts', 'cobertura/', 'lacunas/', 'aprovacoes/', 'tools/som.mjs', 'tools/auditar.mjs', 'tools/vereditos.mjs', 'tools/prancha.mjs', 'tools/laboratorio.mjs', 'tools/critico.mjs', 'tools/golden.mjs', 'gravacoes/', 'amostras/', '.claude/agents/'], 22],   // 2026-12-01: 20,7 s com 28 sons e as bancadas em paralelo (era 15)
+  ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts', 'cobertura/', 'lacunas/', 'aprovacoes/', 'tools/som.mjs', 'tools/auditar.mjs', 'tools/vereditos.mjs', 'tools/prancha.mjs', 'tools/laboratorio.mjs', 'tools/critico.mjs', 'tools/golden.mjs', 'gravacoes/', 'amostras/', '.claude/agents/'], 28],   // 2026-12-01: 20,7 s com 28 sons e as bancadas em paralelo (era 15); 2026-12-01: subiu de 22 para 28 com a bancada solo em paralelo
   ['receitas em JSON em dia', ['node', 'tools/receitas.mjs'], [...BASE, 'pecas-som/', 'receitas/', 'tools/receitas.mjs'], 2],
   ['assinatura do runtime', ['node', 'tools/runtime.mjs'], ['motor/', 'docs/runtime.json', 'tools/runtime.mjs'], 2],
   ['catálogo e famílias em dia', ['node', 'tools/catalogo.mjs'], ['nucleo/', 'motor/', 'cobertura/', 'docs/gerado/', 'tools/catalogo.mjs'], 2],
   ['calibração em dia', ['node', 'tools/calibracao.mjs'], ['nucleo/', 'motor/', 'docs/gerado/', 'tools/calibracao.mjs'], 4],
-  ['golden dos presets', ['node', 'tools/golden.mjs'], [...NAVEGADOR, 'tests/golden/', 'tools/golden.mjs'], 36],   // 2026-12-01: 30,0 e 32,1 s com 37 sons e as bancadas em paralelo (era 20)
-  ['auditoria técnica das receitas', ['node', 'tools/auditar.mjs', '--todas'], [...NAVEGADOR, 'tools/auditar.mjs'], 40],   // 2026-12-01: 32,2 e 33,7 s com 37 sons (era 26)
+  ['golden dos presets', ['node', 'tools/golden.mjs'], [...NAVEGADOR, 'tests/golden/', 'tools/golden.mjs'], 42],   // 2026-12-01: 30,0 e 32,1 s com 37 sons e as bancadas em paralelo (era 20); 2026-12-01: subiu de 36 para 42 com a bancada solo em paralelo
+  ['auditoria técnica das receitas', ['node', 'tools/auditar.mjs', '--todas'], [...NAVEGADOR, 'tools/auditar.mjs'], 48],   // 2026-12-01: 32,2 e 33,7 s com 37 sons (era 26); 2026-12-01: subiu de 40 para 48 com a bancada solo em paralelo
   ['índice da biblioteca em dia', ['node', 'tools/biblioteca.mjs'], ['receitas/', 'lacunas/', 'aprovacoes/', 'motor/somnucleo.js', 'biblioteca/indice.json', 'tools/biblioteca.mjs', 'tools/lib/aprovacoes.mjs', 'nucleo/aprovacoes.js', 'nucleo/etiquetas.js', 'nucleo/perfis.js'], 2],
-  ['bancada biblioteca', ['node', 'tools/bancadas/biblioteca.mjs'], [...NAVEGADOR, 'nucleo/', 'cobertura/', 'lacunas/', 'biblioteca/', 'biblioteca.html', 'tools/biblioteca.mjs', 'tools/bancadas/biblioteca.mjs'], 62],   // 2026-12-01: 50,7 e 51,7 s com 37 sons (era 46)
+  ['bancada biblioteca', ['node', 'tools/bancadas/biblioteca.mjs'], [...NAVEGADOR, 'nucleo/', 'cobertura/', 'lacunas/', 'biblioteca/', 'biblioteca.html', 'tools/biblioteca.mjs', 'tools/bancadas/biblioteca.mjs'], 76],   // 2026-12-01: 50,7 e 51,7 s com 37 sons (era 46); 2026-12-01: subiu de 62 para 76 com a bancada solo em paralelo e o painel Camadas (69,5 s)
   ['bancada voz', ['node', 'tools/bancadas/voz.mjs'], [...NAVEGADOR, 'tools/bancadas/voz.mjs'], 4],
   ['bancada saturacao', ['node', 'tools/bancadas/saturacao.mjs'], [...NAVEGADOR, 'tools/bancadas/saturacao.mjs'], 4],
   ['bancada camadas', ['node', 'tools/bancadas/camadas.mjs'], [...NAVEGADOR, 'tools/bancadas/camadas.mjs'], 4],
@@ -80,11 +80,12 @@ const gates = [
   ['bancada formantes', ['node', 'tools/bancadas/formantes.mjs'], [...NAVEGADOR, 'tools/bancadas/formantes.mjs'], 8],   // 2026-12-01: 3,4 s sozinho, 6,1 s com a bateria inteira
   ['bancada acaso', ['node', 'tools/bancadas/acaso.mjs'], [...NAVEGADOR, 'tools/bancadas/acaso.mjs'], 12],   // 2026-12-01: 6,8 s sozinho
   ['bancada sopro', ['node', 'tools/bancadas/sopro.mjs'], [...NAVEGADOR, 'tools/bancadas/sopro.mjs'], 8],   // 2026-12-01: cerca de 3 s sozinho
+  ['bancada solo', ['node', 'tools/bancadas/solo.mjs'], [...NAVEGADOR, 'nucleo/camadas.js', 'receitas/', 'tools/bancadas/solo.mjs'], 25],   // 2026-12-01: 15,6 s sozinho
   ['bancada bolhas', ['node', 'tools/bancadas/bolhas.mjs'], [...NAVEGADOR, 'tools/bancadas/bolhas.mjs'], 6],   // 2026-12-01: 1,7 s sozinho
   ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
-  ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 6],   // 2026-12-01: 4,2 e 4,4 s com a bateria inteira (era 4)
-  ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 15],   // 2026-12-01: 12,3 s duas vezes com a bateria inteira (era 8)
-  ['bancada somexportar', ['node', 'tools/bancadas/somexportar.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somexportar.mjs'], 6],
+  ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 8],   // 2026-12-01: 4,2 e 4,4 s com a bateria inteira (era 4); 2026-12-01: subiu de 6 para 8 com a bancada solo em paralelo
+  ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 18],   // 2026-12-01: 12,3 s duas vezes com a bateria inteira (era 8); 2026-12-01: subiu de 15 para 18 (15,6 s com a bancada solo em paralelo)
+  ['bancada somexportar', ['node', 'tools/bancadas/somexportar.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somexportar.mjs'], 8],   // 2026-12-01: subiu de 6 para 8 com a bancada solo em paralelo
 ];
 if (process.env.NOS_V3) gates.push(['bancada somab', ['node', 'tools/bancadas/somab.mjs'], null, 10]);
 

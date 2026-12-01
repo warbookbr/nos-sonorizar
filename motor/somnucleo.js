@@ -51,8 +51,13 @@ export const FORMATO = { v: 1, tipo: 'som' };
    troca de fase ao acaso, a garganta áspera em vez do zumbido regular); a 20 acrescenta à nuvem a forma
    `bolha`, a nuvem de bolhas (cada impulso é uma bolha de ar na água: um seno curto na frequência de Minnaert
    do raio sorteado, que sobe de altura e cai exponencialmente), com `raioMin`, `raioMax`, `expoenteRaio` e
-   `subida`. */
-export const REVISAO_RUNTIME = 20;
+   `subida`; a 21 acrescenta a etiqueta de camada, o campo `camada` (texto curto em linguagem comum, como
+   'rasgo', 'eco' ou 'escapamento') que todo passo com id aceita e que o runtime ignora: ele não entra no
+   grafo nem no somCanonico e não muda uma amostra do som; serve à autoria, que ouve e julga cada camada
+   em separado (nucleo/camadas.js). */
+export const REVISAO_RUNTIME = 21;
+/* revisão em que entrou a etiqueta `camada` dos passos (ver REVISAO_RUNTIME) */
+const DESDE_CAMADA = 21;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -1896,11 +1901,11 @@ const especDe = (op) => MARCADORES[op] ?? OPS[op];
 const PARAM_MOD = Object.fromEntries(Object.entries(OPS).map(([op, t]) => [op, new Set(t.modulaveis)]));
 
 /* campos aceitos num passo da operação, com a revisão de cada um (os estruturais id, de e alvo
-   entram com a operação) */
+   entram com a operação; a etiqueta `camada`, que todo passo com id aceita e o runtime ignora, na 21) */
 function camposAceitos(op) {
   const t = especDe(op);
   if (!t) return null;
-  const c = t.papel === 'marcador' ? {} : { id: t.desde };
+  const c = t.papel === 'marcador' ? {} : { id: t.desde, camada: DESDE_CAMADA };
   if (t.entrada !== 'nenhuma') c.de = t.desde;
   if (t.alvo) c.alvo = t.desde;
   for (const [k, spec] of Object.entries(t.campos)) c[k] = spec.desde ?? 1;

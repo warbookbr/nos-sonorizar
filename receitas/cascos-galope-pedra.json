@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 7
+    "runtime": 21
   },
   "meta": {
     "nome": "cascos-galope-pedra",
@@ -225,7 +225,8 @@
       {
         "id": "g1Ruido",
         "cor": "branco",
-        "dur": 0.012
+        "dur": 0.012,
+        "camada": "estalo"
       }
     ],
     [
@@ -235,7 +236,8 @@
         "de": "g1Ruido",
         "tipo": "passa-baixa",
         "freq": "g1Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -246,7 +248,8 @@
         "ataque": 0.002,
         "pico": 1,
         "decaimento": 0.0108,
-        "duracao": 0.012
+        "duracao": 0.012,
+        "camada": "estalo"
       }
     ],
     [
@@ -254,7 +257,8 @@
       {
         "id": "g1Sat",
         "de": "g1Env",
-        "valor": "g1Forca"
+        "valor": "g1Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -263,7 +267,8 @@
         "id": "h1Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.117
+        "dur": 0.117,
+        "camada": "toque"
       }
     ],
     [
@@ -273,7 +278,8 @@
         "de": "h1Ruido",
         "tipo": "passa-baixa",
         "freq": "h1Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -284,7 +290,8 @@
         "ataque": 0.002,
         "pico": "h1Nivel",
         "decaimento": 0.115,
-        "duracao": 0.117
+        "duracao": 0.117,
+        "camada": "toque"
       }
     ],
     [
@@ -293,7 +300,8 @@
         "id": "z1Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 0
+        "inicio": 0,
+        "camada": "baque"
       }
     ],
     [
@@ -303,7 +311,8 @@
         "de": "z1Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -315,7 +324,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 0
+        "inicio": 0,
+        "camada": "baque"
       }
     ],
     [
@@ -340,7 +350,8 @@
             "decaimento": 0.00604
           }
         ],
-        "ganho": 0.0872
+        "ganho": 0.0872,
+        "camada": "baque"
       }
     ],
     [
@@ -349,7 +360,8 @@
         "id": "c1Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.03
+        "dur": 0.03,
+        "camada": "corpo"
       }
     ],
     [
@@ -359,7 +371,8 @@
         "de": "c1Ruido",
         "tipo": "passa-baixa",
         "freq": "c1Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -370,7 +383,8 @@
         "ataque": 0.003,
         "pico": "c1Nivel",
         "decaimento": 0.027,
-        "duracao": 0.03
+        "duracao": 0.03,
+        "camada": "corpo"
       }
     ],
     [
@@ -384,7 +398,8 @@
         "taxa": 1820,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a1Inicio"
+        "inicio": "a1Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -394,7 +409,8 @@
         "de": "a1Nuvem",
         "tipo": "passa-banda",
         "freq": "a1Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -402,7 +418,8 @@
       {
         "id": "a1Ganho",
         "de": "a1Filtro",
-        "valor": "a1Nivel"
+        "valor": "a1Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -414,7 +431,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 0.002
+        "inicio": 0.002,
+        "camada": "superfície"
       }
     ],
     [
@@ -423,7 +441,8 @@
         "id": "g2Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g2Inicio"
+        "inicio": "g2Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -433,7 +452,8 @@
         "de": "g2Ruido",
         "tipo": "passa-baixa",
         "freq": "g2Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -445,7 +465,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g2Inicio"
+        "inicio": "g2Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -453,7 +474,8 @@
       {
         "id": "g2Sat",
         "de": "g2Env",
-        "valor": "g2Forca"
+        "valor": "g2Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -463,7 +485,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.103,
-        "inicio": "h2Inicio"
+        "inicio": "h2Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -473,7 +496,8 @@
         "de": "h2Ruido",
         "tipo": "passa-baixa",
         "freq": "h2Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -485,7 +509,8 @@
         "pico": "h2Nivel",
         "decaimento": 0.101,
         "duracao": 0.103,
-        "inicio": "h2Inicio"
+        "inicio": "h2Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -494,7 +519,8 @@
         "id": "z2Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 0.0744
+        "inicio": 0.0744,
+        "camada": "baque"
       }
     ],
     [
@@ -504,7 +530,8 @@
         "de": "z2Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -516,7 +543,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 0.0744
+        "inicio": 0.0744,
+        "camada": "baque"
       }
     ],
     [
@@ -541,7 +569,8 @@
             "decaimento": 0.00609
           }
         ],
-        "ganho": 0.116
+        "ganho": 0.116,
+        "camada": "baque"
       }
     ],
     [
@@ -551,7 +580,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c2Inicio"
+        "inicio": "c2Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -561,7 +591,8 @@
         "de": "c2Ruido",
         "tipo": "passa-baixa",
         "freq": "c2Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -573,7 +604,8 @@
         "pico": "c2Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c2Inicio"
+        "inicio": "c2Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -587,7 +619,8 @@
         "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a2Inicio"
+        "inicio": "a2Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -597,7 +630,8 @@
         "de": "a2Nuvem",
         "tipo": "passa-banda",
         "freq": "a2Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -605,7 +639,8 @@
       {
         "id": "a2Ganho",
         "de": "a2Filtro",
-        "valor": "a2Nivel"
+        "valor": "a2Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -617,7 +652,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 0.0764
+        "inicio": 0.0764,
+        "camada": "superfície"
       }
     ],
     [
@@ -626,7 +662,8 @@
         "id": "g3Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g3Inicio"
+        "inicio": "g3Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -636,7 +673,8 @@
         "de": "g3Ruido",
         "tipo": "passa-baixa",
         "freq": "g3Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -648,7 +686,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g3Inicio"
+        "inicio": "g3Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -656,7 +695,8 @@
       {
         "id": "g3Sat",
         "de": "g3Env",
-        "valor": "g3Forca"
+        "valor": "g3Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -666,7 +706,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.105,
-        "inicio": "h3Inicio"
+        "inicio": "h3Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -676,7 +717,8 @@
         "de": "h3Ruido",
         "tipo": "passa-baixa",
         "freq": "h3Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -688,7 +730,8 @@
         "pico": "h3Nivel",
         "decaimento": 0.103,
         "duracao": 0.105,
-        "inicio": "h3Inicio"
+        "inicio": "h3Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -697,7 +740,8 @@
         "id": "z3Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 0.185
+        "inicio": 0.185,
+        "camada": "baque"
       }
     ],
     [
@@ -707,7 +751,8 @@
         "de": "z3Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -719,7 +764,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 0.185
+        "inicio": 0.185,
+        "camada": "baque"
       }
     ],
     [
@@ -744,7 +790,8 @@
             "decaimento": 0.00595
           }
         ],
-        "ganho": 0.121
+        "ganho": 0.121,
+        "camada": "baque"
       }
     ],
     [
@@ -754,7 +801,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c3Inicio"
+        "inicio": "c3Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -764,7 +812,8 @@
         "de": "c3Ruido",
         "tipo": "passa-baixa",
         "freq": "c3Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -776,7 +825,8 @@
         "pico": "c3Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c3Inicio"
+        "inicio": "c3Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -790,7 +840,8 @@
         "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a3Inicio"
+        "inicio": "a3Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -800,7 +851,8 @@
         "de": "a3Nuvem",
         "tipo": "passa-banda",
         "freq": "a3Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -808,7 +860,8 @@
       {
         "id": "a3Ganho",
         "de": "a3Filtro",
-        "valor": "a3Nivel"
+        "valor": "a3Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -820,7 +873,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 0.187
+        "inicio": 0.187,
+        "camada": "superfície"
       }
     ],
     [
@@ -829,7 +883,8 @@
         "id": "g4Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g4Inicio"
+        "inicio": "g4Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -839,7 +894,8 @@
         "de": "g4Ruido",
         "tipo": "passa-baixa",
         "freq": "g4Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -851,7 +907,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g4Inicio"
+        "inicio": "g4Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -859,7 +916,8 @@
       {
         "id": "g4Sat",
         "de": "g4Env",
-        "valor": "g4Forca"
+        "valor": "g4Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -869,7 +927,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.123,
-        "inicio": "h4Inicio"
+        "inicio": "h4Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -879,7 +938,8 @@
         "de": "h4Ruido",
         "tipo": "passa-baixa",
         "freq": "h4Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -891,7 +951,8 @@
         "pico": "h4Nivel",
         "decaimento": 0.121,
         "duracao": 0.123,
-        "inicio": "h4Inicio"
+        "inicio": "h4Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -900,7 +961,8 @@
         "id": "z4Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 0.259
+        "inicio": 0.259,
+        "camada": "baque"
       }
     ],
     [
@@ -910,7 +972,8 @@
         "de": "z4Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -922,7 +985,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 0.259
+        "inicio": 0.259,
+        "camada": "baque"
       }
     ],
     [
@@ -947,7 +1011,8 @@
             "decaimento": 0.00644
           }
         ],
-        "ganho": 0.141
+        "ganho": 0.141,
+        "camada": "baque"
       }
     ],
     [
@@ -957,7 +1022,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c4Inicio"
+        "inicio": "c4Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -967,7 +1033,8 @@
         "de": "c4Ruido",
         "tipo": "passa-baixa",
         "freq": "c4Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -979,7 +1046,8 @@
         "pico": "c4Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c4Inicio"
+        "inicio": "c4Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -993,7 +1061,8 @@
         "taxa": 1890,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a4Inicio"
+        "inicio": "a4Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -1003,7 +1072,8 @@
         "de": "a4Nuvem",
         "tipo": "passa-banda",
         "freq": "a4Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -1011,7 +1081,8 @@
       {
         "id": "a4Ganho",
         "de": "a4Filtro",
-        "valor": "a4Nivel"
+        "valor": "a4Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -1023,7 +1094,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 0.261
+        "inicio": 0.261,
+        "camada": "superfície"
       }
     ],
     [
@@ -1032,7 +1104,8 @@
         "id": "g5Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g5Inicio"
+        "inicio": "g5Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1042,7 +1115,8 @@
         "de": "g5Ruido",
         "tipo": "passa-baixa",
         "freq": "g5Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -1054,7 +1128,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g5Inicio"
+        "inicio": "g5Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1062,7 +1137,8 @@
       {
         "id": "g5Sat",
         "de": "g5Env",
-        "valor": "g5Forca"
+        "valor": "g5Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -1072,7 +1148,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.13,
-        "inicio": "h5Inicio"
+        "inicio": "h5Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1082,7 +1159,8 @@
         "de": "h5Ruido",
         "tipo": "passa-baixa",
         "freq": "h5Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -1094,7 +1172,8 @@
         "pico": "h5Nivel",
         "decaimento": 0.128,
         "duracao": 0.13,
-        "inicio": "h5Inicio"
+        "inicio": "h5Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1103,7 +1182,8 @@
         "id": "z5Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 0.616
+        "inicio": 0.616,
+        "camada": "baque"
       }
     ],
     [
@@ -1113,7 +1193,8 @@
         "de": "z5Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -1125,7 +1206,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 0.616
+        "inicio": 0.616,
+        "camada": "baque"
       }
     ],
     [
@@ -1150,7 +1232,8 @@
             "decaimento": 0.00601
           }
         ],
-        "ganho": 0.104
+        "ganho": 0.104,
+        "camada": "baque"
       }
     ],
     [
@@ -1160,7 +1243,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c5Inicio"
+        "inicio": "c5Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -1170,7 +1254,8 @@
         "de": "c5Ruido",
         "tipo": "passa-baixa",
         "freq": "c5Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -1182,7 +1267,8 @@
         "pico": "c5Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c5Inicio"
+        "inicio": "c5Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -1196,7 +1282,8 @@
         "taxa": 1980,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a5Inicio"
+        "inicio": "a5Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -1206,7 +1293,8 @@
         "de": "a5Nuvem",
         "tipo": "passa-banda",
         "freq": "a5Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -1214,7 +1302,8 @@
       {
         "id": "a5Ganho",
         "de": "a5Filtro",
-        "valor": "a5Nivel"
+        "valor": "a5Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -1226,7 +1315,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 0.618
+        "inicio": 0.618,
+        "camada": "superfície"
       }
     ],
     [
@@ -1235,7 +1325,8 @@
         "id": "g6Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g6Inicio"
+        "inicio": "g6Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1245,7 +1336,8 @@
         "de": "g6Ruido",
         "tipo": "passa-baixa",
         "freq": "g6Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -1257,7 +1349,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g6Inicio"
+        "inicio": "g6Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1265,7 +1358,8 @@
       {
         "id": "g6Sat",
         "de": "g6Env",
-        "valor": "g6Forca"
+        "valor": "g6Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -1275,7 +1369,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.125,
-        "inicio": "h6Inicio"
+        "inicio": "h6Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1285,7 +1380,8 @@
         "de": "h6Ruido",
         "tipo": "passa-baixa",
         "freq": "h6Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -1297,7 +1393,8 @@
         "pico": "h6Nivel",
         "decaimento": 0.123,
         "duracao": 0.125,
-        "inicio": "h6Inicio"
+        "inicio": "h6Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1306,7 +1403,8 @@
         "id": "z6Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 0.698
+        "inicio": 0.698,
+        "camada": "baque"
       }
     ],
     [
@@ -1316,7 +1414,8 @@
         "de": "z6Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -1328,7 +1427,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 0.698
+        "inicio": 0.698,
+        "camada": "baque"
       }
     ],
     [
@@ -1353,7 +1453,8 @@
             "decaimento": 0.00603
           }
         ],
-        "ganho": 0.105
+        "ganho": 0.105,
+        "camada": "baque"
       }
     ],
     [
@@ -1363,7 +1464,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c6Inicio"
+        "inicio": "c6Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -1373,7 +1475,8 @@
         "de": "c6Ruido",
         "tipo": "passa-baixa",
         "freq": "c6Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -1385,7 +1488,8 @@
         "pico": "c6Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c6Inicio"
+        "inicio": "c6Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -1399,7 +1503,8 @@
         "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a6Inicio"
+        "inicio": "a6Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -1409,7 +1514,8 @@
         "de": "a6Nuvem",
         "tipo": "passa-banda",
         "freq": "a6Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -1417,7 +1523,8 @@
       {
         "id": "a6Ganho",
         "de": "a6Filtro",
-        "valor": "a6Nivel"
+        "valor": "a6Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -1429,7 +1536,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 0.7
+        "inicio": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -1438,7 +1546,8 @@
         "id": "g7Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g7Inicio"
+        "inicio": "g7Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1448,7 +1557,8 @@
         "de": "g7Ruido",
         "tipo": "passa-baixa",
         "freq": "g7Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -1460,7 +1570,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g7Inicio"
+        "inicio": "g7Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1468,7 +1579,8 @@
       {
         "id": "g7Sat",
         "de": "g7Env",
-        "valor": "g7Forca"
+        "valor": "g7Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -1478,7 +1590,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.103,
-        "inicio": "h7Inicio"
+        "inicio": "h7Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1488,7 +1601,8 @@
         "de": "h7Ruido",
         "tipo": "passa-baixa",
         "freq": "h7Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -1500,7 +1614,8 @@
         "pico": "h7Nivel",
         "decaimento": 0.101,
         "duracao": 0.103,
-        "inicio": "h7Inicio"
+        "inicio": "h7Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1509,7 +1624,8 @@
         "id": "z7Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 0.805
+        "inicio": 0.805,
+        "camada": "baque"
       }
     ],
     [
@@ -1519,7 +1635,8 @@
         "de": "z7Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -1531,7 +1648,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 0.805
+        "inicio": 0.805,
+        "camada": "baque"
       }
     ],
     [
@@ -1556,7 +1674,8 @@
             "decaimento": 0.00676
           }
         ],
-        "ganho": 0.125
+        "ganho": 0.125,
+        "camada": "baque"
       }
     ],
     [
@@ -1566,7 +1685,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c7Inicio"
+        "inicio": "c7Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -1576,7 +1696,8 @@
         "de": "c7Ruido",
         "tipo": "passa-baixa",
         "freq": "c7Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -1588,7 +1709,8 @@
         "pico": "c7Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c7Inicio"
+        "inicio": "c7Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -1602,7 +1724,8 @@
         "taxa": 1880,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a7Inicio"
+        "inicio": "a7Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -1612,7 +1735,8 @@
         "de": "a7Nuvem",
         "tipo": "passa-banda",
         "freq": "a7Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -1620,7 +1744,8 @@
       {
         "id": "a7Ganho",
         "de": "a7Filtro",
-        "valor": "a7Nivel"
+        "valor": "a7Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -1632,7 +1757,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 0.807
+        "inicio": 0.807,
+        "camada": "superfície"
       }
     ],
     [
@@ -1641,7 +1767,8 @@
         "id": "g8Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g8Inicio"
+        "inicio": "g8Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1651,7 +1778,8 @@
         "de": "g8Ruido",
         "tipo": "passa-baixa",
         "freq": "g8Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -1663,7 +1791,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g8Inicio"
+        "inicio": "g8Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1671,7 +1800,8 @@
       {
         "id": "g8Sat",
         "de": "g8Env",
-        "valor": "g8Forca"
+        "valor": "g8Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -1681,7 +1811,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.138,
-        "inicio": "h8Inicio"
+        "inicio": "h8Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1691,7 +1822,8 @@
         "de": "h8Ruido",
         "tipo": "passa-baixa",
         "freq": "h8Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -1703,7 +1835,8 @@
         "pico": "h8Nivel",
         "decaimento": 0.136,
         "duracao": 0.138,
-        "inicio": "h8Inicio"
+        "inicio": "h8Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1712,7 +1845,8 @@
         "id": "z8Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 0.876
+        "inicio": 0.876,
+        "camada": "baque"
       }
     ],
     [
@@ -1722,7 +1856,8 @@
         "de": "z8Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -1734,7 +1869,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 0.876
+        "inicio": 0.876,
+        "camada": "baque"
       }
     ],
     [
@@ -1759,7 +1895,8 @@
             "decaimento": 0.0066
           }
         ],
-        "ganho": 0.128
+        "ganho": 0.128,
+        "camada": "baque"
       }
     ],
     [
@@ -1769,7 +1906,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c8Inicio"
+        "inicio": "c8Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -1779,7 +1917,8 @@
         "de": "c8Ruido",
         "tipo": "passa-baixa",
         "freq": "c8Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -1791,7 +1930,8 @@
         "pico": "c8Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c8Inicio"
+        "inicio": "c8Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -1805,7 +1945,8 @@
         "taxa": 1920,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a8Inicio"
+        "inicio": "a8Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -1815,7 +1956,8 @@
         "de": "a8Nuvem",
         "tipo": "passa-banda",
         "freq": "a8Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -1823,7 +1965,8 @@
       {
         "id": "a8Ganho",
         "de": "a8Filtro",
-        "valor": "a8Nivel"
+        "valor": "a8Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -1835,7 +1978,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 0.878
+        "inicio": 0.878,
+        "camada": "superfície"
       }
     ],
     [
@@ -1844,7 +1988,8 @@
         "id": "g9Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g9Inicio"
+        "inicio": "g9Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1854,7 +1999,8 @@
         "de": "g9Ruido",
         "tipo": "passa-baixa",
         "freq": "g9Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -1866,7 +2012,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g9Inicio"
+        "inicio": "g9Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -1874,7 +2021,8 @@
       {
         "id": "g9Sat",
         "de": "g9Env",
-        "valor": "g9Forca"
+        "valor": "g9Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -1884,7 +2032,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.112,
-        "inicio": "h9Inicio"
+        "inicio": "h9Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1894,7 +2043,8 @@
         "de": "h9Ruido",
         "tipo": "passa-baixa",
         "freq": "h9Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -1906,7 +2056,8 @@
         "pico": "h9Nivel",
         "decaimento": 0.11,
         "duracao": 0.112,
-        "inicio": "h9Inicio"
+        "inicio": "h9Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -1915,7 +2066,8 @@
         "id": "z9Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 1.24
+        "inicio": 1.24,
+        "camada": "baque"
       }
     ],
     [
@@ -1925,7 +2077,8 @@
         "de": "z9Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -1937,7 +2090,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 1.24
+        "inicio": 1.24,
+        "camada": "baque"
       }
     ],
     [
@@ -1962,7 +2116,8 @@
             "decaimento": 0.00601
           }
         ],
-        "ganho": 0.0909
+        "ganho": 0.0909,
+        "camada": "baque"
       }
     ],
     [
@@ -1972,7 +2127,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c9Inicio"
+        "inicio": "c9Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -1982,7 +2138,8 @@
         "de": "c9Ruido",
         "tipo": "passa-baixa",
         "freq": "c9Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -1994,7 +2151,8 @@
         "pico": "c9Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c9Inicio"
+        "inicio": "c9Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2008,7 +2166,8 @@
         "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a9Inicio"
+        "inicio": "a9Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -2018,7 +2177,8 @@
         "de": "a9Nuvem",
         "tipo": "passa-banda",
         "freq": "a9Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -2026,7 +2186,8 @@
       {
         "id": "a9Ganho",
         "de": "a9Filtro",
-        "valor": "a9Nivel"
+        "valor": "a9Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -2038,7 +2199,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 1.24
+        "inicio": 1.24,
+        "camada": "superfície"
       }
     ],
     [
@@ -2047,7 +2209,8 @@
         "id": "g10Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g10Inicio"
+        "inicio": "g10Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2057,7 +2220,8 @@
         "de": "g10Ruido",
         "tipo": "passa-baixa",
         "freq": "g10Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -2069,7 +2233,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g10Inicio"
+        "inicio": "g10Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2077,7 +2242,8 @@
       {
         "id": "g10Sat",
         "de": "g10Env",
-        "valor": "g10Forca"
+        "valor": "g10Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -2087,7 +2253,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.108,
-        "inicio": "h10Inicio"
+        "inicio": "h10Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2097,7 +2264,8 @@
         "de": "h10Ruido",
         "tipo": "passa-baixa",
         "freq": "h10Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -2109,7 +2277,8 @@
         "pico": "h10Nivel",
         "decaimento": 0.106,
         "duracao": 0.108,
-        "inicio": "h10Inicio"
+        "inicio": "h10Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2118,7 +2287,8 @@
         "id": "z10Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 1.31
+        "inicio": 1.31,
+        "camada": "baque"
       }
     ],
     [
@@ -2128,7 +2298,8 @@
         "de": "z10Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -2140,7 +2311,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 1.31
+        "inicio": 1.31,
+        "camada": "baque"
       }
     ],
     [
@@ -2165,7 +2337,8 @@
             "decaimento": 0.00627
           }
         ],
-        "ganho": 0.0968
+        "ganho": 0.0968,
+        "camada": "baque"
       }
     ],
     [
@@ -2175,7 +2348,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c10Inicio"
+        "inicio": "c10Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2185,7 +2359,8 @@
         "de": "c10Ruido",
         "tipo": "passa-baixa",
         "freq": "c10Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -2197,7 +2372,8 @@
         "pico": "c10Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c10Inicio"
+        "inicio": "c10Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2211,7 +2387,8 @@
         "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a10Inicio"
+        "inicio": "a10Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -2221,7 +2398,8 @@
         "de": "a10Nuvem",
         "tipo": "passa-banda",
         "freq": "a10Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -2229,7 +2407,8 @@
       {
         "id": "a10Ganho",
         "de": "a10Filtro",
-        "valor": "a10Nivel"
+        "valor": "a10Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -2241,7 +2420,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 1.31
+        "inicio": 1.31,
+        "camada": "superfície"
       }
     ],
     [
@@ -2250,7 +2430,8 @@
         "id": "g11Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g11Inicio"
+        "inicio": "g11Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2260,7 +2441,8 @@
         "de": "g11Ruido",
         "tipo": "passa-baixa",
         "freq": "g11Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -2272,7 +2454,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g11Inicio"
+        "inicio": "g11Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2280,7 +2463,8 @@
       {
         "id": "g11Sat",
         "de": "g11Env",
-        "valor": "g11Forca"
+        "valor": "g11Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -2290,7 +2474,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.124,
-        "inicio": "h11Inicio"
+        "inicio": "h11Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2300,7 +2485,8 @@
         "de": "h11Ruido",
         "tipo": "passa-baixa",
         "freq": "h11Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -2312,7 +2498,8 @@
         "pico": "h11Nivel",
         "decaimento": 0.122,
         "duracao": 0.124,
-        "inicio": "h11Inicio"
+        "inicio": "h11Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2321,7 +2508,8 @@
         "id": "z11Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 1.43
+        "inicio": 1.43,
+        "camada": "baque"
       }
     ],
     [
@@ -2331,7 +2519,8 @@
         "de": "z11Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -2343,7 +2532,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 1.43
+        "inicio": 1.43,
+        "camada": "baque"
       }
     ],
     [
@@ -2368,7 +2558,8 @@
             "decaimento": 0.00608
           }
         ],
-        "ganho": 0.106
+        "ganho": 0.106,
+        "camada": "baque"
       }
     ],
     [
@@ -2378,7 +2569,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c11Inicio"
+        "inicio": "c11Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2388,7 +2580,8 @@
         "de": "c11Ruido",
         "tipo": "passa-baixa",
         "freq": "c11Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -2400,7 +2593,8 @@
         "pico": "c11Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c11Inicio"
+        "inicio": "c11Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2414,7 +2608,8 @@
         "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a11Inicio"
+        "inicio": "a11Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -2424,7 +2619,8 @@
         "de": "a11Nuvem",
         "tipo": "passa-banda",
         "freq": "a11Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -2432,7 +2628,8 @@
       {
         "id": "a11Ganho",
         "de": "a11Filtro",
-        "valor": "a11Nivel"
+        "valor": "a11Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -2444,7 +2641,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 1.43
+        "inicio": 1.43,
+        "camada": "superfície"
       }
     ],
     [
@@ -2453,7 +2651,8 @@
         "id": "g12Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g12Inicio"
+        "inicio": "g12Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2463,7 +2662,8 @@
         "de": "g12Ruido",
         "tipo": "passa-baixa",
         "freq": "g12Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -2475,7 +2675,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g12Inicio"
+        "inicio": "g12Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2483,7 +2684,8 @@
       {
         "id": "g12Sat",
         "de": "g12Env",
-        "valor": "g12Forca"
+        "valor": "g12Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -2493,7 +2695,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.127,
-        "inicio": "h12Inicio"
+        "inicio": "h12Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2503,7 +2706,8 @@
         "de": "h12Ruido",
         "tipo": "passa-baixa",
         "freq": "h12Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -2515,7 +2719,8 @@
         "pico": "h12Nivel",
         "decaimento": 0.125,
         "duracao": 0.127,
-        "inicio": "h12Inicio"
+        "inicio": "h12Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2524,7 +2729,8 @@
         "id": "z12Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 1.5
+        "inicio": 1.5,
+        "camada": "baque"
       }
     ],
     [
@@ -2534,7 +2740,8 @@
         "de": "z12Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -2546,7 +2753,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 1.5
+        "inicio": 1.5,
+        "camada": "baque"
       }
     ],
     [
@@ -2571,7 +2779,8 @@
             "decaimento": 0.00605
           }
         ],
-        "ganho": 0.138
+        "ganho": 0.138,
+        "camada": "baque"
       }
     ],
     [
@@ -2581,7 +2790,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c12Inicio"
+        "inicio": "c12Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2591,7 +2801,8 @@
         "de": "c12Ruido",
         "tipo": "passa-baixa",
         "freq": "c12Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -2603,7 +2814,8 @@
         "pico": "c12Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c12Inicio"
+        "inicio": "c12Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2617,7 +2829,8 @@
         "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a12Inicio"
+        "inicio": "a12Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -2627,7 +2840,8 @@
         "de": "a12Nuvem",
         "tipo": "passa-banda",
         "freq": "a12Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -2635,7 +2849,8 @@
       {
         "id": "a12Ganho",
         "de": "a12Filtro",
-        "valor": "a12Nivel"
+        "valor": "a12Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -2647,7 +2862,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 1.5
+        "inicio": 1.5,
+        "camada": "superfície"
       }
     ],
     [
@@ -2656,7 +2872,8 @@
         "id": "g13Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g13Inicio"
+        "inicio": "g13Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2666,7 +2883,8 @@
         "de": "g13Ruido",
         "tipo": "passa-baixa",
         "freq": "g13Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -2678,7 +2896,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g13Inicio"
+        "inicio": "g13Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2686,7 +2905,8 @@
       {
         "id": "g13Sat",
         "de": "g13Env",
-        "valor": "g13Forca"
+        "valor": "g13Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -2696,7 +2916,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.108,
-        "inicio": "h13Inicio"
+        "inicio": "h13Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2706,7 +2927,8 @@
         "de": "h13Ruido",
         "tipo": "passa-baixa",
         "freq": "h13Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -2718,7 +2940,8 @@
         "pico": "h13Nivel",
         "decaimento": 0.106,
         "duracao": 0.108,
-        "inicio": "h13Inicio"
+        "inicio": "h13Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2727,7 +2950,8 @@
         "id": "z13Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 1.86
+        "inicio": 1.86,
+        "camada": "baque"
       }
     ],
     [
@@ -2737,7 +2961,8 @@
         "de": "z13Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -2749,7 +2974,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 1.86
+        "inicio": 1.86,
+        "camada": "baque"
       }
     ],
     [
@@ -2774,7 +3000,8 @@
             "decaimento": 0.00676
           }
         ],
-        "ganho": 0.0836
+        "ganho": 0.0836,
+        "camada": "baque"
       }
     ],
     [
@@ -2784,7 +3011,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c13Inicio"
+        "inicio": "c13Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2794,7 +3022,8 @@
         "de": "c13Ruido",
         "tipo": "passa-baixa",
         "freq": "c13Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -2806,7 +3035,8 @@
         "pico": "c13Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c13Inicio"
+        "inicio": "c13Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2820,7 +3050,8 @@
         "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a13Inicio"
+        "inicio": "a13Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -2830,7 +3061,8 @@
         "de": "a13Nuvem",
         "tipo": "passa-banda",
         "freq": "a13Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -2838,7 +3070,8 @@
       {
         "id": "a13Ganho",
         "de": "a13Filtro",
-        "valor": "a13Nivel"
+        "valor": "a13Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -2850,7 +3083,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 1.86
+        "inicio": 1.86,
+        "camada": "superfície"
       }
     ],
     [
@@ -2859,7 +3093,8 @@
         "id": "g14Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g14Inicio"
+        "inicio": "g14Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2869,7 +3104,8 @@
         "de": "g14Ruido",
         "tipo": "passa-baixa",
         "freq": "g14Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -2881,7 +3117,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g14Inicio"
+        "inicio": "g14Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -2889,7 +3126,8 @@
       {
         "id": "g14Sat",
         "de": "g14Env",
-        "valor": "g14Forca"
+        "valor": "g14Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -2899,7 +3137,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.103,
-        "inicio": "h14Inicio"
+        "inicio": "h14Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2909,7 +3148,8 @@
         "de": "h14Ruido",
         "tipo": "passa-baixa",
         "freq": "h14Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -2921,7 +3161,8 @@
         "pico": "h14Nivel",
         "decaimento": 0.101,
         "duracao": 0.103,
-        "inicio": "h14Inicio"
+        "inicio": "h14Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -2930,7 +3171,8 @@
         "id": "z14Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 1.94
+        "inicio": 1.94,
+        "camada": "baque"
       }
     ],
     [
@@ -2940,7 +3182,8 @@
         "de": "z14Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -2952,7 +3195,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 1.94
+        "inicio": 1.94,
+        "camada": "baque"
       }
     ],
     [
@@ -2977,7 +3221,8 @@
             "decaimento": 0.00663
           }
         ],
-        "ganho": 0.0969
+        "ganho": 0.0969,
+        "camada": "baque"
       }
     ],
     [
@@ -2987,7 +3232,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c14Inicio"
+        "inicio": "c14Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -2997,7 +3243,8 @@
         "de": "c14Ruido",
         "tipo": "passa-baixa",
         "freq": "c14Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -3009,7 +3256,8 @@
         "pico": "c14Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c14Inicio"
+        "inicio": "c14Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -3023,7 +3271,8 @@
         "taxa": 1940,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a14Inicio"
+        "inicio": "a14Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -3033,7 +3282,8 @@
         "de": "a14Nuvem",
         "tipo": "passa-banda",
         "freq": "a14Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -3041,7 +3291,8 @@
       {
         "id": "a14Ganho",
         "de": "a14Filtro",
-        "valor": "a14Nivel"
+        "valor": "a14Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -3053,7 +3304,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 1.94
+        "inicio": 1.94,
+        "camada": "superfície"
       }
     ],
     [
@@ -3062,7 +3314,8 @@
         "id": "g15Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g15Inicio"
+        "inicio": "g15Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -3072,7 +3325,8 @@
         "de": "g15Ruido",
         "tipo": "passa-baixa",
         "freq": "g15Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -3084,7 +3338,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g15Inicio"
+        "inicio": "g15Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -3092,7 +3347,8 @@
       {
         "id": "g15Sat",
         "de": "g15Env",
-        "valor": "g15Forca"
+        "valor": "g15Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -3102,7 +3358,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.11,
-        "inicio": "h15Inicio"
+        "inicio": "h15Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -3112,7 +3369,8 @@
         "de": "h15Ruido",
         "tipo": "passa-baixa",
         "freq": "h15Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -3124,7 +3382,8 @@
         "pico": "h15Nivel",
         "decaimento": 0.108,
         "duracao": 0.11,
-        "inicio": "h15Inicio"
+        "inicio": "h15Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -3133,7 +3392,8 @@
         "id": "z15Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 2.04
+        "inicio": 2.04,
+        "camada": "baque"
       }
     ],
     [
@@ -3143,7 +3403,8 @@
         "de": "z15Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -3155,7 +3416,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 2.04
+        "inicio": 2.04,
+        "camada": "baque"
       }
     ],
     [
@@ -3180,7 +3442,8 @@
             "decaimento": 0.006
           }
         ],
-        "ganho": 0.11
+        "ganho": 0.11,
+        "camada": "baque"
       }
     ],
     [
@@ -3190,7 +3453,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c15Inicio"
+        "inicio": "c15Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -3200,7 +3464,8 @@
         "de": "c15Ruido",
         "tipo": "passa-baixa",
         "freq": "c15Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -3212,7 +3477,8 @@
         "pico": "c15Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c15Inicio"
+        "inicio": "c15Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -3226,7 +3492,8 @@
         "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a15Inicio"
+        "inicio": "a15Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -3236,7 +3503,8 @@
         "de": "a15Nuvem",
         "tipo": "passa-banda",
         "freq": "a15Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -3244,7 +3512,8 @@
       {
         "id": "a15Ganho",
         "de": "a15Filtro",
-        "valor": "a15Nivel"
+        "valor": "a15Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -3256,7 +3525,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 2.04
+        "inicio": 2.04,
+        "camada": "superfície"
       }
     ],
     [
@@ -3265,7 +3535,8 @@
         "id": "g16Ruido",
         "cor": "branco",
         "dur": 0.012,
-        "inicio": "g16Inicio"
+        "inicio": "g16Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -3275,7 +3546,8 @@
         "de": "g16Ruido",
         "tipo": "passa-baixa",
         "freq": "g16Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -3287,7 +3559,8 @@
         "pico": 1,
         "decaimento": 0.0108,
         "duracao": 0.012,
-        "inicio": "g16Inicio"
+        "inicio": "g16Inicio",
+        "camada": "estalo"
       }
     ],
     [
@@ -3295,7 +3568,8 @@
       {
         "id": "g16Sat",
         "de": "g16Env",
-        "valor": "g16Forca"
+        "valor": "g16Forca",
+        "camada": "estalo"
       }
     ],
     [
@@ -3305,7 +3579,8 @@
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.116,
-        "inicio": "h16Inicio"
+        "inicio": "h16Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -3315,7 +3590,8 @@
         "de": "h16Ruido",
         "tipo": "passa-baixa",
         "freq": "h16Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "toque"
       }
     ],
     [
@@ -3327,7 +3603,8 @@
         "pico": "h16Nivel",
         "decaimento": 0.114,
         "duracao": 0.116,
-        "inicio": "h16Inicio"
+        "inicio": "h16Inicio",
+        "camada": "toque"
       }
     ],
     [
@@ -3336,7 +3613,8 @@
         "id": "z16Sopro",
         "cor": "branco",
         "dur": 0.005,
-        "inicio": 2.12
+        "inicio": 2.12,
+        "camada": "baque"
       }
     ],
     [
@@ -3346,7 +3624,8 @@
         "de": "z16Sopro",
         "tipo": "passa-baixa",
         "freq": 600,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -3358,7 +3637,8 @@
         "pico": 1,
         "decaimento": 0.004,
         "duracao": 0.005,
-        "inicio": 2.12
+        "inicio": 2.12,
+        "camada": "baque"
       }
     ],
     [
@@ -3383,7 +3663,8 @@
             "decaimento": 0.00603
           }
         ],
-        "ganho": 0.126
+        "ganho": 0.126,
+        "camada": "baque"
       }
     ],
     [
@@ -3393,7 +3674,8 @@
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.03,
-        "inicio": "c16Inicio"
+        "inicio": "c16Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -3403,7 +3685,8 @@
         "de": "c16Ruido",
         "tipo": "passa-baixa",
         "freq": "c16Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "corpo"
       }
     ],
     [
@@ -3415,7 +3698,8 @@
         "pico": "c16Nivel",
         "decaimento": 0.027,
         "duracao": 0.03,
-        "inicio": "c16Inicio"
+        "inicio": "c16Inicio",
+        "camada": "corpo"
       }
     ],
     [
@@ -3429,7 +3713,8 @@
         "taxa": 1750,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
-        "inicio": "a16Inicio"
+        "inicio": "a16Inicio",
+        "camada": "superfície"
       }
     ],
     [
@@ -3439,7 +3724,8 @@
         "de": "a16Nuvem",
         "tipo": "passa-banda",
         "freq": "a16Brilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "superfície"
       }
     ],
     [
@@ -3447,7 +3733,8 @@
       {
         "id": "a16Ganho",
         "de": "a16Filtro",
-        "valor": "a16Nivel"
+        "valor": "a16Nivel",
+        "camada": "superfície"
       }
     ],
     [
@@ -3459,7 +3746,8 @@
         "pico": 1,
         "decaimento": 0.148,
         "duracao": 0.15,
-        "inicio": 2.12
+        "inicio": 2.12,
+        "camada": "superfície"
       }
     ],
     [

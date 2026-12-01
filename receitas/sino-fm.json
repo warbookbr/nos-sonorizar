@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 14
+    "runtime": 21
   },
   "meta": {
     "nome": "sino-fm",
@@ -46,6 +46,7 @@
       "fm",
       {
         "id": "corpo",
+        "camada": "corpo",
         "freq": "nota",
         "razao": "razao",
         "indice": "indiceGolpe",
@@ -57,6 +58,7 @@
       "envelope",
       {
         "id": "corpoEnv",
+        "camada": "corpo",
         "de": "corpo",
         "ataque": 0.006,
         "pico": "picoCorpo",
@@ -68,6 +70,7 @@
       "oscilador",
       {
         "id": "grave1",
+        "camada": "zumbido grave",
         "tipo": "seno",
         "freq": "grave"
       }
@@ -76,6 +79,7 @@
       "oscilador",
       {
         "id": "grave2",
+        "camada": "zumbido grave",
         "tipo": "seno",
         "freq": {
           "de": "grave",
@@ -87,6 +91,7 @@
       "ganho",
       {
         "id": "grave2g",
+        "camada": "zumbido grave",
         "de": "grave2",
         "valor": 0.45
       }
@@ -95,6 +100,7 @@
       "soma",
       {
         "id": "graves",
+        "camada": "zumbido grave",
         "de": [
           "grave1",
           "grave2g"
@@ -105,6 +111,7 @@
       "envelope",
       {
         "id": "graveEnv",
+        "camada": "zumbido grave",
         "de": "graves",
         "ataque": 0.012,
         "pico": "picoGrave",
@@ -116,6 +123,7 @@
       "fm",
       {
         "id": "tinido",
+        "camada": "tinido",
         "freq": "notaTinido",
         "razao": "razaoTinido",
         "indice": "indiceTinido",
@@ -127,6 +135,7 @@
       "envelope",
       {
         "id": "tinidoEnv",
+        "camada": "tinido",
         "de": "tinido",
         "ataque": 0.001,
         "pico": "picoTinido",
@@ -138,6 +147,7 @@
       "ruido",
       {
         "id": "badalo",
+        "camada": "badalo",
         "cor": "branco",
         "dur": 0.03
       }
@@ -146,6 +156,7 @@
       "filtro",
       {
         "id": "badaloBanda",
+        "camada": "badalo",
         "de": "badalo",
         "tipo": "passa-banda",
         "freq": 3200,
@@ -156,6 +167,7 @@
       "envelope",
       {
         "id": "badaloEnv",
+        "camada": "badalo",
         "de": "badaloBanda",
         "ataque": 0.0005,
         "pico": "picoBadalo",

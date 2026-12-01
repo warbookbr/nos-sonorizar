@@ -230,6 +230,8 @@ const trovao = {
     { pedido: 'trovão caindo à esquerda', params: { distancia: 1.5, intensidade: 0.8, comprimento: 7, posicao: -0.6 } },
   ],
   alvos: ['trovao'],
+  /* as camadas que a pessoa ouve em separado na biblioteca (nucleo/camadas.js) */
+  camadas: [[/^rasgo/, 'rasgo'], [/^rolar/, 'rolar'], [/^leito/, 'leito'], [/^eco/, 'eco'], [/^cauda/, 'cauda de ar livre'], [/^fundo/, 'fundo de tempestade']],
 
   gerar(params = {}, semente, extra = {}) {
     const p = resolverParams(trovao, params);

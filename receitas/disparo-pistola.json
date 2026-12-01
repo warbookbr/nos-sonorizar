@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 6
+    "runtime": 21
   },
   "meta": {
     "nome": "disparo-pistola",
@@ -34,6 +34,7 @@
       "ruido",
       {
         "id": "estampido",
+        "camada": "estampido",
         "cor": "branco",
         "dur": 0.014
       }
@@ -42,6 +43,7 @@
       "filtro",
       {
         "id": "estampidoAgudo",
+        "camada": "estampido",
         "de": "estampido",
         "tipo": "passa-alta",
         "freq": "corteEstampido",
@@ -52,6 +54,7 @@
       "envelope",
       {
         "id": "estampidoEnv",
+        "camada": "estampido",
         "de": "estampidoAgudo",
         "ataque": 0.0001,
         "pico": 1,
@@ -63,6 +66,7 @@
       "saturacao",
       {
         "id": "estampidoDuro",
+        "camada": "estampido",
         "de": "estampidoEnv",
         "tipo": "dura",
         "drive": "driveEstampido",
@@ -73,6 +77,7 @@
       "oscilador",
       {
         "id": "punch",
+        "camada": "soco grave",
         "tipo": "seno",
         "freq": "punch"
       }
@@ -81,6 +86,7 @@
       "alturaEnv",
       {
         "id": "punchQueda",
+        "camada": "soco grave",
         "de": "punch",
         "freq0": "punch",
         "freq1": "punchFim",
@@ -91,6 +97,7 @@
       "envelope",
       {
         "id": "punchEnv",
+        "camada": "soco grave",
         "de": "punch",
         "ataque": 0.0006,
         "pico": 1,
@@ -102,6 +109,7 @@
       "saturacao",
       {
         "id": "punchSat",
+        "camada": "soco grave",
         "de": "punchEnv",
         "tipo": "tanh",
         "drive": "drivePunch",
@@ -112,6 +120,7 @@
       "ruido",
       {
         "id": "corpo",
+        "camada": "corpo",
         "cor": "rosa",
         "k": 0.5,
         "dur": 0.3
@@ -121,6 +130,7 @@
       "filtro",
       {
         "id": "corpoCor",
+        "camada": "corpo",
         "de": "corpo",
         "tipo": "passa-baixa",
         "freq": "corteCorpo",
@@ -131,6 +141,7 @@
       "envelope",
       {
         "id": "corpoEnv",
+        "camada": "corpo",
         "de": "corpoCor",
         "ataque": 0.0004,
         "pico": 1,
@@ -142,6 +153,7 @@
       "saturacao",
       {
         "id": "corpoSat",
+        "camada": "corpo",
         "de": "corpoEnv",
         "tipo": "tanh",
         "drive": "driveCorpo",
@@ -152,6 +164,7 @@
       "ruido",
       {
         "id": "cauda",
+        "camada": "cauda de gás",
         "cor": "rosa",
         "k": 0.12,
         "dur": 0.6,
@@ -162,6 +175,7 @@
       "filtro",
       {
         "id": "caudaCor",
+        "camada": "cauda de gás",
         "de": "cauda",
         "tipo": "passa-baixa",
         "freq": "corteCauda",
@@ -172,6 +186,7 @@
       "envelope",
       {
         "id": "caudaEnv",
+        "camada": "cauda de gás",
         "de": "caudaCor",
         "ataque": 0.004,
         "pico": 0.5,

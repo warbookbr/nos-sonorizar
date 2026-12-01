@@ -68,6 +68,8 @@ const vento = {
     { pedido: 'uma rajada de vento só', params: { tipo: 'brisa', intensidade: 0.6, laco: 'nao', ciclo: 8 } },
   ],
   alvos: ['vento'],
+  /* as camadas que a pessoa ouve em separado na biblioteca (nucleo/camadas.js); o ruído de origem alimenta as três */
+  camadas: [[/^g?[Bb]ase$/, 'ar'], [/^g?banda\d/, 'assobio'], [/^g?[Rr]onco$/, 'ronco']],
 
   gerar(params = {}, semente, extra = {}) {
     const p = resolverParams(vento, params);

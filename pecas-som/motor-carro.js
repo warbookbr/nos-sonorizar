@@ -38,14 +38,14 @@ export const semente = 1907;
 
 export const PASSOS = [
   /* os pulsos de explosão, com os harmônicos que o escapamento deixa passar */
-  ['oscilador', { id: 'pulso', tipo: 'serra', freq: 'explosao' }],
-  ['ganho', { id: 'gPulso', de: 'pulso', valor: 'ganhoPulso' }],
+  ['oscilador', { id: 'pulso', camada: 'escapamento', tipo: 'serra', freq: 'explosao' }],
+  ['ganho', { id: 'gPulso', camada: 'escapamento', de: 'pulso', valor: 'ganhoPulso' }],
   /* a irregularidade entre os cilindros: o virabrequim desequilibrado (metade da frequência) e um cilindro
      mais fraco (um quarto), que dão ao som a aspereza de um motor e não de um zumbido */
-  ['oscilador', { id: 'meio', tipo: 'serra', freq: { de: 'explosao', vezes: 0.5 } }],
-  ['ganho', { id: 'gMeio', de: 'meio', valor: 'ganhoMeio' }],
-  ['oscilador', { id: 'cilindro', tipo: 'serra', freq: { de: 'explosao', vezes: 0.25 } }],
-  ['ganho', { id: 'gCilindro', de: 'cilindro', valor: 'ganhoCilindro' }],
+  ['oscilador', { id: 'meio', camada: 'escapamento', tipo: 'serra', freq: { de: 'explosao', vezes: 0.5 } }],
+  ['ganho', { id: 'gMeio', camada: 'escapamento', de: 'meio', valor: 'ganhoMeio' }],
+  ['oscilador', { id: 'cilindro', camada: 'escapamento', tipo: 'serra', freq: { de: 'explosao', vezes: 0.25 } }],
+  ['ganho', { id: 'gCilindro', camada: 'escapamento', de: 'cilindro', valor: 'ganhoCilindro' }],
   /* a força dos cilindros vaga ao acaso (a mesma curva nos dois, canal 1): o desequilíbrio muda de uma
      volta para a outra, sem repetir um vaivém; mexer na altura ao acaso abriria uma emenda na volta do laço */
   ['lfo', { id: 'vagaMeio', tipo: 'acaso', freq: 1.5, oitavas: 2, canal: 1, profundidade: { de: 'ganhoMeio', vezes: 0.6 }, alvo: { no: 'gMeio', param: 'ganho' } }],
@@ -65,15 +65,15 @@ export const PASSOS = [
   /* o silencioso: tira a aresta da serra acima de 1,2 kHz, que estalaria a cada explosão */
   ['filtro', { id: 'silencioso', de: 'tubo', tipo: 'passa-baixa', freq: 700, q: 0.7 }],
   /* o sopro do escapamento: ruído escuro que acompanha os pulsos com pouca profundidade */
-  ['ruido', { id: 'ar', cor: 'rosa', k: 0.1 }],
-  ['filtro', { id: 'sopro', de: 'ar', tipo: 'passa-banda', freq: { de: 'brilho', vezes: 1.4 }, q: 0.7 }],
-  ['ganho', { id: 'gSopro', de: 'sopro', valor: 'ganhoSopro' }],
+  ['ruido', { id: 'ar', camada: 'ruído do escapamento', cor: 'rosa', k: 0.1 }],
+  ['filtro', { id: 'sopro', camada: 'ruído do escapamento', de: 'ar', tipo: 'passa-banda', freq: { de: 'brilho', vezes: 1.4 }, q: 0.7 }],
+  ['ganho', { id: 'gSopro', camada: 'ruído do escapamento', de: 'sopro', valor: 'ganhoSopro' }],
   ['lfo', { id: 'batida', tipo: 'serra', freq: 'explosao', profundidade: 'pulsar', alvo: { no: 'gSopro', param: 'ganho' } }],
   /* o chiado mecânico baixo, com o tique das válvulas na metade da frequência de explosão (o comando de
      válvulas gira na metade do virabrequim), raso: a profundidade fica abaixo da que soa como rotor */
-  ['ruido', { id: 'metal', cor: 'branco' }],
-  ['filtro', { id: 'mecanica', de: 'metal', tipo: 'passa-banda', freq: 3500, q: 0.6 }],
-  ['ganho', { id: 'gMecanica', de: 'mecanica', valor: 'ganhoMecanica' }],
+  ['ruido', { id: 'metal', camada: 'válvulas', cor: 'branco' }],
+  ['filtro', { id: 'mecanica', camada: 'válvulas', de: 'metal', tipo: 'passa-banda', freq: 3500, q: 0.6 }],
+  ['ganho', { id: 'gMecanica', camada: 'válvulas', de: 'mecanica', valor: 'ganhoMecanica' }],
   ['lfo', { id: 'tique', tipo: 'serra', freq: { de: 'explosao', vezes: 0.5 }, profundidade: 'tique', alvo: { no: 'gMecanica', param: 'ganho' } }],
   /* mistura e limpeza do subgrave */
   ['soma', { id: 'mix', de: ['silencioso', 'gSopro', 'gMecanica'] }],

@@ -62,8 +62,8 @@ describe('gerador trovao: a receita', () => {
       expect(v.erros, JSON.stringify(p)).toEqual([]);
       expect(receitaParaJSON(a)).toBe(receitaParaJSON(b));
       expect(receitaParaJSON(c)).not.toBe(receitaParaJSON(a));
-      // estéreo: pan e largura são da revisão 9 do runtime
-      expect(a.FORMATO.runtime).toBe(9);
+      // as camadas etiquetadas são da revisão 21 do runtime (sem elas, pan e largura pediam a 9)
+      expect(a.FORMATO.runtime).toBe(21);
       expect(a.meta.gerador).toMatchObject({ familia: 'trovao', semente: 5 });
       expect(a.meta.finalidade).toBe('trovao');
     }

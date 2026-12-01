@@ -23,18 +23,18 @@ export const PARAMS = {
 export const semente = 3131;
 
 export const PASSOS = [
-  ['ruido', { id: 'ar', cor: 'rosa', k: 0.35 }],
-  ['filtro', { id: 'sopro', de: 'ar', tipo: 'passa-banda', freq: 'centro', q: 1.4 }],
-  ['ganho', { id: 'gSopro', de: 'sopro', valor: 'nivel' }],
-  ['oscilador', { id: 'tom', tipo: 'triangular', freq: 'assobio' }],
-  ['ganho', { id: 'gTom', de: 'tom', valor: { de: 'nivel', vezes: 0.22 } }],
+  ['ruido', { id: 'ar', camada: 'sopro', cor: 'rosa', k: 0.35 }],
+  ['filtro', { id: 'sopro', camada: 'sopro', de: 'ar', tipo: 'passa-banda', freq: 'centro', q: 1.4 }],
+  ['ganho', { id: 'gSopro', camada: 'sopro', de: 'sopro', valor: 'nivel' }],
+  ['oscilador', { id: 'tom', camada: 'assobio', tipo: 'triangular', freq: 'assobio' }],
+  ['ganho', { id: 'gTom', camada: 'assobio', de: 'tom', valor: { de: 'nivel', vezes: 0.22 } }],
   /* o assobio treme (o ar turbulento em volta do projétil) e some antes do sopro */
   ['lfo', { id: 'aspereza', tipo: 'triangular', freq: 27, profundidade: 70, alvo: { no: 'tom', param: 'freq' } }],
-  ['envelope', { id: 'tomEnv', de: 'gTom', ataque: 0.1, pico: 1, decaimento: 0.2, duracao: 0.5 }],
+  ['envelope', { id: 'tomEnv', camada: 'assobio', de: 'gTom', ataque: 0.1, pico: 1, decaimento: 0.2, duracao: 0.5 }],
   /* o corpo do ar deslocado, no médio-grave, que só aparece perto, na passagem */
-  ['ruido', { id: 'massa', cor: 'rosa', k: 0.04 }],
-  ['filtro', { id: 'deslocamento', de: 'massa', tipo: 'passa-banda', freq: 600, q: 0.8 }],
-  ['ganho', { id: 'gMassa', de: 'deslocamento', valor: 'corpo' }],
+  ['ruido', { id: 'massa', camada: 'deslocamento de ar', cor: 'rosa', k: 0.04 }],
+  ['filtro', { id: 'deslocamento', camada: 'deslocamento de ar', de: 'massa', tipo: 'passa-banda', freq: 600, q: 0.8 }],
+  ['ganho', { id: 'gMassa', camada: 'deslocamento de ar', de: 'deslocamento', valor: 'corpo' }],
   ['soma', { id: 'zunido', de: ['gSopro', 'tomEnv', 'gMassa'] }],
   ['envelope', { id: 'fonte', de: 'zunido', ataque: 0.08, pico: 0.9, decaimento: 0.3, duracao: 'duracao' }],
   ['movimento', { id: 'passa', de: 'fonte', trajetoria: 'passagem', velocidade: 'velocidade', distancia: 'distancia', lado: 'esquerda', instante: 'instante', corte: 4000 }],

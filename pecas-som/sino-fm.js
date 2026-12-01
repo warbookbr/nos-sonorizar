@@ -23,22 +23,22 @@ export const semente = 1;
 export const PASSOS = [
   /* o corpo: razão irracional (a raiz de 2) entre modulador e portadora, que não dá nenhum tom fundamental, e um
      índice que cai de 6 a 0,3 em três segundos: metálico no golpe, puro na cauda */
-  ['fm', { id: 'corpo', freq: 'nota', razao: 'razao', indice: 'indiceGolpe', indiceFinal: 'indiceCauda', queda: 'quedaIndice' }],
-  ['envelope', { id: 'corpoEnv', de: 'corpo', ataque: 0.006, pico: 'picoCorpo', decaimento: 6, duracao: 'duracaoCorpo' }],
+  ['fm', { id: 'corpo', camada: 'corpo', freq: 'nota', razao: 'razao', indice: 'indiceGolpe', indiceFinal: 'indiceCauda', queda: 'quedaIndice' }],
+  ['envelope', { id: 'corpoEnv', camada: 'corpo', de: 'corpo', ataque: 0.006, pico: 'picoCorpo', decaimento: 6, duracao: 'duracaoCorpo' }],
   /* o zumbido grave do sino: duas senoides de uma oitava abaixo, a menos de 1 Hz uma da outra (o batimento lento),
      de queda bem mais lenta que a do corpo, o que dá à cauda duas inclinações */
-  ['oscilador', { id: 'grave1', tipo: 'seno', freq: 'grave' }],
-  ['oscilador', { id: 'grave2', tipo: 'seno', freq: { de: 'grave', mais: 0.8 } }],
-  ['ganho', { id: 'grave2g', de: 'grave2', valor: 0.45 }],
-  ['soma', { id: 'graves', de: ['grave1', 'grave2g'] }],
-  ['envelope', { id: 'graveEnv', de: 'graves', ataque: 0.012, pico: 'picoGrave', decaimento: 7.5, duracao: 'duracaoGrave' }],
+  ['oscilador', { id: 'grave1', camada: 'zumbido grave', tipo: 'seno', freq: 'grave' }],
+  ['oscilador', { id: 'grave2', camada: 'zumbido grave', tipo: 'seno', freq: { de: 'grave', mais: 0.8 } }],
+  ['ganho', { id: 'grave2g', camada: 'zumbido grave', de: 'grave2', valor: 0.45 }],
+  ['soma', { id: 'graves', camada: 'zumbido grave', de: ['grave1', 'grave2g'] }],
+  ['envelope', { id: 'graveEnv', camada: 'zumbido grave', de: 'graves', ataque: 0.012, pico: 'picoGrave', decaimento: 7.5, duracao: 'duracaoGrave' }],
   /* o tinido do golpe: um segundo sino mais agudo cujo índice cai bem mais rápido */
-  ['fm', { id: 'tinido', freq: 'notaTinido', razao: 'razaoTinido', indice: 'indiceTinido', indiceFinal: 0.2, queda: 'quedaTinido' }],
-  ['envelope', { id: 'tinidoEnv', de: 'tinido', ataque: 0.001, pico: 'picoTinido', decaimento: 0.55, duracao: 'duracaoTinido' }],
+  ['fm', { id: 'tinido', camada: 'tinido', freq: 'notaTinido', razao: 'razaoTinido', indice: 'indiceTinido', indiceFinal: 0.2, queda: 'quedaTinido' }],
+  ['envelope', { id: 'tinidoEnv', camada: 'tinido', de: 'tinido', ataque: 0.001, pico: 'picoTinido', decaimento: 0.55, duracao: 'duracaoTinido' }],
   /* o golpe do badalo: um estalo curto de banda larga, que dá o instante do metal batido */
-  ['ruido', { id: 'badalo', cor: 'branco', dur: 0.03 }],
-  ['filtro', { id: 'badaloBanda', de: 'badalo', tipo: 'passa-banda', freq: 3200, q: 0.6 }],
-  ['envelope', { id: 'badaloEnv', de: 'badaloBanda', ataque: 0.0005, pico: 'picoBadalo', decaimento: 0.02, duracao: 0.025 }],
+  ['ruido', { id: 'badalo', camada: 'badalo', cor: 'branco', dur: 0.03 }],
+  ['filtro', { id: 'badaloBanda', camada: 'badalo', de: 'badalo', tipo: 'passa-banda', freq: 3200, q: 0.6 }],
+  ['envelope', { id: 'badaloEnv', camada: 'badalo', de: 'badaloBanda', ataque: 0.0005, pico: 'picoBadalo', decaimento: 0.02, duracao: 0.025 }],
   ['soma', { id: 'sino', de: ['corpoEnv', 'graveEnv', 'tinidoEnv', 'badaloEnv'] }],
   ['filtro', { id: 'limpo', de: 'sino', tipo: 'passa-alta', freq: 90, q: 0.7 }],
   ['espaco', { de: 'limpo', sala: 'sala', envio: 'envioSala' }],

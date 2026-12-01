@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 19
+    "runtime": 21
   },
   "meta": {
     "nome": "rosnado-criatura",
@@ -61,7 +61,8 @@
         "sopro": 0.39,
         "subharmonico": 0.665,
         "corteSopro": 2320,
-        "caos": 0.85
+        "caos": 0.85,
+        "camada": "voz"
       }
     ],
     [
@@ -74,7 +75,8 @@
         "ate": "ó",
         "tempo": 0.235,
         "depois": "rosnado",
-        "tempoDepois": 0.261
+        "tempoDepois": 0.261,
+        "camada": "voz"
       }
     ],
     [
@@ -85,7 +87,8 @@
         "ataque": 0.209,
         "pico": 1,
         "decaimento": 0.261,
-        "duracao": "voz1Duracao"
+        "duracao": "voz1Duracao",
+        "camada": "voz"
       }
     ],
     [
@@ -93,7 +96,8 @@
       {
         "id": "voz1Ganho",
         "de": "voz1Env",
-        "valor": "voz1Nivel"
+        "valor": "voz1Nivel",
+        "camada": "voz"
       }
     ],
     [
@@ -115,7 +119,8 @@
         "subharmonico": 0.665,
         "corteSopro": 2320,
         "caos": 0.85,
-        "inicio": "voz2Inicio"
+        "inicio": "voz2Inicio",
+        "camada": "voz"
       }
     ],
     [
@@ -129,7 +134,8 @@
         "tempo": 0.292,
         "inicio": 0.442,
         "depois": "rosnado",
-        "tempoDepois": 0.325
+        "tempoDepois": 0.325,
+        "camada": "voz"
       }
     ],
     [
@@ -141,7 +147,8 @@
         "pico": 1,
         "decaimento": 0.325,
         "duracao": "voz2Duracao",
-        "inicio": "voz2Inicio"
+        "inicio": "voz2Inicio",
+        "camada": "voz"
       }
     ],
     [
@@ -149,7 +156,8 @@
       {
         "id": "voz2Ganho",
         "de": "voz2Env",
-        "valor": "voz2Nivel"
+        "valor": "voz2Nivel",
+        "camada": "voz"
       }
     ],
     [
@@ -171,7 +179,8 @@
         "subharmonico": 0.665,
         "corteSopro": 2320,
         "caos": 0.85,
-        "inicio": "voz3Inicio"
+        "inicio": "voz3Inicio",
+        "camada": "voz"
       }
     ],
     [
@@ -185,7 +194,8 @@
         "tempo": 0.22,
         "inicio": 1.01,
         "depois": "rosnado",
-        "tempoDepois": 0.244
+        "tempoDepois": 0.244,
+        "camada": "voz"
       }
     ],
     [
@@ -197,7 +207,8 @@
         "pico": 1,
         "decaimento": 0.367,
         "duracao": "voz3Duracao",
-        "inicio": "voz3Inicio"
+        "inicio": "voz3Inicio",
+        "camada": "voz"
       }
     ],
     [
@@ -205,7 +216,8 @@
       {
         "id": "voz3Ganho",
         "de": "voz3Env",
-        "valor": "voz3Nivel"
+        "valor": "voz3Nivel",
+        "camada": "voz"
       }
     ],
     [
@@ -215,7 +227,8 @@
         "de": "voz1Fonte",
         "tipo": "passa-baixa",
         "freq": "peitoCorte",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "peito"
       }
     ],
     [
@@ -226,7 +239,8 @@
         "ataque": 0.209,
         "pico": "peitoNivel",
         "decaimento": 0.261,
-        "duracao": "voz1Duracao"
+        "duracao": "voz1Duracao",
+        "camada": "peito"
       }
     ],
     [
@@ -234,7 +248,8 @@
       {
         "id": "voz1ArRuido",
         "cor": "branco",
-        "dur": 0.672
+        "dur": 0.672,
+        "camada": "ar"
       }
     ],
     [
@@ -244,7 +259,8 @@
         "de": "voz1ArRuido",
         "tipo": "passa-alta",
         "freq": 700,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "ar"
       }
     ],
     [
@@ -254,7 +270,8 @@
         "de": "voz1ArGrave",
         "tipo": "passa-baixa",
         "freq": "arCentro",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "ar"
       }
     ],
     [
@@ -265,7 +282,8 @@
         "ataque": 0.209,
         "pico": "arNivel",
         "decaimento": 0.261,
-        "duracao": 0.672
+        "duracao": 0.672,
+        "camada": "ar"
       }
     ],
     [
@@ -275,7 +293,8 @@
         "de": "voz2Fonte",
         "tipo": "passa-baixa",
         "freq": "peitoCorte",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "peito"
       }
     ],
     [
@@ -287,7 +306,8 @@
         "pico": "peitoNivel",
         "decaimento": 0.325,
         "duracao": "voz2Duracao",
-        "inicio": "voz2Inicio"
+        "inicio": "voz2Inicio",
+        "camada": "peito"
       }
     ],
     [
@@ -296,7 +316,8 @@
         "id": "voz2ArRuido",
         "cor": "branco",
         "dur": 0.799,
-        "inicio": "voz2Inicio"
+        "inicio": "voz2Inicio",
+        "camada": "ar"
       }
     ],
     [
@@ -306,7 +327,8 @@
         "de": "voz2ArRuido",
         "tipo": "passa-alta",
         "freq": 700,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "ar"
       }
     ],
     [
@@ -316,7 +338,8 @@
         "de": "voz2ArGrave",
         "tipo": "passa-baixa",
         "freq": "arCentro",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "ar"
       }
     ],
     [
@@ -328,7 +351,8 @@
         "pico": "arNivel",
         "decaimento": 0.325,
         "duracao": 0.799,
-        "inicio": "voz2Inicio"
+        "inicio": "voz2Inicio",
+        "camada": "ar"
       }
     ],
     [
@@ -338,7 +362,8 @@
         "de": "voz3Fonte",
         "tipo": "passa-baixa",
         "freq": "peitoCorte",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "peito"
       }
     ],
     [
@@ -350,7 +375,8 @@
         "pico": "peitoNivel",
         "decaimento": 0.367,
         "duracao": "voz3Duracao",
-        "inicio": "voz3Inicio"
+        "inicio": "voz3Inicio",
+        "camada": "peito"
       }
     ],
     [
@@ -359,7 +385,8 @@
         "id": "voz3ArRuido",
         "cor": "branco",
         "dur": 0.489,
-        "inicio": "voz3Inicio"
+        "inicio": "voz3Inicio",
+        "camada": "ar"
       }
     ],
     [
@@ -369,7 +396,8 @@
         "de": "voz3ArRuido",
         "tipo": "passa-alta",
         "freq": 700,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "ar"
       }
     ],
     [
@@ -379,7 +407,8 @@
         "de": "voz3ArGrave",
         "tipo": "passa-baixa",
         "freq": "arCentro",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "ar"
       }
     ],
     [
@@ -391,7 +420,8 @@
         "pico": "arNivel",
         "decaimento": 0.367,
         "duracao": 0.489,
-        "inicio": "voz3Inicio"
+        "inicio": "voz3Inicio",
+        "camada": "ar"
       }
     ],
     [

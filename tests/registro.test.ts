@@ -33,7 +33,7 @@ describe('registro de operações', () => {
     const voc = vocabularioDoRuntime();
     expect(Object.keys(OPS).sort()).toEqual(Object.keys(voc).sort());
     for (const op of Object.keys(OPS)) {
-      const estruturais = ['id', 'de', 'alvo'].filter((k) => k in voc[op].campos);
+      const estruturais = ['id', 'de', 'alvo', 'camada'].filter((k) => k in voc[op].campos);
       expect(Object.keys(voc[op].campos).sort(), op).toEqual([...estruturais, ...Object.keys(OPS[op].params)].sort());
       expect(voc[op].papel, op).toBe(OPS[op].papel);
     }

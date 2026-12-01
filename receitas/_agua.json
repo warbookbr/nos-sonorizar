@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 20
+    "runtime": 21
   },
   "meta": {
     "nome": "_agua",
@@ -17,6 +17,7 @@
       "nuvem",
       {
         "id": "bolhas",
+        "camada": "bolhas",
         "modelo": "poisson",
         "forma": "bolha",
         "taxa": 350,
@@ -33,6 +34,7 @@
       "ganho",
       {
         "id": "fluxo",
+        "camada": "bolhas",
         "de": "bolhas",
         "valor": 1
       }
@@ -57,6 +59,7 @@
       "nuvem",
       {
         "id": "espuma",
+        "camada": "espuma",
         "modelo": "poisson",
         "forma": "bolha",
         "taxa": 1500,
@@ -73,6 +76,7 @@
       "ganho",
       {
         "id": "borrifo",
+        "camada": "espuma",
         "de": "espuma",
         "valor": 1
       }
@@ -97,6 +101,7 @@
       "nuvem",
       {
         "id": "gorgolejo",
+        "camada": "gorgolejo",
         "modelo": "poisson",
         "forma": "bolha",
         "taxa": 8,
@@ -113,6 +118,7 @@
       "ruido",
       {
         "id": "corrente",
+        "camada": "leito",
         "cor": "rosa",
         "k": 0.15
       }
@@ -121,6 +127,7 @@
       "filtro",
       {
         "id": "leito",
+        "camada": "leito",
         "de": "corrente",
         "tipo": "passa-banda",
         "freq": 450,
@@ -131,6 +138,7 @@
       "ganho",
       {
         "id": "gLeito",
+        "camada": "leito",
         "de": "leito",
         "valor": 0.25
       }

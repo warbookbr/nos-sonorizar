@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 6
+    "runtime": 21
   },
   "meta": {
     "nome": "explosao",
@@ -34,6 +34,7 @@
       "ruido",
       {
         "id": "estalo",
+        "camada": "estalo",
         "cor": "branco",
         "dur": 0.02
       }
@@ -42,6 +43,7 @@
       "filtro",
       {
         "id": "estaloFiltrado",
+        "camada": "estalo",
         "de": "estalo",
         "tipo": "passa-baixa",
         "freq": "corteEstalo",
@@ -52,6 +54,7 @@
       "envelope",
       {
         "id": "estaloEnv",
+        "camada": "estalo",
         "de": "estaloFiltrado",
         "ataque": 0.0002,
         "pico": 1,
@@ -63,6 +66,7 @@
       "saturacao",
       {
         "id": "estaloDuro",
+        "camada": "estalo",
         "de": "estaloEnv",
         "tipo": "dura",
         "drive": "driveEstalo",
@@ -73,6 +77,7 @@
       "oscilador",
       {
         "id": "pressao",
+        "camada": "onda de pressão",
         "tipo": "seno",
         "freq": "pressao"
       }
@@ -81,6 +86,7 @@
       "alturaEnv",
       {
         "id": "pressaoQueda",
+        "camada": "onda de pressão",
         "de": "pressao",
         "freq0": "pressao",
         "freq1": "pressaoFim",
@@ -91,6 +97,7 @@
       "envelope",
       {
         "id": "pressaoEnv",
+        "camada": "onda de pressão",
         "de": "pressao",
         "ataque": 0.002,
         "pico": 1,
@@ -102,6 +109,7 @@
       "saturacao",
       {
         "id": "pressaoSat",
+        "camada": "onda de pressão",
         "de": "pressaoEnv",
         "tipo": "tanh",
         "drive": "drivePressao",
@@ -112,6 +120,7 @@
       "ruido",
       {
         "id": "blast",
+        "camada": "estouro",
         "cor": "rosa",
         "k": 0.25,
         "dur": 0.8
@@ -121,6 +130,7 @@
       "filtro",
       {
         "id": "blastCor",
+        "camada": "estouro",
         "de": "blast",
         "tipo": "passa-baixa",
         "freq": "corteBlast",
@@ -131,6 +141,7 @@
       "envelope",
       {
         "id": "blastEnv",
+        "camada": "estouro",
         "de": "blastCor",
         "ataque": 0.001,
         "pico": 1,
@@ -142,6 +153,7 @@
       "saturacao",
       {
         "id": "blastSat",
+        "camada": "estouro",
         "de": "blastEnv",
         "tipo": "tanh",
         "drive": 3,
@@ -152,6 +164,7 @@
       "ruido",
       {
         "id": "rugido",
+        "camada": "rugido",
         "cor": "rosa",
         "k": 0.1,
         "dur": 3.5
@@ -161,6 +174,7 @@
       "filtro",
       {
         "id": "rugidoGrave",
+        "camada": "rugido",
         "de": "rugido",
         "tipo": "passa-baixa",
         "freq": "corteRugido",
@@ -171,6 +185,7 @@
       "envelope",
       {
         "id": "rugidoEnv",
+        "camada": "rugido",
         "de": "rugidoGrave",
         "ataque": 0.03,
         "pico": 1,
@@ -182,6 +197,7 @@
       "saturacao",
       {
         "id": "rugidoSat",
+        "camada": "rugido",
         "de": "rugidoEnv",
         "tipo": "tanh",
         "drive": "driveRugido",
@@ -192,6 +208,7 @@
       "ruido",
       {
         "id": "detrito1",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 0.13
@@ -201,6 +218,7 @@
       "filtro",
       {
         "id": "detrito1Cor",
+        "camada": "detritos",
         "de": "detrito1",
         "tipo": "passa-alta",
         "freq": 2600,
@@ -211,6 +229,7 @@
       "envelope",
       {
         "id": "detrito1Env",
+        "camada": "detritos",
         "de": "detrito1Cor",
         "ataque": 0.0005,
         "pico": 0.35,
@@ -223,6 +242,7 @@
       "ruido",
       {
         "id": "detrito2",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 0.21
@@ -232,6 +252,7 @@
       "filtro",
       {
         "id": "detrito2Cor",
+        "camada": "detritos",
         "de": "detrito2",
         "tipo": "passa-alta",
         "freq": 3400,
@@ -242,6 +263,7 @@
       "envelope",
       {
         "id": "detrito2Env",
+        "camada": "detritos",
         "de": "detrito2Cor",
         "ataque": 0.0005,
         "pico": 0.22,
@@ -254,6 +276,7 @@
       "ruido",
       {
         "id": "detrito3",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 0.27
@@ -263,6 +286,7 @@
       "filtro",
       {
         "id": "detrito3Cor",
+        "camada": "detritos",
         "de": "detrito3",
         "tipo": "passa-alta",
         "freq": 1900,
@@ -273,6 +297,7 @@
       "envelope",
       {
         "id": "detrito3Env",
+        "camada": "detritos",
         "de": "detrito3Cor",
         "ataque": 0.0005,
         "pico": 0.4,
@@ -285,6 +310,7 @@
       "ruido",
       {
         "id": "detrito4",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 0.36
@@ -294,6 +320,7 @@
       "filtro",
       {
         "id": "detrito4Cor",
+        "camada": "detritos",
         "de": "detrito4",
         "tipo": "passa-alta",
         "freq": 4200,
@@ -304,6 +331,7 @@
       "envelope",
       {
         "id": "detrito4Env",
+        "camada": "detritos",
         "de": "detrito4Cor",
         "ataque": 0.0005,
         "pico": 0.18,
@@ -316,6 +344,7 @@
       "ruido",
       {
         "id": "detrito5",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 0.44
@@ -325,6 +354,7 @@
       "filtro",
       {
         "id": "detrito5Cor",
+        "camada": "detritos",
         "de": "detrito5",
         "tipo": "passa-alta",
         "freq": 2300,
@@ -335,6 +365,7 @@
       "envelope",
       {
         "id": "detrito5Env",
+        "camada": "detritos",
         "de": "detrito5Cor",
         "ataque": 0.0005,
         "pico": 0.3,
@@ -347,6 +378,7 @@
       "ruido",
       {
         "id": "detrito6",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 0.5
@@ -356,6 +388,7 @@
       "filtro",
       {
         "id": "detrito6Cor",
+        "camada": "detritos",
         "de": "detrito6",
         "tipo": "passa-alta",
         "freq": 3000,
@@ -366,6 +399,7 @@
       "envelope",
       {
         "id": "detrito6Env",
+        "camada": "detritos",
         "de": "detrito6Cor",
         "ataque": 0.0005,
         "pico": 0.14,
@@ -378,6 +412,7 @@
       "ruido",
       {
         "id": "detrito7",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 0.63
@@ -387,6 +422,7 @@
       "filtro",
       {
         "id": "detrito7Cor",
+        "camada": "detritos",
         "de": "detrito7",
         "tipo": "passa-alta",
         "freq": 2000,
@@ -397,6 +433,7 @@
       "envelope",
       {
         "id": "detrito7Env",
+        "camada": "detritos",
         "de": "detrito7Cor",
         "ataque": 0.0005,
         "pico": 0.25,
@@ -409,6 +446,7 @@
       "ruido",
       {
         "id": "detrito8",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 0.71
@@ -418,6 +456,7 @@
       "filtro",
       {
         "id": "detrito8Cor",
+        "camada": "detritos",
         "de": "detrito8",
         "tipo": "passa-alta",
         "freq": 3800,
@@ -428,6 +467,7 @@
       "envelope",
       {
         "id": "detrito8Env",
+        "camada": "detritos",
         "de": "detrito8Cor",
         "ataque": 0.0005,
         "pico": 0.12,
@@ -440,6 +480,7 @@
       "ruido",
       {
         "id": "detrito9",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 0.86
@@ -449,6 +490,7 @@
       "filtro",
       {
         "id": "detrito9Cor",
+        "camada": "detritos",
         "de": "detrito9",
         "tipo": "passa-alta",
         "freq": 2500,
@@ -459,6 +501,7 @@
       "envelope",
       {
         "id": "detrito9Env",
+        "camada": "detritos",
         "de": "detrito9Cor",
         "ataque": 0.0005,
         "pico": 0.17,
@@ -471,6 +514,7 @@
       "ruido",
       {
         "id": "detrito10",
+        "camada": "detritos",
         "cor": "branco",
         "dur": 0.03,
         "inicio": 1.02
@@ -480,6 +524,7 @@
       "filtro",
       {
         "id": "detrito10Cor",
+        "camada": "detritos",
         "de": "detrito10",
         "tipo": "passa-alta",
         "freq": 3200,
@@ -490,6 +535,7 @@
       "envelope",
       {
         "id": "detrito10Env",
+        "camada": "detritos",
         "de": "detrito10Cor",
         "ataque": 0.0005,
         "pico": 0.09,

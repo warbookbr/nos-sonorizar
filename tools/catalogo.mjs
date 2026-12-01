@@ -22,7 +22,7 @@ const ROTULO = process.env.CATALOGO_ARQUIVO ? ARQ : 'docs/gerado/CATALOGO.md';
 const MODULO = process.env.CATALOGO_REGISTRO
   ? pathToFileURL(resolve(process.env.CATALOGO_REGISTRO)).href
   : pathToFileURL(join(REPO, 'nucleo/registro.js')).href;
-const { OPERACOES, VERSAO_REGISTRO } = await import(MODULO);
+const { OPERACOES, VERSAO_REGISTRO, ETIQUETA_CAMADA } = await import(MODULO);
 const { ESPACOS, VOGAIS, TRATOS } = await import(pathToFileURL(join(REPO, 'motor/somnucleo.js')).href);
 
 const PAPEIS = {
@@ -124,6 +124,7 @@ function gerar() {
     `O catálogo é o vocabulário que uma receita de som pode usar, na versão ${VERSAO_REGISTRO} do registro. Cada operação abaixo é um tipo de passo, com o papel que cumpre no grafo, as entradas que aceita e os parâmetros que recebe. Uma intenção que não cabe nestas operações vira lacuna registrada, e não uma operação inventada na receita.`,
     '',
   ];
+  if (ETIQUETA_CAMADA) linhas.push('## Etiqueta de camada', '', `${ETIQUETA_CAMADA.desc} Entrou na revisão ${ETIQUETA_CAMADA.desde} do runtime: uma receita com etiqueta exige essa revisão.`, '');
   for (const [nome, op] of Object.entries(OPERACOES)) linhas.push(...secao(nome, op));
   if (OPERACOES.espaco && !process.env.CATALOGO_REGISTRO) linhas.push(...salas());
   if (OPERACOES.formantes && !process.env.CATALOGO_REGISTRO) linhas.push(...formas());
@@ -154,6 +155,7 @@ async function gerarFamilias() {
     linhas.push('', 'Exemplos de pedido e os parâmetros que os atendem:', '');
     for (const ex of g.exemplos) linhas.push(`- ${ex.pedido}: ${cod(`npm run som -- gerar ${g.id}${args(ex.params)}`)}`);
     linhas.push('', `Pedidos que caem nesta família: ${g.sinonimos.join(', ')}.`, '');
+    if (g.camadas?.length) linhas.push(`Camadas que a família etiqueta, para ouvir e julgar cada uma na biblioteca: ${[...new Set(g.camadas.map(([, n]) => (typeof n === 'function' ? n(['', '', 'N']) : n)))].join(', ')}.`, '');
     if (g.alvos.length) {
       linhas.push('Alvos do mapa de cobertura que a família realiza:', '', '| alvo | finalidade | parâmetros |', '| --- | --- | --- |');
       for (const id of g.alvos) {

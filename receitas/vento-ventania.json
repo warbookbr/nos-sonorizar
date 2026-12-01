@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 18
+    "runtime": 21
   },
   "meta": {
     "nome": "vento-ventania",
@@ -52,7 +52,8 @@
         "de": "grave",
         "tipo": "passa-baixa",
         "freq": 3680,
-        "q": 0.5
+        "q": 0.5,
+        "camada": "ar"
       }
     ],
     [
@@ -60,7 +61,8 @@
       {
         "id": "gBase",
         "de": "base",
-        "valor": 0.75
+        "valor": 0.75,
+        "camada": "ar"
       }
     ],
     [
@@ -70,7 +72,8 @@
         "de": "grave",
         "tipo": "passa-banda",
         "freq": 379,
-        "q": 2
+        "q": 2,
+        "camada": "assobio"
       }
     ],
     [
@@ -78,7 +81,8 @@
       {
         "id": "gbanda1",
         "de": "banda1",
-        "valor": 0.6
+        "valor": 0.6,
+        "camada": "assobio"
       }
     ],
     [
@@ -88,7 +92,8 @@
         "de": "grave",
         "tipo": "passa-banda",
         "freq": 943,
-        "q": 1.4
+        "q": 1.4,
+        "camada": "assobio"
       }
     ],
     [
@@ -96,7 +101,8 @@
       {
         "id": "gbanda2",
         "de": "banda2",
-        "valor": 0.3
+        "valor": 0.3,
+        "camada": "assobio"
       }
     ],
     [
@@ -125,7 +131,8 @@
         "de": "ar",
         "tipo": "passa-baixa",
         "freq": 170,
-        "q": 0.7
+        "q": 0.7,
+        "camada": "ronco"
       }
     ],
     [
@@ -133,7 +140,8 @@
       {
         "id": "gRonco",
         "de": "ronco",
-        "valor": 1.25
+        "valor": 1.25,
+        "camada": "ronco"
       }
     ],
     [

@@ -9,6 +9,8 @@ import { describe, it, expect } from 'vitest';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { gerar } from '../nucleo/geradores.js';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
+import { revisaoSemEtiquetas } from '../nucleo/camadas.js';
+// @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { validarReceita } from '../motor/receita.js';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { voltasDoLaco, blocos } from '../nucleo/blocos.js';
@@ -67,7 +69,8 @@ describe('gerador vento', () => {
     }
   });
   it('exige a revisão 18 (o lfo ao acaso)', () => {
-    for (const tipo of TIPOS) expect(gerar('vento', { tipo }, 1).FORMATO.runtime).toBe(18);
+    /* as etiquetas de camada levam a receita à 21; sem elas, o lfo ao acaso pede a 18 */
+    for (const tipo of TIPOS) expect(revisaoSemEtiquetas(gerar('vento', { tipo }, 1))).toBe(18);
   });
   it('a função voltasDoLaco do bloco ondulacao continua dando voltas inteiras sem divisor comum', () => {
     expect(voltasDoLaco([12, 6, 3, 2], 24)).toEqual([2, 4, 8, 13]);

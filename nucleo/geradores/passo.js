@@ -160,6 +160,8 @@ const passo = {
     { pedido: 'passos numa grade de metal', params: { superficie: 'metal', calcado: 'bota', ritmo: 'andar', ciclos: 2 } },
   ],
   alvos: ['passo-grama', 'passo-pedra', 'passo-madeira', 'passo-metal', 'passo-cascalho', 'passo-agua'],
+  /* as camadas que a pessoa ouve em separado na biblioteca (nucleo/camadas.js); os ids levam o número da batida */
+  camadas: [[/^g\d/, 'estalo'], [/^p\d/, 'ponta do pé'], [/^h\d/, 'toque'], [/^z\d/, 'baque'], [/^[cq]\d/, 'corpo'], [/^r\d/, 'piso'], [/^[mn]\d+x/, 'superfície'], [/^[aebfkj]\d/, 'superfície']],
 
   gerar(params = {}, semente, extra = {}) {
     const p = resolverParams(passo, params);

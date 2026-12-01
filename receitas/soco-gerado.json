@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 5
+    "runtime": 21
   },
   "meta": {
     "nome": "soco-gerado",
@@ -46,7 +46,8 @@
       {
         "id": "estaloRuido",
         "cor": "branco",
-        "dur": 0.0126
+        "dur": 0.0126,
+        "camada": "estalo"
       }
     ],
     [
@@ -56,7 +57,8 @@
         "de": "estaloRuido",
         "tipo": "passa-baixa",
         "freq": "estaloBrilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "estalo"
       }
     ],
     [
@@ -67,7 +69,8 @@
         "ataque": 0.00368,
         "pico": 1,
         "decaimento": 0.011340000000000001,
-        "duracao": 0.0126
+        "duracao": 0.0126,
+        "camada": "estalo"
       }
     ],
     [
@@ -75,7 +78,8 @@
       {
         "id": "estaloSat",
         "de": "estaloEnv",
-        "valor": "estaloForca"
+        "valor": "estaloForca",
+        "camada": "estalo"
       }
     ],
     [
@@ -112,7 +116,8 @@
               "vezes": 0.3
             }
           }
-        ]
+        ],
+        "camada": "ressonância"
       }
     ],
     [
@@ -121,7 +126,8 @@
         "id": "corpoRuido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.16
+        "dur": 0.16,
+        "camada": "baque"
       }
     ],
     [
@@ -131,7 +137,8 @@
         "de": "corpoRuido",
         "tipo": "passa-baixa",
         "freq": "corpoBrilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "baque"
       }
     ],
     [
@@ -142,7 +149,8 @@
         "ataque": 0.0295,
         "pico": "corpoNivel",
         "decaimento": 0.131,
-        "duracao": 0.16
+        "duracao": 0.16,
+        "camada": "baque"
       }
     ],
     [
@@ -151,7 +159,8 @@
         "id": "caudaRuido",
         "cor": "rosa",
         "k": 0.3,
-        "dur": 0.233
+        "dur": 0.233,
+        "camada": "chiado"
       }
     ],
     [
@@ -161,7 +170,8 @@
         "de": "caudaRuido",
         "tipo": "passa-baixa",
         "freq": "caudaBrilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "chiado"
       }
     ],
     [
@@ -172,7 +182,8 @@
         "ataque": 0.001,
         "pico": "caudaNivel",
         "decaimento": 0.232,
-        "duracao": 0.233
+        "duracao": 0.233,
+        "camada": "chiado"
       }
     ],
     [
@@ -181,7 +192,8 @@
         "id": "sobraRuido",
         "cor": "rosa",
         "k": 0.15,
-        "dur": 0.933
+        "dur": 0.933,
+        "camada": "cauda"
       }
     ],
     [
@@ -191,7 +203,8 @@
         "de": "sobraRuido",
         "tipo": "passa-baixa",
         "freq": "sobraBrilho",
-        "q": 0.7
+        "q": 0.7,
+        "camada": "cauda"
       }
     ],
     [
@@ -202,7 +215,8 @@
         "ataque": 0.002,
         "pico": "sobraNivel",
         "decaimento": 0.931,
-        "duracao": 0.933
+        "duracao": 0.933,
+        "camada": "cauda"
       }
     ],
     [

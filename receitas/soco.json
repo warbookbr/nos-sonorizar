@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 5
+    "runtime": 21
   },
   "meta": {
     "nome": "soco",
@@ -28,6 +28,7 @@
       "ruido",
       {
         "id": "estalo",
+        "camada": "estalo",
         "cor": "branco",
         "dur": 0.014
       }
@@ -36,6 +37,7 @@
       "filtro",
       {
         "id": "estaloMedio",
+        "camada": "estalo",
         "de": "estalo",
         "tipo": "passa-baixa",
         "freq": "corteEstalo",
@@ -46,6 +48,7 @@
       "envelope",
       {
         "id": "estaloEnv",
+        "camada": "estalo",
         "de": "estaloMedio",
         "ataque": 0.0006,
         "pico": 1,
@@ -57,6 +60,7 @@
       "ganho",
       {
         "id": "estaloForte",
+        "camada": "estalo",
         "de": "estaloEnv",
         "valor": "forcaEstalo"
       }
@@ -65,6 +69,7 @@
       "oscilador",
       {
         "id": "pancada",
+        "camada": "pancada",
         "tipo": "seno",
         "freq": 340,
         "inicio": "pancadaInicio"
@@ -85,6 +90,7 @@
       "envelope",
       {
         "id": "pancadaEnv",
+        "camada": "pancada",
         "de": "pancada",
         "ataque": 0.001,
         "pico": 0.2,
@@ -97,6 +103,7 @@
       "ruido",
       {
         "id": "empurrao",
+        "camada": "corpo",
         "cor": "rosa",
         "k": 0.1,
         "dur": 0.004,
@@ -107,6 +114,7 @@
       "filtro",
       {
         "id": "empurraoGrave",
+        "camada": "corpo",
         "de": "empurrao",
         "tipo": "passa-baixa",
         "freq": 700,
@@ -117,6 +125,7 @@
       "envelope",
       {
         "id": "excitacao",
+        "camada": "corpo",
         "de": "empurraoGrave",
         "ataque": 0.001,
         "pico": 0.9,
@@ -129,6 +138,7 @@
       "ressonador",
       {
         "id": "corpo",
+        "camada": "corpo",
         "de": "excitacao",
         "ganho": 0.09,
         "modos": [

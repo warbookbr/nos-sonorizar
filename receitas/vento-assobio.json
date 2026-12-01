@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 18
+    "runtime": 21
   },
   "meta": {
     "nome": "vento-assobio",
@@ -52,7 +52,8 @@
         "de": "grave",
         "tipo": "passa-baixa",
         "freq": 4200,
-        "q": 0.5
+        "q": 0.5,
+        "camada": "ar"
       }
     ],
     [
@@ -60,7 +61,8 @@
       {
         "id": "gBase",
         "de": "base",
-        "valor": 0.25
+        "valor": 0.25,
+        "camada": "ar"
       }
     ],
     [
@@ -70,7 +72,8 @@
         "de": "grave",
         "tipo": "passa-banda",
         "freq": 1680,
-        "q": 30
+        "q": 30,
+        "camada": "assobio"
       }
     ],
     [
@@ -78,7 +81,8 @@
       {
         "id": "gbanda1",
         "de": "banda1",
-        "valor": 1.65
+        "valor": 1.65,
+        "camada": "assobio"
       }
     ],
     [
@@ -88,7 +92,8 @@
         "de": "grave",
         "tipo": "passa-banda",
         "freq": 3410,
-        "q": 30
+        "q": 30,
+        "camada": "assobio"
       }
     ],
     [
@@ -96,7 +101,8 @@
       {
         "id": "gbanda2",
         "de": "banda2",
-        "valor": 0.165
+        "valor": 0.165,
+        "camada": "assobio"
       }
     ],
     [

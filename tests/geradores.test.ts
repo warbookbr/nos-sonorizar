@@ -105,7 +105,9 @@ describe('gerar', () => {
     expect(tres.PASSOS.filter((p: any) => p[0] === 'oscilador')).toHaveLength(3);
     expect(tres.PASSOS.filter((p: any) => p[0] === 'alturaEnv')).toHaveLength(3);
     expect(tres.PASSOS.at(-1)).toEqual(['soma', { id: 'saida', de: ['env1', 'env2', 'env3'] }]);
-    expect(tres.FORMATO.runtime).toBe(4);
+    /* as notas saem etiquetadas como camadas (revisão 21); sem as etiquetas, os passos exigem a revisão 4 */
+    expect(tres.FORMATO.runtime).toBe(21);
+    expect(tres.PASSOS.filter((p: any) => p[0] === 'oscilador').map((p: any) => p[1].camada)).toEqual(['nota 1', 'nota 2', 'nota 3']);
     expect(tres.PARAMS.f2 / tres.PARAMS.f1).toBeCloseTo(2 ** (4 / 12), 12);
   });
 });

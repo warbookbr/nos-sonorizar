@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 5
+    "runtime": 21
   },
   "meta": {
     "nome": "subir-nivel",
@@ -45,6 +45,7 @@
       "oscilador",
       {
         "id": "sub1f",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": "tonica"
       }
@@ -53,6 +54,7 @@
       "oscilador",
       {
         "id": "sub1h2",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": {
           "de": "tonica",
@@ -64,6 +66,7 @@
       "ganho",
       {
         "id": "sub1h2g",
+        "camada": "melodia",
         "de": "sub1h2",
         "valor": "harm2"
       }
@@ -72,6 +75,7 @@
       "oscilador",
       {
         "id": "sub1h3",
+        "camada": "melodia",
         "tipo": "triangular",
         "freq": {
           "de": "tonica",
@@ -83,6 +87,7 @@
       "ganho",
       {
         "id": "sub1h3g",
+        "camada": "melodia",
         "de": "sub1h3",
         "valor": "harm3"
       }
@@ -91,6 +96,7 @@
       "soma",
       {
         "id": "sub1s",
+        "camada": "melodia",
         "de": [
           "sub1f",
           "sub1h2g",
@@ -102,6 +108,7 @@
       "envelope",
       {
         "id": "sub1",
+        "camada": "melodia",
         "de": "sub1s",
         "ataque": "ataqueSub",
         "pico": "picoSub1",
@@ -113,6 +120,7 @@
       "oscilador",
       {
         "id": "sub2f",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": "quinta",
         "inicio": "passo"
@@ -122,6 +130,7 @@
       "oscilador",
       {
         "id": "sub2h2",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": {
           "de": "quinta",
@@ -134,6 +143,7 @@
       "ganho",
       {
         "id": "sub2h2g",
+        "camada": "melodia",
         "de": "sub2h2",
         "valor": "harm2"
       }
@@ -142,6 +152,7 @@
       "oscilador",
       {
         "id": "sub2h3",
+        "camada": "melodia",
         "tipo": "triangular",
         "freq": {
           "de": "quinta",
@@ -154,6 +165,7 @@
       "ganho",
       {
         "id": "sub2h3g",
+        "camada": "melodia",
         "de": "sub2h3",
         "valor": "harm3"
       }
@@ -162,6 +174,7 @@
       "soma",
       {
         "id": "sub2s",
+        "camada": "melodia",
         "de": [
           "sub2f",
           "sub2h2g",
@@ -173,6 +186,7 @@
       "envelope",
       {
         "id": "sub2",
+        "camada": "melodia",
         "de": "sub2s",
         "ataque": "ataqueSub",
         "pico": "picoSub2",
@@ -185,6 +199,7 @@
       "oscilador",
       {
         "id": "sub3f",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": "oitava",
         "inicio": "passo2"
@@ -194,6 +209,7 @@
       "oscilador",
       {
         "id": "sub3h2",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": {
           "de": "oitava",
@@ -206,6 +222,7 @@
       "ganho",
       {
         "id": "sub3h2g",
+        "camada": "melodia",
         "de": "sub3h2",
         "valor": "harm2"
       }
@@ -214,6 +231,7 @@
       "oscilador",
       {
         "id": "sub3h3",
+        "camada": "melodia",
         "tipo": "triangular",
         "freq": {
           "de": "oitava",
@@ -226,6 +244,7 @@
       "ganho",
       {
         "id": "sub3h3g",
+        "camada": "melodia",
         "de": "sub3h3",
         "valor": "harm3"
       }
@@ -234,6 +253,7 @@
       "soma",
       {
         "id": "sub3s",
+        "camada": "melodia",
         "de": [
           "sub3f",
           "sub3h2g",
@@ -245,6 +265,7 @@
       "envelope",
       {
         "id": "sub3",
+        "camada": "melodia",
         "de": "sub3s",
         "ataque": "ataqueSub",
         "pico": "picoSub3",
@@ -257,6 +278,7 @@
       "oscilador",
       {
         "id": "chegadaf",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": "chegada",
         "inicio": "tChegada"
@@ -266,6 +288,7 @@
       "oscilador",
       {
         "id": "chegadah2",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": {
           "de": "chegada",
@@ -278,6 +301,7 @@
       "ganho",
       {
         "id": "chegadah2g",
+        "camada": "melodia",
         "de": "chegadah2",
         "valor": "harm2"
       }
@@ -286,6 +310,7 @@
       "oscilador",
       {
         "id": "chegadah3",
+        "camada": "melodia",
         "tipo": "triangular",
         "freq": {
           "de": "chegada",
@@ -298,6 +323,7 @@
       "ganho",
       {
         "id": "chegadah3g",
+        "camada": "melodia",
         "de": "chegadah3",
         "valor": "harm3"
       }
@@ -306,6 +332,7 @@
       "soma",
       {
         "id": "chegadas",
+        "camada": "melodia",
         "de": [
           "chegadaf",
           "chegadah2g",
@@ -317,6 +344,7 @@
       "envelope",
       {
         "id": "chegada",
+        "camada": "melodia",
         "de": "chegadas",
         "ataque": 0.008,
         "pico": "picoChegada",
@@ -329,6 +357,7 @@
       "oscilador",
       {
         "id": "cumef",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": "cume",
         "inicio": "tCume"
@@ -338,6 +367,7 @@
       "oscilador",
       {
         "id": "cumeh2",
+        "camada": "melodia",
         "tipo": "seno",
         "freq": {
           "de": "cume",
@@ -350,6 +380,7 @@
       "ganho",
       {
         "id": "cumeh2g",
+        "camada": "melodia",
         "de": "cumeh2",
         "valor": "harm2"
       }
@@ -358,6 +389,7 @@
       "oscilador",
       {
         "id": "cumeh3",
+        "camada": "melodia",
         "tipo": "triangular",
         "freq": {
           "de": "cume",
@@ -370,6 +402,7 @@
       "ganho",
       {
         "id": "cumeh3g",
+        "camada": "melodia",
         "de": "cumeh3",
         "valor": "harm3"
       }
@@ -378,6 +411,7 @@
       "soma",
       {
         "id": "cumes",
+        "camada": "melodia",
         "de": [
           "cumef",
           "cumeh2g",
@@ -389,6 +423,7 @@
       "envelope",
       {
         "id": "cume",
+        "camada": "melodia",
         "de": "cumes",
         "ataque": 0.008,
         "pico": "picoCume",
@@ -401,6 +436,7 @@
       "oscilador",
       {
         "id": "acorde1f",
+        "camada": "acorde",
         "tipo": "seno",
         "freq": "terca",
         "inicio": "tCume"
@@ -410,6 +446,7 @@
       "oscilador",
       {
         "id": "acorde1h2",
+        "camada": "acorde",
         "tipo": "seno",
         "freq": {
           "de": "terca",
@@ -422,6 +459,7 @@
       "ganho",
       {
         "id": "acorde1h2g",
+        "camada": "acorde",
         "de": "acorde1h2",
         "valor": "harm2"
       }
@@ -430,6 +468,7 @@
       "oscilador",
       {
         "id": "acorde1h3",
+        "camada": "acorde",
         "tipo": "triangular",
         "freq": {
           "de": "terca",
@@ -442,6 +481,7 @@
       "ganho",
       {
         "id": "acorde1h3g",
+        "camada": "acorde",
         "de": "acorde1h3",
         "valor": "harm3"
       }
@@ -450,6 +490,7 @@
       "soma",
       {
         "id": "acorde1s",
+        "camada": "acorde",
         "de": [
           "acorde1f",
           "acorde1h2g",
@@ -461,6 +502,7 @@
       "envelope",
       {
         "id": "acorde1",
+        "camada": "acorde",
         "de": "acorde1s",
         "ataque": 0.01,
         "pico": 0.12,
@@ -473,6 +515,7 @@
       "oscilador",
       {
         "id": "acorde2f",
+        "camada": "acorde",
         "tipo": "seno",
         "freq": "chegada",
         "inicio": "tCume"
@@ -482,6 +525,7 @@
       "oscilador",
       {
         "id": "acorde2h2",
+        "camada": "acorde",
         "tipo": "seno",
         "freq": {
           "de": "chegada",
@@ -494,6 +538,7 @@
       "ganho",
       {
         "id": "acorde2h2g",
+        "camada": "acorde",
         "de": "acorde2h2",
         "valor": "harm2"
       }
@@ -502,6 +547,7 @@
       "oscilador",
       {
         "id": "acorde2h3",
+        "camada": "acorde",
         "tipo": "triangular",
         "freq": {
           "de": "chegada",
@@ -514,6 +560,7 @@
       "ganho",
       {
         "id": "acorde2h3g",
+        "camada": "acorde",
         "de": "acorde2h3",
         "valor": "harm3"
       }
@@ -522,6 +569,7 @@
       "soma",
       {
         "id": "acorde2s",
+        "camada": "acorde",
         "de": [
           "acorde2f",
           "acorde2h2g",
@@ -533,6 +581,7 @@
       "envelope",
       {
         "id": "acorde2",
+        "camada": "acorde",
         "de": "acorde2s",
         "ataque": 0.012,
         "pico": 0.08,
@@ -545,6 +594,7 @@
       "oscilador",
       {
         "id": "corpof",
+        "camada": "corpo",
         "tipo": "seno",
         "freq": "corpo",
         "inicio": "tCume"
@@ -554,6 +604,7 @@
       "oscilador",
       {
         "id": "corpoh",
+        "camada": "corpo",
         "tipo": "seno",
         "freq": {
           "de": "corpo",
@@ -566,6 +617,7 @@
       "ganho",
       {
         "id": "corpohg",
+        "camada": "corpo",
         "de": "corpoh",
         "valor": 0.7
       }
@@ -574,6 +626,7 @@
       "soma",
       {
         "id": "corpos",
+        "camada": "corpo",
         "de": [
           "corpof",
           "corpohg"
@@ -584,6 +637,7 @@
       "envelope",
       {
         "id": "corpoEnv",
+        "camada": "corpo",
         "de": "corpos",
         "ataque": 0.02,
         "pico": "picoCorpo",
@@ -596,6 +650,7 @@
       "ruido",
       {
         "id": "brilho1r",
+        "camada": "cintilação",
         "cor": "branco",
         "dur": 0.002,
         "inicio": 0.45
@@ -605,6 +660,7 @@
       "envelope",
       {
         "id": "brilho1e",
+        "camada": "cintilação",
         "de": "brilho1r",
         "ataque": 0.0002,
         "pico": 1,
@@ -617,6 +673,7 @@
       "ressonador",
       {
         "id": "brilho1",
+        "camada": "cintilação",
         "de": "brilho1e",
         "ganho": 0.08,
         "modos": [
@@ -648,6 +705,7 @@
       "ruido",
       {
         "id": "brilho2r",
+        "camada": "cintilação",
         "cor": "branco",
         "dur": 0.002,
         "inicio": 0.57
@@ -657,6 +715,7 @@
       "envelope",
       {
         "id": "brilho2e",
+        "camada": "cintilação",
         "de": "brilho2r",
         "ataque": 0.0002,
         "pico": 1,
@@ -669,6 +728,7 @@
       "ressonador",
       {
         "id": "brilho2",
+        "camada": "cintilação",
         "de": "brilho2e",
         "ganho": 0.08,
         "modos": [
@@ -700,6 +760,7 @@
       "ruido",
       {
         "id": "brilho3r",
+        "camada": "cintilação",
         "cor": "branco",
         "dur": 0.002,
         "inicio": 0.69
@@ -709,6 +770,7 @@
       "envelope",
       {
         "id": "brilho3e",
+        "camada": "cintilação",
         "de": "brilho3r",
         "ataque": 0.0002,
         "pico": 1,
@@ -721,6 +783,7 @@
       "ressonador",
       {
         "id": "brilho3",
+        "camada": "cintilação",
         "de": "brilho3e",
         "ganho": 0.08,
         "modos": [
@@ -752,6 +815,7 @@
       "ruido",
       {
         "id": "brilho4r",
+        "camada": "cintilação",
         "cor": "branco",
         "dur": 0.002,
         "inicio": 0.81
@@ -761,6 +825,7 @@
       "envelope",
       {
         "id": "brilho4e",
+        "camada": "cintilação",
         "de": "brilho4r",
         "ataque": 0.0002,
         "pico": 1,
@@ -773,6 +838,7 @@
       "ressonador",
       {
         "id": "brilho4",
+        "camada": "cintilação",
         "de": "brilho4e",
         "ganho": 0.08,
         "modos": [
@@ -804,6 +870,7 @@
       "ruido",
       {
         "id": "brilho5r",
+        "camada": "cintilação",
         "cor": "branco",
         "dur": 0.002,
         "inicio": 0.93
@@ -813,6 +880,7 @@
       "envelope",
       {
         "id": "brilho5e",
+        "camada": "cintilação",
         "de": "brilho5r",
         "ataque": 0.0002,
         "pico": 1,
@@ -825,6 +893,7 @@
       "ressonador",
       {
         "id": "brilho5",
+        "camada": "cintilação",
         "de": "brilho5e",
         "ganho": 0.08,
         "modos": [
@@ -856,6 +925,7 @@
       "ruido",
       {
         "id": "brilho6r",
+        "camada": "cintilação",
         "cor": "branco",
         "dur": 0.002,
         "inicio": 1.05
@@ -865,6 +935,7 @@
       "envelope",
       {
         "id": "brilho6e",
+        "camada": "cintilação",
         "de": "brilho6r",
         "ataque": 0.0002,
         "pico": 1,
@@ -877,6 +948,7 @@
       "ressonador",
       {
         "id": "brilho6",
+        "camada": "cintilação",
         "de": "brilho6e",
         "ganho": 0.08,
         "modos": [
@@ -908,6 +980,7 @@
       "ruido",
       {
         "id": "brilho7r",
+        "camada": "cintilação",
         "cor": "branco",
         "dur": 0.002,
         "inicio": 1.17
@@ -917,6 +990,7 @@
       "envelope",
       {
         "id": "brilho7e",
+        "camada": "cintilação",
         "de": "brilho7r",
         "ataque": 0.0002,
         "pico": 1,
@@ -929,6 +1003,7 @@
       "ressonador",
       {
         "id": "brilho7",
+        "camada": "cintilação",
         "de": "brilho7e",
         "ganho": 0.08,
         "modos": [

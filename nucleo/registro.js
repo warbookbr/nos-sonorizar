@@ -14,6 +14,12 @@ import { vocabularioDoRuntime } from '../motor/somnucleo.js';
 
 export const VERSAO_REGISTRO = 1;
 
+/* a etiqueta de camada (revisão 21): um campo estrutural, como `id` e `de`, que todo passo com id aceita */
+export const ETIQUETA_CAMADA = {
+  desde: 21,
+  desc: 'Campo opcional de todo passo com id: um texto curto em linguagem comum (de 1 a 40 letras, números e espaços, como `rasgo`, `eco`, `escapamento` ou `bolhas`) que diz a que camada do som o passo pertence. O runtime aceita e ignora o campo: ele não entra no grafo nem no somCanonico e o som não muda uma amostra. Basta etiquetar as fontes de cada camada, porque um passo sem etiqueta cujas entradas vêm todas da mesma camada pertence a ela, até o ponto em que camadas diferentes se misturam. A biblioteca usa as etiquetas para tocar cada camada sozinha ou o som sem ela e para o veredito da pessoa apontar a camada ruim (nucleo/camadas.js). Uma receita sem etiqueta ganha uma camada por entrada da soma final, com nome derivado da operação.',
+};
+
 const FREQ_AUDIVEL = [20, 20000];
 
 const DESCRICOES = {

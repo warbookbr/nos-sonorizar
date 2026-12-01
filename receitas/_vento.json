@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 18
+    "runtime": 21
   },
   "meta": {
     "nome": "_vento",
@@ -52,7 +52,8 @@
         "de": "grave",
         "tipo": "passa-baixa",
         "freq": 2800,
-        "q": 0.5
+        "q": 0.5,
+        "camada": "ar"
       }
     ],
     [
@@ -60,7 +61,8 @@
       {
         "id": "gBase",
         "de": "base",
-        "valor": 0.6
+        "valor": 0.6,
+        "camada": "ar"
       }
     ],
     [
@@ -70,7 +72,8 @@
         "de": "grave",
         "tipo": "passa-banda",
         "freq": 750,
-        "q": 0.8
+        "q": 0.8,
+        "camada": "assobio"
       }
     ],
     [
@@ -78,7 +81,8 @@
       {
         "id": "gbanda1",
         "de": "banda1",
-        "valor": 0.35
+        "valor": 0.35,
+        "camada": "assobio"
       }
     ],
     [

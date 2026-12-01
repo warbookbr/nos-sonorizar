@@ -6,6 +6,8 @@ import { describe, it, expect } from 'vitest';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { gerar } from '../nucleo/geradores.js';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
+import { revisaoSemEtiquetas } from '../nucleo/camadas.js';
+// @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { empurroes, modeloCriatura } from '../nucleo/geradores/criatura.js';
 // @ts-expect-error — módulo .js do motor (sem tipos)
 import { validarReceita } from '../motor/receita.js';
@@ -144,7 +146,7 @@ describe('gerador criatura', () => {
     for (const tipo of ['rosnado', 'rugido', 'esforco']) {
       const r = gerar('criatura', { tipo }, 4);
       expect(validarReceita(r).ok, tipo).toBe(true);
-      expect(r.FORMATO.runtime).toBe(tipo === 'esforco' ? 16 : 19);
+      expect(revisaoSemEtiquetas(r)).toBe(tipo === 'esforco' ? 16 : 19);
       expect(r.meta.alvo).toBe(tipo);
       expect(gerar('criatura', { tipo }, 4)).toEqual(r);
       expect(r.PASSOS.some(([op]: any) => op === 'glotal')).toBe(true);
