@@ -39,6 +39,42 @@
         "tom.saliencia": 0.4294
       },
       "id": "bvr3x7qy2wf1szzptlso"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "c3759e20f4247da156b1fd252147acd3b0d8ea560fc50f9740267bb53dc9b72c",
+      "veredito": "reprovado",
+      "nota": "Essa parece ser o barulho de algo ferementando mas de maneira ruidoza também.",
+      "medidas": {
+        "bandas.grave": 0.02257,
+        "brilho.centroidePotenciaHz": 2104,
+        "decaimento.fimAudivelS": 11.99,
+        "envelope.retomadas": 6,
+        "eventos.lista.0.brilhoHz": 2211,
+        "nivel.rmsGlobalDb": -20.1,
+        "planicidade.media": 0.0551,
+        "tom.saliencia": 0.4294
+      },
+      "camada": "espuma",
+      "id": "o18fiy6m7amx34968sdp"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "c3759e20f4247da156b1fd252147acd3b0d8ea560fc50f9740267bb53dc9b72c",
+      "veredito": "reprovado",
+      "nota": "Tem alguma barulho dentro dela que esta ruidoso,",
+      "medidas": {
+        "bandas.grave": 0.02257,
+        "brilho.centroidePotenciaHz": 2104,
+        "decaimento.fimAudivelS": 11.99,
+        "envelope.retomadas": 6,
+        "eventos.lista.0.brilhoHz": 2211,
+        "nivel.rmsGlobalDb": -20.1,
+        "planicidade.media": 0.0551,
+        "tom.saliencia": 0.4294
+      },
+      "camada": "bolhas",
+      "id": "oi9nm5poccvaif500gru"
     }
   ]
 }

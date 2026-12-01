@@ -1,0 +1,26 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "projetil-passando",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "a39d4b871d493498bd2e7c2e2909c9510e849f5d53c3d43911aed3fc112270aa",
+      "veredito": "aprovado",
+      "medidas": {
+        "bandas.grave": 0.0111,
+        "brilho.centroidePotenciaHz": 1761,
+        "decaimento.ate40dBMs": 238,
+        "decaimento.fimAudivelS": 0.4818,
+        "envelope.retomadas": 0,
+        "eventos.lista.0.brilhoHz": 1794,
+        "nivel.rmsGlobalDb": -26.4,
+        "planicidade.media": 0.01026,
+        "tom.saliencia": 0.5402
+      },
+      "id": "xligd15iohgvnumulien"
+    }
+  ]
+}

@@ -81,6 +81,44 @@
       },
       "camada": "cauda de ar livre",
       "id": "conversa-2026-12-01-trovao-montanha-cauda-aprovada"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "19c561e81c32b3a8fcaaacd24054a2b5b6f7900e74995aaa5c9abc8a8360600f",
+      "veredito": "reprovado",
+      "nota": "parece alguém mechendo com sacola dentro de uma sala com eco",
+      "medidas": {
+        "bandas.grave": 0.5685,
+        "brilho.centroidePotenciaHz": 261,
+        "decaimento.ate40dBMs": 3088,
+        "decaimento.fimAudivelS": 5.7,
+        "envelope.retomadas": 4,
+        "eventos.lista.0.brilhoHz": 264.8,
+        "nivel.rmsGlobalDb": -43.34,
+        "planicidade.media": 8.028e-8,
+        "tom.saliencia": 0.6112
+      },
+      "camada": "rolar",
+      "id": "3neu04uu5gsys9m7o56w"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "19c561e81c32b3a8fcaaacd24054a2b5b6f7900e74995aaa5c9abc8a8360600f",
+      "veredito": "reprovado",
+      "nota": "parece um ruido qualquer",
+      "medidas": {
+        "bandas.grave": 0.5685,
+        "brilho.centroidePotenciaHz": 261,
+        "decaimento.ate40dBMs": 3088,
+        "decaimento.fimAudivelS": 5.7,
+        "envelope.retomadas": 4,
+        "eventos.lista.0.brilhoHz": 264.8,
+        "nivel.rmsGlobalDb": -43.34,
+        "planicidade.media": 8.028e-8,
+        "tom.saliencia": 0.6112
+      },
+      "camada": "rolar",
+      "id": "2hrezvhhn927vc20qk2b"
     }
   ]
 }

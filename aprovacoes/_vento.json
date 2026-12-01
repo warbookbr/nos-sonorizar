@@ -39,6 +39,22 @@
         "tom.saliencia": 0.3878
       },
       "id": "waz2ceay3qz0t17ukyfa"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "85bdcce7b4431c5af6449a34b648121bdb5d9e26f71753d43effa6020aa6f4c8",
+      "veredito": "aprovado",
+      "medidas": {
+        "bandas.grave": 0.04957,
+        "brilho.centroidePotenciaHz": 1295,
+        "decaimento.fimAudivelS": 23.99,
+        "envelope.retomadas": 2,
+        "eventos.lista.0.brilhoHz": 1300,
+        "nivel.rmsGlobalDb": -21.35,
+        "planicidade.media": 0.0006785,
+        "tom.saliencia": 0.4276
+      },
+      "id": "w0hggwfevtvn8vd0cuw0"
     }
   ]
 }

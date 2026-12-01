@@ -40,6 +40,25 @@
         "tom.saliencia": 0.5717
       },
       "id": "bmghzfcfr42bwyz76162"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "0ab869254836599b3e0b443b97133f44d1c905a02d004ae77e15181e20ea76c8",
+      "veredito": "reprovado",
+      "nota": "Ainda parece uma caixa caindo no chão.",
+      "medidas": {
+        "bandas.grave": 0.6684,
+        "brilho.centroidePotenciaHz": 244.7,
+        "decaimento.ate40dBMs": 2972,
+        "decaimento.fimAudivelS": 4.836,
+        "envelope.retomadas": 6,
+        "eventos.lista.0.brilhoHz": 249.6,
+        "nivel.rmsGlobalDb": -37.71,
+        "planicidade.media": 6.038e-7,
+        "tom.saliencia": 0.6113
+      },
+      "camada": "rolar",
+      "id": "uk1aw586xxmeg2g04p2i"
     }
   ]
 }

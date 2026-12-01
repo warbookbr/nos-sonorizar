@@ -40,6 +40,24 @@
         "eventos.lista.0.brilhoHz": 262.1
       },
       "id": "conversa-2026-12-01-lona-trovao-longe"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "cc4202cec132a159cd25b77ba50e7ece26d536a0ae5cfc4ce3488ba31c300bc2",
+      "veredito": "reprovado",
+      "nota": "rolar e cauda de ar livre parece que, quando um termina e o outro começa, um é a repetição do outro em outra frequencia.  Al´me disso o rolar acaba muito limpo, e não parecem ter um som de alta qualidade ainda.",
+      "medidas": {
+        "bandas.grave": 0.3675,
+        "brilho.centroidePotenciaHz": 402.8,
+        "decaimento.ate40dBMs": 3878,
+        "decaimento.fimAudivelS": 6.444,
+        "envelope.retomadas": 6,
+        "eventos.lista.0.brilhoHz": 408.7,
+        "nivel.rmsGlobalDb": -32.25,
+        "planicidade.media": 8.048e-7,
+        "tom.saliencia": 0.585
+      },
+      "id": "yl2z4kk50niq0pyb5hj3"
     }
   ]
 }

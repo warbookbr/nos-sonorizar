@@ -97,6 +97,44 @@
       },
       "camada": "cauda de ar livre",
       "id": "hjjjs7rlc0acj31ibg4s"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "4b6f998cfd183f4e617d0020c212166ccb76cab2c34840693196b06e0921a8a8",
+      "veredito": "reprovado",
+      "nota": "parece um barulho de solda em lugar meio fechado meio aberto, não ta legal",
+      "medidas": {
+        "bandas.grave": 0.4423,
+        "brilho.centroidePotenciaHz": 451.3,
+        "decaimento.ate40dBMs": 2978,
+        "decaimento.fimAudivelS": 7.1,
+        "envelope.retomadas": 9,
+        "eventos.lista.0.brilhoHz": 458.1,
+        "nivel.rmsGlobalDb": -30.89,
+        "planicidade.media": 0.01476,
+        "tom.saliencia": 0.5677
+      },
+      "camada": "rasgo",
+      "id": "g2ix4jwnsdmg8ncbs3rv"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "4b6f998cfd183f4e617d0020c212166ccb76cab2c34840693196b06e0921a8a8",
+      "veredito": "reprovado",
+      "nota": "falta mais ocilasão nesse som e ta muito seco, parece uma caixa rolando ainda",
+      "medidas": {
+        "bandas.grave": 0.4423,
+        "brilho.centroidePotenciaHz": 451.3,
+        "decaimento.ate40dBMs": 2978,
+        "decaimento.fimAudivelS": 7.1,
+        "envelope.retomadas": 9,
+        "eventos.lista.0.brilhoHz": 458.1,
+        "nivel.rmsGlobalDb": -30.89,
+        "planicidade.media": 0.01476,
+        "tom.saliencia": 0.5677
+      },
+      "camada": "rolar",
+      "id": "rn48ptn5np0fupsak8yh"
     }
   ]
 }

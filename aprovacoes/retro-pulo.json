@@ -1,0 +1,26 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "retro-pulo",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "134a76e4e136cbd2bc4187e97e60f7c71c280732bb9e2be25bb8544249f34556",
+      "veredito": "aprovado",
+      "medidas": {
+        "bandas.grave": 0.01215,
+        "brilho.centroidePotenciaHz": 893.9,
+        "decaimento.ate40dBMs": 145.1,
+        "decaimento.fimAudivelS": 0.1741,
+        "envelope.retomadas": 0,
+        "eventos.lista.0.brilhoHz": 895.5,
+        "nivel.rmsGlobalDb": -12.51,
+        "planicidade.media": 0.01357,
+        "tom.saliencia": 0.8374
+      },
+      "id": "sd64f5yr41fbkqiba7jz"
+    }
+  ]
+}

@@ -10,6 +10,23 @@
       "canonSha": "27182d9a3e4b0d6c27b9dcec7ad503003d8048a8e5bb2d73f713dcca674918b7",
       "veredito": "reprovado",
       "nota": "parece muito com o Mario (som marcante de jogo existente); precisa ser original"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "e08d839fe0a5480c20f0b310bf4b9c5eec031e113e2cfc2ed7a8681c52dfa628",
+      "veredito": "aprovado",
+      "medidas": {
+        "bandas.grave": 0.0000398,
+        "brilho.centroidePotenciaHz": 2421,
+        "decaimento.ate40dBMs": 121.9,
+        "decaimento.fimAudivelS": 0.18,
+        "envelope.retomadas": 0,
+        "eventos.lista.0.brilhoHz": 2007,
+        "nivel.rmsGlobalDb": -20.88,
+        "planicidade.media": 0.007343,
+        "tom.saliencia": 0.9818
+      },
+      "id": "rb7pa0e9ancnl063d3u8"
     }
   ]
 }
