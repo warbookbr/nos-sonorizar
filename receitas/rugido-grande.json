@@ -1,0 +1,198 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som",
+    "runtime": 16
+  },
+  "meta": {
+    "nome": "rugido-grande",
+    "desc": "Rugido gerado de criatura de 4 m (fundamental de 53,6 a 107 Hz, formantes na escala 0,598), agressividade 0,8, 2,5 s.",
+    "alvo": "rugido",
+    "finalidade": "voz-criatura",
+    "estilo": "realista",
+    "gerador": {
+      "familia": "criatura",
+      "params": {
+        "tipo": "rugido",
+        "tamanho": 4,
+        "agressividade": 0.8,
+        "duracao": 2.5,
+        "espaco": "nenhum"
+      },
+      "semente": 1
+    }
+  },
+  "PARAMS": {
+    "vozFreq": 53.6,
+    "vozDuracao": 2.5,
+    "vozEscala": 0.598,
+    "vozNivel": 1,
+    "peitoCorte": 179,
+    "peitoNivel": 0.48,
+    "arCentro": 1930,
+    "arNivel": 0.44
+  },
+  "PASSOS": [
+    [
+      "glotal",
+      {
+        "id": "vozFonte",
+        "freq": "vozFreq",
+        "duracao": "vozDuracao",
+        "freqPico": 107,
+        "tempoPico": 0.35,
+        "freqFim": 60.7,
+        "tremor": 0.84,
+        "taxaTremor": 7,
+        "deriva": 2.6,
+        "jitter": 0.15,
+        "shimmer": 0.35,
+        "abertura": 0.41,
+        "sopro": 0.56,
+        "subharmonico": 0.76
+      }
+    ],
+    [
+      "formantes",
+      {
+        "id": "vozTrato",
+        "de": "vozFonte",
+        "forma": "rosnado",
+        "escala": "vozEscala",
+        "ate": "a",
+        "tempo": 0.875,
+        "depois": "u",
+        "tempoDepois": 1.38
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "vozEnv",
+        "de": "vozTrato",
+        "ataque": 0.35,
+        "pico": 1,
+        "decaimento": 1.5,
+        "duracao": "vozDuracao"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "vozGanho",
+        "de": "vozEnv",
+        "valor": "vozNivel"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "vozPeito",
+        "de": "vozFonte",
+        "tipo": "passa-baixa",
+        "freq": "peitoCorte",
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "vozPeitoEnv",
+        "de": "vozPeito",
+        "ataque": 0.35,
+        "pico": "peitoNivel",
+        "decaimento": 1.5,
+        "duracao": "vozDuracao"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "vozArRuido",
+        "cor": "branco",
+        "dur": 2.25
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "vozArFiltro",
+        "de": "vozArRuido",
+        "tipo": "passa-banda",
+        "freq": "arCentro",
+        "q": 1.4
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "vozArEnv",
+        "de": "vozArFiltro",
+        "ataque": 0.35,
+        "pico": "arNivel",
+        "decaimento": 1.35,
+        "duracao": 2.25
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "mistura",
+        "de": [
+          "vozGanho",
+          "vozPeitoEnv",
+          "vozArEnv"
+        ]
+      }
+    ],
+    [
+      "saturacao",
+      {
+        "id": "rasgo",
+        "de": "mistura",
+        "tipo": "tanh",
+        "drive": 5,
+        "nivel": 1
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "limpo",
+        "de": "rasgo",
+        "tipo": "passa-alta",
+        "freq": 40,
+        "q": 0.7
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "nivelado",
+        "de": "limpo",
+        "valor": 0.984
+      }
+    ],
+    [
+      "saturacao",
+      {
+        "id": "teto",
+        "de": "nivelado",
+        "tipo": "tanh",
+        "drive": 1,
+        "nivel": 0.8
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "saida",
+        "de": "teto",
+        "tipo": "passa-alta",
+        "freq": 20,
+        "q": 0.7
+      }
+    ]
+  ],
+  "semente": 1
+}

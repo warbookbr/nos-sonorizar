@@ -20,7 +20,7 @@
    as saídas, aplica uma cadeia final opcional e o espaço, e `montar(partes, opcoes)` faz o mesmo e devolve
    a receita completa e validada. Plano: docs/planos/2026-12-01-ferramentas-de-criacao.md (etapa 2).
    Puro e headless. */
-import { rng, sementeDe, SALAS } from '../motor/somnucleo.js';
+import { rng, sementeDe, SALAS, FORMAS_VOZ } from '../motor/somnucleo.js';
 import { receitaDe, validarReceita } from '../motor/receita.js';
 import { resolverParams, validarParametro, curto } from './geradores/comum.js';
 
@@ -326,6 +326,55 @@ const ondulacao = {
   },
 };
 
+/* ---- voz ---- */
+const voz = {
+  id: 'voz',
+  rotulo: 'Voz',
+  desc: 'Uma emissão de voz não verbal: a fonte glotal passada pelos formantes de uma vogal ou de um trato de criatura, com envelope. A base do rosnado, do rugido, do grunhido de esforço e de qualquer som que deva parecer sair de uma garganta.',
+  fisica: 'A voz é fonte e filtro (Fant): as pregas vocais abrem e fecham dezenas a centenas de vezes por segundo e soltam pulsos de ar ricos em harmônicos, e o trato vocal, um tubo da glote aos lábios, os colore com as suas ressonâncias, os formantes, que decidem a vogal. Um bicho maior tem o tubo mais comprido, e todos os formantes descem na mesma proporção; tem também pregas maiores, e a fundamental desce. O rosnado e o rugido rasgam a fonte (sub-harmônico, jitter, sopro), e a boca que abre move os formantes no tempo.',
+  parametros: {
+    forma: { tipo: 'enum', unidade: '', valores: FORMAS_VOZ, padrao: 'neutro', desc: 'Vogal ou trato de partida dos formantes.' },
+    ate: { tipo: 'enum', unidade: '', valores: ['nenhuma', ...FORMAS_VOZ], padrao: 'nenhuma', desc: 'Forma de chegada dos formantes (a boca que abre ou fecha); nenhuma deixa a forma parada.' },
+    tempoForma: NUM('s', [0.01, 10], 0.3, 'Duração da trajetória de forma até ate.'),
+    inicioForma: NUM('s', [0, 10], 0, 'Quando a trajetória de forma começa, contado do começo do bloco.'),
+    depois: { tipo: 'enum', unidade: '', valores: ['nenhuma', ...FORMAS_VOZ], padrao: 'nenhuma', desc: 'Terceira forma, para onde os formantes seguem depois de chegar a ate (a boca que abre e fecha); nenhuma para em ate.' },
+    tempoDepois: NUM('s', [0.01, 10], 0.3, 'Duração do trecho de ate até depois.'),
+    escala: NUM('', [0.3, 3], 1, 'Escala dos formantes: abaixo de 1 é um trato mais comprido (criatura maior).'),
+    freq: NUM('Hz', [20, 1000], 120, 'Fundamental no começo.'),
+    freqPico: NUM('Hz', [0, 1000], 0, 'Fundamental no ponto alto do contorno, em tempoPico; 0 não tem ponto alto.'),
+    tempoPico: NUM('', [0.01, 0.99], 0.3, 'Onde fica o ponto alto, em fração da duração.'),
+    freqFim: NUM('Hz', [0, 1000], 0, 'Fundamental no fim; 0 termina em freq.'),
+    tremor: NUM('semitons', [0, 6], 0, 'Profundidade do tremor da fundamental.'),
+    taxaTremor: NUM('Hz', [0.5, 30], 5, 'Taxa do tremor.'),
+    deriva: NUM('semitons', [0, 6], 0, 'Deriva lenta e irregular da fundamental, sorteada pela semente.'),
+    jitter: NUM('', [0, 0.3], 0.01, 'Desvio sorteado de cada período.'),
+    shimmer: NUM('', [0, 1], 0.05, 'Fração sorteada da amplitude perdida por pulso.'),
+    abertura: NUM('', [0.2, 0.95], 0.6, 'Fração do período com a glote aberta; menor é voz apertada.'),
+    sopro: NUM('', [0, 1], 0.1, 'Mistura de ruído soprado.'),
+    subharmonico: NUM('', [0, 1], 0, 'Sub-harmônico em metade da fundamental: o rasgado.'),
+    duracao: NUM('s', [0.02, 30], 0.5, 'Duração da emissão, da fonte e do envelope.'),
+    ataque: NUM('s', [0.001, 2], 0.03, 'Subida do envelope.'),
+    decaimento: NUM('s', [0.005, 10], 0.2, 'Constante de tempo da queda no fim.'),
+    nivel: NUM('ganho', [0.01, 8], 1, 'Ganho de saída, depois do envelope (os formantes deixam passar só parte da energia da fonte).'),
+    inicio: INICIO,
+  },
+  gerar(prefixo, params, opcoes) {
+    const c = contexto(voz, prefixo, params, opcoes), { p } = c;
+    const ini = c.ini(), t0 = p.inicio ?? 0;
+    const fonte = { id: c.id('fonte'), freq: c.par('freq', p.freq), duracao: c.par('duracao', p.duracao),
+      ...(p.freqPico > 0 ? { freqPico: p.freqPico, tempoPico: p.tempoPico } : {}), ...(p.freqFim > 0 ? { freqFim: p.freqFim } : {}),
+      tremor: p.tremor, taxaTremor: p.taxaTremor, ...(p.deriva > 0 ? { deriva: p.deriva } : {}), jitter: p.jitter, shimmer: p.shimmer, abertura: p.abertura, sopro: p.sopro, subharmonico: p.subharmonico, ...ini };
+    const trato = { id: c.id('trato'), de: c.id('fonte'), forma: p.forma, escala: c.par('escala', p.escala),
+      ...(p.ate !== 'nenhuma' ? { ate: p.ate, tempo: p.tempoForma, ...(t0 + p.inicioForma > 0 ? { inicio: t0 + p.inicioForma } : {}), ...(p.depois !== 'nenhuma' ? { depois: p.depois, tempoDepois: p.tempoDepois } : {}) } : {}) };
+    return c.peca([
+      ['glotal', fonte],
+      ['formantes', trato],
+      ['envelope', { id: c.id('env'), de: c.id('trato'), ataque: p.ataque, pico: 1, decaimento: p.decaimento, duracao: c.par('duracao', p.duracao), ...ini }],
+      ['ganho', { id: c.id('ganho'), de: c.id('env'), valor: c.par('nivel', p.nivel) }],
+    ], c.id('ganho'));
+  },
+};
+
 /* ---- espaco ---- */
 const espaco = {
   id: 'espaco',
@@ -405,7 +454,7 @@ export function instantesDoRitmo(params = {}, semente = 1) {
   return out;
 }
 
-export const BLOCOS = { estalo, corpoGrave, caudaRuido, ressonanciaMaterial, rajada, ronco, nota, ondulacao, ritmo, espaco };
+export const BLOCOS = { estalo, corpoGrave, caudaRuido, ressonanciaMaterial, rajada, ronco, nota, ondulacao, voz, ritmo, espaco };
 
 /* confere a declaração dos blocos; devolve a lista de erros (vazia quando está completa) */
 export function validarBlocos() {

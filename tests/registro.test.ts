@@ -54,7 +54,9 @@ describe('registro de operações', () => {
     for (const op of NOS) for (const [nome, p] of Object.entries<any>(OPS[op].params)) {
       if (!p.opcional) continue;
       expect(noX(resolver(receitaMinima(op))).params, `${op}.${nome}`).not.toHaveProperty(nome);
-      expect(noX(resolver(receitaMinima(op, { [nome]: 0.5 }))).params[nome], `${op}.${nome}`).toBe(0.5);
+      /* um valor válido do tipo do parâmetro: número, um valor do enum ou uma lista de itens mínimos */
+      const valor = p.tipo === 'enum' ? p.valores[0] : p.tipo === 'lista' ? Array.from({ length: p.min }, (_, k) => ({ freq: 300 * (k + 1) })) : 0.5;
+      expect(noX(resolver(receitaMinima(op, { [nome]: valor }))).params[nome], `${op}.${nome}`).toEqual(p.tipo === 'lista' ? valor.map((it: any) => ({ ...Object.fromEntries(Object.entries<any>(p.itens).filter(([, i]) => !i.obrigatorio).map(([n, i]) => [n, i.padrao])), ...it })) : valor);
     }
   });
 

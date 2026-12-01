@@ -20,7 +20,7 @@
    gravou, e o asset do jogo é normalizado. Por isso as regras de nível seguem `estimativa`, ficam de fora
    da calibração e cada nota compara a gravação com o asset normalizado. */
 /* nome legível de cada perfil, para a biblioteca e os relatórios */
-const ROTULOS = {'passo': 'Passo', 'impacto': 'Impacto', 'interface-clique': 'Clique de interface', 'interface-hover': 'Hover de interface', 'interface-confirmacao': 'Confirmação', 'interface-erro': 'Erro', 'interface-notificacao': 'Notificação', 'coleta': 'Coleta de item', 'alerta': 'Alerta', 'ambiente': 'Ambiente contínuo', 'explosao': 'Explosão', 'trovao': 'Trovão', 'disparo': 'Disparo', 'magia': 'Magia e energia', 'agua-movimento': 'Água em movimento', 'liquido-curto': 'Bolha e gota'};
+const ROTULOS = {'passo': 'Passo', 'impacto': 'Impacto', 'interface-clique': 'Clique de interface', 'interface-hover': 'Hover de interface', 'interface-confirmacao': 'Confirmação', 'interface-erro': 'Erro', 'interface-notificacao': 'Notificação', 'coleta': 'Coleta de item', 'alerta': 'Alerta', 'ambiente': 'Ambiente contínuo', 'explosao': 'Explosão', 'trovao': 'Trovão', 'disparo': 'Disparo', 'magia': 'Magia e energia', 'agua-movimento': 'Água em movimento', 'liquido-curto': 'Bolha e gota', 'voz-criatura': 'Voz de criatura'};
 const perfil = (id, desc, regras, fontes = []) => ({ FORMATO: { v: 1, tipo: 'perfil' }, id, rotulo: ROTULOS[id], tipo: 'finalidade', desc, regras, fontes });
 const E = 'estimativa', F = 'fonte', C = 'calibrado';
 /* nota de uma regra calibrada: o alvo do acervo, o número de gravações e os percentis 10, 50 e 90 */
@@ -152,4 +152,10 @@ export default [
     'tom.inclinacaoSemitons': { min: 1.5, max: 7, quando: 'tonal', origem: E, nota: 'Subida de 10% a 50% da frequência inicial. Estimativa mantida: as gravações do alvo bolha medem de -48 a +72 st (mediana de -0,4 st), um espalhamento que mostra erro do rastreador de altura e mistura de sons (a bolha real sobe, mas o pop de boca desce), e não permite calibrar.' },
     'decaimento.ate40dBMs': { min: 20, max: 120, origem: E, nota: 'Estimativa mantida: as gravações do alvo bolha vão de 64 a 627 ms (mediana de 131 ms, 6 válidas de 8), amostra pequena e heterogênea.' },
   }, ['Minnaert 1933', 'Phillips, Agarwal e Jordan 2018']),
+  perfil('voz-criatura', 'Voz não verbal de criatura ou personagem (rosnado, rugido, grunhido de esforço): fonte de pulsos com formantes, entrada de voz e fundamental de garganta.', {
+    'decaimento.fimAudivelS': { min: 0.12, max: 6, origem: E, nota: 'Do grunhido de esforço, de 0,15 a 0,5 s, ao rugido longo de monstro, de até 5 s.' },
+    'eventos.subidaMaxMs': { max: 500, origem: E, nota: 'A voz entra em dezenas de milissegundos (golpe de glote do esforço) a meio segundo (rugido que incha até o esforço máximo); não é um clique.' },
+    'brilho.centroidePotenciaHz': { min: 200, max: 3000, origem: E, nota: 'A energia da voz está nos formantes, de 200 Hz a 3 kHz; acima disso só o ar turbulento.' },
+    'tom.f0MedianaHz': { min: 25, max: 700, quando: 'tonal', origem: F, nota: 'Fundamental de garganta: de 30 a 80 Hz num bicho grande (com o sub-harmônico do rosnado abaixo), 80 a 250 Hz numa pessoa, até 600 Hz num bicho pequeno (Titze, Principles of Voice Production; Fitch, 1997).' },
+  }, ['Fant, Acoustic Theory of Speech Production, 1960', 'Fitch, Vocal tract length and formant frequency dispersion correlate with body size in rhesus macaques, JASA 1997', 'Titze, Principles of Voice Production']),
 ];

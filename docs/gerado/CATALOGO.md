@@ -77,6 +77,56 @@ A operação `nuvem` é uma fonte de áudio, que gera sinal sem depender de outr
 | `canal` | num |  | não definido | 0 a 1000 | Opcional: nós com o mesmo canal na mesma receita compartilham os instantes e a geometria, o que deixa uma camada de grãos seguir os choques de outra. |
 | `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a nuvem começa a soar. |
 
+## glotal
+
+Fonte de voz: o trem de pulsos de ar da garganta (pulso de Rosenberg derivado, como sai pela boca), com a fundamental numa trajetória, tremor, jitter e shimmer sorteados pela semente, sub-harmônico (o rasgado do rosnado) e sopro de ruído. Sozinha soa como um zumbido; passe-a por `formantes` para virar vogal ou voz de criatura.
+
+A operação `glotal` é uma fonte de áudio, que gera sinal sem depender de outro nó. Não recebe entrada, e o passo não tem o campo `de`. Nenhum parâmetro dela pode ser mirado por um modulador.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `freq` | num | Hz | `120` | 20 a 1000 | Fundamental no começo: de 60 a 120 Hz numa voz grave, 200 a 300 numa aguda, 40 a 80 num bicho grande. |
+| `freqFim` | num | Hz | não definido | 20 a 1000 | Opcional: a fundamental no fim da duração, alcançada em escala logarítmica (sem ela fica em freq). |
+| `freqPico` | num | Hz | não definido | 20 a 1000 | Opcional: a fundamental num ponto do meio, em tempoPico; dá o contorno que sobe e desce de um rugido ou de um grito. |
+| `tempoPico` | num |  | `0.3` | 0.01 a 0.99 | Onde fica o freqPico, em fração da duração. Sem freqPico não tem efeito. |
+| `duracao` | num | s | `1` | 0.02 a 30 | Duração do buffer da fonte; conta na duração do grafo a partir do início. |
+| `tremor` | num | semitons | `0` | 0 a 6 | Profundidade da oscilação lenta da fundamental, para cima e para baixo. |
+| `taxaTremor` | num | Hz | `5` | 0.5 a 30 | Taxa do tremor: 5 a 7 Hz é o vibrato de uma voz, 10 a 20 Hz o tremor de um rosnado. |
+| `deriva` | num | semitons | `0` | 0 a 6 | Deriva lenta e irregular da fundamental, até tantos semitons para cima e para baixo, sorteada pela semente a cada 1/8 s: a altura que treme e quebra de uma voz forçada ou de bicho. |
+| `jitter` | num |  | `0.01` | 0 a 0.3 | Desvio sorteado de cada período, relativo: 0,005 a 0,01 é uma voz saudável, acima de 0,03 fica áspera. |
+| `shimmer` | num |  | `0.05` | 0 a 1 | Fração sorteada da amplitude que cada pulso pode perder; voz cansada, rouca ou de bicho. |
+| `abertura` | num |  | `0.6` | 0.2 a 0.95 | Fração do período em que a glote fica aberta: menor é voz apertada e brilhante (esforço, grito), maior é voz frouxa e escura (suspiro). |
+| `sopro` | num |  | `0.1` | 0 a 1 | Mistura de ruído soprado, modulado pela abertura da glote: 0 é voz limpa, 0,3 é soprosa, perto de 1 é só bafo. |
+| `subharmonico` | num |  | `0` | 0 a 1 | Enfraquece um pulso sim, um não, e alterna o período: põe energia em metade da fundamental, o rasgado do rosnado e do grito. |
+| `ganho` | num | ganho | `1` | 0 a 2 | Pico do buffer, que sai normalizado para pico 1 e multiplicado por este valor. |
+| `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a voz começa. |
+
+## formantes
+
+Banco de formantes: de 3 a 5 ressonâncias de passa-banda em paralelo, as do trato vocal, que transformam a fonte glotal (ou um ruído) numa vogal ou numa voz de criatura, com uma trajetória opcional de uma forma até outra (a boca que abre num rugido, um a que vira i). As formas são as vogais a, é, ê, i, ó, ô e u e os tratos neutro, grande, pequeno e rosnado (tabela em docs/gerado/CATALOGO.md).
+
+A operação `formantes` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Um modulador pode mirar o parâmetro `ganho`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `forma` | enum: `'a'`, `'é'`, `'ê'`, `'i'`, `'ó'`, `'ô'`, `'u'`, `'neutro'`, `'grande'`, `'pequeno'`, `'rosnado'` |  | `'a'` | sem faixa | Vogal ou trato de partida. Ignorada quando há `bandas`. |
+| `ate` | enum: `'a'`, `'é'`, `'ê'`, `'i'`, `'ó'`, `'ô'`, `'u'`, `'neutro'`, `'grande'`, `'pequeno'`, `'rosnado'` |  | não definido | sem faixa | Opcional: a forma de chegada; cada banda vai da forma de partida até ela em `tempo` segundos. |
+| `tempo` | num | s | `0.3` | 0.01 a 10 | Duração da trajetória de `forma` (ou `bandas`) até `ate`: frequência em rampa exponencial, Q e ganho em rampa linear. Sem `ate` não tem efeito. |
+| `inicio` | num | s | não definido | 0 a 10 | Opcional: instante, a partir do início do som, em que a trajetória começa; não atrasa o som. |
+| `escala` | num |  | `1` | 0.3 a 3 | Multiplica todas as frequências e larguras: abaixo de 1 é um trato mais comprido, de criatura maior (0,5 é o dobro do comprimento), acima de 1 um trato mais curto, de criatura menor. |
+| `depois` | enum: `'a'`, `'é'`, `'ê'`, `'i'`, `'ó'`, `'ô'`, `'u'`, `'neutro'`, `'grande'`, `'pequeno'`, `'rosnado'` |  | não definido | sem faixa | Opcional: uma terceira forma; assim que as bandas chegam a `ate`, seguem até ela em `tempoDepois` segundos (a boca que abre e volta a fechar). Sem `ate` não tem efeito. |
+| `tempoDepois` | num | s | `0.3` | 0.01 a 10 | Duração do segundo trecho, de `ate` até `depois`. Sem `depois` não tem efeito. |
+| `bandas` | lista de 3 a 5 itens |  | não definido | sem faixa | Opcional: lista de 3 a 5 formantes {freq, largura, ganho} no lugar da forma; cada valor é número, nome de PARAMS ou razão sobre parâmetro. |
+| `ganho` | num | ganho | `1` | 0 a 4 | Ganho linear geral, depois da soma das bandas. |
+
+Cada item de `bandas` é um objeto com estes campos, e cada valor é número, nome de um parâmetro ou razão sobre parâmetro.
+
+| campo | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `freq` | num | Hz | obrigatório | 20 a 20000 | Frequência central do formante. |
+| `largura` | num | Hz | `100` | 20 a 1000 | Largura de banda a -3 dB; o Q do filtro é freq / largura. |
+| `ganho` | num | ganho | `1` | 0 a 2 | Ganho do formante no pico. |
+
 ## lfo
 
 Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira.
@@ -349,3 +399,21 @@ O campo `sala` do marcador `espaco` é uma destas. Cada sala é uma resposta ao 
 | `catedral` | 6 | 6 | 45 | 5000 a 900 | 30 em 160 ms | 1 | nenhum | Nave de pedra: cauda muito longa que escurece devagar. |
 | `vale` | 7 | 1,2 | 60 | 3000 a 800 | 4 em 200 ms | 0,45 | 240: 0,85, 520: 0,7, 870: 0,55, 1250: 0,4, 1700: 0,28; corte 1400 Hz | Vale entre encostas: o som volta em vários ecos discretos, de 0,2 a 1,7 s, cada vez mais fracos e escuros, sobre pouca cauda difusa. |
 | `montanha` | 7 | 1,5 | 80 | 2500 a 600 | 3 em 300 ms | 0,35 | 620: 0,95, 1350: 0,6, 1980: 0,4; corte 900 Hz | Paredão de montanha distante: poucos ecos fortes e muito tardios, de 0,6 a 2 s, escuros, quase sem cauda difusa. |
+
+## Formas da operação formantes
+
+Os campos `forma` e `ate` da operação `formantes` são uma destas. Cada banda é frequência (Hz), largura de banda a -3 dB (Hz) e ganho no pico, antes da `escala`. As vogais são as médias de voz masculina adulta do português brasileiro (Escudero, Boersma, Rauber e Bion, 2009), arredondadas, com F4 genérico; os tratos de criatura são tubos de outros comprimentos e trazem a fonte glotal que costuma ir com eles, que o gerador de criatura usa.
+
+| forma | tipo | F1 | F2 | F3 | F4 | fonte típica | descrição |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `a` | vogal | 720 (90, 1) | 1250 (110, 0,6) | 2550 (160, 0,35) | 3400 (200, 0,2) |  | a (aberta central, como em "pá") |
+| `é` | vogal | 570 (80, 1) | 1850 (110, 0,55) | 2550 (160, 0,4) | 3400 (200, 0,2) |  | é (anterior meio aberta, como em "pé") |
+| `ê` | vogal | 410 (70, 1) | 2030 (110, 0,5) | 2650 (160, 0,4) | 3400 (200, 0,2) |  | ê (anterior meio fechada, como em "vê") |
+| `i` | vogal | 300 (60, 1) | 2250 (120, 0,45) | 3000 (170, 0,4) | 3600 (200, 0,2) |  | i (anterior fechada, como em "vi") |
+| `ó` | vogal | 590 (80, 1) | 920 (90, 0,7) | 2450 (160, 0,25) | 3300 (200, 0,15) |  | ó (posterior meio aberta, como em "pó") |
+| `ô` | vogal | 420 (70, 1) | 860 (90, 0,6) | 2450 (160, 0,2) | 3300 (200, 0,15) |  | ô (posterior meio fechada, como em "avô") |
+| `u` | vogal | 320 (60, 1) | 800 (90, 0,45) | 2400 (160, 0,15) | 3300 (200, 0,1) |  | u (posterior fechada, como em "tu") |
+| `neutro` | trato | 500 (80, 1) | 1500 (110, 0,6) | 2500 (160, 0,35) | 3500 (200, 0,2) | freq 120, subharmonico 0, sopro 0,1, jitter 0,01, shimmer 0,05, tremor 0, taxaTremor 5 | neutro (tubo uniforme de 17,5 cm, a vogal neutra) |
+| `grande` | trato | 290 (110, 1) | 870 (150, 0,7) | 1450 (200, 0,45) | 2030 (250, 0,25) | freq 70, subharmonico 0,25, sopro 0,3, jitter 0,03, shimmer 0,15, tremor 0,6, taxaTremor 7 | grande e grave (tubo de cerca de 30 cm) |
+| `pequeno` | trato | 870 (110, 1) | 2600 (170, 0,6) | 4350 (240, 0,35) | 6100 (320, 0,2) | freq 420, subharmonico 0, sopro 0,15, jitter 0,02, shimmer 0,08, tremor 0,5, taxaTremor 9 | pequeno e agudo (tubo de cerca de 10 cm) |
+| `rosnado` | trato | 380 (160, 1) | 950 (220, 0,8) | 1900 (260, 0,55) | 2800 (320, 0,4) | freq 90, subharmonico 0,6, sopro 0,35, jitter 0,06, shimmer 0,3, tremor 1,2, taxaTremor 11 | rosnado (trato contraído, fonte com sub-harmônico) |

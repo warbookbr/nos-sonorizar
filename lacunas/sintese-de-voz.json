@@ -6,7 +6,7 @@
   "id": "sintese-de-voz",
   "rotulo": "síntese de voz",
   "data": "2026-11-30",
-  "estado": "aberta",
+  "estado": "resolvida",
   "afeta": "runtime",
   "intencao": "Sons vocais não verbais de personagens e criaturas: esforço, rugido, rosnado.",
   "sons": [
@@ -16,5 +16,7 @@
   ],
   "tentativa": "Ruído e osciladores filtrados não dão os formantes que fazem um som parecer vindo de uma garganta.",
   "falta": "Filtros de formante (várias ressonâncias que se movem juntas) e uma fonte glotal.",
-  "proposta": "Operação `formantes` com lista de {freq, largura, ganho} e trajetória no tempo, sobre uma fonte em pulso ou ruído."
+  "proposta": "Operação `formantes` com lista de {freq, largura, ganho} e trajetória no tempo, sobre uma fonte em pulso ou ruído.",
+  "resolucao": "Resolvida em parte, na revisão 16 do runtime: a fonte `glotal` (trem de pulsos de Rosenberg com trajetória da fundamental, tremor, jitter, shimmer, sub-harmônico e sopro, calculado no núcleo por glotalAmostras) e o banco `formantes` (de 3 a 5 passa-bandas em paralelo, com as vogais a, é, ê, i, ó, ô e u e os tratos neutro, grande, pequeno e rosnado de VOGAIS e TRATOS, escala e trajetória entre formas), o bloco `voz` e o gerador `criatura` (rosnado, rugido e grunhido de esforço), com os sons rosnado-criatura, rugido-grande e esforco-pulo. Ficou de fora a fala: consoantes, palavras, prosódia de frase e voz que pronuncie texto, que pedem outra capacidade (oclusivas, fricativas e a coarticulação entre elas) e não cabem num banco de formantes com uma trajetória.",
+  "notas": "A bancada tools/bancadas/formantes.mjs mede os picos de formante de cada vogal a menos de 3% da tabela e a fundamental a menos de 2% da pedida. Síntese de voz por formantes tem teto: soa como voz de criatura ou de personagem não verbal, e o veredito de naturalidade é da pessoa."
 }

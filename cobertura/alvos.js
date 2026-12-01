@@ -13,6 +13,7 @@ const trovao = (params) => ({ familia: 'trovao', params });
 const impacto = (params) => ({ familia: 'impacto', params });
 const passo = (params) => ({ familia: 'passo', params });
 const vento = (params) => ({ familia: 'vento', params });
+const criatura = (params) => ({ familia: 'criatura', params });
 const CAMADAS = 'inicio-por-no', MODAL = 'ressonador-modal', SAT = 'saturacao', ESPACO = 'espaco-convolucao';
 const VOZ = 'sintese-de-voz', LACO = 'laco-continuo', PARAM = 'parametro-do-jogo';
 
@@ -30,7 +31,7 @@ export default [
     alvo('escalar', 'Escalar', null, [CAMADAS]),
     alvo('nadar', 'Nadar', null),
     alvo('roupa', 'Roupa e equipamento', null),
-    alvo('esforco', 'Esforço não verbal', null, [VOZ]),
+    alvo('esforco', 'Esforço não verbal', 'voz-criatura', [VOZ], criatura({ tipo: 'esforco', tamanho: 1.7, agressividade: 0.4, duracao: 0.3 })),
   ] },
   { id: 'combate', rotulo: 'Combate', alvos: [
     alvo('soco', 'Soco', 'impacto', [CAMADAS, MODAL], impacto({ material: 'carne', forca: 0.9, tamanho: 0.5, dureza: 0.3 })),
@@ -128,8 +129,8 @@ export default [
     alvo('derrota', 'Derrota', 'interface-erro', [CAMADAS]),
   ] },
   { id: 'criaturas', rotulo: 'Criaturas', alvos: [
-    alvo('rugido', 'Rugido', null, [VOZ, SAT]),
-    alvo('rosnado', 'Rosnado', null, [VOZ]),
+    alvo('rugido', 'Rugido', 'voz-criatura', [VOZ, SAT], criatura({ tipo: 'rugido', tamanho: 3, agressividade: 0.7, duracao: 2 })),
+    alvo('rosnado', 'Rosnado', 'voz-criatura', [VOZ], criatura({ tipo: 'rosnado', tamanho: 1.5, agressividade: 0.7, duracao: 1.5 })),
     alvo('inseto', 'Inseto', null),
   ] },
 ];

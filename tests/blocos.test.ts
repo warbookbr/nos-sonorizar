@@ -24,6 +24,7 @@ const PEDIDOS: Record<string, [string, any, any]> = {
   rajada: ['r', { taxa: 80, decaimentoTaxa: 0.4 }, {}],
   ronco: ['g', {}, {}],
   nota: ['n', { varredura: 5 }, {}],
+  voz: ['v', { forma: 'rosnado', ate: 'a', subharmonico: 0.5, freqPico: 160 }, {}],
   espaco: ['s', { sala: 'caverna', envio: 0.2 }, ENTRADA],
 };
 const bloco = (nome: string, params?: any, op?: any) => { const [pre, pr, opc] = PEDIDOS[nome]; return blocos[nome](pre, params ?? pr, op ?? opc); };
@@ -38,7 +39,7 @@ const ordenado = (v: any): any => (Array.isArray(v) ? v.map(ordenado) : v && typ
 describe('declaração dos blocos', () => {
   it('todos os blocos têm parâmetros declarados, descrição e a física que os justifica', () => {
     expect(validarBlocos()).toEqual([]);
-    expect(Object.keys(BLOCOS).sort()).toEqual(['caudaRuido', 'corpoGrave', 'espaco', 'estalo', 'nota', 'ondulacao', 'rajada', 'ressonanciaMaterial', 'ritmo', 'ronco']);
+    expect(Object.keys(BLOCOS).sort()).toEqual(['caudaRuido', 'corpoGrave', 'espaco', 'estalo', 'nota', 'ondulacao', 'rajada', 'ressonanciaMaterial', 'ritmo', 'ronco', 'voz']);
     for (const b of Object.values<any>(BLOCOS)) expect(b.fisica.length).toBeGreaterThan(80);
   });
 

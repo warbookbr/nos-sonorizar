@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, criarReducao, atrasoNoLaco, limitarRealimentacao, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle, curvasDoMovimento } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, criarReducao, atrasoNoLaco, limitarRealimentacao, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle, curvasDoMovimento, glotalAmostras, bandasDosFormantes, qDaBanda } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -70,6 +70,25 @@ function bufferDeNuvem(ctx, grafo, no) {
   let buf = cache.get(chave);
   if (!buf) {
     const a = amostrasDeNuvem(campos, sem, sr, !!laco);
+    buf = ctx.createBuffer(1, a.length, sr);
+    buf.getChannelData(0).set(a);
+    cache.set(chave, buf);
+  }
+  return buf;
+}
+/* o buffer de uma fonte glotal (revisão 16), calculado pelo núcleo (glotalAmostras) com a semente do nó; a
+   chave é a semente, a taxa e os campos que mudam as amostras (o `inicio` só atrasa). Num laço o buffer tem
+   o período do laço, fecha sem emenda (circular) e a taxa do tremor vai para a que fecha no período. */
+function bufferDaGlotal(ctx, grafo, no) {
+  const sr = ctx.sampleRate, sem = sementeDe(grafo.semente, no.id);
+  const { inicio: _i, ...campos } = no.params;
+  const laco = grafo.laco ? periodoDoLaco(grafo.laco.dur, sr) : null;
+  if (laco) { campos.duracao = laco.periodo; campos.taxaTremor = freqNoLaco(campos.taxaTremor, laco.periodo); }
+  const chave = `glotal|${sem}|${sr}|${JSON.stringify(Object.keys(campos).sort().map((k) => [k, campos[k]]))}${laco ? '|laco' : ''}`;
+  const cache = cacheDe(ctx);
+  let buf = cache.get(chave);
+  if (!buf) {
+    const a = glotalAmostras(campos, sem, sr, laco ? { circular: true } : {});
     buf = ctx.createBuffer(1, a.length, sr);
     buf.getChannelData(0).set(a);
     cache.set(chave, buf);
@@ -243,6 +262,7 @@ export function preparar(receitaOuGrafo, ctx, opts = {}) {
   for (const no of grafo.nos) if (no.tipo === 'nuvem') bufferDeNuvem(ctx, grafo, no);
   for (const no of grafo.nos) if (no.tipo === 'pan' || no.tipo === 'movimento') { curvaDoPan(ctx, 0); curvaDoPan(ctx, 1); }
   for (const no of grafo.nos) if (no.tipo === 'largura') bufferDaLargura(ctx, grafo, no);
+  for (const no of grafo.nos) if (no.tipo === 'glotal') bufferDaGlotal(ctx, grafo, no);
   for (const e of grafo.envios ?? []) criarEspaco(ctx, e.sala);
   return grafo;
 }
@@ -315,6 +335,59 @@ const ADAPTADORES = {
       const src = ctx.createBufferSource();
       src.buffer = bufferDeNuvem(ctx, grafo, no); src.loop = !!grafo.laco;
       return { entrada: null, saida: src, params: {}, fontes: [src] };
+    },
+  },
+  glotal: {
+    /* a fonte glotal toca o buffer que o núcleo calculou (bufferDaGlotal, com cache por contexto) */
+    montar(ctx, no, { grafo }) {
+      const src = ctx.createBufferSource();
+      src.buffer = bufferDaGlotal(ctx, grafo, no); src.loop = !!grafo.laco;
+      return { entrada: null, saida: src, params: {}, fontes: [src] };
+    },
+  },
+  formantes: {
+    /* um BiquadFilter passa-banda por banda (Q = freq / largura, ganho 1 no pico) seguido do ganho da
+       banda, todos com a mesma entrada, somados pela cadeia de somas de duas entradas (como o ressonador,
+       para o render não depender da ordem do Chromium) e um ganho geral no fim. A trajetória de `ate`
+       é agendada em agendar: frequência em rampa exponencial, Q e ganho em rampa linear, a partir de
+       quando + inicio, que é o que bandasNoTempo calcula no núcleo. */
+    montar(ctx, { params: p }) {
+      const { ini } = bandasDosFormantes(p, ctx.sampleRate);
+      const entrada = ctx.createGain();
+      entrada.gain.value = 1;
+      const bandas = ini.map((b) => {
+        const f = ctx.createBiquadFilter();
+        f.type = 'bandpass';
+        f.frequency.value = b.freq; f.Q.value = qDaBanda(b);
+        const g = ctx.createGain();
+        g.gain.value = b.ganho;
+        entrada.connect(f); f.connect(g);
+        return { f, g };
+      });
+      let soma = bandas[0].g;
+      for (let k = 1; k < bandas.length; k++) {
+        const elo = ctx.createGain();
+        elo.gain.value = 1;
+        soma.connect(elo); bandas[k].g.connect(elo);
+        soma = elo;
+      }
+      const mestre = ctx.createGain();
+      mestre.gain.value = p.ganho;
+      soma.connect(mestre);
+      return { entrada, saida: mestre, params: { ganho: mestre.gain }, fontes: [], bandas };
+    },
+    agendar(no, m, _montados, quando) {
+      const p = no.params;
+      if (!m || p.ate == null) return;
+      const { ini, fim, depois } = bandasDosFormantes(p, m.bandas[0].f.context.sampleRate);
+      const t0 = quando + (p.inicio ?? 0), t1 = t0 + Math.max(1e-4, p.tempo), t2 = t1 + Math.max(1e-4, p.tempoDepois);
+      m.bandas.forEach(({ f, g }, k) => {
+        f.frequency.setValueAtTime(ini[k].freq, t0); f.frequency.exponentialRampToValueAtTime(fim[k].freq, t1);
+        f.Q.setValueAtTime(qDaBanda(ini[k]), t0); f.Q.linearRampToValueAtTime(qDaBanda(fim[k]), t1);
+        g.gain.setValueAtTime(ini[k].ganho, t0); g.gain.linearRampToValueAtTime(fim[k].ganho, t1);
+        /* o segundo trecho, de `ate` até `depois`, começa onde o primeiro termina */
+        if (depois) { f.frequency.exponentialRampToValueAtTime(depois[k].freq, t2); f.Q.linearRampToValueAtTime(qDaBanda(depois[k]), t2); g.gain.linearRampToValueAtTime(depois[k].ganho, t2); }
+      });
     },
   },
   lfo: {

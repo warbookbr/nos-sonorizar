@@ -23,7 +23,7 @@ const MODULO = process.env.CATALOGO_REGISTRO
   ? pathToFileURL(resolve(process.env.CATALOGO_REGISTRO)).href
   : pathToFileURL(join(REPO, 'nucleo/registro.js')).href;
 const { OPERACOES, VERSAO_REGISTRO } = await import(MODULO);
-const { ESPACOS } = await import(pathToFileURL(join(REPO, 'motor/somnucleo.js')).href);
+const { ESPACOS, VOGAIS, TRATOS } = await import(pathToFileURL(join(REPO, 'motor/somnucleo.js')).href);
 
 const PAPEIS = {
   'audio-fonte': 'é uma fonte de áudio, que gera sinal sem depender de outro nó',
@@ -102,6 +102,19 @@ function salas() {
   return linhas;
 }
 
+/* a tabela de formas da operação formantes (vogais e tratos), lida de VOGAIS e TRATOS no runtime */
+function formas() {
+  const f = (v) => String(v).replace('.', ',');
+  const linhas = ['## Formas da operação formantes', '',
+    'Os campos `forma` e `ate` da operação `formantes` são uma destas. Cada banda é frequência (Hz), largura de banda a -3 dB (Hz) e ganho no pico, antes da `escala`. As vogais são as médias de voz masculina adulta do português brasileiro (Escudero, Boersma, Rauber e Bion, 2009), arredondadas, com F4 genérico; os tratos de criatura são tubos de outros comprimentos e trazem a fonte glotal que costuma ir com eles, que o gerador de criatura usa.',
+    '', '| forma | tipo | F1 | F2 | F3 | F4 | fonte típica | descrição |', '| --- | --- | --- | --- | --- | --- | --- | --- |'];
+  const banda = ([fr, l, g]) => `${fr} (${l}, ${f(g)})`;
+  for (const [nome, v] of Object.entries(VOGAIS)) linhas.push(`| ${[cod(nome), 'vogal', ...v.bandas.map(banda), '', v.rotulo].map(celula).join(' | ')} |`);
+  for (const [nome, t] of Object.entries(TRATOS)) linhas.push(`| ${[cod(nome), 'trato', ...t.bandas.map(banda), Object.entries(t.fonte).map(([k, x]) => `${k} ${f(x)}`).join(', '), t.rotulo].map(celula).join(' | ')} |`);
+  linhas.push('');
+  return linhas;
+}
+
 function gerar() {
   const linhas = [
     '<!-- Arquivo gerado de nucleo/registro.js por `npm run catalogo:gerar`. Não edite à mão. -->',
@@ -113,6 +126,7 @@ function gerar() {
   ];
   for (const [nome, op] of Object.entries(OPERACOES)) linhas.push(...secao(nome, op));
   if (OPERACOES.espaco && !process.env.CATALOGO_REGISTRO) linhas.push(...salas());
+  if (OPERACOES.formantes && !process.env.CATALOGO_REGISTRO) linhas.push(...formas());
   return linhas.join('\n').replace(/\n+$/, '') + '\n';
 }
 

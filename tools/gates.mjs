@@ -75,6 +75,7 @@ const gates = [
   ['bancada controles', ['node', 'tools/bancadas/controles.mjs'], [...NAVEGADOR, 'biblioteca/', 'biblioteca.html', 'tools/bancadas/controles.mjs'], 25],
   ['bancada fm', ['node', 'tools/bancadas/fm.mjs'], [...NAVEGADOR, 'tools/bancadas/fm.mjs'], 5],   // 2026-12-01: 2,8 s
   ['bancada filtros', ['node', 'tools/bancadas/filtros.mjs'], [...NAVEGADOR, 'tools/bancadas/filtros.mjs'], 8],   // 2026-12-01: 4,8 s
+  ['bancada formantes', ['node', 'tools/bancadas/formantes.mjs'], [...NAVEGADOR, 'tools/bancadas/formantes.mjs'], 8],   // 2026-12-01: 3,4 s sozinho, 6,1 s com a bateria inteira
   ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
   ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 4],
   ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 8],

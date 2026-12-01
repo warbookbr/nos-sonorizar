@@ -74,6 +74,47 @@ const DESCRICOES = {
       inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que a nuvem começa a soar.' },
     },
   },
+  glotal: {
+    desc: 'Fonte de voz: o trem de pulsos de ar da garganta (pulso de Rosenberg derivado, como sai pela boca), com a fundamental numa trajetória, tremor, jitter e shimmer sorteados pela semente, sub-harmônico (o rasgado do rosnado) e sopro de ruído. Sozinha soa como um zumbido; passe-a por `formantes` para virar vogal ou voz de criatura.',
+    params: {
+      freq: { unidade: 'Hz', faixa: [20, 1000], desc: 'Fundamental no começo: de 60 a 120 Hz numa voz grave, 200 a 300 numa aguda, 40 a 80 num bicho grande.' },
+      freqFim: { unidade: 'Hz', faixa: [20, 1000], desc: 'Opcional: a fundamental no fim da duração, alcançada em escala logarítmica (sem ela fica em freq).' },
+      freqPico: { unidade: 'Hz', faixa: [20, 1000], desc: 'Opcional: a fundamental num ponto do meio, em tempoPico; dá o contorno que sobe e desce de um rugido ou de um grito.' },
+      tempoPico: { unidade: '', faixa: [0.01, 0.99], desc: 'Onde fica o freqPico, em fração da duração. Sem freqPico não tem efeito.' },
+      duracao: { unidade: 's', faixa: [0.02, 30], desc: 'Duração do buffer da fonte; conta na duração do grafo a partir do início.' },
+      tremor: { unidade: 'semitons', faixa: [0, 6], desc: 'Profundidade da oscilação lenta da fundamental, para cima e para baixo.' },
+      taxaTremor: { unidade: 'Hz', faixa: [0.5, 30], desc: 'Taxa do tremor: 5 a 7 Hz é o vibrato de uma voz, 10 a 20 Hz o tremor de um rosnado.' },
+      deriva: { unidade: 'semitons', faixa: [0, 6], desc: 'Deriva lenta e irregular da fundamental, até tantos semitons para cima e para baixo, sorteada pela semente a cada 1/8 s: a altura que treme e quebra de uma voz forçada ou de bicho.' },
+      jitter: { unidade: '', faixa: [0, 0.3], desc: 'Desvio sorteado de cada período, relativo: 0,005 a 0,01 é uma voz saudável, acima de 0,03 fica áspera.' },
+      shimmer: { unidade: '', faixa: [0, 1], desc: 'Fração sorteada da amplitude que cada pulso pode perder; voz cansada, rouca ou de bicho.' },
+      abertura: { unidade: '', faixa: [0.2, 0.95], desc: 'Fração do período em que a glote fica aberta: menor é voz apertada e brilhante (esforço, grito), maior é voz frouxa e escura (suspiro).' },
+      sopro: { unidade: '', faixa: [0, 1], desc: 'Mistura de ruído soprado, modulado pela abertura da glote: 0 é voz limpa, 0,3 é soprosa, perto de 1 é só bafo.' },
+      subharmonico: { unidade: '', faixa: [0, 1], desc: 'Enfraquece um pulso sim, um não, e alterna o período: põe energia em metade da fundamental, o rasgado do rosnado e do grito.' },
+      ganho: { unidade: 'ganho', faixa: [0, 2], desc: 'Pico do buffer, que sai normalizado para pico 1 e multiplicado por este valor.' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que a voz começa.' },
+    },
+  },
+  formantes: {
+    desc: 'Banco de formantes: de 3 a 5 ressonâncias de passa-banda em paralelo, as do trato vocal, que transformam a fonte glotal (ou um ruído) numa vogal ou numa voz de criatura, com uma trajetória opcional de uma forma até outra (a boca que abre num rugido, um a que vira i). As formas são as vogais a, é, ê, i, ó, ô e u e os tratos neutro, grande, pequeno e rosnado (tabela em docs/gerado/CATALOGO.md).',
+    params: {
+      forma: { desc: 'Vogal ou trato de partida. Ignorada quando há `bandas`.' },
+      ate: { desc: 'Opcional: a forma de chegada; cada banda vai da forma de partida até ela em `tempo` segundos.' },
+      tempo: { unidade: 's', faixa: [0.01, 10], desc: 'Duração da trajetória de `forma` (ou `bandas`) até `ate`: frequência em rampa exponencial, Q e ganho em rampa linear. Sem `ate` não tem efeito.' },
+      depois: { desc: 'Opcional: uma terceira forma; assim que as bandas chegam a `ate`, seguem até ela em `tempoDepois` segundos (a boca que abre e volta a fechar). Sem `ate` não tem efeito.' },
+      tempoDepois: { unidade: 's', faixa: [0.01, 10], desc: 'Duração do segundo trecho, de `ate` até `depois`. Sem `depois` não tem efeito.' },
+      inicio: { unidade: 's', faixa: [0, 10], desc: 'Opcional: instante, a partir do início do som, em que a trajetória começa; não atrasa o som.' },
+      escala: { unidade: '', faixa: [0.3, 3], desc: 'Multiplica todas as frequências e larguras: abaixo de 1 é um trato mais comprido, de criatura maior (0,5 é o dobro do comprimento), acima de 1 um trato mais curto, de criatura menor.' },
+      bandas: {
+        desc: 'Opcional: lista de 3 a 5 formantes {freq, largura, ganho} no lugar da forma; cada valor é número, nome de PARAMS ou razão sobre parâmetro.',
+        itens: {
+          freq: { unidade: 'Hz', faixa: FREQ_AUDIVEL, desc: 'Frequência central do formante.' },
+          largura: { unidade: 'Hz', faixa: [20, 1000], desc: 'Largura de banda a -3 dB; o Q do filtro é freq / largura.' },
+          ganho: { unidade: 'ganho', faixa: [0, 2], desc: 'Ganho do formante no pico.' },
+        },
+      },
+      ganho: { unidade: 'ganho', faixa: [0, 4], desc: 'Ganho linear geral, depois da soma das bandas.' },
+    },
+  },
   lfo: {
     desc: 'Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira.',
     params: {

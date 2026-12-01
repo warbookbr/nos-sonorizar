@@ -40,8 +40,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    índice); a 15 acrescenta os filtros mais ricos: os tipos prateleira-grave, prateleira-aguda, pico,
    rejeita-faixa e passa-tudo (com o campo `ganho` em dB), a operação `pente` (atraso curto com
    realimentação) e a operação `reducao` (bits e taxa, calculada aqui e tocada no mesmo AudioWorklet da
-   dinâmica). */
-export const REVISAO_RUNTIME = 15;
+   dinâmica); a 16 acrescenta a voz, a fonte `glotal` (trem de pulsos com tremor, jitter, sub-harmônico e
+   sopro, calculado aqui) e o banco `formantes` (ressonâncias em paralelo com trajetória entre vogais e
+   tratos de criatura). */
+export const REVISAO_RUNTIME = 16;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -777,7 +779,7 @@ export function aquecimentoDoLaco(g, comEspaco = false) {
   for (const n of g.nos) {
     const p = n.params, i = p.inicio ?? 0;
     if (n.tipo === 'envelope') a = Math.max(a, i + p.ataque);
-    else if (n.tipo === 'alturaEnv' || (n.tipo === 'pan' && p.ate != null)) a = Math.max(a, i + p.tempo);
+    else if (n.tipo === 'alturaEnv' || ((n.tipo === 'pan' || n.tipo === 'formantes') && p.ate != null)) a = Math.max(a, i + p.tempo + (p.depois != null ? p.tempoDepois : 0));
     else if (n.tipo === 'fm') a = Math.max(a, i + (p.indiceFinal != null ? p.queda : 0));
     else if (n.tipo === 'pente') a = Math.max(a, caudaDoPente(p.atraso, p.realimentacao));
     else if (n.tipo === 'ressonador') a = Math.max(a, inicioMontante(g, n) + Math.max(...p.modos.map((m) => m.decaimento)));
@@ -788,6 +790,224 @@ export function aquecimentoDoLaco(g, comEspaco = false) {
   if (comEspaco) a += Math.max(0, ...(g.envios ?? []).map((v) => caudaDoEspaco(v.sala)));
   return a + 0.05;
 }
+/* ----------------------------------------------------------------------------
+   VOZ (revisão 16): uma fonte glotal e um banco de formantes, o modelo fonte e filtro da fala (Fant,
+   1960). A garganta produz um trem de pulsos de ar (a fonte) e o trato vocal, um tubo de 17,5 cm num
+   adulto, o colore com as suas ressonâncias (os formantes); a vogal é decidida pelas frequências dos
+   formantes, não pela altura da voz.
+     glotal       a fonte: um pulso de Rosenberg por período, escrito pela sua derivada (a radiação dos
+                  lábios deriva o fluxo, então o que sai é a derivada do fluxo glotal), com a fase aberta em
+                  `abertura` do período (60% subindo, 40% fechando) e o fechamento brusco que excita o
+                  trato. A fundamental vai de `freq` a `freqFim` em `duracao` segundos, passando por
+                  `freqPico` em `tempoPico` (fração da duração) quando dado, em escala logarítmica, mais um
+                  `tremor` em semitons a `taxaTremor` Hz e uma `deriva` lenta e irregular de até tantos
+                  semitons (pontos sorteados pela semente a cada 1/8 s, ligados por cosseno), a altura
+                  que treme e quebra de uma voz forçada. Cada período sai de rng(semente do nó) com o
+                  `jitter` (desvio relativo do período, sorteado entre -jitter e +jitter) e o `shimmer`
+                  (fração sorteada da amplitude perdida). `subharmonico`, de 0 a 1, enfraquece um pulso
+                  sim, um não, e alterna o período em 15% vezes ele, a duplicação de período das pregas
+                  vestibulares que faz o rosnado e o grito rasgado (sub-harmônico em f0/2). `sopro`, de
+                  0 a 1, mistura ruído branco semeado modulado pelo fluxo (o ar turbulento passa mais
+                  quando a glote abre), a voz soprosa e o bafo da criatura. O buffer sai com pico `ganho`.
+     formantes    o filtro: de 3 a 5 ressonâncias em paralelo, cada uma um BiquadFilter passa-banda de
+                  ganho 1 no pico (a fórmula do RBJ, que o Web Audio usa) em `freq`, com Q = freq / largura
+                  (a largura de banda em Hz a -3 dB) e um ganho, somadas. As bandas vêm de uma forma da
+                  tabela (`forma`: uma vogal de VOGAIS ou um trato de TRATOS) ou da lista `bandas`, e
+                  `escala` multiplica todas as frequências e larguras (um trato mais comprido, de criatura
+                  maior, tem todos os formantes mais graves na mesma proporção: num tubo fechado numa ponta
+                  os formantes ficam em (2k - 1) c / 4L, e dobrar L divide todos por dois). Com `ate` (outra
+                  forma), cada banda vai em `tempo` segundos, a partir de `inicio`, da forma inicial até a
+                  final: a frequência em rampa exponencial, o Q e o ganho em rampa linear, que é o que
+                  `bandasNoTempo` calcula e o adaptador agenda nos AudioParams; com `depois` (uma terceira
+                  forma), assim que chega a `ate` cada banda segue até ela em `tempoDepois` segundos (a boca
+                  que abre e fecha de um rugido, um "uau"). `inicio` não atrasa o som.
+   As frequências das vogais são as médias de voz masculina adulta do português brasileiro (Escudero,
+   Boersma, Rauber e Bion, JASA 2009), arredondadas, com F4 genérico; as larguras de banda são as típicas
+   da literatura (de 60 a 90 Hz em F1, crescendo com a frequência), e o ganho de cada formante cai com a
+   frequência, como a inclinação da fonte faz numa vogal real. Os tratos de criatura são tubos de outros
+   comprimentos e a fonte que costuma ir com eles (`fonte`, que o gerador de criatura usa). */
+export const VOGAIS = {
+  a: { rotulo: 'a (aberta central, como em "pá")', bandas: [[720, 90, 1], [1250, 110, 0.6], [2550, 160, 0.35], [3400, 200, 0.2]] },
+  'é': { rotulo: 'é (anterior meio aberta, como em "pé")', bandas: [[570, 80, 1], [1850, 110, 0.55], [2550, 160, 0.4], [3400, 200, 0.2]] },
+  'ê': { rotulo: 'ê (anterior meio fechada, como em "vê")', bandas: [[410, 70, 1], [2030, 110, 0.5], [2650, 160, 0.4], [3400, 200, 0.2]] },
+  i: { rotulo: 'i (anterior fechada, como em "vi")', bandas: [[300, 60, 1], [2250, 120, 0.45], [3000, 170, 0.4], [3600, 200, 0.2]] },
+  'ó': { rotulo: 'ó (posterior meio aberta, como em "pó")', bandas: [[590, 80, 1], [920, 90, 0.7], [2450, 160, 0.25], [3300, 200, 0.15]] },
+  'ô': { rotulo: 'ô (posterior meio fechada, como em "avô")', bandas: [[420, 70, 1], [860, 90, 0.6], [2450, 160, 0.2], [3300, 200, 0.15]] },
+  u: { rotulo: 'u (posterior fechada, como em "tu")', bandas: [[320, 60, 1], [800, 90, 0.45], [2400, 160, 0.15], [3300, 200, 0.1]] },
+};
+/* tratos de criatura: `bandas` como nas vogais e `fonte`, os campos da glotal que costumam ir com o trato.
+   neutro é o tubo uniforme de 17,5 cm (500, 1500, 2500 e 3500 Hz); grande é um tubo de cerca de 30 cm,
+   de um bicho grande (urso, leão), com formantes graves e largos e fundamental baixa; pequeno é um tubo
+   de cerca de 10 cm, de um bicho pequeno, com formantes e fundamental agudos; rosnado é o trato
+   contraído de um rosnado, de formantes largos (as paredes da garganta apertada amortecem mais, e uma
+   banda estreita sobre uma fonte de altura estável soaria como um apito), com a fonte rasgada pelo
+   sub-harmônico, muito sopro, jitter e tremor rápido. */
+export const TRATOS = {
+  neutro: { rotulo: 'neutro (tubo uniforme de 17,5 cm, a vogal neutra)', bandas: [[500, 80, 1], [1500, 110, 0.6], [2500, 160, 0.35], [3500, 200, 0.2]],
+    fonte: { freq: 120, subharmonico: 0, sopro: 0.1, jitter: 0.01, shimmer: 0.05, tremor: 0, taxaTremor: 5 } },
+  grande: { rotulo: 'grande e grave (tubo de cerca de 30 cm)', bandas: [[290, 110, 1], [870, 150, 0.7], [1450, 200, 0.45], [2030, 250, 0.25]],
+    fonte: { freq: 70, subharmonico: 0.25, sopro: 0.3, jitter: 0.03, shimmer: 0.15, tremor: 0.6, taxaTremor: 7 } },
+  pequeno: { rotulo: 'pequeno e agudo (tubo de cerca de 10 cm)', bandas: [[870, 110, 1], [2600, 170, 0.6], [4350, 240, 0.35], [6100, 320, 0.2]],
+    fonte: { freq: 420, subharmonico: 0, sopro: 0.15, jitter: 0.02, shimmer: 0.08, tremor: 0.5, taxaTremor: 9 } },
+  rosnado: { rotulo: 'rosnado (trato contraído, fonte com sub-harmônico)', bandas: [[380, 160, 1], [950, 220, 0.8], [1900, 260, 0.55], [2800, 320, 0.4]],
+    fonte: { freq: 90, subharmonico: 0.6, sopro: 0.35, jitter: 0.06, shimmer: 0.3, tremor: 1.2, taxaTremor: 11 } },
+};
+export const FORMAS_VOZ = [...Object.keys(VOGAIS), ...Object.keys(TRATOS)];
+const formaDe = (nome) => VOGAIS[nome] ?? TRATOS[nome];
+
+/* as bandas de uma forma da tabela, com a escala: lista de { freq, largura, ganho } */
+export function bandasDaForma(forma, escala = 1) {
+  const f = formaDe(forma);
+  if (!f) throw new Error(`som: forma de voz '${forma}' desconhecida (use ${FORMAS_VOZ.join(', ')})`);
+  return f.bandas.map(([freq, largura, ganho]) => ({ freq: freq * escala, largura: largura * escala, ganho }));
+}
+/* as bandas de um nó formantes no começo e no fim da trajetória: { ini, fim } (fim igual a ini sem `ate`).
+   A lista `bandas`, quando dada, é a forma inicial (já com a escala aplicada); a forma `ate` dá tantas
+   bandas quantas a inicial tiver, e uma banda inicial além das da forma final fica parada. */
+export function bandasDosFormantes(p, sr = 44100) {
+  const escala = p.escala ?? 1;
+  const lim = (b) => ({ freq: Math.min(Math.max(b.freq, 1), sr * 0.45), largura: Math.max(b.largura, 1), ganho: b.ganho });
+  const ini = (p.bandas ? p.bandas.map((b) => ({ freq: b.freq * escala, largura: b.largura * escala, ganho: b.ganho })) : bandasDaForma(p.forma ?? 'a', escala)).map(lim);
+  if (p.ate == null) return { ini, fim: ini, depois: null };
+  const alvo = bandasDaForma(p.ate, escala).map(lim);
+  const fim = ini.map((b, k) => alvo[k] ?? b);
+  if (p.depois == null) return { ini, fim, depois: null };
+  const volta = bandasDaForma(p.depois, escala).map(lim);
+  return { ini, fim, depois: fim.map((b, k) => volta[k] ?? b) };
+}
+/* o Q de uma banda (freq / largura), o que o BiquadFilter recebe */
+export const qDaBanda = (b) => b.freq / b.largura;
+/* as bandas no instante t (segundos desde o começo do som): antes de `inicio` a forma inicial, depois de
+   inicio + tempo a final, e no meio a frequência em rampa exponencial e o Q e o ganho em rampa linear, como
+   o adaptador agenda (a largura sai de freq / Q) */
+export function bandasNoTempo(p, t, sr = 44100) {
+  const { ini, fim, depois } = bandasDosFormantes(p, sr);
+  const t0 = p.inicio ?? 0, T = Math.max(1e-4, p.tempo ?? 0.3), T2 = Math.max(1e-4, p.tempoDepois ?? 0.3);
+  /* o segundo trecho (`depois`) começa quando o primeiro termina */
+  const segundo = depois && t > t0 + T;
+  const [de, para] = segundo ? [fim, depois] : [ini, fim];
+  const u = p.ate == null ? 0 : Math.min(1, Math.max(0, segundo ? (t - t0 - T) / T2 : (t - t0) / T));
+  return de.map((a, k) => {
+    const b = para[k];
+    const freq = a.freq * Math.pow(b.freq / a.freq, u);
+    const q = qDaBanda(a) + (qDaBanda(b) - qDaBanda(a)) * u;
+    return { freq, largura: freq / q, ganho: a.ganho + (b.ganho - a.ganho) * u };
+  });
+}
+/* o módulo da resposta em frequência do banco (a soma complexa dos passa-bandas do RBJ, com ganho 1 no
+   pico, vezes os ganhos) na frequência f, para medir onde ficam os picos sem renderizar */
+export function respostaDosFormantes(bandas, f, sr = 44100) {
+  const w = 2 * Math.PI * f / sr, c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+  let re = 0, im = 0;
+  for (const b of bandas) {
+    const w0 = 2 * Math.PI * Math.min(b.freq, sr * 0.499) / sr, al = Math.sin(w0) / (2 * qDaBanda(b));
+    const a0 = 1 + al, a1 = -2 * Math.cos(w0), a2 = 1 - al;
+    /* H = al (1 - z^-2) / (a0 + a1 z^-1 + a2 z^-2), z^-1 = e^-jw */
+    const nr = al * (1 - c2), ni = al * s2;
+    const dr = a0 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
+    const d2 = dr * dr + di * di;
+    re += b.ganho * (nr * dr + ni * di) / d2;
+    im += b.ganho * (ni * dr - nr * di) / d2;
+  }
+  return Math.hypot(re, im);
+}
+
+/* os campos completos de uma glotal, com os padrões da tabela para o que falta */
+function paramsDaGlotal(p = {}) {
+  const out = {};
+  for (const [k, c] of Object.entries(OPS.glotal.campos)) out[k] = p[k] ?? c.padrao;
+  return out;
+}
+/* a deriva da fundamental no instante t, de -1 a 1: pontos sorteados a cada 1/8 s, cada um pela semente e
+   pelo seu índice (função pura do instante), ligados por interpolação de cosseno */
+const TAXA_DERIVA = 8;
+function derivaGlotal(semente, t) {
+  const x = Math.max(0, t) * TAXA_DERIVA, k = Math.floor(x), u = x - k;
+  const ponto = (j) => rng(sementeDe(semente, `deriva|${j}`))() * 2 - 1;
+  const w = 0.5 - 0.5 * Math.cos(Math.PI * u);
+  return ponto(k) * (1 - w) + ponto(k + 1) * w;
+}
+/* a fundamental pedida no instante t (sem jitter): a trajetória freq -> freqPico -> freqFim em escala
+   logarítmica mais o tremor e, com `deriva` e a semente, a deriva lenta e irregular */
+export function fundamentalGlotal(params, t, semente = 0) {
+  const p = paramsDaGlotal(params);
+  const dur = Math.max(1e-3, p.duracao), u = Math.min(1, Math.max(0, t / dur));
+  const fim = p.freqFim ?? p.freq;
+  let f;
+  if (p.freqPico != null) {
+    const tp = Math.min(0.999, Math.max(0.001, p.tempoPico));
+    f = u < tp ? p.freq * Math.pow(p.freqPico / p.freq, u / tp) : p.freqPico * Math.pow(fim / p.freqPico, (u - tp) / (1 - tp));
+  } else f = p.freq * Math.pow(fim / p.freq, u);
+  const deriva = p.deriva > 0 ? p.deriva / 12 * derivaGlotal(semente, t) : 0;
+  return Math.max(1, f * Math.pow(2, p.tremor / 12 * Math.sin(2 * Math.PI * p.taxaTremor * t) + deriva));
+}
+/* pulsosGlotais(params, semente, sr, opcoes): os períodos da fonte, puros e determinísticos, cada um
+   { t (s), periodo (s), amp }. Com opcoes.circular (o laço) os instantes são esticados para o último pulso
+   fechar exatamente em `duracao`, que é o período do laço, e a trajetória de altura e a deriva não valem. */
+export function pulsosGlotais(params, semente, sr = 44100, opcoes = {}) {
+  const p = paramsDaGlotal(params), prox = rng(semente);
+  const circular = !!opcoes.circular;
+  const base = circular ? { ...p, freqFim: undefined, freqPico: undefined, deriva: 0 } : p;
+  const fora = [];
+  let t = 0, k = 0;
+  while (t < p.duracao && fora.length < 100000) {
+    const u1 = prox(), u2 = prox();
+    const alterna = p.subharmonico > 0 ? (k % 2 ? 1 : -1) * 0.15 * p.subharmonico : 0;
+    const periodo = (1 / fundamentalGlotal(base, t, semente)) * (1 + p.jitter * (2 * u1 - 1)) * (1 + alterna);
+    const amp = (1 - p.shimmer * u2) * (p.subharmonico > 0 && k % 2 ? 1 - p.subharmonico : 1);
+    fora.push({ t, periodo, amp });
+    t += periodo; k++;
+  }
+  if (circular && fora.length) {
+    /* o laço fecha num número par de pulsos (o sub-harmônico alterna), e todos os instantes são esticados
+       para o fim do último cair no fim do período */
+    let K = fora.length;
+    const fimDe = (n) => fora[n - 1].t + fora[n - 1].periodo;
+    if (K > 1 && Math.abs(fimDe(K - 1) - p.duracao) < Math.abs(fimDe(K) - p.duracao)) K--;
+    if (p.subharmonico > 0 && K % 2 && K > 1) K--;
+    const s = p.duracao / fimDe(K);
+    return fora.slice(0, K).map((x) => ({ t: x.t * s, periodo: x.periodo * s, amp: x.amp }));
+  }
+  return fora;
+}
+/* glotalAmostras(params, semente, sr, opcoes): o buffer da fonte glotal, Float32Array de duracao * sr
+   amostras com pico `ganho`. Com opcoes.circular o buffer fecha sem emenda (o laço). Puro e headless. */
+export function glotalAmostras(params, semente, sr = 44100, opcoes = {}) {
+  const p = paramsDaGlotal(params);
+  const circular = !!opcoes.circular;
+  const n = Math.max(1, circular ? Math.round(p.duracao * sr) : Math.floor(p.duracao * sr));
+  const pulsos = pulsosGlotais(p, semente, sr, opcoes);
+  const pulso = new Float64Array(n), fluxo = new Float64Array(n);
+  const oq = Math.min(0.95, Math.max(0.2, p.abertura));
+  for (const { t, periodo, amp } of pulsos) {
+    const Tp = 0.6 * oq * periodo, Tn = 0.4 * oq * periodo, norma = 2 * Tn / Math.PI;
+    const i0 = Math.ceil(t * sr), i1 = Math.ceil((t + Tp + Tn) * sr);
+    for (let i = i0; i < i1; i++) {
+      const tau = i / sr - t;
+      let d, g;
+      if (tau < Tp) { d = 0.5 * Math.PI / Tp * Math.sin(Math.PI * tau / Tp); g = 0.5 * (1 - Math.cos(Math.PI * tau / Tp)); }
+      else { const x = (tau - Tp) / Tn; d = -Math.PI / (2 * Tn) * Math.sin(Math.PI / 2 * x); g = Math.cos(Math.PI / 2 * x); }
+      const j = circular ? ((i % n) + n) % n : i;
+      if (j >= n) break;
+      pulso[j] += amp * d * norma;
+      fluxo[j] += amp * g;
+    }
+  }
+  const out = new Float32Array(n);
+  const prox = rng(sementeDe(semente, 'sopro'));
+  const s = Math.min(1, Math.max(0, p.sopro));
+  let pico = 0;
+  const mix = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    const ruido = (prox() * 2 - 1) * (0.25 + 0.75 * Math.min(1, fluxo[i]));
+    mix[i] = (1 - s) * pulso[i] + s * 0.8 * ruido;
+    pico = Math.max(pico, Math.abs(mix[i]));
+  }
+  const g = pico > 0 ? p.ganho / pico : 0;
+  for (let i = 0; i < n; i++) out[i] = mix[i] * g;
+  return out;
+}
+
 /* quantos períodos inteiros o render de um laço descarta antes do ciclo que guarda */
 export function voltasDeAquecimento(g, sr = 44100, comEspaco = false) {
   const { periodo } = periodoDoLaco(g.laco.dur, sr);
@@ -1229,6 +1449,8 @@ const atraso = (p) => p.inicio ?? 0;
    amplitude inicial da resposta ao impulso) e `decaimento` (segundos até -60 dB), cada um número, nome de
    PARAMS ou razão sobre parâmetro. */
 const MODO = { freq: { num: true, obrigatorio: true }, ganho: { num: true, padrao: 1 }, decaimento: { num: true, padrao: 0.3 } };
+/* `bandas` (revisão 16): lista de 3 a 5 formantes { freq, largura, ganho }, opcional (sem ela vale a forma) */
+const BANDA = { freq: { num: true, obrigatorio: true }, largura: { num: true, padrao: 100 }, ganho: { num: true, padrao: 1 } };
 /* o maior `inicio` entre os nós a montante de `no` (a excitação começa nele), para a cauda do ressonador */
 function inicioMontante(g, no) {
   const porId = new Map(g.nos.map((n) => [n.id, n])), visto = new Set();
@@ -1325,6 +1547,26 @@ const OPS = {
     duracao: (p, no, g) => duracaoMontante(g, no) + caudaDoPente(p.atraso, p.realimentacao) },
   reducao: { papel: 'audio-proc', desde: 15, entrada: 'um', modulaveis: [],
     campos: { bits: { num: true, padrao: 8, desde: 15 }, taxa: { num: true, padrao: 11025, desde: 15 } } },
+  /* voz (revisão 16): descritas acima, em VOZ. A glotal é uma fonte de buffer calculado pelo núcleo,
+     como a nuvem; os formantes são um banco de passa-bandas em paralelo com trajetória entre formas, e
+     o `inicio` deles é o instante em que a trajetória começa, sem atrasar o som. */
+  glotal: { papel: 'audio-fonte', desde: 16, entrada: 'nenhuma', modulaveis: [],
+    campos: {
+      freq: { num: true, padrao: 120, desde: 16 }, freqFim: { num: true, opcional: true, desde: 16 },
+      freqPico: { num: true, opcional: true, desde: 16 }, tempoPico: { num: true, padrao: 0.3, desde: 16 },
+      duracao: { num: true, padrao: 1, desde: 16 }, tremor: { num: true, padrao: 0, desde: 16 }, taxaTremor: { num: true, padrao: 5, desde: 16 }, deriva: { num: true, padrao: 0, desde: 16 },
+      jitter: { num: true, padrao: 0.01, desde: 16 }, shimmer: { num: true, padrao: 0.05, desde: 16 }, abertura: { num: true, padrao: 0.6, desde: 16 },
+      sopro: { num: true, padrao: 0.1, desde: 16 }, subharmonico: { num: true, padrao: 0, desde: 16 }, ganho: { num: true, padrao: 1, desde: 16 },
+      inicio: INICIO,
+    },
+    duracao: (p) => atraso(p) + p.duracao },
+  formantes: { papel: 'audio-proc', desde: 16, entrada: 'um', modulaveis: ['ganho'],
+    campos: {
+      forma: { enum: FORMAS_VOZ, padrao: 'a', feminino: true, desde: 16 }, ate: { enum: FORMAS_VOZ, opcional: true, desde: 16 },
+      tempo: { num: true, padrao: 0.3, desde: 16 }, inicio: { num: true, opcional: true, desde: 16 }, escala: { num: true, padrao: 1, desde: 16 },
+      depois: { enum: FORMAS_VOZ, opcional: true, desde: 16 }, tempoDepois: { num: true, padrao: 0.3, desde: 16 },
+      bandas: { lista: BANDA, min: 3, max: 5, opcional: true, desde: 16 }, ganho: { num: true, padrao: 1, desde: 16 },
+    } },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
     campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 }, inicio: INICIO },
     duracao: (p) => atraso(p) + p.tempo },
@@ -1379,7 +1621,7 @@ export function vocabularioDoRuntime() {
     papel: t.papel, desde: t.desde, entrada: t.entrada, alvo: !!t.alvo, modulaveis: [...t.modulaveis],
     campos: camposAceitos(op),
     params: Object.fromEntries(Object.entries(t.campos).map(([k, spec]) => [k, spec.estrutura ? estruturaNoVocabulario(spec) : spec.lista ? {
-      tipo: 'lista', min: spec.min, max: spec.max, padrao: JSON.parse(JSON.stringify(spec.padrao)), desde: spec.desde ?? 1,
+      tipo: 'lista', min: spec.min, max: spec.max, ...(spec.opcional ? { opcional: true } : { padrao: JSON.parse(JSON.stringify(spec.padrao)) }), desde: spec.desde ?? 1,
       itens: Object.fromEntries(Object.entries(spec.lista).map(([n, it]) => [n, { tipo: 'num', ...(it.obrigatorio ? { obrigatorio: true } : { padrao: it.padrao }) }])) } : {
       tipo: spec.enum ? 'enum' : 'num', ...(spec.enum ? { valores: [...spec.enum] } : {}),
       ...(spec.opcional ? { opcional: true } : spec.obrigatorio ? { obrigatorio: true } : { padrao: spec.padrao }), desde: spec.desde ?? 1 }])),
@@ -1488,7 +1730,7 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   /* lista de itens (os modos do ressonador): de `min` a `max` objetos, cada campo número, nome ou razão;
      o que falta cai no padrão, e um campo obrigatório ausente é erro duro, como um nome inexistente */
   const lerLista = (c, v, quem, k) => {
-    if (v == null) return JSON.parse(JSON.stringify(c.padrao));
+    if (v == null) return c.opcional ? undefined : JSON.parse(JSON.stringify(c.padrao));
     if (!Array.isArray(v) || v.length < c.min || v.length > c.max) throw new Error(`som: ${quem}: '${k}' precisa ser uma lista de ${c.min} a ${c.max} itens`);
     return v.map((m, j) => {
       if (!ehObjeto(m)) throw new Error(`som: ${quem}: item ${j} de '${k}' não é um objeto`);
@@ -1605,8 +1847,12 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
     /* os campos saem da tabela: enum cai no padrão gritando, número resolve PARAMS, opcional só entra
        quando dado */
     for (const [k, c] of Object.entries(spec.campos)) {
-      if (c.enum) no.params[k] = lerEnum(c.enum, c.padrao, a[k], (v, m) => grita(i, op, v, m), (v) => `${k} de ${op} '${v}' ${c.feminino ? 'desconhecida' : 'desconhecido'} -> '${c.padrao}'`);
-      else if (c.lista) no.params[k] = lerLista(c, a[k], `${op} '${a.id}'`, k);
+      if (c.enum) {
+        /* enum opcional (revisão 16): ausente não entra no grafo; valor fora da lista grita e é ignorado */
+        if (c.opcional && a[k] == null) continue;
+        const v = lerEnum(c.enum, c.opcional ? undefined : c.padrao, a[k], (x, m) => grita(i, op, x, m), (x) => `${k} de ${op} '${x}' ${c.feminino ? 'desconhecida' : 'desconhecido'} -> ${c.opcional ? 'ignorado' : `'${c.padrao}'`}`);
+        if (v !== undefined) no.params[k] = v;
+      } else if (c.lista) { const v = lerLista(c, a[k], `${op} '${a.id}'`, k); if (v !== undefined) no.params[k] = v; }
       else if (c.opcional) { if (a[k] != null) no.params[k] = num(a[k]); }
       else no.params[k] = opt(a[k], c.padrao);
     }
