@@ -24,6 +24,8 @@ Seno de 100 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoQuadro` | 57 |
 | `envelope.ataqueMs` | 342.5 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -61,6 +63,16 @@ Seno de 100 Hz, 0,5 s, amplitude 0,5.
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.2357 |
+| `espectro.grave100a300` | 0.3428 |
+| `espectro.queda500a2k` | 34.94 |
+| `espectro.planicidade1a4k` | 0.08219 |
+| `textura.curtoseMedio` | 1.5 |
+| `textura.curtoseAgudo` | 1.5 |
+| `textura.modulacaoPeriodica` | 0.9971 |
+| `textura.modulacaoProfundidade` | 0.2276 |
+| `textura.modulacaoHz` | 199.7 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-440
 
@@ -82,6 +94,8 @@ Seno de 440 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoQuadro` | 58 |
 | `envelope.ataqueMs` | 348.3 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -119,6 +133,16 @@ Seno de 440 Hz, 0,5 s, amplitude 0,5.
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.03927 |
+| `espectro.grave100a300` | 5.124e-9 |
+| `espectro.queda500a2k` | 124.2 |
+| `espectro.planicidade1a4k` | 0.02308 |
+| `textura.curtoseMedio` | 1.5 |
+| `textura.curtoseAgudo` | 1.5 |
+| `textura.modulacaoPeriodica` | 0.94 |
+| `textura.modulacaoProfundidade` | 0.07236 |
+| `textura.modulacaoHz` | 121.4 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-1000
 
@@ -140,6 +164,8 @@ Seno de 1000 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoQuadro` | 30 |
 | `envelope.ataqueMs` | 185.8 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -177,6 +203,16 @@ Seno de 1000 Hz, 0,5 s, amplitude 0,5.
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.007873 |
+| `espectro.grave100a300` | 1.136e-12 |
+| `espectro.queda500a2k` | 7.377 |
+| `espectro.planicidade1a4k` | 3.097e-12 |
+| `textura.curtoseMedio` | 1.5 |
+| `textura.curtoseAgudo` | 1.5 |
+| `textura.modulacaoPeriodica` | 0.9842 |
+| `textura.modulacaoProfundidade` | 0.02008 |
+| `textura.modulacaoHz` | 7.83 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-4000
 
@@ -198,6 +234,8 @@ Seno de 4000 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoQuadro` | 5 |
 | `envelope.ataqueMs` | 40.63 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -235,6 +273,16 @@ Seno de 4000 Hz, 0,5 s, amplitude 0,5.
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.0004891 |
+| `espectro.grave100a300` | 1.05e-15 |
+| `espectro.queda500a2k` | -25.26 |
+| `espectro.planicidade1a4k` | 3.312e-11 |
+| `textura.curtoseMedio` | 1.5 |
+| `textura.curtoseAgudo` | 1.5 |
+| `textura.modulacaoPeriodica` | 0.9796 |
+| `textura.modulacaoProfundidade` | 0.01807 |
+| `textura.modulacaoHz` | 7.83 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-10000
 
@@ -256,6 +304,8 @@ Seno de 10000 Hz, 0,5 s, amplitude 0,5.
 | `envelope.picoQuadro` | 5 |
 | `envelope.ataqueMs` | 40.63 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3536 |
@@ -293,6 +343,16 @@ Seno de 10000 Hz, 0,5 s, amplitude 0,5.
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.0001872 |
+| `espectro.grave100a300` | 2.851e-18 |
+| `espectro.queda500a2k` | -9.664 |
+| `espectro.planicidade1a4k` | 0.7174 |
+| `textura.curtoseMedio` | 1.5 |
+| `textura.curtoseAgudo` | 1.5 |
+| `textura.modulacaoPeriodica` | 0.9818 |
+| `textura.modulacaoProfundidade` | 0.01779 |
+| `textura.modulacaoHz` | 7.83 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## ruido-branco
 
@@ -314,6 +374,8 @@ Ruído branco uniforme, 0,5 s, pico 0,5.
 | `envelope.picoQuadro` | 59 |
 | `envelope.ataqueMs` | 354.1 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.2878 |
@@ -351,6 +413,16 @@ Ruído branco uniforme, 0,5 s, pico 0,5.
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.04264 |
+| `espectro.grave100a300` | 0.008337 |
+| `espectro.queda500a2k` | -6.252 |
+| `espectro.planicidade1a4k` | 0.9464 |
+| `textura.curtoseMedio` | 2.77 |
+| `textura.curtoseAgudo` | 2.897 |
+| `textura.modulacaoPeriodica` | 0.1664 |
+| `textura.modulacaoProfundidade` | 0.1381 |
+| `textura.modulacaoHz` | 39.15 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## ruido-rosa
 
@@ -372,6 +444,8 @@ Ruído rosa (-3 dB por oitava, filtro de Paul Kellet sobre o branco), 0,5 s, pic
 | `envelope.picoQuadro` | 82 |
 | `envelope.ataqueMs` | 487.6 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.1194 |
@@ -409,6 +483,16 @@ Ruído rosa (-3 dB por oitava, filtro de Paul Kellet sobre o branco), 0,5 s, pic
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.07131 |
+| `espectro.grave100a300` | 0.1162 |
+| `espectro.queda500a2k` | 0.0125 |
+| `espectro.planicidade1a4k` | 0.8664 |
+| `textura.curtoseMedio` | 2.981 |
+| `textura.curtoseAgudo` | 2.889 |
+| `textura.modulacaoPeriodica` | 0.07637 |
+| `textura.modulacaoProfundidade` | 0.1565 |
+| `textura.modulacaoHz` | 152.7 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## ruido-rosa-nucleo
 
@@ -430,6 +514,8 @@ O ruído `rosa` do núcleo (`ruidoAmostras` com k 0,02, um polo perto de 150 Hz,
 | `envelope.picoQuadro` | 5 |
 | `envelope.ataqueMs` | 40.63 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.1412 |
@@ -467,6 +553,16 @@ O ruído `rosa` do núcleo (`ruidoAmostras` com k 0,02, um polo perto de 150 Hz,
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.1439 |
+| `espectro.grave100a300` | 0.3455 |
+| `espectro.queda500a2k` | 5.979 |
+| `espectro.planicidade1a4k` | 0.6906 |
+| `textura.curtoseMedio` | 2.902 |
+| `textura.curtoseAgudo` | 2.849 |
+| `textura.modulacaoPeriodica` | 0.1931 |
+| `textura.modulacaoProfundidade` | 0.1988 |
+| `textura.modulacaoHz` | 191.8 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## branco-passa-baixa-1000
 
@@ -488,6 +584,8 @@ Ruído branco em passa-baixa RBJ de 1000 Hz (Q 0,707), 0,5 s, pico 0,5.
 | `envelope.picoQuadro` | 59 |
 | `envelope.ataqueMs` | 354.1 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.1394 |
@@ -525,6 +623,16 @@ Ruído branco em passa-baixa RBJ de 1000 Hz (Q 0,707), 0,5 s, pico 0,5.
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.2025 |
+| `espectro.grave100a300` | 0.1749 |
+| `espectro.queda500a2k` | 5.318 |
+| `espectro.planicidade1a4k` | 0.3552 |
+| `textura.curtoseMedio` | 2.692 |
+| `textura.curtoseAgudo` | 2.976 |
+| `textura.modulacaoPeriodica` | 0.09695 |
+| `textura.modulacaoProfundidade` | 0.2711 |
+| `textura.modulacaoHz` | 39.15 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## branco-passa-banda-1000
 
@@ -546,6 +654,8 @@ Ruído branco em passa-banda RBJ de 1000 Hz com Q 2 (ganho de pico 0 dB), 0,5 s,
 | `envelope.picoQuadro` | 30 |
 | `envelope.ataqueMs` | 185.8 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.1263 |
@@ -583,6 +693,16 @@ Ruído branco em passa-banda RBJ de 1000 Hz com Q 2 (ganho de pico 0 dB), 0,5 s,
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.188 |
+| `espectro.grave100a300` | 0.002975 |
+| `espectro.queda500a2k` | -4.897 |
+| `espectro.planicidade1a4k` | 0.444 |
+| `textura.curtoseMedio` | 2.812 |
+| `textura.curtoseAgudo` | 3.033 |
+| `textura.modulacaoPeriodica` | 0.0949 |
+| `textura.modulacaoProfundidade` | 0.2627 |
+| `textura.modulacaoHz` | 39.15 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## clique-1ms
 
@@ -604,6 +724,8 @@ Clique de 1 ms (um ciclo de seno de 1 kHz, amplitude 0,5) seguido de silêncio a
 | `envelope.picoQuadro` | 0 |
 | `envelope.ataqueMs` | 11.61 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.01579 |
@@ -641,6 +763,16 @@ Clique de 1 ms (um ciclo de seno de 1 kHz, amplitude 0,5) seguido de silêncio a
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 3.63 |
+| `espectro.grave100a300` | 0.1155 |
+| `espectro.queda500a2k` | 2.22 |
+| `espectro.planicidade1a4k` | 0.2628 |
+| `textura.curtoseMedio` | 95.87 |
+| `textura.curtoseAgudo` | 114.2 |
+| `textura.modulacaoPeriodica` | 0.08034 |
+| `textura.modulacaoProfundidade` | 0.008446 |
+| `textura.modulacaoHz` | 7.83 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-440-subida-1ms
 
@@ -662,6 +794,8 @@ Seno de 440 Hz com subida linear de 1 ms e decaimento exponencial de constante 1
 | `envelope.picoQuadro` | 0 |
 | `envelope.ataqueMs` | 11.61 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.4965 |
 | `nivel.picoAmostraDb` | -6.082 |
 | `nivel.rmsGlobal` | 0.1121 |
@@ -699,6 +833,16 @@ Seno de 440 Hz com subida linear de 1 ms e decaimento exponencial de constante 1
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.0379 |
+| `espectro.grave100a300` | 1.319e-8 |
+| `espectro.queda500a2k` | 109.7 |
+| `espectro.planicidade1a4k` | 0.07438 |
+| `textura.curtoseMedio` | 1.973 |
+| `textura.curtoseAgudo` | 1.968 |
+| `textura.modulacaoPeriodica` | 0.5022 |
+| `textura.modulacaoProfundidade` | 0.089 |
+| `textura.modulacaoHz` | 7.83 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-440-subida-10ms
 
@@ -720,6 +864,8 @@ Seno de 440 Hz com subida linear de 10 ms e decaimento exponencial de constante 
 | `envelope.picoQuadro` | 1 |
 | `envelope.ataqueMs` | 17.41 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.496 |
 | `nivel.picoAmostraDb` | -6.09 |
 | `nivel.rmsGlobal` | 0.1155 |
@@ -757,6 +903,16 @@ Seno de 440 Hz com subida linear de 10 ms e decaimento exponencial de constante 
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.038 |
+| `espectro.grave100a300` | 2.996e-7 |
+| `espectro.queda500a2k` | 89.92 |
+| `espectro.planicidade1a4k` | 0.1388 |
+| `textura.curtoseMedio` | 1.973 |
+| `textura.curtoseAgudo` | 1.968 |
+| `textura.modulacaoPeriodica` | 0.5273 |
+| `textura.modulacaoProfundidade` | 0.09697 |
+| `textura.modulacaoHz` | 7.83 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-440-subida-50ms
 
@@ -778,6 +934,8 @@ Seno de 440 Hz com subida linear de 50 ms e decaimento exponencial de constante 
 | `envelope.picoQuadro` | 7 |
 | `envelope.ataqueMs` | 52.24 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.4972 |
 | `nivel.picoAmostraDb` | -6.07 |
 | `nivel.rmsGlobal` | 0.1291 |
@@ -815,6 +973,16 @@ Seno de 440 Hz com subida linear de 50 ms e decaimento exponencial de constante 
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.03804 |
+| `espectro.grave100a300` | 9.851e-7 |
+| `espectro.queda500a2k` | 87.93 |
+| `espectro.planicidade1a4k` | 0.06001 |
+| `textura.curtoseMedio` | 1.973 |
+| `textura.curtoseAgudo` | 1.968 |
+| `textura.modulacaoPeriodica` | 0.7242 |
+| `textura.modulacaoProfundidade` | 0.1693 |
+| `textura.modulacaoHz` | 7.83 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## varredura-880-220
 
@@ -836,6 +1004,8 @@ Varredura exponencial de seno de 880 a 220 Hz em 0,3 s, amplitude 0,5, seguida d
 | `envelope.picoQuadro` | 39 |
 | `envelope.ataqueMs` | 238 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.274 |
@@ -873,6 +1043,16 @@ Varredura exponencial de seno de 880 a 220 Hz em 0,3 s, amplitude 0,5, seguida d
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.02501 |
+| `espectro.grave100a300` | 0.2288 |
+| `espectro.queda500a2k` | 38.85 |
+| `espectro.planicidade1a4k` | 0.72 |
+| `textura.curtoseMedio` | 1.52 |
+| `textura.curtoseAgudo` | 2.923 |
+| `textura.modulacaoPeriodica` | 0.08829 |
+| `textura.modulacaoProfundidade` | 0.5382 |
+| `textura.modulacaoHz` | 7.83 |
+| `textura.pulsoDeRuido` | 0.08829 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-440-ruido-snr20
 
@@ -894,6 +1074,8 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 20 dB (RMS),
 | `envelope.picoQuadro` | 30 |
 | `envelope.ataqueMs` | 185.8 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.3166 |
@@ -931,6 +1113,16 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 20 dB (RMS),
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.03869 |
+| `espectro.grave100a300` | 0.00007599 |
+| `espectro.queda500a2k` | 31.88 |
+| `espectro.planicidade1a4k` | 0.9522 |
+| `textura.curtoseMedio` | 1.502 |
+| `textura.curtoseAgudo` | 2.689 |
+| `textura.modulacaoPeriodica` | 0.1597 |
+| `textura.modulacaoProfundidade` | 0.0938 |
+| `textura.modulacaoHz` | 121.4 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-440-ruido-snr0
 
@@ -952,6 +1144,8 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 0 dB (RMS), 
 | `envelope.picoQuadro` | 23 |
 | `envelope.ataqueMs` | 145.1 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.2254 |
@@ -989,6 +1183,16 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de 0 dB (RMS), 
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.03885 |
+| `espectro.grave100a300` | 0.004229 |
+| `espectro.queda500a2k` | 11.9 |
+| `espectro.planicidade1a4k` | 0.9418 |
+| `textura.curtoseMedio` | 1.597 |
+| `textura.curtoseAgudo` | 2.852 |
+| `textura.modulacaoPeriodica` | 0.1532 |
+| `textura.modulacaoProfundidade` | 0.1428 |
+| `textura.modulacaoHz` | 50.9 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |
 
 ## seno-440-ruido-snr-10
 
@@ -1010,6 +1214,8 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de -10 dB (RMS)
 | `envelope.picoQuadro` | 20 |
 | `envelope.ataqueMs` | 127.7 |
 | `envelope.retomadas` | 0 |
+| `envelope.regularidade` | 0 |
+| `envelope.repeticao` | 0 |
 | `nivel.picoAmostra` | 0.5 |
 | `nivel.picoAmostraDb` | -6.021 |
 | `nivel.rmsGlobal` | 0.2416 |
@@ -1047,3 +1253,13 @@ Seno de 440 Hz somado a ruído branco com relação sinal-ruído de -10 dB (RMS)
 | `distorcao.recorte` | 0 |
 | `distorcao.recorteMs` | 0 |
 | `distorcao.aspereza` | 0.04041 |
+| `espectro.grave100a300` | 0.007092 |
+| `espectro.queda500a2k` | 2.369 |
+| `espectro.planicidade1a4k` | 0.9379 |
+| `textura.curtoseMedio` | 2.118 |
+| `textura.curtoseAgudo` | 2.872 |
+| `textura.modulacaoPeriodica` | 0.1078 |
+| `textura.modulacaoProfundidade` | 0.1461 |
+| `textura.modulacaoHz` | 50.9 |
+| `textura.pulsoDeRuido` | 0 |
+| `textura.chiadoSemCorpoS` | 0 |

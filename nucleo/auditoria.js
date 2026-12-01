@@ -22,6 +22,7 @@
    'pessoa' (etiqueta 'originalidade'), porque foi a pessoa que reprovou a moeda que imitava o Mario. */
 import { TECNICO, PERFIS, combinar, valorEm } from './perfis.js';
 import { itensDistorcao } from './distorcao.js';
+import { itensTextura } from './textura.js';
 import { itemOriginalidade } from './originalidade.js';
 
 export const FORMATO_AUDITORIA = { v: 1, tipo: 'auditoria' };
@@ -90,6 +91,13 @@ export function auditar(descritores, { finalidade = null, qualidades = [], estil
   if (original) carater.push(original);
   /* distorção audível (nucleo/distorcao.js): avisos medidos no seco, para todo som; só entram quando acusam */
   if (descritores.distorcao) carater.push(...itensDistorcao(descritores, avaliar).filter((i) => i.situacao === 'fora'));
+  /* ruído liso, pulso de ruído, rajadas fixas e chiado (nucleo/textura.js): avisos por finalidade, que só
+     entram quando acusam, medidos no som como se ouve (com a sala, quando há o render com espaço: a lona do
+     trovão estava no som com a reverberação, que torna o ruído ainda mais gaussiano) */
+  if (finalidade) {
+    const dt = descritoresEspaco ?? descritores;
+    carater.push(...itensTextura(dt, finalidade, avaliar).filter((i) => i.situacao === 'fora').map((i) => (descritoresEspaco ? { ...i, medidoCom: 'espaco' } : i)));
+  }
   const reprovacoes = tecnico.filter((i) => i.situacao === 'fora').length;
   const avisos = carater.filter((i) => i.situacao === 'fora').length;
   const avisosDeFonte = carater.filter((i) => i.situacao === 'fora' && i.origem !== 'estimativa').length;

@@ -1,7 +1,7 @@
 /* qualidades.js — perfis parciais de caráter que cortam as finalidades e se combinam com elas.
    Mesma convenção de medidor de finalidades.js. */
 /* nome legível de cada perfil, para a biblioteca e os relatórios */
-const ROTULOS = {'pesado': 'pesado', 'leve': 'leve', 'seco': 'seco', 'reverberante': 'reverberante', 'duro': 'duro', 'macio': 'macio', 'metalico': 'metálico', 'madeira': 'madeira', 'abafado': 'abafado', 'brilhante': 'brilhante', 'curto': 'curto', 'sustentado': 'sustentado', 'amigavel': 'amigável', 'agressivo': 'agressivo'};
+const ROTULOS = {'pesado': 'pesado', 'leve': 'leve', 'seco': 'seco', 'reverberante': 'reverberante', 'duro': 'duro', 'macio': 'macio', 'metalico': 'metálico', 'madeira': 'madeira', 'abafado': 'abafado', 'brilhante': 'brilhante', 'curto': 'curto', 'sustentado': 'sustentado', 'amigavel': 'amigável', 'agressivo': 'agressivo', 'superficie-dura': 'superfície dura'};
 const perfil = (id, desc, regras, fontes = []) => ({ FORMATO: { v: 1, tipo: 'perfil' }, id, rotulo: ROTULOS[id], tipo: 'qualidade', desc, regras, fontes });
 const E = 'estimativa', C = 'calibrado';
 /* nota de uma regra calibrada: o alvo do acervo, o número de gravações e os percentis 10, 50 e 90; o método (margens e
@@ -13,6 +13,10 @@ export default [
     'bandas.grave': { min: 0.4, origem: E },
     'brilho.centroidePotenciaHz': { max: 800, origem: E },
   }, ['estudos de percepção de peso em passos citados por Turchet']),
+  perfil('superficie-dura', 'Superfície dura (pedra, concreto, madeira): o passo e o casco têm um baque grave com corpo, de 60 a 250 Hz, e o estalo médio fica por cima dele, não no lugar dele.', {
+    'bandas.grave': { min: 0.31, origem: C, nota: CAL('passo-pedra', 8, '0,42, 0,73 e 0,86', 'O corpo grave do golpe duro. Regra do diagnóstico de 2026-12-01: o passo de bota em pedra, com 0,15, soou como "martelo de plástico", e o galope em pedra, com 0,18, como "bolinha de gude, fino, pouco orgânico". Um estalo médio sem corpo embaixo é um objeto pequeno e leve, não um pé nem um casco.') },
+    'brilho.centroidePotenciaHz': { max: 790, origem: C, nota: CAL('passo-pedra', 8, '174, 325 e 580 Hz', 'A bota que soou como martelo de plástico tinha brilho de 1,6 kHz, e o galope, de 1,4 kHz.') },
+  }, ['docs/pesquisa/2026-12-01-diagnostico-farfalhar-e-bitizado.md']),
   perfil('leve', 'Leve: pouca energia grave e centroide alto.', {
     'bandas.grave': { max: 0.15, origem: E },
     'brilho.centroidePotenciaHz': { min: 2000, origem: E },

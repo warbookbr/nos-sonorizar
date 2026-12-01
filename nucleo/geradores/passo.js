@@ -220,7 +220,8 @@ const passo = {
       nome: 'passo',
       desc: `Passo gerado: ${quem} em ${sup_}, ${como}, ${curto(p.peso)} kg, variação ${curto(p.variacao)}${p.espaco !== 'nenhum' ? `, em ${p.espaco}` : ''}.`,
       alvo: `passo-${p.superficie}`, finalidade: 'passo', estilo: 'realista',
-      qualidades: ['grama', 'neve', 'terra'].includes(p.superficie) || ['descalco', 'tenis'].includes(p.calcado) ? ['macio'] : ['duro'],
+      /* passo e casco em superfície dura levam a regra do corpo grave (qualidade superficie-dura) */
+      qualidades: ['grama', 'neve', 'terra'].includes(p.superficie) || ['descalco', 'tenis'].includes(p.calcado) ? ['macio'] : sup.dura ? ['duro', 'superficie-dura'] : ['duro'],
     };
     /* o mapa só tem alvos de passo de gente; cascos e superfícies sem alvo ficam sem `alvo` */
     if (cal.casco || !passo.alvos.includes(meta.alvo)) delete meta.alvo;

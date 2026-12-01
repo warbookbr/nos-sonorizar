@@ -16,7 +16,7 @@
    "licenca": "CC-BY",
    "url": "https://freesound.org/people/hokstnator/sounds/151201/",
    "duracaoArquivoS": 7.46815,
-   "medidoEm": "2026-11-30",
+   "medidoEm": "2026-12-01",
    "taxaHz": 44100,
    "canaisOriginais": 2,
    "medidas": {
@@ -46,7 +46,14 @@
     "bandas.grave": 0.448754,
     "bandas.medio": 0.549813,
     "bandas.agudo": 0.00142162,
-    "bandas.brilho": 0.0000114405
+    "bandas.brilho": 0.0000114405,
+    "espectro.grave100a300": 0.619431,
+    "espectro.queda500a2k": 13.3392,
+    "espectro.planicidade1a4k": 0.11336,
+    "textura.curtoseMedio": 3.3579,
+    "textura.curtoseAgudo": 3.46405,
+    "textura.modulacaoPeriodica": 0.188684,
+    "textura.modulacaoProfundidade": 0.483767
    },
    "eventosNoArquivo": 2,
    "primeiroEventoApenas": false,
@@ -64,7 +71,7 @@
    "licenca": "CC-BY",
    "url": "https://freesound.org/people/inchadney/sounds/160770/",
    "duracaoArquivoS": 22.6617,
-   "medidoEm": "2026-11-30",
+   "medidoEm": "2026-12-01",
    "taxaHz": 44100,
    "canaisOriginais": 2,
    "medidas": {
@@ -94,7 +101,14 @@
     "bandas.grave": 0.731482,
     "bandas.medio": 0.268318,
     "bandas.agudo": 0.000172241,
-    "bandas.brilho": 0.0000273765
+    "bandas.brilho": 0.0000273765,
+    "espectro.grave100a300": 0.632237,
+    "espectro.queda500a2k": 21.7755,
+    "espectro.planicidade1a4k": 0.170274,
+    "textura.curtoseMedio": 3.1147,
+    "textura.curtoseAgudo": 3.1551,
+    "textura.modulacaoPeriodica": 0.149246,
+    "textura.modulacaoProfundidade": 0.312483
    },
    "eventosNoArquivo": 3,
    "primeiroEventoApenas": false,
@@ -116,7 +130,7 @@
    "licenca": "CC0",
    "url": "https://freesound.org/people/tams_kp/sounds/653664/",
    "duracaoArquivoS": 21.476,
-   "medidoEm": "2026-11-30",
+   "medidoEm": "2026-12-01",
    "taxaHz": 44100,
    "canaisOriginais": 2,
    "medidas": {
@@ -146,7 +160,14 @@
     "bandas.grave": 0.846918,
     "bandas.medio": 0.153049,
     "bandas.agudo": 0.000015518,
-    "bandas.brilho": 0.0000174704
+    "bandas.brilho": 0.0000174704,
+    "espectro.grave100a300": 0.601737,
+    "espectro.queda500a2k": 30.3021,
+    "espectro.planicidade1a4k": 0.0928289,
+    "textura.curtoseMedio": 3.05381,
+    "textura.curtoseAgudo": 3.05675,
+    "textura.modulacaoPeriodica": 0.159802,
+    "textura.modulacaoProfundidade": 0.329759
    },
    "eventosNoArquivo": 1,
    "primeiroEventoApenas": false,
@@ -168,7 +189,7 @@
    "licenca": "CC-BY",
    "url": "https://freesound.org/people/hokstnator/sounds/151194/",
    "duracaoArquivoS": 7.74488,
-   "medidoEm": "2026-11-30",
+   "medidoEm": "2026-12-01",
    "taxaHz": 44100,
    "canaisOriginais": 2,
    "medidas": {
@@ -198,7 +219,14 @@
     "bandas.grave": 0.505603,
     "bandas.medio": 0.489319,
     "bandas.agudo": 0.00500969,
-    "bandas.brilho": 0.0000679517
+    "bandas.brilho": 0.0000679517,
+    "espectro.grave100a300": 0.54639,
+    "espectro.queda500a2k": 9.69195,
+    "espectro.planicidade1a4k": 0.179399,
+    "textura.curtoseMedio": 3.47081,
+    "textura.curtoseAgudo": 3.88267,
+    "textura.modulacaoPeriodica": 0.149244,
+    "textura.modulacaoProfundidade": 0.516146
    },
    "eventosNoArquivo": 2,
    "primeiroEventoApenas": false,
@@ -216,7 +244,7 @@
    "licenca": "CC0",
    "url": "https://freesound.org/people/Stumber/sounds/348076/",
    "duracaoArquivoS": 12.0247,
-   "medidoEm": "2026-11-30",
+   "medidoEm": "2026-12-01",
    "taxaHz": 44100,
    "canaisOriginais": 2,
    "medidas": {
@@ -246,7 +274,14 @@
     "bandas.grave": 0.728805,
     "bandas.medio": 0.259194,
     "bandas.agudo": 0.01194,
-    "bandas.brilho": 0.0000609065
+    "bandas.brilho": 0.0000609065,
+    "espectro.grave100a300": 0.668673,
+    "espectro.queda500a2k": 4.51376,
+    "espectro.planicidade1a4k": 0.463127,
+    "textura.curtoseMedio": 2.97345,
+    "textura.curtoseAgudo": 3.06538,
+    "textura.modulacaoPeriodica": 0.0466027,
+    "textura.modulacaoProfundidade": 0.266352
    },
    "eventosNoArquivo": 3,
    "primeiroEventoApenas": false,
@@ -267,7 +302,7 @@
    "licenca": "CC0",
    "url": "https://freesound.org/people/modusmogulus/sounds/800740/",
    "duracaoArquivoS": 3.76272,
-   "medidoEm": "2026-11-30",
+   "medidoEm": "2026-12-01",
    "taxaHz": 44100,
    "canaisOriginais": 2,
    "medidas": {
@@ -297,7 +332,14 @@
     "bandas.grave": 0.854289,
     "bandas.medio": 0.142799,
     "bandas.agudo": 0.00280592,
-    "bandas.brilho": 0.000106261
+    "bandas.brilho": 0.000106261,
+    "espectro.grave100a300": 0.649105,
+    "espectro.queda500a2k": 11.8618,
+    "espectro.planicidade1a4k": 0.63254,
+    "textura.curtoseMedio": 4.79172,
+    "textura.curtoseAgudo": 5.06988,
+    "textura.modulacaoPeriodica": 0.238404,
+    "textura.modulacaoProfundidade": 0.330563
    },
    "eventosNoArquivo": 1,
    "primeiroEventoApenas": false,
@@ -315,7 +357,7 @@
    "licenca": "CC-BY",
    "url": "https://freesound.org/people/hokstnator/sounds/151197/",
    "duracaoArquivoS": 7.79544,
-   "medidoEm": "2026-11-30",
+   "medidoEm": "2026-12-01",
    "taxaHz": 44100,
    "canaisOriginais": 2,
    "medidas": {
@@ -345,7 +387,14 @@
     "bandas.grave": 0.365651,
     "bandas.medio": 0.631135,
     "bandas.agudo": 0.00321389,
-    "bandas.brilho": 7.07501e-7
+    "bandas.brilho": 7.07501e-7,
+    "espectro.grave100a300": 0.419703,
+    "espectro.queda500a2k": 10.9911,
+    "espectro.planicidade1a4k": 0.100786,
+    "textura.curtoseMedio": 3.71977,
+    "textura.curtoseAgudo": 4.24656,
+    "textura.modulacaoPeriodica": 0.131051,
+    "textura.modulacaoProfundidade": 0.515352
    },
    "eventosNoArquivo": 2,
    "primeiroEventoApenas": false,
@@ -363,7 +412,7 @@
    "licenca": "CC-BY",
    "url": "https://freesound.org/people/hokstnator/sounds/151190/",
    "duracaoArquivoS": 12.6125,
-   "medidoEm": "2026-11-30",
+   "medidoEm": "2026-12-01",
    "taxaHz": 44100,
    "canaisOriginais": 2,
    "medidas": {
@@ -393,7 +442,14 @@
     "bandas.grave": 0.209907,
     "bandas.medio": 0.784472,
     "bandas.agudo": 0.00561648,
-    "bandas.brilho": 0.00000359771
+    "bandas.brilho": 0.00000359771,
+    "espectro.grave100a300": 0.3615,
+    "espectro.queda500a2k": 11.4117,
+    "espectro.planicidade1a4k": 0.115328,
+    "textura.curtoseMedio": 3.38054,
+    "textura.curtoseAgudo": 4.01328,
+    "textura.modulacaoPeriodica": 0.168114,
+    "textura.modulacaoProfundidade": 0.461428
    },
    "eventosNoArquivo": 2,
    "primeiroEventoApenas": false,

@@ -14,7 +14,9 @@
        planicidade espectral (0 é tom puro, perto de 1 é ruído) e fração de energia por banda.
    frasesDescritores(descritores): os rótulos em linguagem de gente, os mesmos na aba e nas bancadas.
    Com opts.estereo = [esquerdo, direito], acrescenta `estereo` (correlação, largura, balanço e posição;
-   ver estereoDe), sem mudar nenhum dos outros; com opts.laco, acrescenta `costura` (ver costuraDoLaco). */
+   ver estereoDe), sem mudar nenhum dos outros; com opts.laco, acrescenta `costura` (ver costuraDoLaco).
+   As medidas de textura (`espectro`, `textura` e a regularidade do `envelope`) vêm de nucleo/textura.js. */
+import { texturaDe } from './textura.js';
 
 /* parâmetros PADRÃO da STFT — mexer aqui muda a resolução de tempo×frequência de
    TODO mundo (aba + bancada), então ficam nomeados num lugar só. Hann 1024 @ 44.1k
@@ -73,6 +75,9 @@ function fft(re, im) {
 
 /* janela de Hann cacheada por N (periódica: divide por N, não N-1 — a que casa com
    o espectro do Web Audio). Coerente = tira o vazamento das bordas do quadro. */
+/* a FFT e a janela servem também às medidas de textura (nucleo/textura.js) */
+export const fftReal = (re, im) => fft(re, im);
+export const hannJanela = (n) => hann(n);
 const _tabHann = new Map();
 function hann(n) {
   let w = _tabHann.get(n);
@@ -308,11 +313,12 @@ export function analisar(amostras, sr, opts = {}) {
   const eventos = eventosDe({ fluxo: trilhaFluxo, brilhoPot: trilhaBrilhoPot, novoHz: trilhaNovoHz, rms: trilhaRms, f0: trilhaF0, saliencia: trilhaSaliencia, porta, hop, N, sr },
     ataqueFino.ultimoEnvelope, decaimento.fimAudivelS, amostras);
 
+  const tx = texturaDe(amostras, sr);
   const descritores = {
     duracao: dur,
     pitch,
     brilho: { centroideHz, centroidePotenciaHz: somaPot > 0 ? somaFPot / somaPot : 0, trilha: trilhaBrilho },
-    envelope: { picoRms, picoT, picoQuadro, ataqueMs: picoT * 1000, retomadas: retomadasDe(trilhaRms, picoRms * 0.01, Math.round(RETOMADA_SUAVE_S * sr / hop)), trilha: trilhaRms },
+    envelope: { picoRms, picoT, picoQuadro, ataqueMs: picoT * 1000, retomadas: retomadasDe(trilhaRms, picoRms * 0.01, Math.round(RETOMADA_SUAVE_S * sr / hop)), ...tx.envelope, trilha: trilhaRms },
     nivel,
     decaimento,
     planicidade,
@@ -321,6 +327,8 @@ export function analisar(amostras, sr, opts = {}) {
     tom,
     eventos,
     distorcao: distorcaoDe(amostras, sr),
+    espectro: tx.espectro,
+    textura: tx.textura,
     /* só com opts.estereo = [esquerdo, direito] (uma receita estéreo): largura e posição */
     ...(opts.estereo ? { estereo: estereoDe(opts.estereo[0], opts.estereo[1], sr, N, hop) } : {}),
     /* só com opts.laco (o ciclo de uma receita com laço): a costura entre o fim e o começo */

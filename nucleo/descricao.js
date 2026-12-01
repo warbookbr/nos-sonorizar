@@ -257,6 +257,8 @@ export const CAMINHOS_REFERENCIA = [
   'decaimento.fimAudivelS', 'decaimento.ate40dBMs', 'ataque.subidaMs', 'eventos.n', 'envelope.retomadas',
   'brilho.centroidePotenciaHz', 'tom.saliencia', 'bandas.grave', 'bandas.medio', 'bandas.agudo', 'bandas.brilho',
   'nivel.cristaDb', 'nivel.rmsGlobalDb',
+  /* textura (nucleo/textura.js): só pesam nos alvos cujas gravações já foram medidas com elas */
+  'espectro.grave100a300', 'espectro.queda500a2k', 'textura.curtoseMedio', 'textura.curtoseAgudo',
 ];
 const quantil = (v, p) => { if (!v.length) return null; const x = (v.length - 1) * p, i = Math.floor(x), f = x - i; return i + 1 < v.length ? v[i] + f * (v[i + 1] - v[i]) : v[i]; };
 /* mediana e faixa de 10% a 90% de cada medida nas gravações (`gravacoes` é o conteúdo de gravacoes/<alvo>.json);
@@ -277,6 +279,9 @@ export function resumoReferencia(gravacoes, caminhos = CAMINHOS_REFERENCIA) {
 export function formatarMedida(cam, v) {
   if (v == null || !Number.isFinite(v)) return 'sem valor';
   if (cam === 'duracao') return seg(v);
+  if (cam === 'espectro.grave100a300') return pct(v);
+  if (cam.startsWith('textura.curtose')) return num(v, 2);
+  if (cam === 'espectro.queda500a2k') return `${num(v, 1)} dB`;
   if (cam.startsWith('bandas.')) return v > 0 && v < 0.01 ? `${num(v * 100, v < 0.001 ? 2 : 1)}%` : pct(v);
   if (cam.endsWith('Hz')) return hz(v);
   if (cam.endsWith('Ms')) return ms(v);

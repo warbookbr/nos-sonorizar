@@ -356,6 +356,22 @@ export async function gerarPrancha(entrada, { pedido = null, saida = join(REPO, 
       desc.secoes.push({ titulo: 'Distorção', linhas: [linha.charAt(0).toUpperCase() + linha.slice(1)] });
       desc.texto += `\nDistorção: ${linha.charAt(0).toUpperCase() + linha.slice(1)}`;
     }
+    /* textura (nucleo/textura.js): ruído liso ou com eventos, corpo, pulso de ruído, rajadas fixas e chiado */
+    if (d.textura) {
+      const { textura: t, espectro: e, envelope: en } = d, v = (x, c = 2) => x.toFixed(c).replace('.', ',');
+      const km = Math.min(t.curtoseMedio, t.curtoseAgudo);
+      const partes = [
+        `curtose do ruído ${v(t.curtoseMedio)} de 300 Hz a 1 kHz e ${v(t.curtoseAgudo)} de 1 a 4 kHz (${km < 3.2 ? 'ruído liso e gaussiano, sem eventos: soa como atrito de lona, tecido ou vulto, qualquer que seja o rótulo' : km > 6 ? 'eventos soltos que se destacam um a um' : 'ruído com eventos dentro (chegadas, golpes, estalos)'}; 3 é ruído liso, de 3,0 a 3,7 nos trovões gravados)`,
+        `energia de 100 a 300 Hz ${Math.round(e.grave100a300 * 100)}% e queda de ${v(e.queda500a2k, 1)} dB da oitava de 500 Hz para a de 2 kHz${e.queda500a2k > 18 ? ' (um penhasco: o ruído para de repente acima do médio)' : ''}`,
+        `planicidade de 1 a 4 kHz ${v(e.planicidade1a4k)}`,
+        t.pulsoDeRuido > 0.4 ? `o agudo pulsa num ritmo fixo de ${v(t.modulacaoHz, 1)} Hz (${Math.round(t.modulacaoPeriodica * 100)}% da modulação num pico só, profundidade ${v(t.modulacaoProfundidade)}): ruído picotado como um rotor` : `modulação do agudo sem ritmo fixo (${Math.round(t.modulacaoPeriodica * 100)}% num pico, profundidade ${v(t.modulacaoProfundidade)})`,
+        ...(en.regularidade > 0 ? [`as rajadas ${en.regularidade > 0.7 || en.repeticao > 0.5 ? 'se repetem com a mesma forma' : 'variam de uma para a outra'} (regularidade ${v(en.regularidade)}, repetição ${v(en.repeticao)})`] : []),
+        ...(t.chiadoSemCorpoS > 0 ? [`chiado fino sem corpo por ${v(t.chiadoSemCorpoS, 1)} s seguidos`] : []),
+      ];
+      const linha = `${partes.join('; ')}.`;
+      desc.secoes.push({ titulo: 'Textura', linhas: [linha.charAt(0).toUpperCase() + linha.slice(1)] });
+      desc.texto += `\nTextura: ${linha.charAt(0).toUpperCase() + linha.slice(1)}`;
+    }
 
     let ref = null, linhasRef = [];
     if (referencia) {

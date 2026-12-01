@@ -20,6 +20,9 @@ export const CAMINHOS_MEDIDAS = [
   'nivel.picoAmostraDb', 'nivel.rmsGlobalDb', 'nivel.cristaDb',
   'planicidade.media', 'envelope.retomadas',
   'bandas.grave', 'bandas.medio', 'bandas.agudo', 'bandas.brilho',
+  /* textura (nucleo/textura.js), medida desde 2026-12-01; gravações medidas antes não as têm */
+  'espectro.grave100a300', 'espectro.queda500a2k', 'espectro.planicidade1a4k', 'textura.curtoseMedio', 'textura.curtoseAgudo',
+  'textura.modulacaoPeriodica', 'textura.modulacaoProfundidade',
 ];
 
 /* a escuta da pessoa sobre uma gravação de referência */

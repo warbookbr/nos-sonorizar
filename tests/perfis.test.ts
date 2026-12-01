@@ -110,7 +110,7 @@ describe('calibração pelas gravações reais', () => {
   const ALVOS: Record<string, string[]> = {
     'disparo-pistola': ['disparo'], 'explosao': ['explosao'], 'trovao': ['trovao'],
     'impacto-madeira': ['impacto', 'madeira'], 'impacto-metal': ['impacto', 'metalico'], 'soco': ['impacto'],
-    'passo-grama': ['passo'], 'passo-pedra': ['passo'], 'moeda': ['coleta', 'retro'], 'bolha': ['liquido-curto'],
+    'passo-grama': ['passo'], 'passo-pedra': ['passo', 'superficie-dura'], 'moeda': ['coleta', 'retro'], 'bolha': ['liquido-curto'],
   };
   // medidas que ficam nulas quando o som termina antes de cair tanto: não falham a regra
   const NULAS_OK = new Set(['decaimento.ate40dBMs', 'decaimento.ate60dBMs']);
