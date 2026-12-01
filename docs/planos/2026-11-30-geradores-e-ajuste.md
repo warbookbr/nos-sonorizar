@@ -47,3 +47,7 @@ A prancha e o crítico foram feitos em 2026-11-30. `nucleo/descricao.js` transfo
 ## Passagens
 
 2026-11-30: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.
+
+## Desempenho dos gates (2026-12-01)
+
+A análise de `docs/pesquisa/2026-11-30-desempenho-dos-gates.md` mostrou que o tempo da bateria estava em `nuvemAmostras`, no nó de grãos dos quatro trovões, recalculada 143 vezes por `gates:tudo`. Passo 1: o laço da nuvem foi reescrito sem mudar nenhum bit (sorteio inline com estado local, sem alocação por grão, polos em variáveis, janela de Hann guardada por comprimento) e o `somweb.js` guarda o buffer da nuvem entre contextos, por chave de semente, taxa e campos, com limite de 96 MB. O golden passou inteiro sem regravar; `gates:tudo` foi de 71,8 s para 42,1 s e a preparação do `trovao-longe` num contexto novo, de cerca de 2,2 s para cerca de 1,2 s (27 ms num segundo contexto, pelo cache). É mudança de runtime e a cópia do engine precisa ser atualizada.

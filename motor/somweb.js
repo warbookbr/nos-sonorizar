@@ -35,8 +35,28 @@ function bufferDeRuido(ctx, grafo, no, dur) {
   }
   return buf;
 }
-/* o buffer de uma nuvem de impulsos (revisão 7), calculado pelo núcleo uma vez por contexto: a chave é a
-   semente do nó (ou do canal), a taxa e todos os campos que mudam as amostras (o `inicio` só atrasa) */
+/* o buffer de uma nuvem de impulsos (revisão 7). As amostras são puras em (campos, semente, taxa), e a
+   nuvem é o cálculo mais caro do runtime, então o cache vive no módulo e não no contexto: um render seco
+   e outro com espaço do mesmo som, ou duas passadas de um contexto novo, não a recalculam. A chave é a
+   semente do nó (ou do canal), a taxa e todos os campos que mudam as amostras (o `inicio` só atrasa).
+   Guarda-se o Float32Array, que cada contexto copia para o seu AudioBuffer; o limite de bytes descarta a
+   entrada mais antiga. */
+const _nuvens = new Map();
+const LIMITE_NUVENS = 96 * 1024 * 1024;
+let _bytesNuvens = 0;
+function amostrasDeNuvem(campos, sem, sr) {
+  const chave = `nuvem|${sem}|${sr}|${JSON.stringify(Object.keys(campos).sort().map((k) => [k, campos[k]]))}`;
+  let a = _nuvens.get(chave);
+  if (a) { _nuvens.delete(chave); _nuvens.set(chave, a); return a; }
+  a = nuvemAmostras(campos, sem, sr);
+  _nuvens.set(chave, a);
+  _bytesNuvens += a.byteLength;
+  while (_bytesNuvens > LIMITE_NUVENS && _nuvens.size > 1) {
+    const [k, v] = _nuvens.entries().next().value;
+    _nuvens.delete(k); _bytesNuvens -= v.byteLength;
+  }
+  return a;
+}
 function bufferDeNuvem(ctx, grafo, no) {
   const sr = ctx.sampleRate, sem = sementeDaNuvem(grafo.semente, no);
   const { inicio: _i, ...campos } = no.params;
@@ -44,7 +64,7 @@ function bufferDeNuvem(ctx, grafo, no) {
   const cache = cacheDe(ctx);
   let buf = cache.get(chave);
   if (!buf) {
-    const a = nuvemAmostras(campos, sem, sr);
+    const a = amostrasDeNuvem(campos, sem, sr);
     buf = ctx.createBuffer(1, a.length, sr);
     buf.getChannelData(0).set(a);
     cache.set(chave, buf);

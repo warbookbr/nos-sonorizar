@@ -462,32 +462,65 @@ export function nuvemAmostras(params, semente, sr = 44100) {
   const n = Math.max(1, Math.floor(sr * p.duracao));
   const buf = new Float64Array(n);
   const chegadas = chegadasDaNuvem(p, semente, sr);
-  /* a forma consome a sorte depois da geometria e das forças: outro rng, derivado da mesma semente */
-  const prox = rng(sementeDe(semente, 'forma'));
+  /* a forma consome a sorte depois da geometria e das forças: outro rng, derivado da mesma semente. O
+     estado mora numa variável local e o sorteio é o de `rng` escrito inline (mesma sequência, bit a bit),
+     porque uma closure por sorteio custa três vezes mais no navegador. */
+  let rs = sementeDe(semente, 'forma') >>> 0;
+  const ondaN = p.forma === 'onda-n', clique = p.forma === 'clique';
+  const nPolos = Math.max(1, Math.min(4, Math.round(p.polos)));
+  let forma = new Float64Array(1024);
+  /* a janela de Hann depende só do comprimento: guarda-se uma por L */
+  const janelas = new Map();
   for (const ch of chegadas) {
     const i0 = Math.round(ch.t * sr);
     if (i0 >= n) continue;
-    const L = p.forma === 'clique' ? 2 : Math.max(2, Math.round(ch.largura / 1000 * sr));
-    const sinal = p.forma === 'onda-n' ? 1 : (prox() < 0.5 ? -1 : 1);
+    const L = clique ? 2 : Math.max(2, Math.round(ch.largura / 1000 * sr));
+    let sinal = 1;
+    if (!ondaN) {
+      rs |= 0; rs = (rs + 0x6d2b79f5) | 0;
+      let t = Math.imul(rs ^ (rs >>> 15), 1 | rs);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      sinal = ((t ^ (t >>> 14)) >>> 0) / 4294967296 < 0.5 ? -1 : 1;
+    }
     const a = ch.corte > 0 ? 1 - Math.exp(-2 * Math.PI * ch.corte / sr) : 1;
     const cauda = ch.corte > 0 ? Math.min(2 * sr, Math.ceil(7 * sr / (2 * Math.PI * ch.corte))) : 0;
     /* o trecho é uma fonte em linha: o choque chega espalhado por `espalha` segundos, uma média móvel
        de M amostras (soma corrida); M = 1 não muda nada */
     const M = Math.max(1, Math.round((ch.espalha ?? 0) * sr));
-    const forma = new Float64Array(L);
-    for (let k = 0; k < L; k++) {
-      if (p.forma === 'onda-n') forma[k] = 1 - 2 * k / (L - 1);
-      else if (p.forma === 'clique') forma[k] = k === 0 ? sinal : -sinal;
-      else forma[k] = (prox() * 2 - 1) * (0.5 - 0.5 * Math.cos(2 * Math.PI * (k + 0.5) / L));
+    if (forma.length < L) forma = new Float64Array(L * 2);
+    if (ondaN) for (let k = 0; k < L; k++) forma[k] = 1 - 2 * k / (L - 1);
+    else if (clique) { forma[0] = sinal; forma[1] = -sinal; }
+    else {
+      let w = janelas.get(L);
+      if (!w) {
+        w = new Float64Array(L);
+        for (let k = 0; k < L; k++) w[k] = 0.5 - 0.5 * Math.cos(2 * Math.PI * (k + 0.5) / L);
+        janelas.set(L, w);
+      }
+      for (let k = 0; k < L; k++) {
+        rs |= 0; rs = (rs + 0x6d2b79f5) | 0;
+        let t = Math.imul(rs ^ (rs >>> 15), 1 | rs);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        forma[k] = ((((t ^ (t >>> 14)) >>> 0) / 4294967296) * 2 - 1) * w[k];
+      }
     }
-    const nPolos = Math.max(1, Math.min(4, Math.round(p.polos)));
-    const y = [0, 0, 0, 0];
-    let corrida = 0;
-    for (let k = 0; k < L + M - 1 + cauda * nPolos && i0 + k < n; k++) {
+    const fim = Math.min(L + M - 1 + cauda * nPolos, n - i0);
+    const amp = ch.amp;
+    let corrida = 0, y0 = 0, y1 = 0, y2 = 0, y3 = 0;
+    for (let k = 0; k < fim; k++) {
       corrida += (k < L ? forma[k] : 0) - (k >= M && k - M < L ? forma[k - M] : 0);
       let x = corrida / M;
-      if (a < 1) for (let j = 0; j < nPolos; j++) { y[j] += a * (x - y[j]); x = y[j]; }
-      buf[i0 + k] += ch.amp * x;
+      if (a < 1) {
+        y0 += a * (x - y0); x = y0;
+        if (nPolos > 1) {
+          y1 += a * (x - y1); x = y1;
+          if (nPolos > 2) {
+            y2 += a * (x - y2); x = y2;
+            if (nPolos > 3) { y3 += a * (x - y3); x = y3; }
+          }
+        }
+      }
+      buf[i0 + k] += amp * x;
     }
   }
   let pico = 0;
