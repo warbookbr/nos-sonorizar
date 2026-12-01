@@ -1,6 +1,6 @@
 # Trovão sem gravação: por que o rolar soa como caixa e como sintetizar
 
-Data: 2026-12-01. Plano: `docs/planos/2026-12-01-capacidades-de-som.md`. Nenhum som do repositório, gerador ou runtime mudou. Entraram uma rodada de escolha nova (`rodadas/trovao-abordagens-1.json`), a opção `--par` do comando `rodada` e os protótipos em `docs/pesquisa/2026-12-01-trovao-sem-gravacao/`.
+Data: 2026-12-01. Plano: `docs/planos/2026-12-01-capacidades-de-som.md`. Nenhum som do repositório, gerador ou runtime mudou. Entraram uma rodada de escolha nova (`rodadas/trovao-abordagens-1.json`), a opção `--par` do comando `rodada` e os protótipos em `docs/pesquisa/2026-12-01-trovao-sem-gravacao/`; depois, o ronco por baixo e a rodada `rodadas/trovao-ronco-1.json` (seção própria).
 
 ## Para a pessoa, em poucas linhas
 
@@ -96,6 +96,63 @@ Se a pessoa responder "nenhum" nos três pares, a persistência não era o que f
 ## A rodada e o que mudou na ferramenta
 
 `rodadas/trovao-abordagens-1.json` tem três pares sobre o som inteiro, com a pergunta "Qual destes soa mais como um trovão de verdade, ao ar livre?": choques em bandas contra canal longo, ruído em bandas contra choques em bandas e canal longo contra ruído em bandas. A base (`base-1.json`, na pasta dos protótipos) traz os três lado a lado, cada um com o seu nível em `PARAMS` (`ligaChoques`, `ligaCanal`, `ligaRuido`), e cada versão liga um e desliga os outros. Para isso o comando `rodada` ganhou `--par "rotulo: alvo=valor ... | alvo=valor ..."`, em que A e B têm mudanças diferentes; o formato da rodada já aceitava isso, e a página não mudou. O índice e o pacote da biblioteca foram regerados; falta publicar o pacote no artefato para a pessoa ouvir.
+
+## O ronco por baixo (rodada `trovao-ronco-1`)
+
+Ao ouvir os três protótipos da rodada `trovao-abordagens-1`, a pessoa disse que "parece caixa caindo porque parece ser o único som dominante, não tem acompanhamento, parece um som seco de caixa caindo sem reverberar ou algo que o trovão tem que acompanha", e, perguntada se o acompanhamento era o eco ao redor, o ronco por baixo ou a tempestade em volta, respondeu "me parece ser mais o ronco por baixo". Em termos de som, o que ela descreveu faz sentido: falta um grave contínuo e difuso que já esteja soando quando o estrondo chega, continue durante ele e siga depois, de modo que o golpe saia de dentro dele em vez de sair do silêncio.
+
+### O que as gravações mostram
+
+O ronco foi medido por `medir-ronco.py` (na pasta dos protótipos) nas sete gravações boas, nos três protótipos da rodada anterior e no `trovao` atual, com o grave de 20 a 200 Hz e o médio de 200 Hz a 2 kHz em janelas de 50 ms e o pico no máximo do volume de 40 Hz a 8 kHz. A primeira coisa que a medida mostra é que, em números de um só valor, os protótipos já tinham grave: a razão entre grave e médio no trecho inteiro, a razão entre o grave de fundo e o pico, a continuidade, o vaivém e a largura caíam dentro da faixa das gravações. O que falta é onde o grave está no tempo.
+
+| medida | gravações (faixa e mediana) | 1 ruído | 2 canal | 3 choques | trovão atual |
+|---|---|---|---|---|---|
+| grave meio segundo antes do pico, sobre o pico (5 gravações com som antes) | -6 a -33 dB, mediana -15 | -28 | -9 | -26 | -8 |
+| o mesmo, a 0,25 s antes do pico (6 gravações) | -8 a -21 dB, mediana -11 | -25 | -14 | -28 | -13 |
+| grave no instante em que o golpe começa, sobre o máximo do grave | -25 a -2 dB, mediana -10 | -23 | -23 | -22 | -18 |
+| grave menos médio, de 1 s a 0,1 s antes do pico | -8,4 a +4,7 dB, mediana -0,4 | -6,5 | -3,0 | -3,3 | -0,3 |
+| grave a 6 s do pico, sobre o pico (as 3 gravações que duram até lá) | -30 a -34 dB | -45 | -43 | -39 | -59 |
+| o mesmo, a 8 s | -28 a -37 dB | -46 | -59 | -120 | -80 |
+| do pico até o grave ficar de vez 20 dB abaixo | 2,2 a 16,5 s, mediana 4,1 | 3,8 | 3,1 | 5,8 | 1,9 |
+| grave de fundo (2 s antes a 5 s depois, fora do golpe), sobre o pico | -31,6 a -18,4 dB, mediana -26,8 | -22,6 | -21,0 | -25,4 | -30,6 |
+| fração do tempo em que o grave está a menos de 25 dB do seu máximo | 0,55 a 1,0, mediana 0,81 | 0,86 | 0,98 | 0,90 | 0,91 |
+| vaivém do grave depois do pico (desvio sobre a queda) | 2,7 a 7,8 dB, mediana 4,3 | 4,8 | 3,1 | 5,6 | 4,5 |
+| retomadas do grave por segundo | 0,5 a 2,0, mediana 1,4 | 1,8 | 1,3 | 1,2 | 1,6 |
+| ritmo do vaivém do grave | 0,75 a 2,1 Hz, mediana 1,1 | 1,5 | 1,3 | 1,1 | 1,3 |
+| correlação entre os canais no grave (1 é mono) | 0,50 a 0,96, mediana 0,90 | 0,94 | 0,74 | 0,86 | 0,78 |
+
+Nas gravações que têm som antes do estrondo, o grave já está lá meio segundo antes, a uns 15 dB do pico e na mesma altura do médio, e no instante em que o golpe começa ele está a uns 10 dB do próprio máximo. Nos protótipos 1 e 3 o grave antes do golpe está a 25 a 28 dB do pico, quase silêncio, e no começo do golpe a 22 ou 23 dB do máximo: o golpe nasce do nada, que é o "som seco sozinho" que ela ouviu. Depois do estrondo, as três gravações que duram mais de 6 s seguem roncando a 28 a 37 dB do pico até 8 s, enquanto os protótipos caem a 39 a 59 dB aos 6 s. O grave das gravações não é largo no sentido de descorrelacionado (seis das sete têm correlação entre os canais de 0,83 a 0,96): a sensação de difuso vem de ele ser contínuo e sem começo marcado, e não de abrir no estéreo. O vaivém do grave é lento, perto de um inchaço por segundo, com uns 4 dB de desvio.
+
+Duas ressalvas. As gravações foram cortadas por quem as publicou, duas delas só 0,24 a 0,33 s antes do pico, então o "antes" vem de cinco gravações e o "muito depois" de três. E três das sete têm chuva ou vento, que podem somar algum grave.
+
+### O que mudou
+
+O ronco é um gerador novo, `ronco.mjs`, com as operações que já existem (ruído rosa filtrado de 28 a uns 220 Hz, envelopes com início, oscilação lenta ao acaso, largura e a sala do protótipo), e nenhum som do repositório, gerador ou runtime mudou. Ele tem três partes: um fundo que já começa com o som, 7 dB abaixo do topo do leito, de onde saem os primeiros golpes; um leito que sobe devagar desde 1,5 s antes do estrondo principal, chega ao topo junto com ele, 12 dB abaixo do pico do protótipo, e cai 20 dB em 3 s; e sete retomadas lentas, de subida de 0,35 a 0,85 s, espalhadas em uns 7,5 s e cada vez mais fracas, que voltam a encher o grave enquanto ele vai embora. Um vaivém ao acaso a 0,9 Hz passa por cima de tudo, e a largura de 0,4 deixa a correlação entre os canais perto de 0,8. `base.mjs --ronco` monta `base-2.json`, com o ronco em cada um dos três protótipos, cada um calibrado para o instante e o nível do seu estrondo principal, e os quatro botões que a rodada varia em `PARAMS`: `roncoNivel` (quanto ronco), `roncoQueda` (quanto ele dura), `roncoOnda` (quanto ele ondula) e `roncoCorte` (até onde ele sobe).
+
+| medida | gravações | 1 ruído com ronco | 2 canal com ronco | 3 choques com ronco |
+|---|---|---|---|---|
+| grave meio segundo antes do pico, sobre o pico | mediana -15 dB | -13 | -7 | -11 |
+| grave a 0,25 s antes do pico | mediana -11 dB | -13 | -12 | -12 |
+| grave no começo do golpe, sobre o máximo do grave | mediana -10 dB | -13 | -17 | -18 |
+| grave menos médio antes do pico | mediana -0,4 dB | +2,7 | -1,7 | +6,0 (acima) |
+| grave a 6 s e a 8 s do pico | -30 a -37 dB | -37 e -28 | -26 e -33 | -30 e -40 |
+| do pico até o grave ficar de vez 20 dB abaixo | mediana 4,1 s | 7,4 | 6,4 | 5,7 |
+| grave de fundo sobre o pico | -31,6 a -18,4 dB | -19,1 | -16,9 (pouco acima) | -19,3 |
+| vaivém do grave | mediana 4,3 dB | 4,7 | 4,1 | 3,3 |
+| fora da faixa, nas vinte medidas da seção de protótipos | | 0 | 0 | 4 |
+| distância ao acervo (antes sem ronco) | 0 é a mediana | 1,80 (1,66) | 1,01 (0,58) | 1,11 (0,74) |
+
+O canal longo com ronco fica dentro da faixa das gravações nas vinte medidas de persistência e em quase todas as do ronco, e por isso é a base da rodada nova; o de choques passa do grave antes do pico e sai da faixa em quatro das vinte. A distância ao acervo subiu nos três por duas medidas que o ronco muda de propósito: o golpe deixa de se separar do resto e a contagem de eventos cai de 2 para 1, e a saliência de tom cai um pouco abaixo da faixa. Com o ronco mais discreto (metade) o canal volta a 2 eventos e a 0,62 de distância, o que é justamente o que o primeiro par da rodada pergunta à pessoa. Com `roncoNivel` 0 a versão é a mesma da rodada anterior: a maior diferença entre as amostras das duas é de 0,000013, uns 97 dB abaixo do máximo.
+
+### O crítico
+
+O pedido foi "um trovão de verdade, ao ar livre", com a pergunta se ainda há um som seco e dominante sozinho, como uma caixa caindo sem nada em volta, ou um ronco grave acompanhando por baixo do estrondo, antes, durante e depois. Para os três protótipos com ronco a resposta à pergunta foi a mesma: não há golpe seco sozinho, o grave já está lá desde os primeiros milissegundos e cada estrondo nasce de uma faixa grave contínua. O veredito foi "sim" para o ruído em bandas e para os choques em bandas e "em parte" para o canal longo, porque, com o ronco, nenhum estrondo se destaca como o momento principal, há um degrau de uns 10 dB aos 4,5 s (que já é do canal), o ronco de 5 a 11 s é liso demais, o corpo de 100 a 300 Hz fica em 48% contra 60% nas gravações e há um possível zumbido perto de 80 Hz. Os três pedem mais grave de 100 a 300 Hz e mais retomadas na segunda metade.
+
+O controle mostra o limite do juiz nessa pergunta: o canal longo sem ronco, que a pessoa ouviu como caixa, recebeu "sim" e a mesma resposta de que há ronco por baixo. O crítico vê na prancha um grave contínuo mesmo quando ele é o rastro da sala, e não distingue o que ela ouviu. Por isso a medida do grave antes do golpe e a escuta dela decidem, e não o crítico. As respostas inteiras ficam em `scratchpad/critico/` (fora do Git).
+
+### A rodada
+
+`rodadas/trovao-ronco-1.json` tem quatro pares sobre o som inteiro, todos sobre o canal longo com ronco, com a pergunta "Qual destes soa mais como um trovão de verdade, com o ronco por baixo?". O primeiro põe o ronco mais presente (1,6 vezes) contra o mais discreto (metade); o segundo, o ronco mais curto (cai 20 dB em 1,2 s) contra o mais longo (em 6 s); o terceiro, o ronco mais ondulado contra o mais liso; e o quarto, a versão sem ronco, igual à da rodada anterior, contra a com ronco, para confirmar que é isso que faltava. Se ela escolher "com ronco" no quarto par, o ronco entra no gerador `trovao` novo junto com a abordagem; se escolher "sem" ou "nenhum", o que ela chamou de ronco por baixo é outra coisa, e a próxima pergunta é sobre o eco ao redor ou a tempestade em volta. O índice e o pacote da biblioteca foram regerados; falta publicar o pacote no artefato.
 
 ## Limites
 
