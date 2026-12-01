@@ -1,0 +1,41 @@
+---
+estado: ativo
+nucleo: sim
+areas: autoria, bancadas, runtime, contrato
+engine: sim
+sessao: session_01Gz8kbTupd7dXemAQzyFS2s
+assumido: 2026-12-01
+avanco: 2026-12-01
+---
+
+# Capacidades de som
+
+## Objetivo
+
+A pessoa aprovou em 2026-12-01 seis capacidades novas para o que os sons conseguem ser. Este plano também recebe as correções em andamento que vieram da escuta da pessoa (trovão pelas referências aprovadas, distorção dos passos e cascos, vento em cadência natural, moeda e subir de nível originais e a proteção de originalidade) e a curadoria pendente das referências de passos e moedas da Freesound, apontadas pela pessoa como cópias de Minecraft e de Mario.
+
+## Princípios que valem para todas
+
+Toda capacidade nova é aditiva e numa revisão do runtime; os sons existentes soam byte a byte iguais; a semântica fica no núcleo sem navegador e o adaptador só liga os nós; o determinismo por semente continua valendo; cada uma entra no registro, no catálogo, no contrato, numa bancada no Chromium e num som de exemplo validado pelo crítico de escuta, e quem aprova o som é a pessoa.
+
+## As seis capacidades e como fazer
+
+1. Variação por disparo. Um som que se repete (passo, tiro, impacto) precisa soar um pouco diferente a cada vez. A receita declara, num marcador `['variacao', {...}]`, quais parâmetros variam e quanto (desvio relativo ou faixa, com distribuição declarada), e o runtime ganha `instanciar(receita, disparo)` que deriva do número do disparo uma semente e sorteia os parâmetros a partir dela, de forma determinística: o mesmo disparo dá sempre o mesmo som, disparos diferentes dão sons diferentes. O engine passa o número do disparo; a biblioteca ganha a escuta em sequência variando por disparo. Medida: a dispersão das medidas entre disparos fica dentro do pedido.
+
+2. Doppler e movimento. Algo que passa (projétil, carro, flecha) muda de altura, volume, brilho e posição ao mesmo tempo. Um marcador ou operação `movimento` declara a trajetória (passagem em linha reta com velocidade, distância mínima e lado; ou aproximação e afastamento), e o núcleo calcula as curvas de atraso, ganho por distância, absorção do ar e pan; o adaptador aplica o atraso variável num DelayNode com automação (que produz o desvio de altura do doppler de forma física), mais ganho, filtro e o pan da revisão 9. Medida: o desvio de altura medido bate com a fórmula do doppler para a velocidade pedida.
+
+3. Síntese FM. A forma clássica de sinos, metais brilhantes, magia e ficção científica. Uma operação `fm` com portadora, razão do modulador, índice de modulação e uma trajetória do índice no tempo (sinos têm índice que cai), montada com dois OscillatorNode e um ganho ligado à frequência da portadora, com a matemática do espectro esperado documentada no núcleo. Medida: as parciais medidas caem em portadora mais e menos múltiplos do modulador, e a evolução do brilho segue o índice.
+
+4. Filtros mais ricos. O filtro ganha os tipos de prateleira e pico (realce de graves e agudos, com ganho em dB), rejeita-faixa e passa-tudo, que o BiquadFilter já oferece; uma operação `pente` (atraso curto com realimentação, para timbre metálico, ressonância de tubo e flanger), montada como laço interno da própria operação para não ferir a recusa de ciclos do grafo; e uma operação `reducao` de bits e de taxa (o retrô autêntico sem imitar jogo nenhum), feita amostra a amostra no núcleo e tocada pelo mesmo mecanismo de AudioWorklet da dinâmica. Medidas: resposta em frequência de cada filtro, picos do pente nos múltiplos de 1/atraso, e o número de níveis e a taxa efetiva da redução.
+
+5. Controle pelo jogo. O jogo muda um som enquanto ele toca (rotação de motor, intensidade da chuva, carga de uma magia). A receita declara `controles`, cada um com nome, faixa, padrão, curva e os parâmetros que move (um controle pode mover vários, por exemplo rotação move frequência e brilho), e `voz.definir(nome, valor)` passa a aceitar o nome do controle e aplicar as curvas; o contrato diz como o engine usa, e a biblioteca mostra um controle deslizante por controle para testar. Funciona com o laço contínuo da revisão 10. Medida: a medida que o controle deve mover se move na direção e na faixa declaradas.
+
+6. Síntese de voz e trechos de gravação como matéria-prima. Duas frentes. Voz: uma operação `formantes` (banco de três a cinco ressonâncias de formante com trajetória no tempo, sobre uma fonte glotal de pulsos com tremor e uma camada de sopro de ruído), com tabelas de vogais e de tratos de criatura no núcleo, e depois um gerador de criatura (rosnado, rugido, esforço). Trechos de gravação: a receita pode citar uma amostra por hash (`amostra: {id, inicio, fim, ganho, altura}`), guardada em `amostras/` com a licença e a origem, aceita só se for CC0 ou produzida pelo projeto e aprovada pela pessoa (lição dos passos que eram cópia de Minecraft), carregada de forma assíncrona pelo mesmo caminho de `carregar` da dinâmica, e combinável com tudo o que o vocabulário já faz (filtro, ressonador, espaço, variação). Medidas: formantes nas frequências da vogal pedida; amostra tocada igual ao arquivo, com o hash conferido.
+
+## Execução
+
+As seis mexem no runtime, então andam em três frentes isoladas em cópias separadas do repositório, que a sessão junta renumerando as revisões: a primeira faz variação por disparo, controle pelo jogo e movimento com doppler; a segunda faz FM e os filtros (prateleira, pico, pente e redução); a terceira faz formantes e amostras. Depois das três, a curadoria das referências de passos e moedas e a recalibração do perfil de passo para sons de várias batidas.
+
+## Passagens
+
+2026-12-01: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.

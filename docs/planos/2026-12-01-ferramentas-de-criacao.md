@@ -1,5 +1,5 @@
 ---
-estado: ativo
+estado: concluido
 nucleo: sim
 areas: autoria, bancadas, runtime, contrato
 engine: sim
@@ -31,3 +31,5 @@ As etapas 1, 2, 3 e a sequência 4, 5 e 6 andam em paralelo em frentes que não 
 ## Passagens
 
 2026-12-01: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.
+
+2026-12-01: plano concluído pela sessão session_01Gz8kbTupd7dXemAQzyFS2s, com as sete etapas feitas. As correções em andamento que vieram da escuta da pessoa (trovão, passos, cascos, vento, moeda e subir de nível) e as próximas capacidades seguem em docs/planos/2026-12-01-capacidades-de-som.md.
