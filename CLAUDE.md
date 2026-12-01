@@ -22,4 +22,5 @@ Quem chega começa por `docs/COMECE-AQUI.md`; um pedido de som, de mudar ou de a
 
 - Use pt-BR em código, comentários, nomes e commits, e não ponha o ID do modelo em commit.
 - Escreva em parágrafos corridos e literais, aqui e nas respostas, e responda curto.
+- Quem julga os sons não é especialista em áudio e descreve por comparação. Quando a descrição dela não fizer sentido como som, ou puder querer dizer coisas diferentes, diga isso a ela e pergunte antes de corrigir, em vez de tentar resolver um palpite (detalhes na skill de pedido de som).
 - Rode `npm run gates` antes de enviar. Ele roda em paralelo, pula o gate cujas entradas não mudaram desde o último verde e marca como LENTO o que passar do teto; `npm run gates:tudo` ignora o cache e é o que o CI roda. Gate novo declara suas entradas e seu teto em `tools/gates.mjs`.
