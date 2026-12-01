@@ -52,6 +52,82 @@
         "eventos.lista.0.brilhoHz": 175.7
       },
       "id": "conversa-2026-12-01-lona-trovao"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "9c6678e56a67730029ad6c27ca9293d7da752ca811e45cbc110ba8250a4f6754",
+      "veredito": "reprovado",
+      "nota": "parece uma caixa de papelão caindo.",
+      "medidas": {
+        "bandas.grave": 0.7217,
+        "brilho.centroidePotenciaHz": 215.5,
+        "decaimento.ate40dBMs": 4540,
+        "decaimento.fimAudivelS": 7.964,
+        "envelope.retomadas": 14,
+        "eventos.lista.0.brilhoHz": 219,
+        "nivel.rmsGlobalDb": -33.52,
+        "planicidade.media": 1.488e-7,
+        "tom.saliencia": 0.5848
+      },
+      "camada": "rolar",
+      "id": "tsfdz5nom10dp740xtoc"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "9c6678e56a67730029ad6c27ca9293d7da752ca811e45cbc110ba8250a4f6754",
+      "veredito": "reprovado",
+      "nota": "quase bom, mas parece meio falhado",
+      "medidas": {
+        "bandas.grave": 0.7217,
+        "brilho.centroidePotenciaHz": 215.5,
+        "decaimento.ate40dBMs": 4540,
+        "decaimento.fimAudivelS": 7.964,
+        "envelope.retomadas": 14,
+        "eventos.lista.0.brilhoHz": 219,
+        "nivel.rmsGlobalDb": -33.52,
+        "planicidade.media": 1.488e-7,
+        "tom.saliencia": 0.5848
+      },
+      "camada": "cauda de ar livre",
+      "id": "v79k3t7himjrypzb0fp5"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "9c6678e56a67730029ad6c27ca9293d7da752ca811e45cbc110ba8250a4f6754",
+      "veredito": "reprovado",
+      "nota": "falhado também",
+      "medidas": {
+        "bandas.grave": 0.7217,
+        "brilho.centroidePotenciaHz": 215.5,
+        "decaimento.ate40dBMs": 4540,
+        "decaimento.fimAudivelS": 7.964,
+        "envelope.retomadas": 14,
+        "eventos.lista.0.brilhoHz": 219,
+        "nivel.rmsGlobalDb": -33.52,
+        "planicidade.media": 1.488e-7,
+        "tom.saliencia": 0.5848
+      },
+      "camada": "leito",
+      "id": "h88t9tlgvfni6yqmybdm"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "9c6678e56a67730029ad6c27ca9293d7da752ca811e45cbc110ba8250a4f6754",
+      "veredito": "reprovado",
+      "nota": "parece alguém mechendo em plastico/ sacola.",
+      "medidas": {
+        "bandas.grave": 0.7217,
+        "brilho.centroidePotenciaHz": 215.5,
+        "decaimento.ate40dBMs": 4540,
+        "decaimento.fimAudivelS": 7.964,
+        "envelope.retomadas": 14,
+        "eventos.lista.0.brilhoHz": 219,
+        "nivel.rmsGlobalDb": -33.52,
+        "planicidade.media": 1.488e-7,
+        "tom.saliencia": 0.5848
+      },
+      "camada": "eco",
+      "id": "j6fsi8ld1oao0qx2p6qh"
     }
   ]
 }

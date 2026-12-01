@@ -40,6 +40,63 @@
         "eventos.lista.0.brilhoHz": 265.7
       },
       "id": "conversa-2026-12-01-lona-trovao-perto"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "39062f6869b439b5966f14e2b5de78047ff4bb841c995d6c2a308b7411dcef42",
+      "veredito": "reprovado",
+      "nota": "parece um cabo de madeira batendo no chão de leve.",
+      "medidas": {
+        "bandas.grave": 0.5829,
+        "brilho.centroidePotenciaHz": 291.4,
+        "decaimento.ate40dBMs": 4046,
+        "decaimento.fimAudivelS": 7.1,
+        "envelope.retomadas": 10,
+        "eventos.lista.0.brilhoHz": 297.1,
+        "nivel.rmsGlobalDb": -32.11,
+        "planicidade.media": 0.00003094,
+        "tom.saliencia": 0.5869
+      },
+      "camada": "rasgo",
+      "id": "ijfpqhm9stpma21uixgr"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "39062f6869b439b5966f14e2b5de78047ff4bb841c995d6c2a308b7411dcef42",
+      "veredito": "reprovado",
+      "nota": "parece um baque seco de algo caindo e depois rolando um pouco",
+      "medidas": {
+        "bandas.grave": 0.5829,
+        "brilho.centroidePotenciaHz": 291.4,
+        "decaimento.ate40dBMs": 4046,
+        "decaimento.fimAudivelS": 7.1,
+        "envelope.retomadas": 10,
+        "eventos.lista.0.brilhoHz": 297.1,
+        "nivel.rmsGlobalDb": -32.11,
+        "planicidade.media": 0.00003094,
+        "tom.saliencia": 0.5869
+      },
+      "camada": "rolar",
+      "id": "ct8me2naberh0facihlh"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "39062f6869b439b5966f14e2b5de78047ff4bb841c995d6c2a308b7411dcef42",
+      "veredito": "reprovado",
+      "nota": "parece meio beatilizado/ rouco como alguém gripado com os pulmões encustipados",
+      "medidas": {
+        "bandas.grave": 0.5829,
+        "brilho.centroidePotenciaHz": 291.4,
+        "decaimento.ate40dBMs": 4046,
+        "decaimento.fimAudivelS": 7.1,
+        "envelope.retomadas": 10,
+        "eventos.lista.0.brilhoHz": 297.1,
+        "nivel.rmsGlobalDb": -32.11,
+        "planicidade.media": 0.00003094,
+        "tom.saliencia": 0.5869
+      },
+      "camada": "cauda de ar livre",
+      "id": "hjjjs7rlc0acj31ibg4s"
     }
   ]
 }
