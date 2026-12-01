@@ -6,7 +6,7 @@
   "id": "parametro-do-jogo",
   "rotulo": "controle pelo jogo",
   "data": "2026-11-30",
-  "estado": "aberta",
+  "estado": "resolvida",
   "afeta": "contrato",
   "intencao": "Sons que mudam com um valor vindo do jogo enquanto tocam, como a rotação do motor ou a posição de um controle.",
   "sons": [
@@ -15,5 +15,6 @@
   ],
   "tentativa": "PARAMS são fixados quando a receita é montada; o engine não consegue alterá-los durante o som.",
   "falta": "Parâmetros expostos ao engine, com faixa, que ele possa mover em tempo real.",
-  "proposta": "Campo `controles` na receita, ligando um nome a AudioParams do grafo, e função no adaptador para o engine ajustá-los."
+  "proposta": "Campo `controles` na receita, ligando um nome a AudioParams do grafo, e função no adaptador para o engine ajustá-los.",
+  "resolucao": "Marcador `controles` (revisão 12 do runtime), `['controles', { lista: [{ nome, faixa, padrao, curva, alvos: [{ no, param, faixa, curva? }] }] }]`: cada controle liga um valor do jogo, com faixa e padrão, aos parâmetros moduláveis de nós da receita, por uma curva linear ou exponencial (`valorDoControle`, no comentário CONTROLES do núcleo); o grafo sai com os alvos no padrão, `aplicarControles` e a opção `controles` de `construirGrafo` e `renderarOffline` dão outro ponto, e `voz.definir(nome, valor, t, rampa)` aceita o nome do controle e leva todos os alvos juntos numa rampa linear ou exponencial, a imagem exata de uma rampa linear do controle. Funciona com o laço contínuo. A biblioteca mostra um deslizante por controle no detalhe do som. A bancada `controles` mede no Chromium um tom cuja frequência segue a reta pedida de 100 a 400 Hz (exata nos cinco pontos) com o brilho subindo de 100 a 418 Hz, a rampa ao vivo de `voz.definir` passando por 250 Hz no meio, e o som de exemplo `motor-carro`, em que a rotação de 900, 3.700 e 6.500 rpm leva o ritmo das explosões medido a 30,00, 123,25 e 216,75 Hz (rpm / 30) e o brilho de 185 a 435 Hz."
 }

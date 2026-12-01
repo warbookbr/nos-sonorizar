@@ -135,13 +135,15 @@ async function tocar(som) {
     if (!estado.variar) { bufs.push(a); continue; }
     s = proxSemente(s);
     const qual = som.variacao ? { disparo: i } : { semente: s };
-    const cru = await renderarOffline(som.receita, { sampleRate: som.res.sr, ...qual, ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    const cru = await renderarOffline(som.receita, { sampleRate: som.res.sr, ...qual, ...valoresDe(som), ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
     bufs.push(Array.isArray(cru) ? cru.map((c) => quantizar(c, som.res.bits)) : quantizar(cru, som.res.bits));
   }
   bufs.forEach((b, i) => tocarBuffer(b, sr, 0.03 + i * estado.intervaloMs / 1000));
 }
 
 /* ---------------- processamento ---------------- */
+/* os valores dos controles (revisão 12) que a pessoa escolheu nos deslizantes do detalhe; sem nenhum, o padrão */
+const valoresDe = (som) => (som.valores && Object.keys(som.valores).length ? { controles: som.valores } : {});
 /* o som manda para uma sala (marcador `espaco`) e o botão "espaço" está ligado: a versão ouvida e
    desenhada é a que passa pelo barramento da sala */
 const comEspaco = (som) => estado.espaco && som.envios.length > 0;
@@ -158,7 +160,7 @@ async function processar(som) {
   /* um som estéreo (revisão 9) é renderizado em dois canais: toca e desenha os dois, e mede a média mono
      como todo som, mais a largura e a posição */
   const medir = async (espaco) => {
-    const cru = await renderarOffline(som.receita, { sampleRate: sr, ...(semente != null ? { semente } : {}), ...(espaco ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    const cru = await renderarOffline(som.receita, { sampleRate: sr, ...(semente != null ? { semente } : {}), ...valoresDe(som), ...(espaco ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
     /* num laço (revisão 10) o render é um ciclo em regime, e a medida traz a costura dele */
     const laco = som.laco ? { laco: true } : {};
     if (!Array.isArray(cru)) {
@@ -511,6 +513,25 @@ function camposRepeticao() {
   return [el('label', {}, 'repetir ', rep), el('label', {}, 'a cada ', iv, ' ms'), el('label', {}, vr, ' variar a cada vez')];
 }
 
+/* um controle deslizante por controle da receita (revisão 12): soltar o deslizante renderiza o som com o
+   controle naquele valor, refaz as medidas e toca; o valor fica até a página recarregar */
+function camposControles(som) {
+  if (!som.controles) return null;
+  const casas = (c) => { const passo = (c.faixa[1] - c.faixa[0]) / 200; return passo >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(passo))); };
+  return el('div', { class: 'controles-jogo', id: 'controles-jogo' }, Object.entries(som.controles).map(([nome, c]) => {
+    const v = som.valores[nome] ?? c.padrao;
+    const saida = el('output', { class: 'num', for: `controle-${nome}` }, v.toFixed(casas(c)));
+    const desl = el('input', { id: `controle-${nome}`, type: 'range', min: c.faixa[0], max: c.faixa[1], step: (c.faixa[1] - c.faixa[0]) / 200, value: v, 'data-controle': nome,
+      'aria-label': `controle ${nome}`, title: `controle do jogo ${nome}: de ${c.faixa[0]} a ${c.faixa[1]}, padrão ${c.padrao} (${c.curva})`,
+      oninput: (ev) => { saida.textContent = Number(ev.target.value).toFixed(casas(c)); },
+      onchange: async (ev) => {
+        som.valores[nome] = Number(ev.target.value);
+        await processar(som); atualizarLinha(som); desenharDetalhe(som); tocar(som);
+      } });
+    return el('label', {}, `${nome} `, desl, ' ', saida);
+  }));
+}
+
 function montarEditor(som, e) {
   const res = som.res, ds = res.descritores;
   const blur = (ev) => ev.target.blur();
@@ -598,6 +619,7 @@ function montarEditor(som, e) {
       espacoBtn ? el('div', { class: 'grupo' }, espacoBtn, el('span', { class: 'num', id: 'sala-nome', title: 'sala para a qual o som envia' }, nomesDasSalas(som))) : null,
       el('div', { class: 'grupo' }, zMenos, zMais, ajustar, modoSel),
       mais),
+    camposControles(som),
     area,
     el('div', { class: 'leitura' }, rolar, el('span', { class: 'selecao-info' }, selinfo, limpar)),
     el('p', { class: 'escala num' }, `${pt(res.sr / 1000, res.sr % 1000 ? 1 : 0)} kHz · ${res.bits >= 32 ? '32 bits float' : `${res.bits} bits`} · semente ${som.semente}${comEspaco(som) ? ` · com sala ${nomesDasSalas(som).toLowerCase()}` : ''}`));
@@ -912,7 +934,7 @@ function desenharCobertura() {
 function montar(indice) {
   CAPACIDADES = indice.capacidades ?? {};
   APROVACOES = indice.aprovacoes ?? {};
-  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco, variacao: !!g.variacao }; });
+  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco, variacao: !!g.variacao, controles: g.controles ?? null, valores: {} }; });
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
     const s = $(id);

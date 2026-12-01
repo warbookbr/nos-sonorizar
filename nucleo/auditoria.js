@@ -62,13 +62,10 @@ function avaliar(descritores, cam, r, de) {
 /* auditar(descritores, { finalidade, qualidades, estilo }) -> relatório. Sem nenhum deles, só o técnico
    é conferido. */
 export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null, descritoresEspaco = null, regrasPessoa = [] } = {}) {
-  const tecnico = Object.entries(TECNICO.regras).map(([cam, r]) => {
-    /* num laço (revisão 10) o render é um ciclo cujo fim emenda no começo: o corte no fim não se aplica, e o
-       que vale é a volta sem emenda (`costura`, nucleo/descritores.js) */
-    if (cam === 'nivel.fimDb' && descritores.costura) return { ...avaliar(descritores, cam, r, ['tecnico']), situacao: 'nao-aplica', motivo: 'laço: o fim emenda no começo' };
-    return avaliar(descritores, cam, r, ['tecnico']);
-  });
-  if (descritores.costura) tecnico.push(avaliar(descritores, 'costura.emenda', { igual: false, origem: 'medida', nota: 'A volta do laço não pode se distinguir de uma passagem qualquer de dentro do ciclo.' }, ['laco']));
+  /* um laço (descritores com `costura`, de `analisar(..., { laco: true })`) não precisa silenciar no fim, e
+     precisa fechar sem emenda; um som que não é laço segue com as regras de sempre */
+  const laco = !!descritores.costura;
+  const tecnico = Object.entries(TECNICO.regras).filter(([, r]) => !(r.exceto === 'laco' && laco) && !(r.so === 'laco' && !laco)).map(([cam, r]) => avaliar(descritores, cam, r, ['tecnico']));
   let carater = [], conflitos = [];
   if (finalidade || qualidades.length || estilo) {
     const c = combinar(finalidade, [estilo, ...qualidades].filter(Boolean));

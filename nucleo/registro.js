@@ -191,6 +191,21 @@ const DESCRICOES = {
       semente: { desc: 'varia (o padrão) também muda a semente do ruído e das nuvens a cada disparo; fixa mantém a da receita, para variar só os parâmetros.' },
     },
   },
+  controles: {
+    desc: 'Marcador sem id: declara os valores que o jogo move enquanto o som toca (a rotação de um motor, a intensidade de uma chuva, a carga de uma magia), cada um com faixa, padrão, curva e os parâmetros que ele move. O som começa no padrão (os alvos substituem o valor escrito no passo), o jogo muda o controle com `voz.definir(nome, valor, t, rampa)` e todos os alvos andam juntos pela curva de cada um. Funciona com o laço contínuo. A biblioteca mostra um controle deslizante por controle no detalhe do som.',
+    params: {
+      lista: {
+        desc: 'Lista de 1 a 16 controles. Os alvos de cada um são parâmetros moduláveis com campo (frequência do oscilador, do lfo e do filtro, q, pico do envelope, valor do ganho, nível da saturação, ganho do ressonador, posição do pan), cada um como `{ no, param, faixa: [a, b], curva? }`: o mínimo do controle leva o parâmetro a `a` e o máximo a `b`.',
+        itens: {
+          nome: { desc: 'Nome com que o jogo chama o controle, sem ponto (o ponto é de `no.param`).' },
+          faixa: { unidade: 'unidade do jogo', desc: '[mínimo, máximo] do valor que o jogo manda (rpm, 0 a 1, metros); fora dela o valor é preso nas pontas.' },
+          padrao: { unidade: 'unidade do jogo', desc: 'Valor com que o som começa; sem ele, o mínimo.' },
+          curva: { desc: 'Como o controle vira o valor dos alvos: linear, ou exponencial (passos iguais do controle multiplicam o alvo pelo mesmo fator, o certo para frequência e corte). Um alvo pode ter a sua.' },
+          alvos: { desc: 'Lista de 1 a 16 alvos `{ no, param, faixa: [a, b], curva? }`, o parâmetro modulável de um nó da receita e a faixa dele que corresponde à faixa do controle.' },
+        },
+      },
+    },
+  },
   saida: {
     desc: 'Marca qual nó é a saída do som quando ela não é óbvia. Não cria nó e não tem id.',
     params: {},

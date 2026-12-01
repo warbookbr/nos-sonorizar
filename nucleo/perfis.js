@@ -21,7 +21,7 @@ import ESTILOS from './perfis/estilos.js';
 export { TECNICO };
 export const PERFIS = Object.fromEntries([TECNICO, ...FINALIDADES, ...QUALIDADES, ...ESTILOS].map((p) => [p.id, p]));
 export const ORIGENS = ['fonte', 'estimativa', 'calibrado', 'pessoa'];
-const CAMPOS = new Set(['min', 'max', 'igual', 'origem', 'nota', 'quando', 'substitui', 'medirCom']);
+const CAMPOS = new Set(['min', 'max', 'igual', 'origem', 'nota', 'quando', 'substitui', 'medirCom', 'exceto', 'so']);
 const ORDEM_TIPO = { finalidade: 0, estilo: 1, qualidade: 2 };
 
 /* lê um caminho "a.b.c" num objeto */
@@ -46,10 +46,12 @@ export function validarPerfil(p, descritores) {
     if (r.substitui != null && r.substitui !== true) e(`${cam}: substitui deve ser true`);
     if (r.medirCom != null && r.medirCom !== 'espaco') e(`${cam}: medirCom "${r.medirCom}" inválido (use "espaco")`);
     if (r.quando != null && r.quando !== 'tonal') e(`${cam}: quando "${r.quando}" inválido`);
+    /* `so: 'laco'` vale só para um laço (o descritor só existe nele) e `exceto: 'laco'` vale para todo som que não é laço */
+    for (const k of ['so', 'exceto']) if (r[k] != null && r[k] !== 'laco') e(`${cam}: ${k} "${r[k]}" inválido (use "laco")`);
     const temFaixa = r.min != null || r.max != null;
     if (temFaixa === ('igual' in r)) e(`${cam}: use min/max ou igual, um dos dois`);
     if (r.min != null && r.max != null && r.min > r.max) e(`${cam}: min maior que max`);
-    if (descritores) {
+    if (descritores && r.so !== 'laco') {
       const v = valorEm(descritores, cam);
       const escalar = v === null || ['number', 'boolean'].includes(typeof v);
       if (!escalar) e(`${cam}: não é descritor escalar de analisar`);

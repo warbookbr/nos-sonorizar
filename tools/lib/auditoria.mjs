@@ -46,22 +46,19 @@ export async function medirEAuditar(arquivos, { finalidade = null, qualidades = 
   const porCaminho = new Map();
   const registros = lerAprovacoes().registros;
   const regras = new Map();
-  const lacos = new Set();
-  for (const c of arquivos) { const rc = await receitaDoCaminho(c); regras.set(c, regrasPessoaDe(rc, registros)); if (temLaco(rc)) lacos.add(c); }
+  for (const c of arquivos) regras.set(c, regrasPessoaDe(await receitaDoCaminho(c), registros));
   for (const g of grupos.values()) {
     for (const r of await renderizarArquivos(g.caminhos, { sampleRate: g.sr }, g.caminhos.filter((c) => espaco.has(c)))) {
-      porCaminho.set(r.caminho, { caminho: r.caminho, ...medirRender(r, g.bits, metas.get(r.caminho), regras.get(r.caminho), lacos.has(r.caminho)) });
+      porCaminho.set(r.caminho, { caminho: r.caminho, ...medirRender(r, g.bits, metas.get(r.caminho), regras.get(r.caminho), !!grafoDaReceita(await receitaDoCaminho(r.caminho)).laco) });
     }
   }
   return arquivos.map((c) => porCaminho.get(c));
 }
 
-/* a receita toca em laço (marcador `laco`, revisão 10): o render é um ciclo, e a medida traz a costura */
-const temLaco = (rc) => (rc.PASSOS ?? []).some(([op]) => op === 'laco');
-
 /* mede e audita um render (amostras secas e, se houver, com espaço) no perfil de `m` */
 function medirRender(r, bits, m, regrasPessoa = [], laco = false) {
   const amostras = quantizar(r.amostras, bits);
+  /* num laço (revisão 10) o render é um ciclo, e a medida traz a costura dele, que a auditoria confere */
   const { descritores } = analisar(amostras, r.sr, laco ? { laco: true } : {});
   const amostrasEspaco = r.amostrasEspaco ? quantizar(r.amostrasEspaco, bits) : null;
   const descritoresEspaco = amostrasEspaco ? analisar(amostrasEspaco, r.sr, laco ? { laco: true } : {}).descritores : null;
@@ -85,7 +82,7 @@ export async function medirEAuditarReceitas(receitas, { finalidade = null, quali
   for (const g of grupos.values()) {
     const comEspaco = g.indices.map((i, j) => (pedeEspaco({ finalidade: metas[i].finalidade ?? null, qualidades: metas[i].qualidades ?? [], estilo: metas[i].estilo ?? null }) && grafoDaReceita(receitas[i]).envios.length ? j : -1)).filter((j) => j >= 0);
     const rs = await renderizarEventos(g.indices.map((i) => receitas[i]), { sampleRate: g.sr }, comEspaco);
-    rs.forEach((r, j) => { const i = g.indices[j]; out[i] = { indice: i, nome: receitas[i].meta?.nome ?? '', ...medirRender(r, g.bits, metas[i], regrasPessoaDe(receitas[i]), temLaco(receitas[i])) }; });
+    rs.forEach((r, j) => { const i = g.indices[j]; out[i] = { indice: i, nome: receitas[i].meta?.nome ?? '', ...medirRender(r, g.bits, metas[i], regrasPessoaDe(receitas[i]), !!grafoDaReceita(receitas[i]).laco) }; });
   }
   return out;
 }

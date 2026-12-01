@@ -252,6 +252,26 @@ Cada entrada de `params` liga um nome a um objeto com estes campos.
 | `faixa` | par [a, b] | unidade do parâmetro | não definido | sem faixa | Faixa [mínimo, máximo] em que o valor cai, qualquer que seja o nominal; na normal, centrada no meio com desvio padrão de um quarto da largura. |
 | `distribuicao` | enum: `'uniforme'`, `'normal'` |  | `'uniforme'` | sem faixa | Uniforme (todo valor da faixa igualmente provável) ou normal truncada (mais perto do centro, raramente nas pontas). |
 
+## controles
+
+Marcador sem id: declara os valores que o jogo move enquanto o som toca (a rotação de um motor, a intensidade de uma chuva, a carga de uma magia), cada um com faixa, padrão, curva e os parâmetros que ele move. O som começa no padrão (os alvos substituem o valor escrito no passo), o jogo muda o controle com `voz.definir(nome, valor, t, rampa)` e todos os alvos andam juntos pela curva de cada um. Funciona com o laço contínuo. A biblioteca mostra um controle deslizante por controle no detalhe do som.
+
+A operação `controles` é um marcador, que não gera nem processa sinal e não tem id. Não recebe entrada, e o passo não tem o campo `de`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `lista` | lista de 1 a 16 itens |  | obrigatório | sem faixa | Lista de 1 a 16 controles. Os alvos de cada um são parâmetros moduláveis com campo (frequência do oscilador, do lfo e do filtro, q, pico do envelope, valor do ganho, nível da saturação, ganho do ressonador, posição do pan), cada um como `{ no, param, faixa: [a, b], curva? }`: o mínimo do controle leva o parâmetro a `a` e o máximo a `b`. |
+
+Cada item de `lista` é um objeto com estes campos.
+
+| campo | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `nome` | texto |  | obrigatório | sem faixa | Nome com que o jogo chama o controle, sem ponto (o ponto é de `no.param`). |
+| `faixa` | par [a, b] | unidade do jogo | obrigatório | sem faixa | [mínimo, máximo] do valor que o jogo manda (rpm, 0 a 1, metros); fora dela o valor é preso nas pontas. |
+| `padrao` | num | unidade do jogo | não definido | sem faixa | Valor com que o som começa; sem ele, o mínimo. |
+| `curva` | enum: `'linear'`, `'exponencial'` |  | `'linear'` | sem faixa | Como o controle vira o valor dos alvos: linear, ou exponencial (passos iguais do controle multiplicam o alvo pelo mesmo fator, o certo para frequência e corte). Um alvo pode ter a sua. |
+| `alvos` | lista |  | obrigatório | sem faixa | Lista de 1 a 16 alvos `{ no, param, faixa: [a, b], curva? }`, o parâmetro modulável de um nó da receita e a faixa dele que corresponde à faixa do controle. |
+
 ## saida
 
 Marca qual nó é a saída do som quando ela não é óbvia. Não cria nó e não tem id.

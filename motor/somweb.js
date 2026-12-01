@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -464,8 +464,11 @@ function montarDinamica(ctx, no, { fim }) {
 ---------------------------------------------------------------------------- */
 /* opts.disparo (revisão 11): o número do disparo; numa receita com o marcador `variacao` o grafo tocado é o
    desse disparo (`grafoDoDisparo`), com os parâmetros sorteados, e sem ele (ou sem o marcador) é o nominal. */
+/* opts.controles (revisão 12): { nome: valor } dos controles da receita no instante em que o som começa; o que
+   falta fica no padrão (ver CONTROLES no núcleo). */
 export function construirGrafo(grafo, ctx, quando = 0, opts = {}) {
   grafo = grafoDoDisparo(grafo, opts.disparo);
+  if (opts.controles) grafo = aplicarControles(grafo, opts.controles);
   const dur = duracaoDoGrafo(grafo);
   const sr = ctx.sampleRate;
   /* num laço (revisão 10) as fontes não param sozinhas: só voz.parar as encerra */
@@ -516,6 +519,31 @@ export function construirGrafo(grafo, ctx, quando = 0, opts = {}) {
   const mestre = ctx.createGain();
   interna.connect(mestre);
   let parada = false;
+  /* os CONTROLES (revisão 12): o valor atual de cada um, e a rampa que leva todos os alvos do valor atual
+     ao novo pela curva de cada alvo (exponencial na curva exponencial, que é a imagem exata de uma rampa
+     linear do controle; linear na linear). Na primeira chamada a rampa parte do valor do AudioParam, que é
+     o que o nó montou (num laço, a frequência que fecha o ciclo). */
+  const controles = grafo.controles ?? {};
+  const atual = Object.fromEntries(Object.entries(controles).map(([n, c]) => [n, Number.isFinite(opts.controles?.[n]) ? opts.controles[n] : c.padrao]));
+  const movido = new Set();
+  const definirControle = (nome, valor, t, rampa) => {
+    const c = controles[nome];
+    if (!Number.isFinite(valor)) return false;
+    const v = Math.min(c.faixa[1], Math.max(c.faixa[0], valor));
+    for (const al of c.alvos) {
+      const ap = montados.get(al.no)?.params?.[al.param];
+      if (!ap) continue;
+      const de = movido.has(nome) ? valorDoControle(c, al, atual[nome]) : ap.value, ate = valorDoControle(c, al, v);
+      ap.cancelScheduledValues(t);
+      if (rampa > 0) {
+        ap.setValueAtTime(de, t);
+        if ((al.curva ?? c.curva) === 'exponencial' && de * ate > 0) ap.exponentialRampToValueAtTime(ate, t + rampa);
+        else ap.linearRampToValueAtTime(ate, t + rampa);
+      } else ap.setValueAtTime(ate, t);
+    }
+    atual[nome] = v; movido.add(nome);
+    return true;
+  };
   const voz = {
     /* para o som em `t` (padrão: agora) com uma soltura curta, sem estalo, e encerra as fontes */
     parar(t = ctx.currentTime, soltura = 0.03) {
@@ -529,9 +557,11 @@ export function construirGrafo(grafo, ctx, quando = 0, opts = {}) {
       for (const m of montados.values()) for (const f of m.fontes) { try { f.stop(t + soltura); } catch { /* já parado */ } }
       for (const m of montados.values()) m.parar?.(t + soltura + 0.1);
     },
-    /* move um parâmetro modulável de um nó, por nome 'no.param' (ex.: 'corte.freq'), até `valor` a
-       partir de `t`, numa rampa de `rampa` segundos; devolve false se o nome não existe */
+    /* move um parâmetro modulável de um nó, por nome 'no.param' (ex.: 'corte.freq'), ou um controle da
+       receita, pelo nome dele (revisão 12), até `valor` a partir de `t`, numa rampa de `rampa` segundos;
+       devolve false se o nome não existe */
     definir(nome, valor, t = ctx.currentTime, rampa = 0.02) {
+      if (controles[nome]) return definirControle(nome, valor, t, rampa);
       const [id, param] = String(nome).split('.');
       const ap = montados.get(id)?.params?.[param];
       if (!ap || !Number.isFinite(valor)) return false;
@@ -539,8 +569,8 @@ export function construirGrafo(grafo, ctx, quando = 0, opts = {}) {
       if (rampa > 0) { ap.setValueAtTime(ap.value, t); ap.linearRampToValueAtTime(valor, t + rampa); } else ap.setValueAtTime(valor, t);
       return true;
     },
-    /* os nomes que `definir` aceita */
-    get controles() { return [...montados].flatMap(([id, m]) => Object.keys(m.params).map((p) => `${id}.${p}`)); },
+    /* os nomes que `definir` aceita: os controles da receita e depois cada 'no.param' */
+    get controles() { return [...Object.keys(controles), ...[...montados].flatMap(([id, m]) => Object.keys(m.params).map((p) => `${id}.${p}`))]; },
   };
   /* `canais` (revisão 9): 2 quando a receita termina estéreo (a saída leva dois canais), 1 no mais */
   return { saida: mestre, dur, voz, envios, canais: grafo.canais ?? 1, ...(laco ? { laco: { dur: laco.periodo } } : {}), montados };
@@ -627,11 +657,13 @@ function agendarSweep(freqParam, { freq0, freq1, tempo }, t0) {
    laço não tem emenda (opts.dur e opts.cauda não valem).
    opts.disparo (revisão 11): o número do disparo de uma receita com o marcador `variacao` (ver `instanciar`);
    o mesmo disparo sai sempre igual, e sem a opção o render é o nominal.
+   opts.controles (revisão 12): os valores dos controles da receita, { nome: valor }; o que falta fica no padrão.
 ---------------------------------------------------------------------------- */
 export async function renderarOffline(evento, opts = {}) {
   /* opts.disparo (revisão 11): renderiza o disparo daquele número de uma receita com variação */
   evento = instanciar(evento, opts.disparo);
   const semente = opts.semente ?? evento.semente ?? 0;
+  /* opts.controles (revisão 12): renderiza com os controles nos valores dados, { nome: valor } */
   const grafo = somNucleo(evento.PASSOS, evento.PARAMS ?? {}, semente, { requer: evento.FORMATO?.runtime ?? 1 });
   const sr = opts.sampleRate ?? 44100;
   const cauda = opts.cauda ?? 0.03;
@@ -647,7 +679,7 @@ export async function renderarOffline(evento, opts = {}) {
   const estereo = grafo.canais === 2;
   const ctx = new Off(comEspaco || estereo ? 2 : 1, total, sr);
   if (usaDinamica(grafo) && grafo.saida != null) await carregarDinamica(ctx);
-  const { saida, envios } = construirGrafo(grafo, ctx, 0);
+  const { saida, envios } = construirGrafo(grafo, ctx, 0, opts.controles ? { controles: opts.controles } : {});
   if (saida) saida.connect(ctx.destination);
   if (comEspaco) for (const b of ligarEnvios(ctx, envios).values()) b.saida.connect(ctx.destination);
   const buf = await ctx.startRendering();

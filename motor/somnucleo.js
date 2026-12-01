@@ -31,8 +31,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    `laco`, que faz a receita tocar em laço sem emenda (ruído periódico, nuvem circular, osciladores com
    período que divide o do laço e envelopes que seguram), e o grafo passa a trazer `laco`; a 11 acrescenta
    o marcador `variacao`, que declara quais parâmetros variam de um disparo para outro, e `instanciar`, que
-   sorteia a receita de um disparo a partir do número dele. */
-export const REVISAO_RUNTIME = 11;
+   sorteia a receita de um disparo a partir do número dele; a 12 acrescenta o marcador `controles`, que
+   declara valores que o jogo move enquanto o som toca (rotação, intensidade, carga), cada um com faixa,
+   padrão, curva e os parâmetros que move, e `voz.definir` passa a aceitar o nome de um controle. */
+export const REVISAO_RUNTIME = 12;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -849,6 +851,53 @@ export function grafoDoDisparo(g, disparo) {
 }
 
 /* ----------------------------------------------------------------------------
+   CONTROLES (revisão 12): o jogo muda um som enquanto ele toca (a rotação de um motor, a intensidade de uma
+   chuva, a carga de uma magia). A receita declara, no marcador `['controles', { lista }]`, cada controle
+   com `nome`, `faixa` [mín, máx] do valor que o jogo manda, `padrao` e `curva`, e os `alvos`, os
+   parâmetros moduláveis de nós da receita que ele move, cada um com a `faixa` [a, b] do parâmetro. Um valor
+   v do controle vira x = (v - mín) / (máx - mín), preso em [0, 1], e cada alvo vale
+     linear        a + x (b - a)
+     exponencial   a (b / a)^x, para a e b do mesmo sinal e diferentes de zero (frequência, corte, ganho
+                   que sobe em dB): passos iguais do controle multiplicam o parâmetro pelo mesmo fator;
+   a curva do alvo, quando dada, vence a do controle. O grafo sai com os alvos no valor do padrão (o valor
+   escrito no passo é substituído), `aplicarControles(g, valores)` devolve o grafo noutro ponto, e o
+   adaptador, em `voz.definir(nome, valor, t, rampa)`, leva cada alvo ao valor novo numa rampa linear
+   (curva linear) ou exponencial (curva exponencial), que é exatamente a imagem de uma rampa linear do
+   controle pela curva, de modo que todos os alvos de um controle andam juntos. Um alvo precisa ser um
+   parâmetro modulável que corresponde a um campo do nó (`campoDoModulavel`): a frequência do oscilador,
+   do lfo e do filtro, o q, o pico do envelope, o valor do ganho, o nível da saturação, o ganho do
+   ressonador e a posição do pan; o ganho da soma não tem campo e não serve. */
+const CAMPO_DO_MODULAVEL = { envelope: { ganho: 'pico' }, ganho: { ganho: 'valor' }, saturacao: { ganho: 'nivel' }, soma: { ganho: null } };
+export function campoDoModulavel(tipo, param) {
+  const m = CAMPO_DO_MODULAVEL[tipo];
+  return m && param in m ? m[param] : param;
+}
+/* o valor de um alvo quando o controle vale `valor` */
+export function valorDoControle(controle, alvo, valor) {
+  const [lo, hi] = controle.faixa, [a, b] = alvo.faixa;
+  const x = Math.min(1, Math.max(0, (valor - lo) / (hi - lo)));
+  if ((alvo.curva ?? controle.curva) === 'exponencial' && a * b > 0) return a * Math.pow(b / a, x);
+  return a + x * (b - a);
+}
+/* o grafo com os alvos dos controles nos valores dados ({ nome: valor }); nome que não é controle do grafo
+   não muda nada, e o que falta fica no padrão */
+export function aplicarControles(g, valores = {}) {
+  if (!g.controles) return g;
+  const novos = new Map();
+  for (const [nome, c] of Object.entries(g.controles)) {
+    const v = Number.isFinite(valores[nome]) ? valores[nome] : c.padrao;
+    for (const al of c.alvos) {
+      const no = g.nos.find((n) => n.id === al.no);
+      const campo = campoDoModulavel(no.tipo, al.param);
+      novos.set(no.id, { ...(novos.get(no.id) ?? no.params), [campo]: valorDoControle(c, al, v) });
+    }
+  }
+  const out = { ...g, nos: g.nos.map((n) => (novos.has(n.id) ? { ...n, params: novos.get(n.id) } : n)) };
+  if (g.receita) Object.defineProperty(out, 'receita', { value: g.receita, enumerable: false });
+  return out;
+}
+
+/* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
      - audio-fonte      : produz áudio, sem entrada (`oscilador`, `ruido`)
@@ -976,7 +1025,17 @@ export const DISTRIBUICOES = ['uniforme', 'normal'];
 const ITEM_VARIACAO = { desvio: { num: true, opcional: true }, faixa: { par: true, opcional: true }, distribuicao: { enum: DISTRIBUICOES, padrao: 'uniforme' } };
 const VARIACAO = { papel: 'marcador', desde: 11, entrada: 'nenhuma', modulaveis: [],
   campos: { params: { estrutura: 'mapa', itens: ITEM_VARIACAO, desde: 11 }, semente: { enum: ['varia', 'fixa'], padrao: 'varia', desde: 11 } } };
-const MARCADORES = { saida: SAIDA, espaco: ESPACO, laco: LACO, variacao: VARIACAO };
+/* marcador `controles` (revisão 12): sem id e sem entrada; `lista` tem de 1 a 16 controles, cada um com
+   `nome`, `faixa` [mínimo, máximo] do valor que o jogo manda, `padrao` (o mínimo quando omitido), `curva`
+   e `alvos`, os parâmetros moduláveis que ele move, cada um com a faixa do parâmetro que corresponde à
+   faixa do controle e, opcionalmente, a sua própria curva (ver CONTROLES) */
+export const CURVAS_CONTROLE = ['linear', 'exponencial'];
+const ITEM_ALVO = { no: { texto: true, obrigatorio: true }, param: { texto: true, obrigatorio: true }, faixa: { par: true, obrigatorio: true }, curva: { enum: CURVAS_CONTROLE } };
+const ITEM_CONTROLE = { nome: { texto: true, obrigatorio: true }, faixa: { par: true, obrigatorio: true }, padrao: { num: true, opcional: true },
+  curva: { enum: CURVAS_CONTROLE, padrao: 'linear' }, alvos: { estrutura: 'lista', min: 1, max: 16, itens: ITEM_ALVO, obrigatorio: true } };
+const CONTROLES = { papel: 'marcador', desde: 12, entrada: 'nenhuma', modulaveis: [],
+  campos: { lista: { estrutura: 'lista', min: 1, max: 16, itens: ITEM_CONTROLE, obrigatorio: true, desde: 12 } } };
+const MARCADORES = { saida: SAIDA, espaco: ESPACO, laco: LACO, variacao: VARIACAO, controles: CONTROLES };
 const especDe = (op) => MARCADORES[op] ?? OPS[op];
 const PARAM_MOD = Object.fromEntries(Object.entries(OPS).map(([op, t]) => [op, new Set(t.modulaveis)]));
 
@@ -1178,6 +1237,7 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   const enviosPend = [];     // marcadores ['espaco', {de, sala, envio}], validados no passo 4
   let laco = null;           // marcador ['laco', {dur}]
   let variacao = null;       // marcador ['variacao', {params, semente}]
+  let controlesPend = null;  // marcador ['controles', {lista}], validado no passo 7
 
   /* ---- passo 1: registra ids + resolve enums/números; guarda refs cruas ---- */
   PASSOS.forEach((passo, i) => {
@@ -1201,6 +1261,12 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
       const d = opt(a.dur, LACO.campos.dur.padrao);
       if (!(d > 0 && d <= 600)) return grita(i, 'laco', null, `laco: dur ${d} fora de (0, 600] s`);
       laco = { dur: d };
+      return;
+    }
+    if (op === 'controles') {   // marcador de controles do jogo (sem id — não é nó)
+      if (controlesPend) return grita(i, 'controles', null, 'controles repetido: o segundo foi ignorado');
+      if (!Array.isArray(a.lista) || !a.lista.length || a.lista.length > 16) return grita(i, 'controles', null, 'controles precisa de `lista` com 1 a 16 controles');
+      controlesPend = { passo: i, lista: a.lista };
       return;
     }
     if (op === 'variacao') {   // marcador de variação por disparo (sem id — não é nó)
@@ -1341,8 +1407,49 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
   for (const id of ordem) if (canalDe(id) === 2) nos.get(id).canais = 2;
   const estereo = !recusada && saida != null && canalDe(saida) === 2;
 
+  /* ---- passo 7: CONTROLES (revisão 12). Cada alvo precisa ser um parâmetro modulável, com campo, de um nó
+     que existe; o que não vale grita e fica de fora, e um controle sem alvo válido também. Os alvos saem
+     no valor do padrão. */
+  const controles = {};
+  if (controlesPend) {
+    const i = controlesPend.passo, gr = (ref, m) => grita(i, 'controles', ref, `controles: ${m}`);
+    const par = (f, quem) => {
+      if (!Array.isArray(f) || f.length !== 2) { gr(null, `${quem}: faixa precisa ser [mínimo, máximo]`); return null; }
+      const [lo, hi] = f.map((v) => num(v));
+      if (!(Number.isFinite(lo) && Number.isFinite(hi) && lo !== hi)) { gr(null, `${quem}: faixa [${lo}, ${hi}] inválida`); return null; }
+      return [lo, hi];
+    };
+    for (const it of controlesPend.lista) {
+      if (!ehObjeto(it) || typeof it.nome !== 'string' || !it.nome || it.nome.includes('.')) { gr(null, 'cada controle precisa de `nome` (texto sem ponto)'); continue; }
+      const nome = it.nome;
+      if (nome in controles) { gr(nome, `controle '${nome}' repetido: o segundo foi ignorado`); continue; }
+      const faixa = par(it.faixa, `'${nome}'`);
+      if (!faixa) continue;
+      if (faixa[0] > faixa[1]) { gr(nome, `'${nome}': a faixa vai do mínimo ao máximo`); continue; }
+      let padrao = it.padrao == null ? faixa[0] : num(it.padrao);
+      if (!(padrao >= faixa[0] && padrao <= faixa[1])) { gr(nome, `'${nome}': padrão ${padrao} fora da faixa`); padrao = Math.min(faixa[1], Math.max(faixa[0], Number.isFinite(padrao) ? padrao : faixa[0])); }
+      const curva = lerEnum(CURVAS_CONTROLE, 'linear', it.curva, (v, m) => gr(v, m), (v) => `curva '${v}' desconhecida em '${nome}' -> 'linear'`);
+      const alvos = [];
+      for (const al of Array.isArray(it.alvos) ? it.alvos : []) {
+        if (!ehObjeto(al)) { gr(nome, `'${nome}': alvo não é objeto`); continue; }
+        const no = nos.get(al.no);
+        if (!no) { gr(al.no ?? null, `'${nome}': alvo '${al.no}' inexistente`); continue; }
+        if (!PARAM_MOD[no.tipo]?.has(al.param) || !campoDoModulavel(no.tipo, al.param)) { gr(al.no, `'${nome}': '${al.no}' (${no.tipo}) não tem parâmetro modulável '${al.param}'`); continue; }
+        const fa = par(al.faixa, `'${nome}' -> ${al.no}.${al.param}`);
+        if (!fa) continue;
+        let cv = al.curva == null ? null : lerEnum(CURVAS_CONTROLE, curva, al.curva, (v, m) => gr(v, m), (v) => `curva '${v}' desconhecida em '${nome}' -> '${curva}'`);
+        if ((cv ?? curva) === 'exponencial' && !(fa[0] * fa[1] > 0)) { gr(al.no, `'${nome}' -> ${al.no}.${al.param}: curva exponencial precisa de faixa sem zero e de um só sinal; ficou linear`); cv = 'linear'; }
+        alvos.push({ no: al.no, param: al.param, faixa: fa, ...(cv ? { curva: cv } : {}) });
+      }
+      if (!alvos.length) { gr(nome, `'${nome}' sem alvo válido`); continue; }
+      controles[nome] = { faixa, padrao, curva, alvos };
+    }
+    for (const c of Object.values(controles)) for (const al of c.alvos) { const no = nos.get(al.no); no.params[campoDoModulavel(no.tipo, al.param)] = valorDoControle(c, al, c.padrao); }
+  }
+  const temControles = Object.keys(controles).length > 0;
+
   const g = { semente: semente >>> 0, saida: recusada ? null : saida, nos: ordem.map((id) => nos.get(id)), arestas, orfaos, recusada, envios: recusada ? [] : envios, ...(estereo ? { canais: 2 } : {}), ...(laco && !recusada ? { laco } : {}),
-    ...(variacao && !recusada ? { variacao } : {}) };
+    ...(variacao && !recusada ? { variacao } : {}), ...(temControles && !recusada ? { controles } : {}) };
   /* um grafo com variação guarda, fora da enumeração (não entra no JSON nem no canônico), a receita de onde
      saiu, para `construirGrafo` com `disparo` sortear os parâmetros dele (`grafoDoDisparo`) */
   if (g.variacao) Object.defineProperty(g, 'receita', { value: { PASSOS, PARAMS, semente: semente >>> 0, FORMATO: { runtime: requer } }, enumerable: false });
@@ -1377,6 +1484,8 @@ export function somCanonico(g) {
     ...(g.laco ? { laco: [g.laco.dur] } : {}),
     /* só aparece numa receita com variação por disparo (revisão 11) */
     ...(g.variacao ? { variacao: [Object.keys(g.variacao.params).sort().map((k) => [k, g.variacao.params[k]]), g.variacao.semente] } : {}),
+    /* só aparece numa receita com controles (revisão 12) */
+    ...(g.controles ? { controles: Object.keys(g.controles).sort().map((k) => { const c = g.controles[k]; return [k, c.faixa, c.padrao, c.curva, c.alvos.map((a) => [a.no, a.param, a.faixa, a.curva ?? null])]; }) } : {}),
   };
 }
 
