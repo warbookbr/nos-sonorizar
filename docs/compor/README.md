@@ -13,6 +13,7 @@ Este guia diz como montar um som ou uma família nova a partir do vocabulário d
 | [coleta-e-retro.md](coleta-e-retro.md) | moeda, subir de nível, power-up, estilo retrô |
 | [agua.md](agua.md) | bolha, gota, água batendo |
 | [vento-e-ambiente.md](vento-e-ambiente.md) | vento e ambientes contínuos |
+| [motor.md](motor.md) | motor de carro com rotação movida pelo jogo |
 | [magia.md](magia.md) | magia, energia e raio de ficção |
 | [criaturas-e-voz.md](criaturas-e-voz.md) | rosnado, rugido, grunhido de esforço, voz por formantes |
 
@@ -46,7 +47,7 @@ Um som que o jogo dispara muitas vezes seguidas (passo, tiro, impacto, moeda, cl
 
 ## Controles do jogo
 
-Quando o jogo precisa mudar o som enquanto ele toca (a rotação de um motor, a intensidade da chuva, a carga de uma magia, a velocidade do vento), declare um controle em vez de várias receitas: `['controles', { lista: [{ nome: 'rotacao', faixa: [900, 6500], padrao: 900, curva: 'linear', alvos: [{ no: 'pulso', param: 'freq', faixa: [30, 216.67] }, { no: 'escape', param: 'freq', faixa: [700, 3600], curva: 'exponencial' }] }] }]`. A faixa do controle está na unidade que o jogo conhece (rpm, 0 a 1, metros), e cada alvo diz que valor o parâmetro toma no mínimo e no máximo dela. Use a curva linear quando a grandeza física é proporcional ao controle (a frequência de explosão é rpm / 30) e a exponencial para corte de filtro e brilho, que o ouvido percebe em razões. Um controle pode mover vários alvos, e é isso que dá vida: a rotação sobe a altura, abre o brilho e acelera o pulsar ao mesmo tempo. O valor escrito no passo é substituído pelo do padrão, então mantenha os dois iguais para a receita ler bem. Combine com `laco` para sons contínuos, e lembre que um lfo que deve seguir o ritmo (o pulsar das explosões) também precisa ser alvo do controle. O exemplo é `pecas-som/motor-carro.js`; na biblioteca, o detalhe do som mostra um deslizante por controle, que renderiza o som de novo naquele ponto.
+Quando o jogo precisa mudar o som enquanto ele toca (a rotação de um motor, a intensidade da chuva, a carga de uma magia, a velocidade do vento), declare um controle em vez de várias receitas: `['controles', { lista: [{ nome: 'rotacao', faixa: [900, 6500], padrao: 900, curva: 'linear', alvos: [{ no: 'pulso', param: 'freq', faixa: [30, 216.67] }, { no: 'escape', param: 'freq', faixa: [350, 2000], curva: 'exponencial' }] }] }]`. A faixa do controle está na unidade que o jogo conhece (rpm, 0 a 1, metros), e cada alvo diz que valor o parâmetro toma no mínimo e no máximo dela. Use a curva linear quando a grandeza física é proporcional ao controle (a frequência de explosão é rpm / 30) e a exponencial para corte de filtro e brilho, que o ouvido percebe em razões. Um controle pode mover vários alvos, e é isso que dá vida: a rotação sobe a altura, abre o brilho e acelera o pulsar ao mesmo tempo. O valor escrito no passo é substituído pelo do padrão, então mantenha os dois iguais para a receita ler bem. Combine com `laco` para sons contínuos, e lembre que um lfo que deve seguir o ritmo (o pulsar das explosões) também precisa ser alvo do controle. O exemplo é `pecas-som/motor-carro.js`, com o guia em `docs/compor/motor.md`; na biblioteca, o detalhe do som mostra um deslizante por controle, que renderiza o som de novo naquele ponto.
 
 ## Movimento e doppler
 

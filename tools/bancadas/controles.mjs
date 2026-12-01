@@ -5,7 +5,7 @@
        pontos bate com a reta pedida e o brilho medido sobe com o controle;
    (2) ao vivo, `voz.definir('rotacao', 1, t, rampa)` leva o tom de 100 a 400 Hz durante a rampa, com o meio
        da rampa no meio da faixa, e o laço continua tocando;
-   (3) no motor-carro, a rotação de 900, 3.700 e 6.500 rpm leva o ritmo das explosões medido a 30, 123 e
+   (3) no motor-carro, a rotação de 900, 3.700 e 6.500 rpm leva o ritmo das explosões medido (no envelope do som inteiro) a 30, 123 e
        217 Hz (rpm / 30) e o brilho sobe;
    (4) a biblioteca mostra um controle deslizante por controle no detalhe, e mover o deslizante renderiza
        o som de novo, com o brilho medido maior. */
@@ -69,14 +69,20 @@ try {
     const meio = pico(vivo, Math.round(1.225 * SR), Math.round(0.05 * SR), 60, 450);
     let rmsFim = 0; for (let i = Math.round(2.5 * SR); i < 3 * SR; i++) rmsFim += vivo[i] * vivo[i];
     rmsFim = Math.sqrt(rmsFim / (0.5 * SR));
-    /* o motor: o ritmo das explosões pelo envelope do chiado mecânico acima de 1 kHz */
+    /* o motor: o ritmo das explosões pela periodicidade dos pulsos, a autocorrelação da onda (o menor atraso,
+       de 1/300 a 1/20 s, cuja autocorrelação chega a 85% da maior; a dos cilindros desiguais, quatro vezes mais
+       longa, fica um pouco acima). Era o envelope do chiado acima de 1 kHz, que o motor picotava num ritmo
+       fixo e que a pessoa ouviu como helicóptero (2026-12-01); hoje o ritmo está nos pulsos */
     const ritmo = (a) => {
-      const R = 1 - 2 * Math.PI * 1000 / SR; let xa = 0, ya = 0; const dec = 20, env = new Float32Array(Math.floor(a.length / dec));
-      let acc = 0;
-      for (let i = 0; i < a.length; i++) { ya = a[i] - xa + R * ya; xa = a[i]; acc += Math.abs(ya); if ((i + 1) % dec === 0) { env[(i + 1) / dec - 1] = acc / dec; acc = 0; } }
-      let media = 0; for (const v of env) media += v; media /= env.length;
-      for (let i = 0; i < env.length; i++) env[i] -= media;
-      return pico(env, 0, env.length, 20, 300, SR / dec);
+      const i0 = Math.round(0.5 * SR), N = SR, lMin = Math.floor(SR / 300), lMax = Math.ceil(SR / 20);
+      const r = new Float64Array(lMax + 2);
+      for (let L = 0; L <= lMax + 1; L++) { let s = 0; for (let k = 0; k < N; k++) s += a[i0 + k] * a[i0 + k + L]; r[L] = s; }
+      let max = 0; for (let L = lMin; L <= lMax; L++) max = Math.max(max, r[L]);
+      for (let L = lMin; L <= lMax; L++) if (r[L] >= 0.85 * max && r[L] >= r[L - 1] && r[L] >= r[L + 1]) {
+        const den = r[L - 1] - 2 * r[L] + r[L + 1], d = den ? 0.5 * (r[L - 1] - r[L + 1]) / den : 0;
+        return SR / (L + d);
+      }
+      return 0;
     };
     const motor = [];
     for (const rpm of [900, 3700, 6500]) {
