@@ -2,7 +2,7 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 16
+    "runtime": 19
   },
   "meta": {
     "nome": "rosnado-criatura",
@@ -24,12 +24,12 @@
   },
   "PARAMS": {
     "voz1Freq": 98.3,
-    "voz1Duracao": 0.522,
+    "voz1Duracao": 0.672,
     "voz1Escala": 1.11,
     "voz1Nivel": 0.502,
     "voz2Inicio": 0.442,
     "voz2Freq": 103,
-    "voz2Duracao": 0.649,
+    "voz2Duracao": 0.799,
     "voz2Escala": 1.11,
     "voz2Nivel": 0.749,
     "voz3Inicio": 1.01,
@@ -40,7 +40,7 @@
     "peitoCorte": 284,
     "peitoNivel": 0.47,
     "arCentro": 2630,
-    "arNivel": 0.259
+    "arNivel": 0.0295
   },
   "PASSOS": [
     [
@@ -59,7 +59,9 @@
         "shimmer": 0.225,
         "abertura": 0.44,
         "sopro": 0.39,
-        "subharmonico": 0.665
+        "subharmonico": 0.665,
+        "corteSopro": 2320,
+        "caos": 0.85
       }
     ],
     [
@@ -111,6 +113,8 @@
         "abertura": 0.44,
         "sopro": 0.39,
         "subharmonico": 0.665,
+        "corteSopro": 2320,
+        "caos": 0.85,
         "inicio": "voz2Inicio"
       }
     ],
@@ -165,6 +169,8 @@
         "abertura": 0.44,
         "sopro": 0.39,
         "subharmonico": 0.665,
+        "corteSopro": 2320,
+        "caos": 0.85,
         "inicio": "voz3Inicio"
       }
     ],
@@ -228,17 +234,27 @@
       {
         "id": "voz1ArRuido",
         "cor": "branco",
-        "dur": 0.522
+        "dur": 0.672
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "voz1ArGrave",
+        "de": "voz1ArRuido",
+        "tipo": "passa-alta",
+        "freq": 700,
+        "q": 0.7
       }
     ],
     [
       "filtro",
       {
         "id": "voz1ArFiltro",
-        "de": "voz1ArRuido",
-        "tipo": "passa-banda",
+        "de": "voz1ArGrave",
+        "tipo": "passa-baixa",
         "freq": "arCentro",
-        "q": 0.8
+        "q": 0.7
       }
     ],
     [
@@ -249,7 +265,7 @@
         "ataque": 0.209,
         "pico": "arNivel",
         "decaimento": 0.261,
-        "duracao": 0.522
+        "duracao": 0.672
       }
     ],
     [
@@ -279,18 +295,28 @@
       {
         "id": "voz2ArRuido",
         "cor": "branco",
-        "dur": 0.649,
+        "dur": 0.799,
         "inicio": "voz2Inicio"
       }
     ],
     [
       "filtro",
       {
-        "id": "voz2ArFiltro",
+        "id": "voz2ArGrave",
         "de": "voz2ArRuido",
-        "tipo": "passa-banda",
+        "tipo": "passa-alta",
+        "freq": 700,
+        "q": 0.7
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "voz2ArFiltro",
+        "de": "voz2ArGrave",
+        "tipo": "passa-baixa",
         "freq": "arCentro",
-        "q": 0.8
+        "q": 0.7
       }
     ],
     [
@@ -301,7 +327,7 @@
         "ataque": 0.26,
         "pico": "arNivel",
         "decaimento": 0.325,
-        "duracao": 0.649,
+        "duracao": 0.799,
         "inicio": "voz2Inicio"
       }
     ],
@@ -339,11 +365,21 @@
     [
       "filtro",
       {
-        "id": "voz3ArFiltro",
+        "id": "voz3ArGrave",
         "de": "voz3ArRuido",
-        "tipo": "passa-banda",
+        "tipo": "passa-alta",
+        "freq": 700,
+        "q": 0.7
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "voz3ArFiltro",
+        "de": "voz3ArGrave",
+        "tipo": "passa-baixa",
         "freq": "arCentro",
-        "q": 0.8
+        "q": 0.7
       }
     ],
     [
@@ -387,8 +423,10 @@
       "lfo",
       {
         "id": "pulsar",
-        "tipo": "seno",
-        "freq": 11.2,
+        "tipo": "acaso",
+        "freq": 22.4,
+        "oitavas": 2,
+        "detalhe": 0.6,
         "profundidade": 0.148,
         "alvo": {
           "no": "pulso",
@@ -397,10 +435,21 @@
       }
     ],
     [
+      "filtro",
+      {
+        "id": "presenca",
+        "de": "pulso",
+        "tipo": "pico",
+        "freq": 2110,
+        "q": 0.8,
+        "ganho": 8
+      }
+    ],
+    [
       "saturacao",
       {
         "id": "rasgo",
-        "de": "pulso",
+        "de": "presenca",
         "tipo": "tanh",
         "drive": 4.5,
         "nivel": 1

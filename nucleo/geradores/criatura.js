@@ -15,13 +15,15 @@
                     saturação mais forte depois dos formantes, que é o rasgado que o ouvido lê como ameaça.
      tipo           o gesto. O rosnado é longo, de trato contraído (TRATOS.rosnado), e sai em empurrões de ar
                     de duração irregular, sorteados pela semente, cada um com a garganta abrindo ou fechando
-                    um pouco e a altura um pouco diferente, sobre um pulsar de volume. O rugido abre a boca
+                    um pouco e a altura um pouco diferente, sobre um pulsar de volume ao acaso (lfo `acaso`, revisão 18), sem cadência fixa. O rugido abre a boca
                     do trato contraído até um a e volta a fechar até um ô enquanto a altura sobe no ataque e
                     cai até o fim, mais grave e rouca, quando o fôlego acaba. O grunhido de esforço é curto,
                     começa com um bafo e um golpe de glote (o pico logo no começo) e fecha de a para ô
                     ("rá", "hup").
-   Em todos, uma camada de ar turbulento (ruído em passa-banda no agudo, com o envelope da voz) dá o
-   chiado da garganta forçada que a fonte filtrada pelos formantes não tem acima de 2 kHz. Os níveis
+   Em todos, uma camada de ar turbulento com o envelope da voz dá o ar da garganta forçada. No esforço é
+   ruído num passa-banda no agudo; no rosnado e no rugido, que a pessoa reprovou por "muito chiado", o sopro
+   da fonte é escuro e a fonte é áspera (`corteSopro` e `caos` da revisão 19), o ar é fraco e escuro (passa-alta
+   de 700 Hz e passa-baixa no centro), e um pico nos harmônicos de 1 a 3 kHz dá a presença da boca. Os níveis
    (`nivel` de cada gesto) foram acertados para o pico típico ficar perto de -3 dBFS. A fala e as palavras
    ficam fora: os formantes fazem vogais e vozes não verbais, não consoantes nem prosódia de frase.
    Puro e headless. */
@@ -44,8 +46,8 @@ const r3 = (x) => Number(x.toPrecision(3));
    fonte só com um passa-baixa, sem os formantes: o grave que irradia do peito e da garganta, que cresce
    com o tamanho) e o de saída */
 export const GESTOS = {
-  rosnado: { contorno: [0.9, 1.05, 0.85], tempoPico: 0.4, forma: 'rosnado', ate: 'ó', depois: null, tempoForma: 0.6, inicioForma: 0, tempoDepois: 0, ataque: 0.25, decaimento: 0.35, sub: 0.35, sopro: 0.25, jitter: 0.03, deriva: 1.5, pulso: 0.35, ar: [0.35, 0.8, 1], peito: 0.5, expEscala: 0.8, f0: 0.8, nivel: 2.8 },
-  rugido: { contorno: [0.75, 1.5, 0.85], tempoPico: 0.35, forma: 'rosnado', ate: 'a', depois: 'u', tempoForma: 0.35, inicioForma: 0, tempoDepois: 0.55, ataque: 0.3, decaimento: 0.6, sub: 0.15, sopro: 0.4, jitter: 0.08, deriva: 2, pulso: 0, ar: [0.5, 1.4, 0.9], peito: 0.4, expEscala: 0.6, f0: 1, nivel: 2.2 },
+  rosnado: { contorno: [0.9, 1.05, 0.85], tempoPico: 0.4, forma: 'rosnado', ate: 'ó', depois: null, tempoForma: 0.6, inicioForma: 0, tempoDepois: 0, ataque: 0.25, decaimento: 0.35, sub: 0.35, sopro: 0.25, jitter: 0.03, deriva: 1.5, pulso: 0.35, ar: [0.04, 0.7, 1], sopro19: { corte: 2200, caos: 1 }, peito: 0.5, expEscala: 0.8, f0: 0.8, nivel: 2.8 },
+  rugido: { contorno: [0.8, 1.4, 0.7], tempoPico: 0.3, forma: 'rosnado', ate: 'a', depois: 'u', tempoForma: 0.3, inicioForma: 0, tempoDepois: 0.6, ataque: 0.18, decaimento: 0.6, sub: 0.15, sopro: 0.4, jitter: 0.08, deriva: 2.5, pulso: 0, ar: [0.25, 0.8, 0.9], sopro19: { corte: 2800, caos: 0.6 }, peito: 0.4, expEscala: 0.6, f0: 1, nivel: 2.2 },
   esforco: { contorno: [1, 1.15, 0.9], tempoPico: 0.25, forma: 'a', ate: 'é', depois: 'ô', tempoForma: 0.25, inicioForma: 0, tempoDepois: 0.55, ataque: 0.03, decaimento: 0.7, sub: 0.15, sopro: 0.4, jitter: 0.03, deriva: 0.8, pulso: 0, ar: [0.6, 1.4, 0.9], peito: 0.25, expEscala: 0.6, f0: 1, nivel: 4.5 },
 };
 
@@ -79,12 +81,15 @@ export function modeloCriatura(p) {
     forma: g.forma, ate: g.ate, depois: g.depois,
     tempoForma: r3(limitar(g.tempoForma * dv, 0.01, 10)), inicioForma: r3(g.inicioForma * dv), tempoDepois: r3(limitar(g.tempoDepois * dv, 0.01, 10)),
     duracaoVoz: dv, atrasoVoz,
-    ataque: r3(limitar(g.ataque * dv, 0.005, 0.35)), decaimento: r3(limitar(g.decaimento * dv, 0.02, 3)),
+    ataque: r3(limitar(g.ataque * dv, 0.005, g.sopro19 ? 1.5 : 0.35)), decaimento: r3(limitar(g.decaimento * dv, 0.02, 3)),
     drive: r3(1 + (p.tipo === 'esforco' ? 1.5 : 5) * a),
     pulso: g.pulso > 0 ? { taxa: r3(7 + 6 * a), prof: r3(g.pulso * (0.5 + 0.5 * a)) } : null,
     /* o ar turbulento: passa-banda centrado em 2,5 kHz na escala do trato (bicho maior, ar mais grave) */
     /* num bicho pequeno a voz é fina e o ar mais fraco, para o chiado não tomar o som */
-    ar: { centro: r3(limitar(2500 * Math.sqrt(escala), 900, 4000)), nivel: r3(g.ar[0] * (0.4 + 0.6 * a) * limitar(1 / escala, 0.35, 1)), q: g.ar[1], fracao: g.ar[2] },
+    ar: g.ar ? { centro: r3(limitar(2500 * Math.sqrt(escala), 900, 4000)), nivel: r3(g.ar[0] * (0.4 + 0.6 * a) * limitar(1 / escala, 0.35, 1)), q: g.ar[1], fracao: g.ar[2] } : null,
+    /* o sopro escuro e o caos da revisão 19 (rosnado e rugido): a aspiração cai acima de um corte que desce com
+       o trato, e a garganta vaga mais quanto mais agressiva */
+    ...(g.sopro19 ? { corteSopro: r3(limitar(g.sopro19.corte * Math.sqrt(escala), 500, 4000)), caos: r3(limitar(g.sopro19.caos * (0.5 + 0.5 * a), 0, 1)) } : {}),
     nivel: g.nivel,
     bafo: p.tipo === 'esforco' ? { duracao: r3(limitar(0.08 * d, 0.015, 0.05)), centro: r3(limitar(1800 * Math.sqrt(escala), 600, 6000)), nivel: r3(0.08 + 0.06 * a) } : null,
     /* a expiração curta que fecha o esforço, logo depois do fim da voz */
@@ -138,7 +143,8 @@ const criatura = {
     const p = resolverParams(criatura, params);
     const s = resolverSemente(criatura, semente);
     const m = modeloCriatura(p);
-    const fonte = { tremor: m.tremor, taxaTremor: m.taxaTremor, deriva: m.deriva, jitter: m.jitter, shimmer: m.shimmer, abertura: m.abertura, sopro: m.sopro, subharmonico: m.subharmonico, escala: m.escala };
+    const fonte = { tremor: m.tremor, taxaTremor: m.taxaTremor, deriva: m.deriva, jitter: m.jitter, shimmer: m.shimmer, abertura: m.abertura, sopro: m.sopro, subharmonico: m.subharmonico, escala: m.escala,
+      ...(m.corteSopro ? { corteSopro: m.corteSopro, caos: m.caos } : {}) };
     const partes = [];
     if (p.tipo === 'rosnado') {
       /* um bloco de voz por empurrão de ar */
@@ -146,7 +152,8 @@ const criatura = {
         ...fonte, forma: m.forma, ate: e.forma, tempoForma: r3(limitar(e.duracao * 0.45, 0.01, 10)), depois: m.forma, tempoDepois: r3(limitar(e.duracao * 0.5, 0.01, 10)),
         freq: r3(limitar(m.freq * e.altura, 20, 1000)), freqPico: r3(limitar(m.freqPico * e.altura, 20, 1000)), tempoPico: m.tempoPico, freqFim: r3(limitar(m.freqFim * e.altura, 20, 1000)),
         /* cada empurrão incha até perto do meio e cede; o último perde a força aos poucos, como um fôlego que acaba */
-        duracao: e.duracao, ataque: r3(limitar(e.duracao * 0.4, 0.005, 0.3)), decaimento: r3(limitar(e.duracao * (e.ultimo ? 0.75 : 0.5), 0.02, 3)), nivel: e.volume, inicio: e.inicio,
+        /* cada empurrão segue 0,15 s por baixo do próximo, para o rosnado não cair no silêncio entre um e outro */
+        duracao: r3(e.duracao + (e.ultimo ? 0 : 0.15)), ataque: r3(limitar(e.duracao * 0.4, 0.005, 0.3)), decaimento: r3(limitar(e.duracao * (e.ultimo ? 0.75 : 0.5), 0.02, 3)), nivel: e.volume, inicio: e.inicio,
       })));
     } else {
       partes.push(voz('voz', {
@@ -163,14 +170,18 @@ const criatura = {
       const [, envV] = v.PASSOS.find(([op]) => op === 'envelope');
       const pre = fonteV.id.replace(/Fonte$/, '');
       const dv = typeof envV.duracao === 'number' ? envV.duracao : v.PARAMS[envV.duracao];
-      const dAr = r3(m.ar.fracao * dv), ini = envV.inicio != null ? { inicio: envV.inicio } : {};
+      const dAr = m.ar ? r3(m.ar.fracao * dv) : 0, ini = envV.inicio != null ? { inicio: envV.inicio } : {};
       partes.push({ bloco: 'peito', saida: `${pre}PeitoEnv`, PARAMS: { peitoCorte: m.peito.corte, peitoNivel: m.peito.nivel }, PASSOS: [
         ['filtro', { id: `${pre}Peito`, de: fonteV.id, tipo: 'passa-baixa', freq: 'peitoCorte', q: 0.7 }],
         ['envelope', { ...envV, id: `${pre}PeitoEnv`, de: `${pre}Peito`, pico: 'peitoNivel' }],
       ] });
-      partes.push({ bloco: 'ar', saida: `${pre}ArEnv`, PARAMS: { arCentro: m.ar.centro, arNivel: m.ar.nivel }, PASSOS: [
+      if (m.ar) partes.push({ bloco: 'ar', saida: `${pre}ArEnv`, PARAMS: { arCentro: m.ar.centro, arNivel: m.ar.nivel }, PASSOS: [
         ['ruido', { id: `${pre}ArRuido`, cor: 'branco', dur: dAr, ...ini }],
-        ['filtro', { id: `${pre}ArFiltro`, de: `${pre}ArRuido`, tipo: 'passa-banda', freq: 'arCentro', q: m.ar.q }],
+        /* com o sopro escuro (rosnado e rugido), o ar também é escuro: um passa-baixa no centro, que cai 12 dB por
+           oitava acima dele, por cima de um passa-alta que tira o grave, e não um passa-banda de ruído branco, que
+           soava como chiado (a pessoa o ouviu assim) */
+        ...(m.corteSopro ? [['filtro', { id: `${pre}ArGrave`, de: `${pre}ArRuido`, tipo: 'passa-alta', freq: 700, q: 0.7 }], ['filtro', { id: `${pre}ArFiltro`, de: `${pre}ArGrave`, tipo: 'passa-baixa', freq: 'arCentro', q: 0.7 }]]
+          : [['filtro', { id: `${pre}ArFiltro`, de: `${pre}ArRuido`, tipo: 'passa-banda', freq: 'arCentro', q: m.ar.q }]]),
         ['envelope', { id: `${pre}ArEnv`, de: `${pre}ArFiltro`, ataque: Math.min(envV.ataque, dAr / 2), pico: 'arNivel', decaimento: r3(Math.min(envV.decaimento, dAr) * m.ar.fracao), duracao: dAr, ...ini }],
       ] });
     }
@@ -189,6 +200,9 @@ const criatura = {
     const cadeia = [];
     /* o pulsar do rosnado: o ganho oscila em torno de 1 - prof/2, sem nunca abrir som antes do envelope */
     if (m.pulso) cadeia.push(['ganho', { id: 'pulso', valor: r3(1 - m.pulso.prof / 2) }]);
+    /* a presença da garganta (rosnado e rugido com o sopro escuro): um pico de +8 dB nos harmônicos de 1 a 3 kHz,
+       antes da saturação, que abre a boca sem pôr chiado de ruído branco de volta */
+    if (m.corteSopro) cadeia.push(['filtro', { id: 'presenca', tipo: 'pico', freq: r3(limitar(2000 * Math.sqrt(m.escala), 800, 4000)), q: 0.8, ganho: 8 }]);
     cadeia.push(['saturacao', { id: 'rasgo', tipo: 'tanh', drive: m.drive, nivel: 1 }]);
     /* o pulso glotal é assimétrico (o fechamento é um pico negativo forte), e a saturação ímpar de uma onda
        assimétrica cria deslocamento DC: um passa-alta depois de cada saturação o tira. O teto é um tanh
@@ -203,7 +217,7 @@ const criatura = {
     const { PASSOS, PARAMS } = juntar(partes, { soma: 'mistura', cadeia, ...(p.espaco !== 'nenhum' ? { espaco: { sala: p.espaco, envio: ENVIO } } : {}) });
     if (m.pulso) {
       const i = PASSOS.findIndex(([op, d]) => op === 'ganho' && d.id === 'pulso');
-      PASSOS.splice(i + 1, 0, ['lfo', { id: 'pulsar', tipo: 'seno', freq: m.pulso.taxa, profundidade: r3(m.pulso.prof / 2), alvo: { no: 'pulso', param: 'ganho' } }]);
+      PASSOS.splice(i + 1, 0, ['lfo', { id: 'pulsar', tipo: 'acaso', freq: r3(2 * m.pulso.taxa), oitavas: 2, detalhe: 0.6, profundidade: r3(m.pulso.prof / 2), alvo: { no: 'pulso', param: 'ganho' } }]);
     }
     const nomes = { rosnado: 'Rosnado', rugido: 'Rugido', esforco: 'Grunhido de esforço' };
     const meta = {

@@ -352,6 +352,8 @@ const voz = {
     abertura: NUM('', [0.2, 0.95], 0.6, 'Fração do período com a glote aberta; menor é voz apertada.'),
     sopro: NUM('', [0, 1], 0.1, 'Mistura de ruído soprado.'),
     subharmonico: NUM('', [0, 1], 0, 'Sub-harmônico em metade da fundamental: o rasgado.'),
+    corteSopro: NUM('Hz', [0, 12000], 0, 'Corte do passa-baixa de dois polos do sopro (revisão 19): de 1 a 3 kHz é a aspiração escura de uma garganta; 0 deixa o sopro branco.'),
+    caos: NUM('', [0, 1], 0, 'Irregularidade da garganta (revisão 19): período e amplitude que vagam e sub-harmônico que troca de fase ao acaso; 0 é a fonte regular.'),
     duracao: NUM('s', [0.02, 30], 0.5, 'Duração da emissão, da fonte e do envelope.'),
     ataque: NUM('s', [0.001, 2], 0.03, 'Subida do envelope.'),
     decaimento: NUM('s', [0.005, 10], 0.2, 'Constante de tempo da queda no fim.'),
@@ -363,7 +365,8 @@ const voz = {
     const ini = c.ini(), t0 = p.inicio ?? 0;
     const fonte = { id: c.id('fonte'), freq: c.par('freq', p.freq), duracao: c.par('duracao', p.duracao),
       ...(p.freqPico > 0 ? { freqPico: p.freqPico, tempoPico: p.tempoPico } : {}), ...(p.freqFim > 0 ? { freqFim: p.freqFim } : {}),
-      tremor: p.tremor, taxaTremor: p.taxaTremor, ...(p.deriva > 0 ? { deriva: p.deriva } : {}), jitter: p.jitter, shimmer: p.shimmer, abertura: p.abertura, sopro: p.sopro, subharmonico: p.subharmonico, ...ini };
+      tremor: p.tremor, taxaTremor: p.taxaTremor, ...(p.deriva > 0 ? { deriva: p.deriva } : {}), jitter: p.jitter, shimmer: p.shimmer, abertura: p.abertura, sopro: p.sopro, subharmonico: p.subharmonico,
+      ...(p.corteSopro > 0 ? { corteSopro: p.corteSopro } : {}), ...(p.caos > 0 ? { caos: p.caos } : {}), ...ini };
     const trato = { id: c.id('trato'), de: c.id('fonte'), forma: p.forma, escala: c.par('escala', p.escala),
       ...(p.ate !== 'nenhuma' ? { ate: p.ate, tempo: p.tempoForma, ...(t0 + p.inicioForma > 0 ? { inicio: t0 + p.inicioForma } : {}), ...(p.depois !== 'nenhuma' ? { depois: p.depois, tempoDepois: p.tempoDepois } : {}) } : {}) };
     return c.peca([

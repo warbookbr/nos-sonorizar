@@ -13321,12 +13321,12 @@
     },
     {
       "arquivo": "receitas/rosnado-criatura.json",
-      "canonSha": "956cf66af842d917f67de7b051f334af71718f1e35012394c351f2c6767749ec",
+      "canonSha": "24896f5d25244438e0d6a348dcf9c037b7de05b17fede4ee4ccf7c3d8598b17d",
       "receita": {
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 16
+          "runtime": 19
         },
         "meta": {
           "nome": "rosnado-criatura",
@@ -13348,12 +13348,12 @@
         },
         "PARAMS": {
           "voz1Freq": 98.3,
-          "voz1Duracao": 0.522,
+          "voz1Duracao": 0.672,
           "voz1Escala": 1.11,
           "voz1Nivel": 0.502,
           "voz2Inicio": 0.442,
           "voz2Freq": 103,
-          "voz2Duracao": 0.649,
+          "voz2Duracao": 0.799,
           "voz2Escala": 1.11,
           "voz2Nivel": 0.749,
           "voz3Inicio": 1.01,
@@ -13364,7 +13364,7 @@
           "peitoCorte": 284,
           "peitoNivel": 0.47,
           "arCentro": 2630,
-          "arNivel": 0.259
+          "arNivel": 0.0295
         },
         "PASSOS": [
           [
@@ -13383,7 +13383,9 @@
               "shimmer": 0.225,
               "abertura": 0.44,
               "sopro": 0.39,
-              "subharmonico": 0.665
+              "subharmonico": 0.665,
+              "corteSopro": 2320,
+              "caos": 0.85
             }
           ],
           [
@@ -13435,6 +13437,8 @@
               "abertura": 0.44,
               "sopro": 0.39,
               "subharmonico": 0.665,
+              "corteSopro": 2320,
+              "caos": 0.85,
               "inicio": "voz2Inicio"
             }
           ],
@@ -13489,6 +13493,8 @@
               "abertura": 0.44,
               "sopro": 0.39,
               "subharmonico": 0.665,
+              "corteSopro": 2320,
+              "caos": 0.85,
               "inicio": "voz3Inicio"
             }
           ],
@@ -13552,17 +13558,27 @@
             {
               "id": "voz1ArRuido",
               "cor": "branco",
-              "dur": 0.522
+              "dur": 0.672
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "voz1ArGrave",
+              "de": "voz1ArRuido",
+              "tipo": "passa-alta",
+              "freq": 700,
+              "q": 0.7
             }
           ],
           [
             "filtro",
             {
               "id": "voz1ArFiltro",
-              "de": "voz1ArRuido",
-              "tipo": "passa-banda",
+              "de": "voz1ArGrave",
+              "tipo": "passa-baixa",
               "freq": "arCentro",
-              "q": 0.8
+              "q": 0.7
             }
           ],
           [
@@ -13573,7 +13589,7 @@
               "ataque": 0.209,
               "pico": "arNivel",
               "decaimento": 0.261,
-              "duracao": 0.522
+              "duracao": 0.672
             }
           ],
           [
@@ -13603,18 +13619,28 @@
             {
               "id": "voz2ArRuido",
               "cor": "branco",
-              "dur": 0.649,
+              "dur": 0.799,
               "inicio": "voz2Inicio"
             }
           ],
           [
             "filtro",
             {
-              "id": "voz2ArFiltro",
+              "id": "voz2ArGrave",
               "de": "voz2ArRuido",
-              "tipo": "passa-banda",
+              "tipo": "passa-alta",
+              "freq": 700,
+              "q": 0.7
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "voz2ArFiltro",
+              "de": "voz2ArGrave",
+              "tipo": "passa-baixa",
               "freq": "arCentro",
-              "q": 0.8
+              "q": 0.7
             }
           ],
           [
@@ -13625,7 +13651,7 @@
               "ataque": 0.26,
               "pico": "arNivel",
               "decaimento": 0.325,
-              "duracao": 0.649,
+              "duracao": 0.799,
               "inicio": "voz2Inicio"
             }
           ],
@@ -13663,11 +13689,21 @@
           [
             "filtro",
             {
-              "id": "voz3ArFiltro",
+              "id": "voz3ArGrave",
               "de": "voz3ArRuido",
-              "tipo": "passa-banda",
+              "tipo": "passa-alta",
+              "freq": 700,
+              "q": 0.7
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "voz3ArFiltro",
+              "de": "voz3ArGrave",
+              "tipo": "passa-baixa",
               "freq": "arCentro",
-              "q": 0.8
+              "q": 0.7
             }
           ],
           [
@@ -13711,8 +13747,10 @@
             "lfo",
             {
               "id": "pulsar",
-              "tipo": "seno",
-              "freq": 11.2,
+              "tipo": "acaso",
+              "freq": 22.4,
+              "oitavas": 2,
+              "detalhe": 0.6,
               "profundidade": 0.148,
               "alvo": {
                 "no": "pulso",
@@ -13721,10 +13759,21 @@
             }
           ],
           [
+            "filtro",
+            {
+              "id": "presenca",
+              "de": "pulso",
+              "tipo": "pico",
+              "freq": 2110,
+              "q": 0.8,
+              "ganho": 8
+            }
+          ],
+          [
             "saturacao",
             {
               "id": "rasgo",
-              "de": "pulso",
+              "de": "presenca",
               "tipo": "tanh",
               "drive": 4.5,
               "nivel": 1
@@ -13774,16 +13823,16 @@
     },
     {
       "arquivo": "receitas/rugido-grande.json",
-      "canonSha": "7d29e5acdf236817c193047bf9725ea4fdcf2a0b6fc4f3ee4df9a331cc44448f",
+      "canonSha": "86249def77c3fca0cf99088a2e8762d6f1c581f4bf7b0ff655f1c37242c13026",
       "receita": {
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 16
+          "runtime": 19
         },
         "meta": {
           "nome": "rugido-grande",
-          "desc": "Rugido gerado de criatura de 4 m (fundamental de 53,6 a 107 Hz, formantes na escala 0,598), agressividade 0,8, 2,5 s.",
+          "desc": "Rugido gerado de criatura de 4 m (fundamental de 57,1 a 100 Hz, formantes na escala 0,598), agressividade 0,8, 2,5 s.",
           "alvo": "rugido",
           "finalidade": "voz-criatura",
           "estilo": "realista",
@@ -13800,14 +13849,14 @@
           }
         },
         "PARAMS": {
-          "vozFreq": 53.6,
+          "vozFreq": 57.1,
           "vozDuracao": 2.5,
           "vozEscala": 0.598,
           "vozNivel": 1,
           "peitoCorte": 179,
           "peitoNivel": 0.48,
           "arCentro": 1930,
-          "arNivel": 0.44
+          "arNivel": 0.22
         },
         "PASSOS": [
           [
@@ -13816,17 +13865,19 @@
               "id": "vozFonte",
               "freq": "vozFreq",
               "duracao": "vozDuracao",
-              "freqPico": 107,
-              "tempoPico": 0.35,
-              "freqFim": 60.7,
+              "freqPico": 100,
+              "tempoPico": 0.3,
+              "freqFim": 50,
               "tremor": 0.84,
               "taxaTremor": 7,
-              "deriva": 2.6,
+              "deriva": 3.25,
               "jitter": 0.15,
               "shimmer": 0.35,
               "abertura": 0.41,
               "sopro": 0.56,
-              "subharmonico": 0.76
+              "subharmonico": 0.76,
+              "corteSopro": 2170,
+              "caos": 0.54
             }
           ],
           [
@@ -13837,9 +13888,9 @@
               "forma": "rosnado",
               "escala": "vozEscala",
               "ate": "a",
-              "tempo": 0.875,
+              "tempo": 0.75,
               "depois": "u",
-              "tempoDepois": 1.38
+              "tempoDepois": 1.5
             }
           ],
           [
@@ -13847,7 +13898,7 @@
             {
               "id": "vozEnv",
               "de": "vozTrato",
-              "ataque": 0.35,
+              "ataque": 0.45,
               "pico": 1,
               "decaimento": 1.5,
               "duracao": "vozDuracao"
@@ -13876,7 +13927,7 @@
             {
               "id": "vozPeitoEnv",
               "de": "vozPeito",
-              "ataque": 0.35,
+              "ataque": 0.45,
               "pico": "peitoNivel",
               "decaimento": 1.5,
               "duracao": "vozDuracao"
@@ -13893,11 +13944,21 @@
           [
             "filtro",
             {
-              "id": "vozArFiltro",
+              "id": "vozArGrave",
               "de": "vozArRuido",
-              "tipo": "passa-banda",
+              "tipo": "passa-alta",
+              "freq": 700,
+              "q": 0.7
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "vozArFiltro",
+              "de": "vozArGrave",
+              "tipo": "passa-baixa",
               "freq": "arCentro",
-              "q": 1.4
+              "q": 0.7
             }
           ],
           [
@@ -13905,7 +13966,7 @@
             {
               "id": "vozArEnv",
               "de": "vozArFiltro",
-              "ataque": 0.35,
+              "ataque": 0.45,
               "pico": "arNivel",
               "decaimento": 1.35,
               "duracao": 2.25
@@ -13923,10 +13984,21 @@
             }
           ],
           [
+            "filtro",
+            {
+              "id": "presenca",
+              "de": "mistura",
+              "tipo": "pico",
+              "freq": 1550,
+              "q": 0.8,
+              "ganho": 8
+            }
+          ],
+          [
             "saturacao",
             {
               "id": "rasgo",
-              "de": "mistura",
+              "de": "presenca",
               "tipo": "tanh",
               "drive": 5,
               "nivel": 1

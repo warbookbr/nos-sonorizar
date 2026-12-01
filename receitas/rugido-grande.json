@@ -2,11 +2,11 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 16
+    "runtime": 19
   },
   "meta": {
     "nome": "rugido-grande",
-    "desc": "Rugido gerado de criatura de 4 m (fundamental de 53,6 a 107 Hz, formantes na escala 0,598), agressividade 0,8, 2,5 s.",
+    "desc": "Rugido gerado de criatura de 4 m (fundamental de 57,1 a 100 Hz, formantes na escala 0,598), agressividade 0,8, 2,5 s.",
     "alvo": "rugido",
     "finalidade": "voz-criatura",
     "estilo": "realista",
@@ -23,14 +23,14 @@
     }
   },
   "PARAMS": {
-    "vozFreq": 53.6,
+    "vozFreq": 57.1,
     "vozDuracao": 2.5,
     "vozEscala": 0.598,
     "vozNivel": 1,
     "peitoCorte": 179,
     "peitoNivel": 0.48,
     "arCentro": 1930,
-    "arNivel": 0.44
+    "arNivel": 0.22
   },
   "PASSOS": [
     [
@@ -39,17 +39,19 @@
         "id": "vozFonte",
         "freq": "vozFreq",
         "duracao": "vozDuracao",
-        "freqPico": 107,
-        "tempoPico": 0.35,
-        "freqFim": 60.7,
+        "freqPico": 100,
+        "tempoPico": 0.3,
+        "freqFim": 50,
         "tremor": 0.84,
         "taxaTremor": 7,
-        "deriva": 2.6,
+        "deriva": 3.25,
         "jitter": 0.15,
         "shimmer": 0.35,
         "abertura": 0.41,
         "sopro": 0.56,
-        "subharmonico": 0.76
+        "subharmonico": 0.76,
+        "corteSopro": 2170,
+        "caos": 0.54
       }
     ],
     [
@@ -60,9 +62,9 @@
         "forma": "rosnado",
         "escala": "vozEscala",
         "ate": "a",
-        "tempo": 0.875,
+        "tempo": 0.75,
         "depois": "u",
-        "tempoDepois": 1.38
+        "tempoDepois": 1.5
       }
     ],
     [
@@ -70,7 +72,7 @@
       {
         "id": "vozEnv",
         "de": "vozTrato",
-        "ataque": 0.35,
+        "ataque": 0.45,
         "pico": 1,
         "decaimento": 1.5,
         "duracao": "vozDuracao"
@@ -99,7 +101,7 @@
       {
         "id": "vozPeitoEnv",
         "de": "vozPeito",
-        "ataque": 0.35,
+        "ataque": 0.45,
         "pico": "peitoNivel",
         "decaimento": 1.5,
         "duracao": "vozDuracao"
@@ -116,11 +118,21 @@
     [
       "filtro",
       {
-        "id": "vozArFiltro",
+        "id": "vozArGrave",
         "de": "vozArRuido",
-        "tipo": "passa-banda",
+        "tipo": "passa-alta",
+        "freq": 700,
+        "q": 0.7
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "vozArFiltro",
+        "de": "vozArGrave",
+        "tipo": "passa-baixa",
         "freq": "arCentro",
-        "q": 1.4
+        "q": 0.7
       }
     ],
     [
@@ -128,7 +140,7 @@
       {
         "id": "vozArEnv",
         "de": "vozArFiltro",
-        "ataque": 0.35,
+        "ataque": 0.45,
         "pico": "arNivel",
         "decaimento": 1.35,
         "duracao": 2.25
@@ -146,10 +158,21 @@
       }
     ],
     [
+      "filtro",
+      {
+        "id": "presenca",
+        "de": "mistura",
+        "tipo": "pico",
+        "freq": 1550,
+        "q": 0.8,
+        "ganho": 8
+      }
+    ],
+    [
       "saturacao",
       {
         "id": "rasgo",
-        "de": "mistura",
+        "de": "presenca",
         "tipo": "tanh",
         "drive": 5,
         "nivel": 1

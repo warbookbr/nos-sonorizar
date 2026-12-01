@@ -45,8 +45,11 @@ export const FORMATO = { v: 1, tipo: 'som' };
    tratos de criatura); a 17 acrescenta a operação `amostra`, um trecho de gravação citado pelo sha256 do
    arquivo, que o adaptador carrega de forma assíncrona, confere pelo hash e toca como uma fonte como as
    outras; a 18 acrescenta o lfo ao acaso (`tipo: 'acaso'`, com `oitavas`, `detalhe`, `assimetria` e `canal`),
-   uma curva lenta e irregular sorteada pela semente, para rajadas que não se repetem. */
-export const REVISAO_RUNTIME = 18;
+   uma curva lenta e irregular sorteada pela semente, para rajadas que não se repetem; a 19 acrescenta à glotal
+   o sopro escuro (`corteSopro`, o ruído do sopro por um passa-baixa de dois polos, a aspiração em vez do
+   chiado branco) e o `caos` (período e amplitude que vagam por um passeio aleatório e sub-harmônico que
+   troca de fase ao acaso, a garganta áspera em vez do zumbido regular). */
+export const REVISAO_RUNTIME = 19;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -926,6 +929,20 @@ export function acasoAmostras(params, semente, n, sr = 44100, opcoes = {}) {
                   vestibulares que faz o rosnado e o grito rasgado (sub-harmônico em f0/2). `sopro`, de
                   0 a 1, mistura ruído branco semeado modulado pelo fluxo (o ar turbulento passa mais
                   quando a glote abre), a voz soprosa e o bafo da criatura. O buffer sai com pico `ganho`.
+                  Revisão 19, dois campos opcionais e sem padrão (sem eles nada muda, bit a bit):
+                  `corteSopro` (Hz) passa o ruído do sopro por dois passa-baixas de um polo em série nesse
+                  corte, com o RMS levado de volta ao do branco, antes da modulação pelo fluxo: o espectro
+                  cai 12 dB por oitava acima do corte, como a aspiração real, em vez do ruído plano até
+                  22 kHz que os formantes deixam passar como chiado (de 1 a 3 kHz é a aspiração de uma
+                  garganta; num laço o filtro corre o buffer duas vezes, para fechar sem emenda); `caos`
+                  (0 a 1) tira o zumbido regular de uma fonte de pulsos: o período de cada pulso ganha um
+                  desvio de até 12% vezes caos e a amplitude uma perda de até 40% vezes caos, cada um por
+                  um passeio aleatório de primeira ordem (w = 0,8 w + 0,6 n, n de variância 1), que vaga
+                  devagar de um pulso para o outro, como a garganta áspera e o "vocal fry", e, com
+                  sub-harmônico, a alternância forte e fraco troca de fase ao acaso com probabilidade de
+                  30% vezes caos por pulso, então o f0/2 vem e vai em vez de ser um tom parado. O caos sai
+                  de outra semente (sementeDe(semente, 'caos')), e o jitter, o shimmer e o sopro sorteiam
+                  como antes.
      formantes    o filtro: de 3 a 5 ressonâncias em paralelo, cada uma um BiquadFilter passa-banda de
                   ganho 1 no pico (a fórmula do RBJ, que o Web Audio usa) em `freq`, com Q = freq / largura
                   (a largura de banda em Hz a -3 dB) e um ganho, somadas. As bandas vêm de uma forma da
@@ -1066,12 +1083,19 @@ export function pulsosGlotais(params, semente, sr = 44100, opcoes = {}) {
   const circular = !!opcoes.circular;
   const base = circular ? { ...p, freqFim: undefined, freqPico: undefined, deriva: 0 } : p;
   const fora = [];
+  /* o caos (revisão 19): outro rng, para o resto sortear igual; sem ele `fase` fica 0 e nada muda */
+  const caos = Math.min(1, Math.max(0, p.caos ?? 0));
+  const proxC = caos > 0 ? rng(sementeDe(semente, 'caos')) : null;
+  const ruidoC = () => (proxC() * 2 - 1) * Math.sqrt(3);
+  let wP = 0, wA = 0, fase = 0;
   let t = 0, k = 0;
   while (t < p.duracao && fora.length < 100000) {
     const u1 = prox(), u2 = prox();
-    const alterna = p.subharmonico > 0 ? (k % 2 ? 1 : -1) * 0.15 * p.subharmonico : 0;
-    const periodo = (1 / fundamentalGlotal(base, t, semente)) * (1 + p.jitter * (2 * u1 - 1)) * (1 + alterna);
-    const amp = (1 - p.shimmer * u2) * (p.subharmonico > 0 && k % 2 ? 1 - p.subharmonico : 1);
+    if (proxC) { wP = 0.8 * wP + 0.6 * ruidoC(); wA = 0.8 * wA + 0.6 * ruidoC(); if (proxC() < 0.3 * caos) fase ^= 1; }
+    const impar = (k + fase) % 2;
+    const alterna = p.subharmonico > 0 ? (impar ? 1 : -1) * 0.15 * p.subharmonico : 0;
+    const periodo = (1 / fundamentalGlotal(base, t, semente)) * (1 + p.jitter * (2 * u1 - 1)) * (1 + alterna) * (proxC ? Math.max(0.5, 1 + 0.12 * caos * wP) : 1);
+    const amp = (1 - p.shimmer * u2) * (p.subharmonico > 0 && impar ? 1 - p.subharmonico : 1) * (proxC ? Math.max(0, 1 - 0.4 * caos * Math.min(1, Math.abs(wA) / 2)) : 1);
     fora.push({ t, periodo, amp });
     t += periodo; k++;
   }
@@ -1086,6 +1110,24 @@ export function pulsosGlotais(params, semente, sr = 44100, opcoes = {}) {
     return fora.slice(0, K).map((x) => ({ t: x.t * s, periodo: x.periodo * s, amp: x.amp }));
   }
   return fora;
+}
+/* o ruído do sopro: branco uniforme em [-1, 1) na ordem do rng, ou, com `corte` (revisão 19), por dois
+   passa-baixas de um polo em série nesse corte, com o RMS levado ao do branco (1 / raiz de 3); num laço o
+   filtro corre o buffer duas vezes e guarda a segunda, o regime de um ruído que se repete */
+function soproDaGlotal(n, prox, corte, sr, circular) {
+  const w = new Float64Array(n);
+  for (let i = 0; i < n; i++) w[i] = prox() * 2 - 1;
+  if (!(corte > 0)) return w;
+  const a = 1 - Math.exp(-2 * Math.PI * Math.min(corte, sr * 0.45) / sr);
+  const y = new Float64Array(n);
+  let y1 = 0, y2 = 0, soma = 0;
+  for (let volta = circular ? 0 : 1; volta < 2; volta++) for (let i = 0; i < n; i++) {
+    y1 += a * (w[i] - y1); y2 += a * (y1 - y2);
+    if (volta === 1) { y[i] = y2; soma += y2 * y2; }
+  }
+  const g = (1 / Math.sqrt(3)) / (Math.sqrt(soma / n) || 1);
+  for (let i = 0; i < n; i++) y[i] *= g;
+  return y;
 }
 /* glotalAmostras(params, semente, sr, opcoes): o buffer da fonte glotal, Float32Array de duracao * sr
    amostras com pico `ganho`. Com opcoes.circular o buffer fecha sem emenda (o laço). Puro e headless. */
@@ -1115,8 +1157,9 @@ export function glotalAmostras(params, semente, sr = 44100, opcoes = {}) {
   const s = Math.min(1, Math.max(0, p.sopro));
   let pico = 0;
   const mix = new Float64Array(n);
+  const sopro = soproDaGlotal(n, prox, p.corteSopro, sr, circular);
   for (let i = 0; i < n; i++) {
-    const ruido = (prox() * 2 - 1) * (0.25 + 0.75 * Math.min(1, fluxo[i]));
+    const ruido = sopro[i] * (0.25 + 0.75 * Math.min(1, fluxo[i]));
     mix[i] = (1 - s) * pulso[i] + s * 0.8 * ruido;
     pico = Math.max(pico, Math.abs(mix[i]));
   }
@@ -1731,6 +1774,8 @@ const OPS = {
       jitter: { num: true, padrao: 0.01, desde: 16 }, shimmer: { num: true, padrao: 0.05, desde: 16 }, abertura: { num: true, padrao: 0.6, desde: 16 },
       sopro: { num: true, padrao: 0.1, desde: 16 }, subharmonico: { num: true, padrao: 0, desde: 16 }, ganho: { num: true, padrao: 1, desde: 16 },
       inicio: INICIO,
+      /* revisão 19: opcionais e sem padrão, para a glotal que já existe não ganhar parâmetro (ver VOZ) */
+      corteSopro: { num: true, opcional: true, desde: 19 }, caos: { num: true, opcional: true, desde: 19 },
     },
     duracao: (p) => atraso(p) + p.duracao },
   formantes: { papel: 'audio-proc', desde: 16, entrada: 'um', modulaveis: ['ganho'],

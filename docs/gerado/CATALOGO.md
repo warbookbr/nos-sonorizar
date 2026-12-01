@@ -100,6 +100,8 @@ A operação `glotal` é uma fonte de áudio, que gera sinal sem depender de out
 | `subharmonico` | num |  | `0` | 0 a 1 | Enfraquece um pulso sim, um não, e alterna o período: põe energia em metade da fundamental, o rasgado do rosnado e do grito. |
 | `ganho` | num | ganho | `1` | 0 a 2 | Pico do buffer, que sai normalizado para pico 1 e multiplicado por este valor. |
 | `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a voz começa. |
+| `corteSopro` | num | Hz | não definido | 200 a 12000 | Desde a revisão 19, opcional: o ruído do sopro passa por um passa-baixa de dois polos nesse corte (12 dB por oitava acima dele), com o mesmo RMS, antes de ser modulado pela abertura; de 1 a 3 kHz é a aspiração escura de uma garganta, em vez do chiado de ruído branco que os formantes deixam passar. Sem ele o sopro é branco. |
+| `caos` | num |  | não definido | 0 a 1 | Desde a revisão 19, opcional: irregularidade da garganta. O período e a amplitude de cada pulso vagam devagar por um passeio aleatório (até 12% e 40% vezes caos), e a alternância do sub-harmônico troca de fase ao acaso (30% vezes caos por pulso), o que tira o zumbido regular de buzina ou de brinquedo e dá a aspereza de um rosnado e de um rugido. Sem ele, 0. |
 
 ## formantes
 

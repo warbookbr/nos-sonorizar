@@ -140,11 +140,11 @@ describe('voz no núcleo (revisão 16)', () => {
 });
 
 describe('gerador criatura', () => {
-  it('gera receitas válidas na revisão 16, determinísticas pela semente, para os três gestos', () => {
+  it('gera receitas válidas na revisão 19 (rosnado e rugido, sopro escuro e caos) e 16 (esforço), determinísticas pela semente, para os três gestos', () => {
     for (const tipo of ['rosnado', 'rugido', 'esforco']) {
       const r = gerar('criatura', { tipo }, 4);
       expect(validarReceita(r).ok, tipo).toBe(true);
-      expect(r.FORMATO.runtime).toBe(16);
+      expect(r.FORMATO.runtime).toBe(tipo === 'esforco' ? 16 : 19);
       expect(r.meta.alvo).toBe(tipo);
       expect(gerar('criatura', { tipo }, 4)).toEqual(r);
       expect(r.PASSOS.some(([op]: any) => op === 'glotal')).toBe(true);
