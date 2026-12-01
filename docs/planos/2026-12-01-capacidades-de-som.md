@@ -50,6 +50,8 @@ Diagnóstico do farfalhar e do "bitizado", feito em 2026-12-01 depois de a pesso
 
 Medidas que pegam o ruído liso, feitas em 2026-12-01 a partir do diagnóstico. `nucleo/textura.js` mede a curtose do ruído por banda (300 Hz a 1 kHz e 1 a 4 kHz), a energia de 100 a 300 Hz, a queda de 500 Hz a 2 kHz, a planicidade de 1 a 4 kHz, o ruído do agudo picotado num ritmo fixo, a regularidade e a repetição das rajadas e o chiado sem corpo; `analisar` as devolve em `espectro`, `textura` e `envelope`, a auditoria avisa por finalidade (trovão, ambiente, explosão, água, voz de criatura) medindo com a sala quando há o render com espaço, a prancha ganhou a linha "Textura" e o crítico, a pergunta fixa sobre ruído liso ou com eventos. As gravações de trovão e de passo foram medidas de novo com elas (as medidas antigas não mudaram), e as faixas do trovão saíram das 7 boas. A qualidade `superficie-dura` (corpo grave mínimo de 0,31 e brilho máximo de 790 Hz, calibrados nas 8 gravações de passo em pedra) entra no passo e no casco em pedra, madeira e metal.
 
+Trovão por chegadas de choque densas, feito em 2026-12-01 (correção 1 do diagnóstico): o rolar, o leito, o eco e a reverberação passaram de grãos de ruído branco a ondas em N densas, com inchaços sorteados pela semente e pesados pela geometria; energia de 100 a 300 Hz de 0,49 a 0,62, queda de 500 Hz a 2 kHz de 12,8 a 16,8 dB e curtose de 3,55 a 3,86 no médio, contra 0,28 a 0,41, 21,4 a 26,7 dB e 3,02 a 3,22 antes. Crítico "sim" em cinco e "em parte" no `trovao-esquerda`. Detalhes em `docs/compor/trovao.md`.
+
 ## Passagens
 
 2026-12-01: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.

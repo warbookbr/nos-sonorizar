@@ -38,7 +38,7 @@
    trovão não tem altura, e a única varredura é a do corte do filtro da cauda. As constantes de MODELO foram escolhidas medindo as versões contra as gravações boas
    (`som -- medir --referencia trovao`, `som -- ajustar`) e lendo as pranchas e o crítico de escuta; um
    ajuste novo muda estas constantes, nunca os números de uma receita gerada. */
-import { chegadasDaNuvem, sementeDe } from '../../motor/somnucleo.js';
+import { chegadasDaNuvem, sementeDe, rng } from '../../motor/somnucleo.js';
 import { resolverParams, resolverSemente, montarReceita, curto } from './comum.js';
 
 const SR = 44100;
@@ -47,29 +47,32 @@ const SALA = { aberto: 'ar-livre', vale: 'vale', montanha: 'montanha' };
 /* as constantes do modelo, num lugar só */
 export const MODELO = {
   /* geometria do canal (nuvem modelo raio) */
-  tortuosidade: 0.55, segmento: 40, sombra: 40000, quedaCanal: 3000, polos: 1, quedaCorte: 0.8, turbulencia: 1.5,
-  /* absorção por grão a 1 km, em Hz */
-  corteGrao: 3000,
+  tortuosidade: 0.85, segmento: 40, sombra: 40000, quedaCanal: 3000, polos: 1, quedaCorte: 0.6, turbulencia: 1.5,
+  /* absorção por choque a 1 km, em Hz */
+  corteGrao: 8000,
   /* quanto cada chegada perde de força, sorteado: mais variação, mais inchaços */
   variacao: 0.8,
   /* rolar: grãos de ruído de largura média, o estrondo que rola; perto (acima de rolarContidoPerto), uma
      tanh com este drive achata o trecho que salta como baque */
-  rolarLargura: [35, 90], rolarCorte: [800, 700], rolarNivel: 1, rolarContidoDrive: 3, rolarContidoPerto: 0.65,
+  rolarLargura: [3.5, 1.8], rolarSegmento: 0.75, finoLargura: 0.4, finoNivel: 0.5, rolarCorte: [4000, 3500], rolarNivel: 1, rolarContidoDrive: 3, rolarContidoPerto: 0.65,
   /* leito: grãos longos na mesma geometria, que tapam os vãos entre os inchaços */
-  leitoLargura: 320, leitoCorte: [200, 400], leitoNivel: 0.12,
+  leitoLargura: 5, leitoSegmento: 6, leitoCorte: [500, 900], leitoNivel: 0.12,
   /* rasgo: grãos curtos e claros do trecho de baixo do canal (m), só perto; sobe em dezenas de ms e se funde no rolar */
-  rasgoLargura: 2.5, rasgoSegmento: 4, rasgoComprimento: 600, rasgoCorteGrao: 12000, rasgoPassaAlta: 350, rasgoAtaque: [0.004, 0.03], rasgoDur: [0.5, 0.8], rasgoNivel: 2,
+  rasgoLargura: 2.5, rasgoSegmento: 4, rasgoComprimento: 600, rasgoCorteGrao: 12000, rasgoPassaAlta: 350, rasgoAtaque: [0.004, 0.03], rasgoDur: [0.25, 0.4], rasgoNivel: 0.7,
   /* reverberação do ar livre: cauda grave que cresce com o estrondo e cai devagar (corte longe e perto, RT60 em s) */
-  caudaCorte: [560, 420], caudaQueda: [9, 8], caudaNivel: 0.8,
+  caudaCorte: [900, 1200], caudaQueda: [9, 8], caudaNivel: 0.3,
   /* os grãos da cauda: largura (ms), taxa inicial (grãos/s) e quantas vezes a taxa cai durante a queda */
-  caudaLargura: 260, caudaTaxa: 30, caudaRarear: 1, caudaCorteGrao: 1500,
+  caudaLargura: 4, caudaTaxa: 400, caudaRarear: 1, caudaCorteGrao: 3000,
   /* a cauda escurece enquanto some: o corte cai a esta fração dele */
   caudaEscurece: 0.45,
   /* fundo: o ronco baixo da tempestade sob tudo */
   fundoNivel: 0.025,
+  /* o passa-alta da mistura: o ronco real quase não tem energia abaixo de 70 Hz, e as chegadas sobrepostas
+     de mesma polaridade acumulam ali um sopro subsônico */
+  corteGrave: 45,
   /* eco: o estrondo devolvido pelo terreno e pela base das nuvens, mais escuro e mais fraco, que
      continua rolando enquanto o som direto se apaga (atraso em s, longe e perto) */
-  ecoAtraso: [1.6, 0.9], ecoNivel: 0.45, ecoEscurece: 0.6,
+  ecoAtraso: [1.6, 0.9], ecoNivel: 0.3, ecoEscurece: 0.6,
   /* espaço do terreno */
   envio: { aberto: 0.45, vale: 0.55, montanha: 0.55 },
   /* abertura do difuso (largura) */
@@ -122,7 +125,7 @@ function modelo(p, semente) {
   /* a cauda começa a subir no centro do estrondo, chega ao topo quando as chegadas acabam e cai sem patamar: cai 60 dB em
      `queda` segundos (o envelope desce 80 dB no decaimento), como a reverberação de um lugar aberto */
   const caudaInicio = meio;
-  const caudaSubida = Math.max(0.5, Math.min(3, fim - caudaInicio));
+  const caudaSubida = Math.max(0.5, Math.min(1.2, fim - caudaInicio));
   const caudaDecai = queda * 4 / 3;
   const natural = Math.min(30, Math.max(janela + 1.2, caudaInicio + caudaSubida + caudaDecai));
   const total = p.duracao > 0 ? Math.min(p.duracao, natural + 4) : natural;
@@ -131,15 +134,15 @@ function modelo(p, semente) {
   const abafa = 1 - 0.1 * ob;
   const nivelDb = -M.quedaDistanciaDb * (1 - perto) - M.quedaObstrucaoDb * ob;
   return {
-    nuvem, total, janela: Math.min(janela, total), perto, fimGeometria: fim, meio,
+    nuvem, total, janela: Math.min(janela, total), porTempo, perto, fimGeometria: fim, meio,
     /* a montanha no caminho espalha o som que a contorna: os grãos chegam mais largos e macios */
-    rolarLargura: mix(M.rolarLargura[1], M.rolarLargura[0], perto) * (0.8 + 0.4 * p.intensidade) * (1 + 0.3 * ob),
+    rolarLargura: mix(M.rolarLargura[0], M.rolarLargura[1], perto) * (0.8 + 0.4 * p.intensidade) * (1 + 0.1 * ob),
     rolarCorte: Math.round(mix(M.rolarCorte[0], M.rolarCorte[1], perto ** 1.5) * abafa),
     /* o estrondo cresce desde o começo até depois de chegar o grosso da energia (5% dela), em curva:
        longe, as primeiras chegadas fracas (um ramo, a base escondida pela sombra) viram o começo do
        crescendo em vez de um clique solto, e nada entra de degrau; perto, sobe em dezenas de ms */
-    rolarEntrada: chega * (1 - perto) ** 2 + mix(1.2, 0.045, perto ** 0.5),
-    fundoAte: chega * (1 - perto) ** 2 + mix(1.2, 0.045, perto ** 0.5),
+    rolarEntrada: chega * (1 - perto) ** 2 + mix(0.9, 0.045, perto ** 0.5),
+    fundoAte: chega * (1 - perto) ** 2 + mix(0.9, 0.045, perto ** 0.5),
     leitoCorte: Math.round(mix(M.leitoCorte[0], M.leitoCorte[1], perto) * abafa),
     /* atrás da montanha, o leito some e só os inchaços do rolar passam: o som não chega inteiro */
     leitoNivel: M.leitoNivel * (1 - 0.8 * ob),
@@ -151,7 +154,9 @@ function modelo(p, semente) {
     caudaInicio: Math.min(caudaInicio, total * 0.5),
     caudaSubida,
     caudaDecai,
-    caudaNivel: M.caudaNivel * (1 - 0.4 * ob),
+    /* perto, o trecho do canal mais próximo chega muito mais forte que o resto e o ronco fica baixo diante
+       dele: a reverberação do ar livre, que o próprio estrondo excita, sobe junto para o corpo acompanhar */
+    caudaNivel: M.caudaNivel * (1 - 0.1 * ob) * (1 + 1.5 * Math.max(0, (perto - 0.6) / 0.4)),
     ecoAtraso: mix(M.ecoAtraso[0], M.ecoAtraso[1], perto),
     caudaRitmo: queda / M.caudaRarear,
     /* perto, o estalo abre o som: quase nada de fundo antes dele */
@@ -160,11 +165,50 @@ function modelo(p, semente) {
     fade: Math.min(Math.min(janela, total) * 0.45, 2.5),
     /* bem perto o rasgo e o rolar contido já são altos: o ganho de saída cede 2 dB para a tanh final
        nunca receber mais que 1 (o WaveShaper recorta o que passa disso) */
-    nivel: (1.4 - 0.3 * Math.max(0, (perto - M.rolarContidoPerto) / (1 - M.rolarContidoPerto))) * (0.55 + 0.45 * p.intensidade) * 10 ** (nivelDb / 20),
+    /* as chegadas de choque densas têm crista mais alta que os grãos: longe o ganho sobe até uns 2 dB, menos que a queda pela distância */
+    nivel: (1.4 - 0.4 * perto) * (1.4 - 0.3 * Math.max(0, (perto - M.rolarContidoPerto) / (1 - M.rolarContidoPerto))) * (0.55 + 0.45 * p.intensidade) * 10 ** (nivelDb / 20),
   };
 }
 
 const r3 = (v) => Number(v.toFixed(3));
+
+/* os inchaços do rolar: as chegadas densas de choque se somam num estrondo cujo volume, medido em 50 ms,
+   quase não varia, e o rolar some (na versão de grãos esparsos a variação vinha da esparsidade, que fazia a
+   lona e os foguetes). Os trechos do canal chegam em grupos (um trecho tortuoso de frente para quem ouve
+   empilha centenas de choques), e cada grupo é um inchaço: o rolar passa por janelas sobrepostas de 0,4 a
+   1,4 s, cada uma com um nível sorteado pela semente entre 0 e INCHACO_DB abaixo do topo, e as janelas se
+   somam. Sorteio, e não oscilador: nenhum inchaço repete o anterior. No rolar, o nível de cada janela segue
+   também a energia que a geometria do canal põe nela (`peso`), para o grosso do estrondo continuar onde as
+   chegadas se empilham e o som não demorar segundos para chegar ao topo. */
+/* o peso de uma janela [t, t + len): a raiz da energia das chegadas nela sobre a da janela mais cheia,
+   medida em janelas de 0,5 s, elevada a `expoente` (a raiz deixa o sorteio decidir boa parte do inchaço). Perto
+   o expoente vai a zero: o trecho do canal mais perto já chega muito mais forte que o resto, e o peso o faria
+   saltar do ronco como uma pancada isolada */
+function pesoGeometrico(porTempo, expoente = 0.5) {
+  const em = (t0, t1) => porTempo.reduce((s, [t, e]) => (t >= t0 && t < t1 ? s + e : s), 0);
+  const fim = porTempo.length ? porTempo[porTempo.length - 1][0] : 0;
+  let max = 0;
+  for (let t = 0; t <= fim; t += 0.25) max = Math.max(max, em(t, t + 0.5));
+  return (t, len) => (max > 0 ? Math.max(0.2, (em(t + len / 2 - 0.25, t + len / 2 + 0.25) / max) ** expoente) : 1);
+}
+const INCHACO_DB = 18, INCHACOS_MAX = 32, INCHACO_GANHO = 2;
+function inchacos(de, saida, inicio, janela, semente, peso = null, db = INCHACO_DB) {
+  const a = rng(sementeDe(semente, `trovao|inchacos|${saida}`));
+  const passos = [], ids = [];
+  const medio = Math.max(0.3, janela / INCHACOS_MAX);
+  for (let t = 0, k = 0; t < janela && k < INCHACOS_MAX; k++) {
+    /* a janela não passa do fim do trecho: um envelope que terminasse depois esticaria o som */
+    const len = Math.min(Math.max(medio, 0.4 + 1.0 * a()), janela - t), g = 10 ** (-db * a() ** 0.8 / 20) * (peso ? peso(t, len) : 1);
+    const id = `${saida}${k}`;
+    passos.push(['envelope', { id: `${id}Env`, de, ataque: r3(len * 0.45), pico: 1, decaimento: r3(len * 0.4), duracao: r3(len), inicio: r3(inicio + t) }]);
+    passos.push(['ganho', { id, de: `${id}Env`, valor: r3(INCHACO_GANHO * g) }]);
+    ids.push(id);
+    t += len * 0.6;
+    if (janela - t < 0.05) break;
+  }
+  passos.push(['soma', { id: saida, de: ids }]);
+  return passos;
+}
 
 const trovao = {
   id: 'trovao',
@@ -195,11 +239,11 @@ const trovao = {
     const PARAMS = {
       distancia: m.nuvem.distancia, comprimento: m.nuvem.comprimento, altura: m.nuvem.altura, janela: r3(m.janela), duracao: dur,
       corteGrao: MODELO.corteGrao,
-      larguraRolar: r3(m.rolarLargura), corteRolar: m.rolarCorte, entradaRolar: r3(m.rolarEntrada), duracaoRolar: r3(m.janela), nivelRolar: MODELO.rolarNivel,
+      larguraRolar: r3(m.rolarLargura), larguraFino: r3(m.rolarLargura * MODELO.finoLargura), corteRolar: m.rolarCorte, entradaRolar: r3(m.rolarEntrada), duracaoRolar: r3(m.janela), nivelRolar: MODELO.rolarNivel,
       corteLeito: m.leitoCorte, nivelLeito: r3(m.leitoNivel),
       corteCauda: m.caudaCorte, inicioCauda: r3(m.caudaInicio), subidaCauda: r3(m.caudaSubida), quedaCauda: r3(Math.min(m.caudaDecai, dur - m.caudaInicio - m.caudaSubida)), duracaoCauda: r3(Math.min(dur - m.caudaInicio, m.caudaSubida + m.caudaDecai)), nivelCauda: r3(m.caudaNivel), ritmoCauda: r3(m.caudaRitmo), nivelFundo: r3(m.fundoNivel), fundoAte: r3(Math.min(m.fundoAte, dur)), fundoSai: r3(Math.max(0.05, Math.min(m.fundoAte, dur) * 0.5)), corteCaudaFim: Math.round(m.caudaCorte * MODELO.caudaEscurece),
-      atrasoEco: r3(Math.min(m.ecoAtraso, dur * 0.5)), duracaoEco: r3(Math.max(0.2, Math.min(m.janela, dur - Math.min(m.ecoAtraso, dur * 0.5)))), larguraEco: r3(Math.min(500, m.rolarLargura * 1.5)), corteEco: Math.round(m.rolarCorte * MODELO.ecoEscurece), fadeEco: r3(Math.min(m.fade, Math.max(0.1, Math.min(m.janela, dur - Math.min(m.ecoAtraso, dur * 0.5)) - m.rolarEntrada))), nivelEco: r3(MODELO.ecoNivel * (1 - 0.5 * p.obstrucao)),
-      fade: r3(m.fade), nivel: r3(m.nivel), posicao: p.posicao, abertura: MODELO.abertura, envio: MODELO.envio[p.terreno],
+      atrasoEco: r3(Math.min(m.ecoAtraso, dur * 0.5)), duracaoEco: r3(Math.max(0.2, Math.min(m.janela, dur - Math.min(m.ecoAtraso, dur * 0.5)))), larguraEco: r3(Math.min(500, m.rolarLargura * 2)), corteEco: Math.round(m.rolarCorte * MODELO.ecoEscurece), fadeEco: r3(Math.min(m.fade, Math.max(0.1, Math.min(m.janela, dur - Math.min(m.ecoAtraso, dur * 0.5)) - m.rolarEntrada))), nivelEco: r3(MODELO.ecoNivel * (1 - 0.5 * p.obstrucao)),
+      corteGrave: MODELO.corteGrave, fade: r3(m.fade), nivel: r3(m.nivel), posicao: p.posicao, abertura: MODELO.abertura, envio: MODELO.envio[p.terreno],
     };
     const geo = { modelo: 'raio', distancia: 'distancia', comprimento: 'comprimento', altura: 'altura', tortuosidade: m.nuvem.tortuosidade, ramos: m.nuvem.ramos, segmento: m.nuvem.segmento, velocidade: m.nuvem.velocidade, sombra: m.nuvem.sombra, quedaCanal: m.nuvem.quedaCanal, polos: m.nuvem.polos, quedaCorte: m.nuvem.quedaCorte, variacao: m.nuvem.variacao, turbulencia: m.nuvem.turbulencia, duracao: 'janela', canal: 1 };
     const { canal: _canal, ...geoSemCanal } = geo;
@@ -224,9 +268,15 @@ const trovao = {
     }
     PASSOS.push(
       /* o rolar: grãos de ruído de algumas dezenas de ms, densos, que viram o estrondo contínuo */
-      ['nuvem', { id: 'rolar', ...geo, forma: 'grao', largura: 'larguraRolar', corte: 'corteGrao' }],
-      ['filtro', { id: 'rolarGrave', de: 'rolar', tipo: 'passa-baixa', freq: 'corteRolar', q: 0.6 }],
-      ['envelope', { id: 'rolarEntra', de: 'rolarGrave', ataque: 'entradaRolar', pico: 1, decaimento: 'fade', duracao: 'duracaoRolar' }],
+      ['nuvem', { id: 'rolar', ...geo, segmento: MODELO.rolarSegmento, forma: 'onda-n', largura: 'larguraRolar', corte: 'corteGrao' }],
+      /* uma segunda geometria do mesmo canal, de choques mais estreitos: o médio do estrondo, e a mistura de
+         larguras que impede o grave de soar como uma nota (choques todos da mesma largura dão um ronco com altura) */
+      ['nuvem', { id: 'rolarFino', ...geo, canal: 2, segmento: MODELO.rolarSegmento, forma: 'onda-n', largura: 'larguraFino', corte: 'corteGrao' }],
+      ['ganho', { id: 'rolarFinoNivel', de: 'rolarFino', valor: MODELO.finoNivel }],
+      ['soma', { id: 'rolarSoma', de: ['rolar', 'rolarFinoNivel'] }],
+      ['filtro', { id: 'rolarGrave', de: 'rolarSoma', tipo: 'passa-baixa', freq: 'corteRolar', q: 0.5 }],
+      ...inchacos('rolarGrave', 'rolarInchado', 0, m.janela, s, pesoGeometrico(m.porTempo, 0.5 * (1 - m.perto))),
+      ['envelope', { id: 'rolarEntra', de: 'rolarInchado', ataque: 'entradaRolar', pico: 1, decaimento: 'fade', duracao: 'duracaoRolar' }],
       /* um segundo envelope igual em série faz a entrada crescer em curva (o quadrado da rampa), sem
          degrau: a 10% da subida o rolar ainda está 40 dB abaixo do topo */
       ['envelope', { id: 'rolarCresce', de: 'rolarEntra', ataque: 'entradaRolar', pico: 1, decaimento: 'fade', duracao: 'duracaoRolar' }],
@@ -247,18 +297,19 @@ const trovao = {
       /* o som direto vem de um ponto do céu */
       ['pan', { id: 'diretoPan', de: 'direto', posicao: 'posicao' }],
       /* o leito: grãos longos na mesma geometria, que tapam os vãos e deixam o estrondo cheio */
-      ['nuvem', { id: 'leito', ...geo, forma: 'grao', largura: MODELO.leitoLargura, corte: 'corteGrao' }],
+      ['nuvem', { id: 'leito', ...geo, segmento: MODELO.leitoSegmento, forma: 'onda-n', largura: MODELO.leitoLargura, corte: 'corteGrao' }],
       ['filtro', { id: 'leitoGrave', de: 'leito', tipo: 'passa-baixa', freq: 'corteLeito', q: 0.6 }],
       ['envelope', { id: 'leitoEntra', de: 'leitoGrave', ataque: 'entradaRolar', pico: 1, decaimento: 'fade', duracao: 'duracaoRolar' }],
       ['ganho', { id: 'leitoNivel', de: 'leitoEntra', valor: 'nivelLeito' }],
       /* a reverberação do ar livre: o estrondo devolvido pelo chão, pelas nuvens e pelo terreno, um
          ronco grave de grãos densos (chegadas de Poisson que rareiam devagar) que cresce com o estrondo e
          cai devagar depois que as chegadas acabam */
-      ['nuvem', { id: 'cauda', modelo: 'poisson', forma: 'grao', largura: MODELO.caudaLargura, taxa: MODELO.caudaTaxa, decaimentoTaxa: 'ritmoCauda', variacao: 0.9, distancia: 'distancia', corte: MODELO.caudaCorteGrao, polos: m.nuvem.polos, duracao: 'duracaoCauda', inicio: 'inicioCauda' }],
+      ['nuvem', { id: 'cauda', modelo: 'poisson', forma: 'onda-n', largura: MODELO.caudaLargura, taxa: MODELO.caudaTaxa, decaimentoTaxa: 'ritmoCauda', variacao: 0.9, distancia: 'distancia', corte: MODELO.caudaCorteGrao, polos: m.nuvem.polos, duracao: 'duracaoCauda', inicio: 'inicioCauda' }],
       ['filtro', { id: 'caudaGrave', de: 'cauda', tipo: 'passa-baixa', freq: 'corteCauda', q: 0.5 }],
       /* o ar continua tirando o agudo do que chega por último: a cauda escurece enquanto some */
       ['alturaEnv', { id: 'caudaEscurece', de: 'caudaGrave', freq0: 'corteCauda', freq1: 'corteCaudaFim', tempo: 'duracaoCauda', inicio: 'inicioCauda' }],
-      ['envelope', { id: 'caudaEnv', de: 'caudaGrave', ataque: 'subidaCauda', pico: 1, decaimento: 'quedaCauda', duracao: 'duracaoCauda', inicio: 'inicioCauda' }],
+      ...inchacos('caudaGrave', 'caudaInchada', PARAMS.inicioCauda, PARAMS.duracaoCauda, s, null, 9),
+      ['envelope', { id: 'caudaEnv', de: 'caudaInchada', ataque: 'subidaCauda', pico: 1, decaimento: 'quedaCauda', duracao: 'duracaoCauda', inicio: 'inicioCauda' }],
       ['ganho', { id: 'caudaNivel', de: 'caudaEnv', valor: 'nivelCauda' }],
       /* o fundo: o ronco baixo da tempestade que já está no ar quando as chegadas começam (todas as
          gravações boas começam sobre ele); sem ele o som começaria em silêncio enquanto a primeira
@@ -269,15 +320,16 @@ const trovao = {
       ['ganho', { id: 'fundoNivel', de: 'fundoEnv', valor: 'nivelFundo' }],
       /* o eco: as mesmas chegadas do canal, atrasadas, mais largas e mais escuras, que fazem o ronco
          voltar a inchar enquanto o som direto se apaga */
-      ['nuvem', { id: 'eco', ...geo, duracao: 'duracaoEco', forma: 'grao', largura: 'larguraEco', corte: 'corteGrao', inicio: 'atrasoEco' }],
+      ['nuvem', { id: 'eco', ...geo, segmento: MODELO.rolarSegmento, duracao: 'duracaoEco', forma: 'onda-n', largura: 'larguraEco', corte: 'corteGrao', inicio: 'atrasoEco' }],
       ['filtro', { id: 'ecoGrave', de: 'eco', tipo: 'passa-baixa', freq: 'corteEco', q: 0.6 }],
-      ['envelope', { id: 'ecoEntra', de: 'ecoGrave', ataque: 'entradaRolar', pico: 1, decaimento: 'fadeEco', duracao: 'duracaoEco', inicio: 'atrasoEco' }],
+      ...inchacos('ecoGrave', 'ecoInchado', PARAMS.atrasoEco, PARAMS.duracaoEco, s, pesoGeometrico(m.porTempo, 0.5 * (1 - m.perto))),
+      ['envelope', { id: 'ecoEntra', de: 'ecoInchado', ataque: 'entradaRolar', pico: 1, decaimento: 'fadeEco', duracao: 'duracaoEco', inicio: 'atrasoEco' }],
       ['ganho', { id: 'ecoNivel', de: 'ecoEntra', valor: 'nivelEco' }],
       ['soma', { id: 'difuso', de: ['leitoNivel', 'ecoNivel', 'caudaNivel', 'fundoNivel'] }],
       /* o difuso chega do céu inteiro: largo */
       ['largura', { id: 'difusoLargo', de: 'difuso', abertura: 'abertura' }],
       ['soma', { id: 'mistura', de: ['diretoPan', 'difusoLargo'] }],
-      ['filtro', { id: 'limpo', de: 'mistura', tipo: 'passa-alta', freq: 25, q: 0.7 }],
+      ['filtro', { id: 'limpo', de: 'mistura', tipo: 'passa-alta', freq: 'corteGrave', q: 0.7 }],
       ['ganho', { id: 'nivelado', de: 'limpo', valor: 'nivel' }],
       /* teto suave de mixagem: o pico de um estrondo coerente nunca passa de 0 dBFS */
       ['saturacao', { id: 'saida', de: 'nivelado', tipo: 'tanh', drive: 1, nivel: 1 }],
