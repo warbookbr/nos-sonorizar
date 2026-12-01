@@ -2,6 +2,8 @@
 
 Este repositório cria sons para o ecossistema NÓS e é irmão do `nos-modelar`, que faz a modelagem. O engine, no repositório `nos`, apenas toca receitas prontas; leia `docs/CONTRATO.md` antes de mudar qualquer coisa que o engine consuma.
 
+Quem chega começa por `docs/COMECE-AQUI.md`; um pedido de som, de mudar ou de avaliar um som segue a skill `.claude/skills/atender-pedido-de-som/SKILL.md`, e o guia de composição por família está em `docs/compor/`.
+
 ## Regras
 
 - O som é a lista de passos: determinístico por semente, sem `Math.random` nem `Date` cru, versionado pelo cabeçalho `FORMATO` `{v:1, tipo:'som'}`.

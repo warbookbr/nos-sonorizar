@@ -1,0 +1,66 @@
+# Compor um som
+
+Este guia diz como montar um som ou uma família nova a partir do vocabulário das receitas, e reúne o que já se aprendeu errando. O fluxo completo de atender um pedido (entender, gerar, medir, criticar, salvar, publicar, veredito) está na skill `.claude/skills/atender-pedido-de-som/SKILL.md`; aqui fica o ofício de compor. Cada família já entendida tem um arquivo próprio nesta pasta, com as camadas, as medidas das gravações reais, o que a pessoa reprovou e a receita ou o gerador que existe hoje.
+
+| arquivo | família |
+| --- | --- |
+| [trovao.md](trovao.md) | trovão |
+| [tiro.md](tiro.md) | disparo de arma |
+| [explosao.md](explosao.md) | explosão |
+| [impacto-e-material.md](impacto-e-material.md) | impacto, soco, madeira, metal, vidro |
+| [passo-e-cascos.md](passo-e-cascos.md) | passo por superfície e cascos de cavalo |
+| [interface.md](interface.md) | clique, hover, confirmação, erro, notificação |
+| [coleta-e-retro.md](coleta-e-retro.md) | moeda, subir de nível, power-up, estilo retrô |
+| [agua.md](agua.md) | bolha, gota, água batendo |
+| [vento-e-ambiente.md](vento-e-ambiente.md) | vento e ambientes contínuos |
+| [magia.md](magia.md) | magia, energia e raio de ficção |
+
+## O vocabulário
+
+Uma receita é uma lista de passos `[op, args]` sobre um grafo de sinal, com parâmetros nomeados em `PARAMS` e uma semente. As operações estão em `docs/gerado/CATALOGO.md` e em `npm run som -- catalogo <operacao>`, com faixa e padrão de cada parâmetro. Em resumo, as fontes são `oscilador` (tom periódico), `ruido` (branco ou rosa, semeado) e `nuvem` (centenas a milhares de impulsos espalhados no tempo, pelo modelo `poisson` ou pelo modelo `raio`); os processadores são `filtro` (passa-baixa, passa-alta, passa-banda), `envelope` (sobe até o pico e decai, e define a duração), `ganho`, `saturacao` (tanh, dura, dobra), `ressonador` (banco de até 16 modos que soam e decaem por conta própria) e `soma`; os moduladores são `lfo` e `alturaEnv` (varredura de frequência no tempo); e os marcadores são `espaco` (envio para uma sala) e `saida`. Um efeito que não cabe aqui vira lacuna em `lacunas/`, e não operação inventada.
+
+## Montar em camadas
+
+Quase todo som de jogo que convence tem quatro partes no tempo, e pensar nelas em separado evita a maior parte dos erros. O transiente é o primeiro instante, de um a algumas dezenas de milissegundos: é ele que diz duro ou macio, perto ou longe, e é o que a distância apaga primeiro. O corpo é o que dá peso e identidade: o punch grave de um tiro, a onda de pressão de uma explosão, os modos de um material, o ronco do trovão. A cauda é o que sobra depois do corpo: gás, detritos, ronco que se apaga, o chiado de um vento que passa. O espaço é onde o som acontece: uma sala, uma caverna, o ar livre, um vale que devolve ecos.
+
+Cada camada é uma cadeia curta e nomeada (fonte, cor, envelope, às vezes saturação), e uma `soma` junta as camadas. Dê ids que digam o papel (`estalo`, `estaloEnv`, `corpo`, `cauda`), porque `--so <nó>` e `--no <id>` medem e desenham uma camada isolada pelo id, e é assim que se descobre qual camada carrega o defeito. Um passa-alta de 30 a 50 Hz depois da soma (`limpo` nas receitas atuais) tira o deslocamento grave que nenhum alto-falante reproduz. Quando uma camada deve entrar depois das outras, use `inicio` na fonte, no envelope e na varredura dela (os três precisam do mesmo atraso), e não um envelope com ataque longo, que muda o timbre do começo.
+
+## Escolher a fonte
+
+O oscilador serve ao que tem altura: interface, coleta, alarme, retrô, o punch grave que cai de altura num tiro ou numa explosão, o zumbido de uma corrente elétrica. Fora disso, ele é a causa mais comum de um som "de brinquedo" ou "tonal demais": um soco ou uma madeira feitos com oscilador e ressonador medem saliência de tom acima de 0,9 contra 0,23 e 0,37 nas gravações.
+
+O ruído serve ao que não tem altura: estalo, corpo de ar, vento, água, a cauda de um tiro. O ruído rosa (`cor: 'rosa'`, com `k` para o brilho) é mais natural que o branco para corpo e cauda; o branco filtrado serve ao estalo. A cor vem do filtro: passa-banda com Q baixo para uma região, passa-baixa para abafar, passa-alta para afinar.
+
+A nuvem serve ao que é feito de muitos eventos pequenos com estrutura no tempo: o trovão (modelo `raio`, que calcula os atrasos pela geometria do canal), cascalho, chuva, fogo crepitando, detritos (modelo `poisson`, com taxa que pode cair). A forma do impulso (`onda-n`, `clique`, `grao`) decide se cada evento é um choque, um tique seco ou um grão de ruído; grãos longos sobrepostos viram ronco contínuo. Use a nuvem quando a alternativa seria escrever dez camadas de ruído à mão.
+
+O ressonador serve ao material: alimentado por um ruído curto ou um clique, cada modo soa na sua frequência e decai no seu tempo. Madeira tem poucos modos entre 200 Hz e 2 kHz com decaimento curto, e os agudos morrem antes; metal tem modos inarmônicos agudos e decaimento longo; vidro fica entre os dois, mais agudo e mais limpo. A razão entre os modos (2,76, 5,4, 8,93 para uma barra livre, por exemplo) é o que separa material de nota musical.
+
+## PARAMS, razão e semente
+
+Todo número com significado vai para `PARAMS` com nome (`fundamental`, `decaimento`, `corteEstalo`), e os passos o citam pelo nome. Um modo ou um parcial que deve acompanhar outro usa a razão sobre parâmetro, `{ "de": "fundamental", "vezes": 2.76 }`, ou com `mais`; assim mudar a fundamental move todos os modos juntos, e o ajuste mexe em um número em vez de cinco. A semente decide o ruído e a nuvem; duas sementes do mesmo gerador são duas variações do mesmo som, o que serve para não repetir um passo ou um tiro. Nada de `Math.random` nem `Date`: o som tem de sair igual a cada render.
+
+## Saturação
+
+A `saturacao` cria harmônicos e dá peso e agressividade. A tanh com drive de 2 a 4 aquece; a dura corta seco e serve ao estalo; a dobra devolve a onda para dentro e soa metálica, o que cabe num raio de energia e estraga um impacto. Use saturação por camada, onde ela tem papel (o estampido duro do tiro, a onda de pressão da explosão), e com cuidado na saída. Hoje o tiro, a explosão e o trovão passam por uma saturação mestra que segura o pico perto do teto, porque não existe compressor nem limitador; isso funciona, mas muda o timbre do som inteiro, inclusive da cauda. O conserto certo é a lacuna `dinamica`, etapa 4 do plano `docs/planos/2026-12-01-ferramentas-de-criacao.md`. Enquanto ela não existe, não suba o drive mestre para ganhar volume sem medir o que ele faz na crista e nas bandas.
+
+## Espaço
+
+O marcador `['espaco', { de, sala, envio }]` manda parte do som para uma sala do runtime: `sala-pequena`, `sala`, `caverna`, `ar-livre`, `catedral`, e os ecos de terreno `vale` e `montanha` (tabela com RT60, pré-atraso e ecos no fim de `docs/gerado/CATALOGO.md`). O som da receita continua mono e seco, e o engine liga o envio num barramento por sala. A biblioteca, a auditoria e a prancha medem a versão com espaço; `--seco` mostra sem. Não imite sala com camadas de ruído longo dentro da receita: além de pesar, isso não muda quando o jogo muda de ambiente. A distância se faz em duas partes: tirar transiente e agudo do som e aumentar o envio.
+
+## Armadilhas já vividas
+
+O prato no começo do trovão. A segunda versão do trovão começava com um estalo brilhante e tonal, e a pessoa ouviu "alguém bateu num disco metálico de bateria". No espectrograma isso aparece como linhas horizontais finas que demoram a sumir no começo. Um som sem altura (trovão, explosão, tiro, passo) não pode ter oscilador nem filtro de Q alto no transiente; o estalo de perto é curto e de banda larga, e o de longe nem existe.
+
+A bolinha quicando na explosão. A explosão tinha, no fim, rajadas curtas cada vez mais fracas e mais próximas, e a pessoa ouviu "uma bolinha caindo no chão e quicando". Qualquer série de eventos com força e intervalo decrescentes soa como quique, e por isso só é certa quando o pedido é um objeto quicando (`madeira-caindo`). Detritos precisam de intervalos irregulares, de ficar por baixo do corpo e de não terminar em sequência regular.
+
+O tiro fraco. O tiro e a explosão passaram na auditoria e foram reprovados como "bem fraquinhos": faltava nível médio, grave e densidade. O conserto foi pico no teto, RMS alto e grave no corpo, segurados por saturação mestra, o que levou o tiro a ficar mais denso que qualquer gravação (crista de 13,7 dB contra 15 a 29 dB no acervo). Peso se lê em nível, grave e ataque juntos, e não num número só.
+
+Sons tonais demais. Soco e madeira saíram com saliência de tom de 0,92 e 0,93, contra 0,23 e 0,37 nas gravações, e a madeira com 0% de energia aguda contra 22%. Ressonador alimentado por ruído com passa-baixa baixo demais, ou um oscilador no corpo, dá nota onde deveria haver batida. Meça `Saliência de tom` e as bandas com `--referencia` antes de mostrar.
+
+Começo abrupto demais. Explosão, trovão e soco reais sobem em dezenas a centenas de milissegundos (medianas de 167 ms, 373 ms e 37 ms), enquanto os nossos sobem em 1 ms. Só tiro e metal têm subida de poucos milissegundos. Um clique seco grudado num ronco soa sintético.
+
+Corpo comprimido demais. O primeiro trovão gerado tinha crista de 14,6 dB contra 20 a 27 nas gravações e poucas retomadas do volume. Nível alto e constante parece forte na tabela e soa achatado.
+
+## Montar uma família nova
+
+Uma família vira gerador em `nucleo/geradores/<familia>.js` quando há pedidos repetidos com variações que um parâmetro de alto nível explica (distância, material, força, superfície, ritmo). O gerador declara parâmetros com tipo, unidade, faixa, padrão e descrição, sinônimos e exemplos de pedido, alvos do mapa, e uma função que devolve a receita (veja `bipe.js`, o mais simples, e `trovao.js`, o mais físico, e `comum.js`). Isso mexe em `nucleo/`, que é a área `autoria`, e portanto exige plano com a área declarada e inscrição. Antes de escrever o gerador, componha uma ou duas receitas da família à mão, meça contra o acervo, passe pelo crítico e mostre à pessoa; o gerador nasce do que já se provou, e as constantes que se ajustam ficam nele, nunca nos números de uma receita gerada.
