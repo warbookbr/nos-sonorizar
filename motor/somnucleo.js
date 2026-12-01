@@ -37,8 +37,11 @@ export const FORMATO = { v: 1, tipo: 'som' };
    acrescenta a operação `movimento`, uma fonte que passa por quem ouve (projétil, carro, flecha), com o
    atraso variável que produz o doppler, o ganho pela distância, a absorção do ar e o pan calculados aqui;
    a 14 acrescenta a síntese FM, a operação `fm` (portadora, razão do modulador, índice e trajetória do
-   índice). */
-export const REVISAO_RUNTIME = 14;
+   índice); a 15 acrescenta os filtros mais ricos: os tipos prateleira-grave, prateleira-aguda, pico,
+   rejeita-faixa e passa-tudo (com o campo `ganho` em dB), a operação `pente` (atraso curto com
+   realimentação) e a operação `reducao` (bits e taxa, calculada aqui e tocada no mesmo AudioWorklet da
+   dinâmica). */
+export const REVISAO_RUNTIME = 15;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -776,6 +779,7 @@ export function aquecimentoDoLaco(g, comEspaco = false) {
     if (n.tipo === 'envelope') a = Math.max(a, i + p.ataque);
     else if (n.tipo === 'alturaEnv' || (n.tipo === 'pan' && p.ate != null)) a = Math.max(a, i + p.tempo);
     else if (n.tipo === 'fm') a = Math.max(a, i + (p.indiceFinal != null ? p.queda : 0));
+    else if (n.tipo === 'pente') a = Math.max(a, caudaDoPente(p.atraso, p.realimentacao));
     else if (n.tipo === 'ressonador') a = Math.max(a, inicioMontante(g, n) + Math.max(...p.modos.map((m) => m.decaimento)));
     else if (n.tipo === 'compressor') a = Math.max(a, p.ataque + 5 * p.soltura);
     else if (n.tipo === 'limitador') a = Math.max(a, p.adiante + 5 * p.soltura);
@@ -1061,6 +1065,138 @@ export function fmAmostras(p, sr = 44100, n = sr) {
 }
 
 /* ----------------------------------------------------------------------------
+   FILTROS MAIS RICOS (revisão 15): três acréscimos ao vocabulário de timbre.
+
+   FILTRO (os cinco tipos novos e o campo `ganho`). O `filtro` ganha, além de passa-baixa, passa-alta e
+   passa-banda, a prateleira grave (`prateleira-grave`, realça ou corta tudo abaixo de `freq`), a prateleira
+   aguda (`prateleira-aguda`, tudo acima), o pico (`pico`, um sino de realce ou corte em torno de `freq`),
+   o rejeita-faixa (`rejeita-faixa`, um entalhe estreito em `freq`) e o passa-tudo (`passa-tudo`, ganho 1 em
+   toda frequência e só a fase muda, o que sozinho não se ouve e serve a faseadores). O campo `ganho` (em dB,
+   opcional, padrão 0) vale para as duas prateleiras e para o pico, e nos outros tipos não tem efeito. São os
+   tipos do BiquadFilter do Web Audio, e os coeficientes são os da especificação dele (os do livro de receitas
+   de Robert Bristow-Johnson), que `coeficientesDoFiltro` reproduz para a resposta em frequência esperada
+   (`respostaDoFiltro`). Três detalhes da especificação valem aqui: `q` do passa-baixa e do passa-alta é em dB
+   (a ressonância, Q = 10^(q/20)) e nos outros tipos é linear; a prateleira ignora `q` (inclinação S = 1); e
+   o pico tem ganho `ganho` dB exatamente em `freq` e a largura que o Q dá. Nada disso muda um filtro que já
+   existe: um passa-baixa, passa-alta ou passa-banda soa como antes.
+
+   PENTE (a operação `pente`). Um filtro de pente com realimentação, y[n] = x[n] + g y[n - D], com D = `atraso`
+   segundos e g = `realimentacao` (com sinal). A resposta ao impulso é uma sequência de ecos em D, 2D, 3D...
+   com amplitude g, g^2, g^3..., e o espectro é um pente de picos: com g positivo, em múltiplos de 1 / D
+   (1/D, 2/D, 3/D...); com g negativo, nos pontos intermediários (1/2D, 3/2D...). Quanto mais perto de 1 em
+   módulo, mais estreitos os picos e mais longa a cauda (cerca de D ln(0,001) / ln |g| segundos até -60 dB,
+   `caudaDoPente`). O som que sai é a mistura (1 - mistura) do original com mistura do pente, e o pente é
+   normalizado para o pico dele valer 1 (o fator 1 - |g|): H(f) = (1 - mistura) + mistura (1 - |g|) /
+   (1 - g e^(-j 2 pi f D)), que é `respostaDoPente`. Com mistura 1 e g = 0,9, os picos valem 0 dB e os vales
+   -25,6 dB. Timbres: D de 1 a 10 ms com g alto soa metálico e tonal (a altura é 1/D); D de 10 a 30 ms com g
+   médio dá a ressonância de um tubo; um `lfo` movendo o `atraso` em poucos décimos de milissegundo, com
+   mistura 0,5 e g negativo, é um flanger. O adaptador monta o laço dentro da própria operação, num
+   DelayNode com um ganho de realimentação, de modo que o grafo da receita continua sem ciclos. No Chromium
+   o laço de realimentação soma um bloco do contexto (128 amostras) ao `delayTime` do DelayNode; o adaptador
+   desconta esse bloco (`atrasoNoLaco`), e por isso o menor atraso possível é o do bloco, 128 amostras
+   (2,9 ms a 44,1 kHz), ou picos a partir de uns 345 Hz; um atraso menor vale o mínimo. Atraso que não é um
+   número inteiro de amostras passa por interpolação linear no DelayNode, que atenua um pouco os agudos de cada
+   volta: para um pente exato, use um atraso de um número inteiro de amostras.
+
+   REDUÇÃO (a operação `reducao`). O retrô autêntico: reduz os bits e a taxa de amostragem do sinal, calculado
+   amostra a amostra aqui (`criarReducao`) e tocado no mesmo AudioWorklet da dinâmica, que roda este mesmo
+   código, de modo que o render no navegador sai bit a bit igual a `reducaoAmostras` no Node. Dois efeitos em
+   série. Primeiro a taxa: o sinal é segurado (sample and hold) por N = max(1, round(taxaDoContexto / taxa))
+   amostras, o que dá a taxa efetiva taxaDoContexto / N (`taxaDaReducao`) e cria as imagens espectrais de
+   quem amostra devagar sem filtro, em k (taxa efetiva) mais e menos a frequência do sinal. Depois os bits: a
+   amostra segurada é quantizada em passos de 2^(1 - bits), com `round`, e limitada a [-1, 1 - passo], o que dá
+   exatamente 2^bits níveis em todo o intervalo de -1 a 1 (`niveisDaReducao`); o ruído de quantização de um
+   seno de escala cheia fica 6,02 bits + 1,76 dB abaixo do sinal. `bits` vai de 1 a 24 e `taxa` é em Hz. Sem
+   latência e sem cauda. O estado é por amostra e o contador do hold é o do contexto, então o tamanho do bloco
+   não muda o resultado. Num laço o contador volta a zero a cada período (`periodo`, que o adaptador passa),
+   para o ciclo continuar sem emenda. */
+const PI2 = 2 * Math.PI;
+export const TIPOS_FILTRO = ['passa-baixa', 'passa-alta', 'passa-banda', 'prateleira-grave', 'prateleira-aguda', 'pico', 'rejeita-faixa', 'passa-tudo'];
+/* os coeficientes normalizados { b0, b1, b2, a1, a2 } do biquad do Web Audio (especificação, seção BiquadFilterNode) */
+export function coeficientesDoFiltro(tipo, freq, q = 1, ganhoDb = 0, sr = 44100) {
+  const w0 = PI2 * Math.min(Math.max(freq, 0), sr / 2) / sr, cos = Math.cos(w0), sen = Math.sin(w0);
+  const A = Math.pow(10, ganhoDb / 40);
+  const aQ = sen / (2 * Math.max(q, 1e-6)), aQdB = sen / (2 * Math.pow(10, q / 20));
+  const aS = sen / Math.SQRT2, dA = 2 * Math.sqrt(A) * aS;
+  let b0, b1, b2, a0, a1, a2;
+  switch (tipo) {
+    case 'passa-alta': b0 = (1 + cos) / 2; b1 = -(1 + cos); b2 = b0; a0 = 1 + aQdB; a1 = -2 * cos; a2 = 1 - aQdB; break;
+    case 'passa-banda': b0 = aQ; b1 = 0; b2 = -aQ; a0 = 1 + aQ; a1 = -2 * cos; a2 = 1 - aQ; break;
+    case 'rejeita-faixa': b0 = 1; b1 = -2 * cos; b2 = 1; a0 = 1 + aQ; a1 = -2 * cos; a2 = 1 - aQ; break;
+    case 'passa-tudo': b0 = 1 - aQ; b1 = -2 * cos; b2 = 1 + aQ; a0 = 1 + aQ; a1 = -2 * cos; a2 = 1 - aQ; break;
+    case 'pico': b0 = 1 + aQ * A; b1 = -2 * cos; b2 = 1 - aQ * A; a0 = 1 + aQ / A; a1 = -2 * cos; a2 = 1 - aQ / A; break;
+    case 'prateleira-grave':
+      b0 = A * ((A + 1) - (A - 1) * cos + dA); b1 = 2 * A * ((A - 1) - (A + 1) * cos); b2 = A * ((A + 1) - (A - 1) * cos - dA);
+      a0 = (A + 1) + (A - 1) * cos + dA; a1 = -2 * ((A - 1) + (A + 1) * cos); a2 = (A + 1) + (A - 1) * cos - dA; break;
+    case 'prateleira-aguda':
+      b0 = A * ((A + 1) + (A - 1) * cos + dA); b1 = -2 * A * ((A - 1) + (A + 1) * cos); b2 = A * ((A + 1) + (A - 1) * cos - dA);
+      a0 = (A + 1) - (A - 1) * cos + dA; a1 = 2 * ((A - 1) - (A + 1) * cos); a2 = (A + 1) - (A - 1) * cos - dA; break;
+    default: b0 = (1 - cos) / 2; b1 = 1 - cos; b2 = b0; a0 = 1 + aQdB; a1 = -2 * cos; a2 = 1 - aQdB;   // passa-baixa
+  }
+  return { b0: b0 / a0, b1: b1 / a0, b2: b2 / a0, a1: a1 / a0, a2: a2 / a0 };
+}
+/* o módulo (linear) da resposta em frequência do filtro em `f` Hz */
+export function respostaDoFiltro(tipo, freq, q, ganhoDb, f, sr = 44100) {
+  const { b0, b1, b2, a1, a2 } = coeficientesDoFiltro(tipo, freq, q, ganhoDb, sr);
+  const w = PI2 * f / sr, c1 = Math.cos(w), s1 = Math.sin(w), c2 = Math.cos(2 * w), s2 = Math.sin(2 * w);
+  const nr = b0 + b1 * c1 + b2 * c2, ni = -(b1 * s1 + b2 * s2), dr = 1 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
+  return Math.hypot(nr, ni) / Math.hypot(dr, di);
+}
+/* o pente */
+export const BLOCO_DO_PENTE = 128;   // amostras que o laço de realimentação do Chromium soma ao delayTime
+const LIMITE_REALIMENTACAO = 0.999;
+export const limitarRealimentacao = (g) => Math.max(-LIMITE_REALIMENTACAO, Math.min(LIMITE_REALIMENTACAO, g));
+/* o menor atraso do pente, em segundos: o do bloco */
+export const atrasoMinimoDoPente = (sr = 44100) => BLOCO_DO_PENTE / sr;
+/* o `delayTime` do DelayNode que dá o atraso pedido, descontado o bloco que o laço soma */
+export const atrasoNoLaco = (atraso, sr = 44100) => Math.max(0, atraso - BLOCO_DO_PENTE / sr);
+/* segundos até a cauda do pente cair 60 dB (no mínimo um atraso), limitada a 10 s */
+export function caudaDoPente(atraso, realimentacao) {
+  const g = Math.abs(limitarRealimentacao(realimentacao));
+  return Math.min(10, g < 1e-3 ? atraso : atraso * Math.log(1e-3) / Math.log(g));
+}
+/* o módulo (linear) da resposta do pente em `f` Hz, para um atraso exato de `atraso` segundos */
+export function respostaDoPente(atraso, realimentacao, mistura, f) {
+  const g = limitarRealimentacao(realimentacao), ph = PI2 * f * atraso;
+  const re = 1 - g * Math.cos(ph), im = g * Math.sin(ph), den = re * re + im * im, k = 1 - Math.abs(g);
+  /* o seco tem fase 0 e o pente tem a fase de 1 / (1 - g e^(-j ph)); somam-se como números complexos */
+  return Math.hypot((1 - mistura) + mistura * k * re / den, -mistura * k * im / den);
+}
+/* a redução de bits e de taxa */
+export const niveisDaReducao = (bits) => Math.pow(2, Math.max(1, Math.min(24, bits)));
+export const taxaDaReducao = (taxa, sr = 44100) => sr / Math.max(1, Math.round(sr / Math.max(1, taxa)));
+export function criarReducao(params, sr, canais = 1) {
+  const nc = Math.max(1, Math.floor(canais) || 1), p = params || {};
+  const bits = Math.max(1, Math.min(24, p.bits ?? 8)), passo = Math.pow(2, 1 - bits), teto = 1 - passo;
+  const N = Math.max(1, Math.round(sr / Math.max(1, p.taxa ?? sr))), periodo = p.periodo > 0 ? Math.round(p.periodo) : 0;
+  const seguro = new Float64Array(nc);
+  let i = 0;
+  return function processar(entradas, saidas, n) {
+    for (let k = 0; k < n; k++) {
+      if ((periodo ? i % periodo : i) % N === 0) {
+        for (let c = 0; c < nc; c++) {
+          const e = entradas[c] ?? entradas[0];
+          let v = Math.round((e ? e[k] : 0) / passo) * passo;
+          if (v > teto) v = teto; else if (v < -1) v = -1;
+          seguro[c] = v;
+        }
+      }
+      for (let c = 0; c < nc; c++) if (saidas[c]) saidas[c][k] = seguro[c];
+      i++;
+    }
+  };
+}
+/* reducaoAmostras(params, canais, sr): aplica a redução a uma lista de canais (Float32Array) de uma vez; é o mesmo
+   cálculo que o AudioWorklet faz bloco a bloco */
+export function reducaoAmostras(params, canais, sr = 44100) {
+  const lista = Array.isArray(canais) ? canais : [canais];
+  const n = lista[0]?.length ?? 0;
+  const fora = lista.map(() => new Float32Array(n));
+  criarReducao(params, sr, lista.length)(lista, fora, n);
+  return fora;
+}
+
+/* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
      - audio-fonte      : produz áudio, sem entrada (`oscilador`, `ruido`)
@@ -1117,8 +1253,11 @@ const OPS = {
     duracao: (p) => (p.dur ? atraso(p) + p.dur : 0) },
   lfo: { papel: 'modulador', desde: 1, entrada: 'nenhuma', alvo: true, modulaveis: ['freq'],   // modulador-fonte: nunca é saída de áudio
     campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 5 }, profundidade: { num: true, padrao: 1 }, inicio: INICIO } },
+  /* os tipos novos e o campo `ganho` (dB, só nas prateleiras e no pico) entram na revisão 15: `enumDesde` diz a
+     revisão de cada valor, e `ganho` é opcional, sem padrão, para o filtro que já existe não ganhar parâmetro */
   filtro: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['freq', 'q'],
-    campos: { tipo: { enum: ['passa-baixa', 'passa-alta', 'passa-banda'], padrao: 'passa-baixa' }, freq: { num: true, padrao: 800 }, q: { num: true, padrao: 1 } } },
+    campos: { tipo: { enum: TIPOS_FILTRO, padrao: 'passa-baixa', enumDesde: { 'prateleira-grave': 15, 'prateleira-aguda': 15, pico: 15, 'rejeita-faixa': 15, 'passa-tudo': 15 } },
+      freq: { num: true, padrao: 800 }, q: { num: true, padrao: 1 }, ganho: { num: true, opcional: true, desde: 15 } } },
   envelope: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['ganho'],
     campos: { ataque: { num: true, padrao: 0.01 }, pico: { num: true, padrao: 1 }, decaimento: { num: true, padrao: 0.1 }, duracao: { num: true, padrao: 0.2 }, inicio: INICIO },
     duracao: (p) => atraso(p) + p.duracao },
@@ -1179,6 +1318,13 @@ const OPS = {
   fm: { papel: 'audio-fonte', desde: 14, entrada: 'nenhuma', modulaveis: ['freq', 'indice'],
     campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno', desde: 14 }, freq: { num: true, padrao: 440, desde: 14 }, razao: { num: true, padrao: 1, desde: 14 },
       indice: { num: true, padrao: 2, desde: 14 }, indiceFinal: { num: true, opcional: true, desde: 14 }, queda: { num: true, padrao: 0.5, desde: 14 }, inicio: INICIO } },
+  /* pente (revisão 15) e redução (revisão 15): descritos acima, em FILTROS MAIS RICOS. O `atraso` do pente é
+     modulável (um lfo move o atraso do laço, o flanger), e a cauda dele conta na duração do grafo. */
+  pente: { papel: 'audio-proc', desde: 15, entrada: 'um', modulaveis: ['atraso'],
+    campos: { atraso: { num: true, padrao: 0.005, desde: 15 }, realimentacao: { num: true, padrao: 0.7, desde: 15 }, mistura: { num: true, padrao: 0.5, desde: 15 } },
+    duracao: (p, no, g) => duracaoMontante(g, no) + caudaDoPente(p.atraso, p.realimentacao) },
+  reducao: { papel: 'audio-proc', desde: 15, entrada: 'um', modulaveis: [],
+    campos: { bits: { num: true, padrao: 8, desde: 15 }, taxa: { num: true, padrao: 11025, desde: 15 } } },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
     campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 }, inicio: INICIO },
     duracao: (p) => atraso(p) + p.tempo },
@@ -1282,6 +1428,7 @@ export function revisaoExigida(PASSOS = [], PARAMS = {}) {
       r = Math.max(r, c[k] ?? Infinity);
       const campo = spec.campos[k];
       if (campo?.num && ehObjeto(a[k])) r = Math.max(r, 5);
+      if (campo?.enumDesde && campo.enumDesde[a[k]]) r = Math.max(r, campo.enumDesde[a[k]]);
       if (campo?.lista && Array.isArray(a[k])) for (const m of a[k]) for (const [kk, vv] of Object.entries(ehObjeto(m) ? m : {})) {
         if (!(kk in campo.lista)) return Infinity;
         if (ehObjeto(vv)) r = Math.max(r, 5);

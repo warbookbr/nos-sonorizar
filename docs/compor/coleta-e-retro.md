@@ -1,6 +1,6 @@
 # Coleta e retrô
 
-As receitas que existem são `moeda` (estilo retrô, finalidade `coleta`, alvo `moeda`) e `subir-nivel` (estilizado, `coleta`, alvo `subir-nivel`). No mapa, gema, vida, power-up, conquista, compra e criação de item estão como possíveis hoje. O gerador `bipe` cobre boa parte disso quando o som é uma sequência de notas, por exemplo `npm run som -- gerar bipe --tom 990 --duracao 0.08 --onda quadrada --varredura 12 --volume 0.35` para um bipe retrô.
+As receitas que existem são `moeda` (estilo retrô, finalidade `coleta`, alvo `moeda`), `subir-nivel` (estilizado, `coleta`, alvo `subir-nivel`) e `retro-pulo` (retrô, finalidade `interface-confirmacao`, um pulo feito com a operação `reducao`; ver "Filtros mais ricos, pente e redução" em `README.md`). No mapa, gema, vida, power-up, conquista, compra e criação de item estão como possíveis hoje. O gerador `bipe` cobre boa parte disso quando o som é uma sequência de notas, por exemplo `npm run som -- gerar bipe --tom 990 --duracao 0.08 --onda quadrada --varredura 12 --volume 0.35` para um bipe retrô.
 
 ## Camadas e por que existem
 

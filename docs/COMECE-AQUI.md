@@ -4,7 +4,7 @@ Esta página é para quem chega ao repositório, pessoa ou IA, e quer saber em p
 
 ## O que é
 
-O Sonorizar cria os sons do ecossistema NÓS. Um som é uma receita determinística: uma lista de passos de um grafo de sinal (oscilador, síntese FM, ruído, nuvem de impulsos, filtro, envelope, ganho, saturação, ressonador, soma, lfo, varredura de altura, mais o envio para uma sala), com parâmetros nomeados e uma semente, que reproduz sempre as mesmas amostras. O engine, no repositório `nos`, só toca receitas prontas com uma cópia do runtime daqui. Tudo o que cria, mede e julga um som mora neste repositório.
+O Sonorizar cria os sons do ecossistema NÓS. Um som é uma receita determinística: uma lista de passos de um grafo de sinal (oscilador, síntese FM, ruído, nuvem de impulsos, filtro, envelope, ganho, saturação, ressonador, pente, redução de bits e de taxa, soma, lfo, varredura de altura, mais o envio para uma sala), com parâmetros nomeados e uma semente, que reproduz sempre as mesmas amostras. O engine, no repositório `nos`, só toca receitas prontas com uma cópia do runtime daqui. Tudo o que cria, mede e julga um som mora neste repositório.
 
 ## Como um som nasce e é aprovado
 

@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle, curvasDoMovimento } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, criarReducao, atrasoNoLaco, limitarRealimentacao, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle, curvasDoMovimento } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -170,11 +170,27 @@ export function ligarEnvios(ctx, envios) {
    silêncio no contexto ao vivo.
 ---------------------------------------------------------------------------- */
 export const PROCESSADOR_DINAMICA = 'somnucleo-dinamica-8';
-const OPS_DINAMICA = new Set(['compressor', 'limitador']);
+export const PROCESSADOR_REDUCAO = 'somnucleo-reducao-12';
+const OPS_DINAMICA = new Set(['compressor', 'limitador', 'reducao']);   // o módulo de AudioWorklet é um só (revisão 15)
 const _dinamica = new WeakMap();      // ctx -> Promise do módulo
 const _dinamicaPronta = new WeakSet(); // contextos com o módulo carregado
 export function fonteDoProcessadorDinamica() {
   return `const criarDinamica = ${criarDinamica.toString()};
+const criarReducao = ${criarReducao.toString()};
+registerProcessor('${PROCESSADOR_REDUCAO}', class extends AudioWorkletProcessor {
+  constructor(o) {
+    super();
+    const p = o.processorOptions;
+    this.fim = p.fim;
+    this.d = criarReducao(p.params, sampleRate, p.canais);
+    this.port.onmessage = (e) => { if (e.data && typeof e.data.fim === 'number') this.fim = Math.min(this.fim, e.data.fim); };
+  }
+  process(entradas, saidas) {
+    const s = saidas[0];
+    this.d(entradas[0] || [], s, s[0].length);
+    return currentTime < this.fim;
+  }
+});
 registerProcessor('${PROCESSADOR_DINAMICA}', class extends AudioWorkletProcessor {
   constructor(o) {
     super();
@@ -195,8 +211,14 @@ registerProcessor('${PROCESSADOR_DINAMICA}', class extends AudioWorkletProcessor
 export function carregarDinamica(ctx) {
   let p = _dinamica.get(ctx);
   if (!p) {
-    const url = URL.createObjectURL(new Blob([fonteDoProcessadorDinamica()], { type: 'text/javascript' }));
-    p = ctx.audioWorklet.addModule(url).then(() => { _dinamicaPronta.add(ctx); URL.revokeObjectURL(url); });
+    const fonte = fonteDoProcessadorDinamica();
+    const url = URL.createObjectURL(new Blob([fonte], { type: 'text/javascript' }));
+    /* uma página sem origem (aberta de file:// ou num iframe isolado) não deixa o worklet carregar um Blob;
+       o mesmo texto vai então numa URL data:, que esse contexto aceita */
+    p = ctx.audioWorklet.addModule(url)
+      .catch(() => ctx.audioWorklet.addModule(`data:text/javascript;charset=utf-8,${encodeURIComponent(fonte)}`))
+      .then(() => { _dinamicaPronta.add(ctx); })
+      .finally(() => URL.revokeObjectURL(url));
     _dinamica.set(ctx, p);
   }
   return p;
@@ -227,7 +249,7 @@ export function preparar(receitaOuGrafo, ctx, opts = {}) {
 
 /* tradução dos enums do vocabulário (pt-BR, dado da peça) pros nomes do Web Audio */
 const OSC_WEB = { seno: 'sine', quadrada: 'square', triangular: 'triangle', serra: 'sawtooth' };
-const FILTRO_WEB = { 'passa-baixa': 'lowpass', 'passa-alta': 'highpass', 'passa-banda': 'bandpass' };
+const FILTRO_WEB = { 'passa-baixa': 'lowpass', 'passa-alta': 'highpass', 'passa-banda': 'bandpass', 'prateleira-grave': 'lowshelf', 'prateleira-aguda': 'highshelf', pico: 'peaking', 'rejeita-faixa': 'notch', 'passa-tudo': 'allpass' };
 
 /* ----------------------------------------------------------------------------
    A TABELA DO ADAPTADOR, gêmea da tabela de operações do núcleo: como cada operação vira Web Audio.
@@ -316,6 +338,7 @@ const ADAPTADORES = {
       const f = ctx.createBiquadFilter();
       f.type = FILTRO_WEB[p.tipo] || 'lowpass';
       f.frequency.value = p.freq; f.Q.value = p.q;
+      if (p.ganho != null) f.gain.value = p.ganho;   // dB, só conta nas prateleiras e no pico (revisão 15)
       return { entrada: f, saida: f, params: { freq: f.frequency, q: f.Q }, fontes: [] };
     },
   },
@@ -412,6 +435,31 @@ const ADAPTADORES = {
       for (let k = 1; k < elos.length; k++) elos[k - 1].connect(elos[k]);
       const ultimo = elos[elos.length - 1];
       return { entrada: elos[0], entradaDe: (i) => (i < 2 ? elos[0] : elos[i - 1]), saida: ultimo, params: { ganho: ultimo.gain }, fontes: [] };
+    },
+  },
+  /* a redução de bits e de taxa (revisão 15) no mesmo AudioWorklet, com `criarReducao` do núcleo */
+  reducao: { montar: (ctx, no, opts) => montarReducao(ctx, no, opts) },
+  pente: {
+    /* Um filtro de pente com realimentação, y[n] = x[n] + g y[n - D], montado como laço interno desta operação:
+       o grafo da receita continua sem ciclos. `laco` (um ganho) soma a entrada e o que volta, passa pelo
+       DelayNode (`delayTime` = `atrasoNoLaco`, o atraso pedido menos o bloco de 128 amostras que o laço do
+       Chromium soma) e volta pelo ganho de realimentação. A saída mistura o seco (1 - mistura) com o pente
+       normalizado para pico 1, mistura * (1 - |g|). O `atraso` é o AudioParam do delayTime, que um lfo pode
+       mover (o flanger); voz.definir põe o delayTime direto, e o atraso total é esse valor mais o bloco. */
+    montar(ctx, { params: p }) {
+      const sr = ctx.sampleRate, g = limitarRealimentacao(p.realimentacao), m = Math.min(1, Math.max(0, p.mistura));
+      const entrada = ctx.createGain(); entrada.gain.value = 1;
+      const laco = ctx.createGain(); laco.gain.value = 1;
+      const atraso = ctx.createDelay(1);
+      atraso.delayTime.value = Math.min(1, atrasoNoLaco(p.atraso, sr));
+      const volta = ctx.createGain(); volta.gain.value = g;
+      const seco = ctx.createGain(); seco.gain.value = 1 - m;
+      const molhado = ctx.createGain(); molhado.gain.value = m * (1 - Math.abs(g));
+      const saida = ctx.createGain(); saida.gain.value = 1;
+      entrada.connect(seco); seco.connect(saida);
+      entrada.connect(laco); laco.connect(atraso); atraso.connect(volta); volta.connect(laco);
+      laco.connect(molhado); molhado.connect(saida);
+      return { entrada, saida, params: { atraso: atraso.delayTime }, fontes: [] };
     },
   },
   /* a dinâmica (revisão 8) num AudioWorkletNode com o processador do núcleo; ver PROCESSADOR DE DINÂMICA */
@@ -513,6 +561,19 @@ const ADAPTADORES = {
   },
 };
 
+function montarReducao(ctx, no, { fim, laco }) {
+  if (!_dinamicaPronta.has(ctx)) return undefined;   // só numa receita recusada (sem saída), que não toca
+  const canais = no.canais ?? 1;
+  /* num laço o contador do hold volta a zero a cada período, para o ciclo fechar sem emenda */
+  const params = laco ? { ...no.params, periodo: laco.n } : no.params;
+  const n = new AudioWorkletNode(ctx, PROCESSADOR_REDUCAO, {
+    numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [canais],
+    channelCount: canais, channelCountMode: 'explicit', channelInterpretation: 'speakers',
+    processorOptions: { params, canais, fim },
+  });
+  return { entrada: n, saida: n, params: {}, fontes: [], parar: (t) => n.port.postMessage({ fim: t }) };
+}
+
 function montarDinamica(ctx, no, { fim }) {
   if (!_dinamicaPronta.has(ctx)) return undefined;   // só numa receita recusada (sem saída), que não toca
   const canais = no.canais ?? 1;
@@ -544,7 +605,7 @@ export function construirGrafo(grafo, ctx, quando = 0, opts = {}) {
   const laco = grafo.laco ? periodoDoLaco(grafo.laco.dur, sr) : null;
   const fimFontes = laco ? Infinity : quando + dur + 0.03;   // cauda curta pra o decaimento fechar
   const montados = new Map();               // id -> { entrada, saida, params:{freq,ganho,q}, fontes:[], controle }
-  if (grafo.saida != null && usaDinamica(grafo) && !_dinamicaPronta.has(ctx)) throw new Error('som: a receita usa compressor ou limitador e o processador de dinâmica não foi carregado neste contexto; espere carregarDinamica(ctx) ou carregar(receita, ctx) antes de construirGrafo');
+  if (grafo.saida != null && usaDinamica(grafo) && !_dinamicaPronta.has(ctx)) throw new Error('som: a receita usa compressor, limitador ou redução e o processador de dinâmica não foi carregado neste contexto; espere carregarDinamica(ctx) ou carregar(receita, ctx) antes de construirGrafo');
   /* o processador de dinâmica encerra um pouco depois das fontes (o atraso do limitador e uma folga) */
   const fim = fimFontes + 0.1;
 

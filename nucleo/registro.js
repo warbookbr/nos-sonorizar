@@ -84,11 +84,12 @@ const DESCRICOES = {
     },
   },
   filtro: {
-    desc: 'Filtro biquad que esculpe o espectro do áudio que recebe.',
+    desc: 'Filtro biquad que esculpe o espectro do áudio que recebe. Passa-baixa, passa-alta e passa-banda cortam; as prateleiras e o pico realçam ou atenuam uma região em dB, sem cortá-la; o rejeita-faixa abre um entalhe; o passa-tudo só muda a fase.',
     params: {
-      tipo: { desc: 'Passa-baixa abafa, passa-alta afina, passa-banda isola uma região.' },
-      freq: { unidade: 'Hz', faixa: FREQ_AUDIVEL, desc: 'Frequência de corte, ou o centro no passa-banda.' },
-      q: { unidade: '', faixa: [0.1, 30], desc: 'Ressonância; valores altos estreitam a banda e criam um pico no corte.' },
+      tipo: { desc: 'Passa-baixa abafa, passa-alta afina, passa-banda isola uma região. Desde a revisão 15: prateleira-grave realça ou corta tudo abaixo de freq, prateleira-aguda tudo acima, pico faz um sino de realce ou corte em torno de freq, rejeita-faixa abre um entalhe estreito em freq, e passa-tudo deixa o ganho em 1 e muda só a fase.' },
+      freq: { unidade: 'Hz', faixa: FREQ_AUDIVEL, desc: 'Frequência de corte, ou o centro no passa-banda, no pico e no rejeita-faixa, ou a de transição das prateleiras (onde o ganho vale metade do pedido, em dB).' },
+      q: { unidade: '', faixa: [0.1, 30], desc: 'Ressonância; valores altos estreitam a banda e criam um pico no corte. No passa-baixa e no passa-alta é em dB (Q = 10^(q/20)), nos outros tipos é linear, e as prateleiras o ignoram.' },
+      ganho: { unidade: 'dB', faixa: [-24, 24], desc: 'Opcional (revisão 15): o ganho em dB das prateleiras e do pico, positivo realça e negativo corta; nos outros tipos não tem efeito.' },
     },
   },
   envelope: {
@@ -136,6 +137,21 @@ const DESCRICOES = {
         },
       },
       ganho: { unidade: 'ganho', faixa: [0, 2], desc: 'Ganho linear geral, aplicado depois da soma dos modos.' },
+    },
+  },
+  pente: {
+    desc: 'Filtro de pente com realimentação: um atraso curto cuja saída volta à entrada, y[n] = x[n] + g y[n - D]. A resposta ao impulso é uma fila de ecos em D, 2D, 3D, e o espectro é um pente de picos nos múltiplos de 1/D (com realimentação negativa, nos pontos intermediários). Atraso de 3 a 10 ms com realimentação alta soa metálico e tonal, com altura 1/D; de 10 a 30 ms com realimentação média é a ressonância de um tubo; um lfo movendo o atraso em décimos de milissegundo, com mistura 0,5 e realimentação negativa, é um flanger. O laço mora dentro da operação, então o grafo da receita continua sem ciclo. O menor atraso é 128 amostras (2,9 ms a 44,1 kHz).',
+    params: {
+      atraso: { unidade: 's', faixa: [0.0029, 1], desc: 'Atraso D do laço; os picos caem em múltiplos de 1/atraso. Abaixo de 128 amostras (2,9 ms a 44,1 kHz) vale 128 amostras. Para um pente exato, use um número inteiro de amostras. Um lfo pode mirá-lo, e a profundidade do lfo é em segundos.' },
+      realimentacao: { unidade: '', faixa: [-0.99, 0.99], desc: 'Fração do que volta à entrada, com sinal: positiva põe os picos em k/atraso e negativa em (k + 1/2)/atraso. Quanto mais perto de 1 em módulo, mais estreitos os picos e mais longa a cauda (cerca de atraso * ln(0,001) / ln |g| segundos até -60 dB, que conta na duração do grafo); o núcleo limita a 0,999.' },
+      mistura: { unidade: '', faixa: [0, 1], desc: 'De 0 (só o som original) a 1 (só o pente). O pente é normalizado para o pico dele valer 1, então com mistura 1 e g = 0,9 os picos ficam em 0 dB e os vales em -25,6 dB.' },
+    },
+  },
+  reducao: {
+    desc: 'Redução de bits e de taxa de amostragem, o retrô autêntico sem imitar jogo nenhum: segura o sinal por N amostras (a taxa efetiva é a do contexto dividida por N, e surgem as imagens espectrais de quem amostra devagar) e quantiza cada amostra em 2^bits níveis (surge o ruído de quantização). Calculado amostra a amostra pelo núcleo e tocado no mesmo AudioWorklet da dinâmica, igual em todo navegador; não atrasa o sinal.',
+    params: {
+      bits: { unidade: 'bits', faixa: [1, 24], desc: 'Resolução: a saída tem 2^bits níveis entre -1 e 1; 8 é o clássico, 4 já é áspero, 2 deixa quatro níveis; como num conversor de complemento de dois, os níveis vão de -1 a 1 menos um passo e incluem o zero (o silêncio continua silêncio). O ruído de quantização de um seno de escala cheia fica 6,02 bits + 1,76 dB abaixo do sinal.' },
+      taxa: { unidade: 'Hz', faixa: [500, 44100], desc: 'Taxa de amostragem alvo; o sinal é segurado por N = round(taxa do contexto / taxa) amostras e a taxa efetiva é a do contexto dividida por N (a taxa alvo 8000 dá 7350 Hz a 44,1 kHz e 8000 Hz a 48 kHz). Uma taxa acima de dois terços da do contexto não reduz nada.' },
     },
   },
   soma: {

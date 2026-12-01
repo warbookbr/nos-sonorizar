@@ -12960,6 +12960,142 @@
       }
     },
     {
+      "arquivo": "receitas/retro-pulo.json",
+      "canonSha": "134a76e4e136cbd2bc4187e97e60f7c71c280732bb9e2be25bb8544249f34556",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 12
+        },
+        "meta": {
+          "nome": "retro-pulo",
+          "desc": "Pulo retrô: uma nota quadrada com varredura para cima e uma triangular uma oitava abaixo, com redução de bits e de taxa",
+          "finalidade": "interface-confirmacao",
+          "estilo": "retro"
+        },
+        "PARAMS": {
+          "inicio": 370,
+          "fim": 1100,
+          "tempoVarredura": 0.14,
+          "pico": 0.42,
+          "picoGrave": 0.16,
+          "duracao": 0.22,
+          "decaimento": 0.08,
+          "bits": 5,
+          "taxa": 8000,
+          "nivel": 1
+        },
+        "PASSOS": [
+          [
+            "oscilador",
+            {
+              "id": "voz",
+              "tipo": "quadrada",
+              "freq": "inicio"
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "vozSobe",
+              "de": "voz",
+              "freq0": "inicio",
+              "freq1": "fim",
+              "tempo": "tempoVarredura"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "vozEnv",
+              "de": "voz",
+              "ataque": 0.001,
+              "pico": "pico",
+              "decaimento": "decaimento",
+              "duracao": "duracao"
+            }
+          ],
+          [
+            "oscilador",
+            {
+              "id": "base",
+              "tipo": "triangular",
+              "freq": {
+                "de": "inicio",
+                "vezes": 0.5
+              }
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "baseSobe",
+              "de": "base",
+              "freq0": {
+                "de": "inicio",
+                "vezes": 0.5
+              },
+              "freq1": {
+                "de": "fim",
+                "vezes": 0.5
+              },
+              "tempo": "tempoVarredura"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "baseEnv",
+              "de": "base",
+              "ataque": 0.001,
+              "pico": "picoGrave",
+              "decaimento": "decaimento",
+              "duracao": "duracao"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "nota",
+              "de": [
+                "vozEnv",
+                "baseEnv"
+              ]
+            }
+          ],
+          [
+            "reducao",
+            {
+              "id": "grao",
+              "de": "nota",
+              "bits": "bits",
+              "taxa": "taxa"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "limpo",
+              "de": "grao",
+              "tipo": "passa-alta",
+              "freq": 40,
+              "q": 0.7
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "saida",
+              "de": "limpo",
+              "valor": "nivel"
+            }
+          ]
+        ],
+        "semente": 1
+      }
+    },
+    {
       "arquivo": "receitas/sino-fm.json",
       "canonSha": "f533df7ab8c5e517007a970aa5e954a00fce1296cf2b0cd5e7d8c3bca0e53365",
       "receita": {

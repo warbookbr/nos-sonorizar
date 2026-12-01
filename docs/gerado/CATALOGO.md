@@ -92,15 +92,16 @@ A operação `lfo` é um modulador, que não soa por si e move um parâmetro de 
 
 ## filtro
 
-Filtro biquad que esculpe o espectro do áudio que recebe.
+Filtro biquad que esculpe o espectro do áudio que recebe. Passa-baixa, passa-alta e passa-banda cortam; as prateleiras e o pico realçam ou atenuam uma região em dB, sem cortá-la; o rejeita-faixa abre um entalhe; o passa-tudo só muda a fase.
 
 A operação `filtro` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Um modulador pode mirar os parâmetros `freq` e `q`.
 
 | parâmetro | tipo | unidade | padrão | faixa | descrição |
 | --- | --- | --- | --- | --- | --- |
-| `tipo` | enum: `'passa-baixa'`, `'passa-alta'`, `'passa-banda'` |  | `'passa-baixa'` | sem faixa | Passa-baixa abafa, passa-alta afina, passa-banda isola uma região. |
-| `freq` | num | Hz | `800` | 20 a 20000 | Frequência de corte, ou o centro no passa-banda. |
-| `q` | num |  | `1` | 0.1 a 30 | Ressonância; valores altos estreitam a banda e criam um pico no corte. |
+| `tipo` | enum: `'passa-baixa'`, `'passa-alta'`, `'passa-banda'`, `'prateleira-grave'`, `'prateleira-aguda'`, `'pico'`, `'rejeita-faixa'`, `'passa-tudo'` |  | `'passa-baixa'` | sem faixa | Passa-baixa abafa, passa-alta afina, passa-banda isola uma região. Desde a revisão 12: prateleira-grave realça ou corta tudo abaixo de freq, prateleira-aguda tudo acima, pico faz um sino de realce ou corte em torno de freq, rejeita-faixa abre um entalhe estreito em freq, e passa-tudo deixa o ganho em 1 e muda só a fase. |
+| `freq` | num | Hz | `800` | 20 a 20000 | Frequência de corte, ou o centro no passa-banda, no pico e no rejeita-faixa, ou a de transição das prateleiras (onde o ganho vale metade do pedido, em dB). |
+| `q` | num |  | `1` | 0.1 a 30 | Ressonância; valores altos estreitam a banda e criam um pico no corte. No passa-baixa e no passa-alta é em dB (Q = 10^(q/20)), nos outros tipos é linear, e as prateleiras o ignoram. |
+| `ganho` | num | dB | não definido | -24 a 24 | Opcional (revisão 12): o ganho em dB das prateleiras e do pico, positivo realça e negativo corta; nos outros tipos não tem efeito. |
 
 ## envelope
 
@@ -169,6 +170,29 @@ Cada item de `modos` é um objeto com estes campos, e cada valor é número, nom
 | `freq` | num | Hz | obrigatório | 20 a 20000 | Frequência do modo; acima de quase metade da taxa de amostragem ela é limitada. |
 | `ganho` | num | amplitude | `1` | 0 a 2 | Amplitude inicial da resposta do modo a um impulso unitário, qualquer que seja o decaimento. |
 | `decaimento` | num | s | `0.3` | 0.005 a 10 | Segundos até a amplitude do modo cair 60 dB (a milésima parte); conta na duração do grafo a partir do início da excitação. |
+
+## pente
+
+Filtro de pente com realimentação: um atraso curto cuja saída volta à entrada, y[n] = x[n] + g y[n - D]. A resposta ao impulso é uma fila de ecos em D, 2D, 3D, e o espectro é um pente de picos nos múltiplos de 1/D (com realimentação negativa, nos pontos intermediários). Atraso de 3 a 10 ms com realimentação alta soa metálico e tonal, com altura 1/D; de 10 a 30 ms com realimentação média é a ressonância de um tubo; um lfo movendo o atraso em décimos de milissegundo, com mistura 0,5 e realimentação negativa, é um flanger. O laço mora dentro da operação, então o grafo da receita continua sem ciclo. O menor atraso é 128 amostras (2,9 ms a 44,1 kHz).
+
+A operação `pente` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Um modulador pode mirar o parâmetro `atraso`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `atraso` | num | s | `0.005` | 0.0029 a 1 | Atraso D do laço; os picos caem em múltiplos de 1/atraso. Abaixo de 128 amostras (2,9 ms a 44,1 kHz) vale 128 amostras. Para um pente exato, use um número inteiro de amostras. Um lfo pode mirá-lo, e a profundidade do lfo é em segundos. |
+| `realimentacao` | num |  | `0.7` | -0.99 a 0.99 | Fração do que volta à entrada, com sinal: positiva põe os picos em k/atraso e negativa em (k + 1/2)/atraso. Quanto mais perto de 1 em módulo, mais estreitos os picos e mais longa a cauda (cerca de atraso * ln(0,001) / ln \|g\| segundos até -60 dB, que conta na duração do grafo); o núcleo limita a 0,999. |
+| `mistura` | num |  | `0.5` | 0 a 1 | De 0 (só o som original) a 1 (só o pente). O pente é normalizado para o pico dele valer 1, então com mistura 1 e g = 0,9 os picos ficam em 0 dB e os vales em -25,6 dB. |
+
+## reducao
+
+Redução de bits e de taxa de amostragem, o retrô autêntico sem imitar jogo nenhum: segura o sinal por N amostras (a taxa efetiva é a do contexto dividida por N, e surgem as imagens espectrais de quem amostra devagar) e quantiza cada amostra em 2^bits níveis (surge o ruído de quantização). Calculado amostra a amostra pelo núcleo e tocado no mesmo AudioWorklet da dinâmica, igual em todo navegador; não atrasa o sinal.
+
+A operação `reducao` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Nenhum parâmetro dela pode ser mirado por um modulador.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `bits` | num | bits | `8` | 1 a 24 | Resolução: a saída tem 2^bits níveis entre -1 e 1; 8 é o clássico, 4 já é áspero, 2 deixa quatro níveis; como num conversor de complemento de dois, os níveis vão de -1 a 1 menos um passo e incluem o zero (o silêncio continua silêncio). O ruído de quantização de um seno de escala cheia fica 6,02 bits + 1,76 dB abaixo do sinal. |
+| `taxa` | num | Hz | `11025` | 500 a 44100 | Taxa de amostragem alvo; o sinal é segurado por N = round(taxa do contexto / taxa) amostras e a taxa efetiva é a do contexto dividida por N (a taxa alvo 8000 dá 7350 Hz a 44,1 kHz e 8000 Hz a 48 kHz). Uma taxa acima de dois terços da do contexto não reduz nada. |
 
 ## soma
 
