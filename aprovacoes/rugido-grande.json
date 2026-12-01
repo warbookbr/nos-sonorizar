@@ -22,6 +22,24 @@
         "tom.saliencia": 0.5721
       },
       "id": "i1u26vpnqs472l9nli6o"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "86249def77c3fca0cf99088a2e8762d6f1c581f4bf7b0ff655f1c37242c13026",
+      "veredito": "reprovado",
+      "nota": "parece ter o barulho que fizemos para o vento junto do rugido, oque suja ele",
+      "medidas": {
+        "bandas.grave": 0.4182,
+        "brilho.centroidePotenciaHz": 717.1,
+        "decaimento.ate40dBMs": 1312,
+        "decaimento.fimAudivelS": 1.788,
+        "envelope.retomadas": 0,
+        "eventos.lista.0.brilhoHz": 762.6,
+        "nivel.rmsGlobalDb": -17.86,
+        "planicidade.media": 0.0001291,
+        "tom.saliencia": 0.5036
+      },
+      "id": "dsnt6mo575s4n3aq8gh3"
     }
   ]
 }

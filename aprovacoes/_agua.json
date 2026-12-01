@@ -22,6 +22,23 @@
         "tom.saliencia": 0.4946
       },
       "id": "zx2i5vb6hz0bhk67lifv"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "c3759e20f4247da156b1fd252147acd3b0d8ea560fc50f9740267bb53dc9b72c",
+      "veredito": "reprovado",
+      "nota": "não esta limpa, tem um som agressivo junto das bolhas, parece algo ferementando de maneira robotica",
+      "medidas": {
+        "bandas.grave": 0.02257,
+        "brilho.centroidePotenciaHz": 2104,
+        "decaimento.fimAudivelS": 11.99,
+        "envelope.retomadas": 6,
+        "eventos.lista.0.brilhoHz": 2211,
+        "nivel.rmsGlobalDb": -20.1,
+        "planicidade.media": 0.0551,
+        "tom.saliencia": 0.4294
+      },
+      "id": "bvr3x7qy2wf1szzptlso"
     }
   ]
 }

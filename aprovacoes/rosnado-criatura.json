@@ -22,6 +22,24 @@
         "tom.saliencia": 0.6451
       },
       "id": "cgbpjhxgi5qao9uxk5wq"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "24896f5d25244438e0d6a348dcf9c037b7de05b17fede4ee4ccf7c3d8598b17d",
+      "veredito": "reprovado",
+      "nota": "muito robotico ainda",
+      "medidas": {
+        "bandas.grave": 0.6055,
+        "brilho.centroidePotenciaHz": 340.5,
+        "decaimento.ate40dBMs": 545.7,
+        "decaimento.fimAudivelS": 1.358,
+        "envelope.retomadas": 2,
+        "eventos.lista.0.brilhoHz": 355.3,
+        "nivel.rmsGlobalDb": -14.46,
+        "planicidade.media": 0.0000469,
+        "tom.saliencia": 0.6901
+      },
+      "id": "sk14ejvavscr41j4z8xb"
     }
   ]
 }

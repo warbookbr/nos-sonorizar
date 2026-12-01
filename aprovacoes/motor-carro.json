@@ -21,6 +21,23 @@
         "tom.saliencia": 0.01449
       },
       "id": "1nt3ou5lfb7p33d0i4vx"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "5f2c4c813ca09c0599478a8d5f005e8f0cf86eb4008ccc56aaa87930597e5be3",
+      "veredito": "reprovado",
+      "nota": "atrás do ronco parece ter um daqueles borrifadores automaticos de colocar no chão que borrifa aguá, tipo um som assim.",
+      "medidas": {
+        "bandas.grave": 0.7339,
+        "brilho.centroidePotenciaHz": 262.8,
+        "decaimento.fimAudivelS": 3.988,
+        "envelope.retomadas": 0,
+        "eventos.lista.0.brilhoHz": 341.3,
+        "nivel.rmsGlobalDb": -16,
+        "planicidade.media": 0.00344,
+        "tom.saliencia": 0.2815
+      },
+      "id": "o3rhylmr4k4oy5icci9v"
     }
   ]
 }

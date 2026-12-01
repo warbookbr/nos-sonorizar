@@ -22,6 +22,24 @@
         "eventos.lista.0.brilhoHz": 408.2
       },
       "id": "conversa-2026-12-01-lona-trovao-esquerda"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "ea37413aec8299e476ecb127f7c5f58e7dcd15332c357a34c8fd05a6ec8df228",
+      "veredito": "reprovado",
+      "nota": "do 0s até o 1,039 por ali, parece ter uma caixa de papelão caindo. Esse barulho aparece depois ali dentro do espaço de tempo de 1.558s a 1.634. \nDe resto (não sei o nome do barulho, mas a trovoada em si esta se aproximando de boa, mas parece meio rouca.",
+      "medidas": {
+        "bandas.grave": 0.7245,
+        "brilho.centroidePotenciaHz": 220.5,
+        "decaimento.ate40dBMs": 2061,
+        "decaimento.fimAudivelS": 5.521,
+        "envelope.retomadas": 11,
+        "eventos.lista.0.brilhoHz": 224.6,
+        "nivel.rmsGlobalDb": -39.79,
+        "planicidade.media": 3.445e-7,
+        "tom.saliencia": 0.5717
+      },
+      "id": "bmghzfcfr42bwyz76162"
     }
   ]
 }
