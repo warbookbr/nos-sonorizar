@@ -16,7 +16,7 @@ A IA que cria e julga os sons não ouve e, até aqui, julgou por resumos. A pess
 
 ## Etapas
 
-1. Transcritor no núcleo de análise (`nucleo/partitura.js`), com os níveis de uma linha, por faixa, linha do tempo e eventos, o comando `npm run som -- transcrever` e um gate de gabarito. Não toca no runtime nem no golden.
+1. Transcritor no núcleo de análise (`nucleo/partitura.js`), com os níveis de uma linha, por faixa, linha do tempo e eventos, o comando `npm run som -- transcrever` e um gate de gabarito. Não toca no runtime nem no golden. Feita em 2026-12-01: o transcritor, o comando, o gate `gabarito da partitura` (`tools/partitura.mjs`, nove sons sintéticos), os testes e o guia `docs/compor/partitura.md`. O teste do projeto repetido com ele separou de novo os oito trovões das oito caixas, achou os cinco modos do `madeira-caindo` e contou de 0,2 a 1,3 eventos por segundo nos trovões, em vez de 3 a 6.
 2. Dicionário de fontes (`dicionario/` e `nucleo/dicionario.js`), primeiro grupo: trovão, caixa caindo, arrastar, lona e sacola, fogos distantes; vinte gravações por fonte, metade de prova, só números no repositório; gate de verbete conferido.
 3. Fluxo e crítico reformado: a skill de pedido de som ganha os passos de leitura; o crítico lê partitura e verbetes sem o rótulo e responde que fonte é; prova histórica com os vereditos de `aprovacoes/`. O trovão volta a ser trabalhado aqui.
 4. Provas de fidelidade como gates: ressíntese, separação pelos vereditos e invariância a ganho, taxa e compressão.

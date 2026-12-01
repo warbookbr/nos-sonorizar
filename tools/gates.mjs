@@ -54,6 +54,7 @@ const gates = [
   ['planos', ['node', 'tools/planos.mjs'], null, 5],
   ['typecheck', ['npm', 'run', '-s', 'typecheck'], [...BASE, 'tests/', 'tsconfig.json'], 5],
   ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts', 'cobertura/', 'lacunas/', 'aprovacoes/', 'rodadas/', 'tools/som.mjs', 'tools/auditar.mjs', 'tools/vereditos.mjs', 'tools/escolhas.mjs', 'tools/prancha.mjs', 'tools/laboratorio.mjs', 'tools/critico.mjs', 'tools/golden.mjs', 'gravacoes/', 'amostras/', '.claude/agents/'], 28],   // 2026-12-01: 20,7 s com 28 sons e as bancadas em paralelo (era 15); 2026-12-01: subiu de 22 para 28 com a bancada solo em paralelo
+  ['gabarito da partitura', ['node', 'tools/partitura.mjs'], [...BASE, 'tools/partitura.mjs', 'tests/fixtures/partituras-gabarito.json'], 15],   // 2026-12-01: 4,0 s sozinho e 11,2 s com a bateria inteira
   ['receitas em JSON em dia', ['node', 'tools/receitas.mjs'], [...BASE, 'pecas-som/', 'receitas/', 'tools/receitas.mjs'], 2],
   ['assinatura do runtime', ['node', 'tools/runtime.mjs'], ['motor/', 'docs/runtime.json', 'tools/runtime.mjs'], 2],
   ['catálogo e famílias em dia', ['node', 'tools/catalogo.mjs'], ['nucleo/', 'motor/', 'cobertura/', 'docs/gerado/', 'tools/catalogo.mjs'], 2],

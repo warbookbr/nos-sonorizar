@@ -30,6 +30,8 @@
      lacunas [--todas]                      as capacidades a criar (lacunas/)
      aprovacoes [som]                       o último veredicto da pessoa sobre cada som (aprovacoes/), ou
                                             todos os veredictos de um som
+     transcrever <som|arquivo|id> [--nivel linha|faixas|tempo|eventos|tudo] [--camada C] [--json] [--seco] [--trecho a:b]
+                                            a partitura do som (nucleo/partitura.js; docs/compor/partitura.md)
 
    Os comandos que renderizam usam o Chromium das bancadas. Um servidor MCP pode vir depois, por
    cima destes mesmos comandos. Outros comandos do laboratório: `npm run prancha`, `npm run critico` e
@@ -55,6 +57,7 @@ import { receitaDe, receitaParaJSON, validarReceita, duracaoDe } from '../motor/
 import { medir, varrer, nuvem } from './laboratorio.mjs';
 import { ajustar as ajustarParametros } from './lib/ajustar.mjs';
 import { rodada } from './lib/rodada.mjs';
+import { comandoTranscrever } from './lib/transcrever.mjs';
 
 const [cmd, ...args] = process.argv.slice(2);
 const opcoes = (lista) => {
@@ -222,6 +225,7 @@ const comandos = {
   varrer,
   rodada,
   nuvem,
+  transcrever: comandoTranscrever,
 
   async ajustar(lista) {
     const r = await ajustarParametros(lista);
@@ -318,7 +322,7 @@ function modelo(tonal) {
 }
 
 if (!cmd || !comandos[cmd]) {
-  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 34).join('\n'));
+  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 36).join('\n'));
   process.exit(cmd ? 2 : 0);
 }
 process.exit(await comandos[cmd](args));
