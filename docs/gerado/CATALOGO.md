@@ -147,16 +147,20 @@ A operação `amostra` é uma fonte de áudio, que gera sinal sem depender de ou
 
 ## lfo
 
-Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira.
+Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira. Desde a revisão 18, o tipo acaso é uma curva lenta e irregular sorteada pela semente (ruído suave interpolado), para rajadas de vento, ondas e chamas que não se repetem.
 
 A operação `lfo` é um modulador, que não soa por si e move um parâmetro de outro nó. Não recebe entrada, e o passo não tem o campo `de`. Mira um parâmetro de outro nó pelo campo `alvo: {no, param}`, e esse parâmetro precisa estar entre os moduláveis do nó mirado. Um modulador pode mirar o parâmetro `freq`.
 
 | parâmetro | tipo | unidade | padrão | faixa | descrição |
 | --- | --- | --- | --- | --- | --- |
-| `tipo` | enum: `'seno'`, `'quadrada'`, `'triangular'`, `'serra'` |  | `'seno'` | sem faixa | Forma da oscilação. |
-| `freq` | num | Hz | `5` | 0.01 a 50 | Taxa da oscilação. |
+| `tipo` | enum: `'seno'`, `'quadrada'`, `'triangular'`, `'serra'`, `'acaso'` |  | `'seno'` | sem faixa | Forma da oscilação. Seno, quadrada, triangular e serra são periódicas. Desde a revisão 18, acaso é ruído suave: pontos sorteados a intervalos desiguais (de 0,3 a 1,7 vezes 1 / freq), ligados por uma cúbica monótona que fica em [-1, 1]; cada subida e cada descida tem duração e altura próprias, e num laço a curva fecha sem emenda. |
+| `freq` | num | Hz | `5` | 0.01 a 50 | Taxa da oscilação; no acaso, quantos pontos por segundo, em média, na oitava mais lenta (0,1 é uma rajada a cada 10 s), e não é modulável. |
 | `profundidade` | num | unidade do alvo | `1` | sem faixa | Amplitude da oscilação, somada ao valor do parâmetro alvo e medida na unidade dele (Hz para freq, ganho linear para ganho). |
 | `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a oscilação começa; antes disso o parâmetro alvo fica no valor fixo. |
+| `oitavas` | num |  | não definido | 1 a 4 | Só no acaso (revisão 18): quantas curvas somar, cada uma 2,17 vezes mais rápida que a anterior. Uma é um vaivém liso; três dão a rajada com sopros por dentro. Sem ele vale 1. |
+| `detalhe` | num |  | não definido | 0 a 1 | Só no acaso (revisão 18): o peso de cada oitava sobre a anterior; 0,5 deixa os sopros rápidos com metade da força da rajada. Sem ele vale 0,5. |
+| `assimetria` | num |  | não definido | 0 a 1 | Só no acaso (revisão 18): 0 deixa a curva simétrica; perto de 1 ela passa mais tempo embaixo e sobe em picos curtos (calmaria longa, rajada forte). Sem ele vale 0. |
+| `canal` | num |  | não definido | 0 a 1000 | Só no acaso (revisão 18): lfo ao acaso com o mesmo canal e os mesmos freq, oitavas, detalhe e assimetria dão a mesma curva, para o nível, o brilho e a altura de um vento andarem juntos, cada parâmetro com um modulador só. Sem ele, a curva sai do id do nó. |
 
 ## filtro
 

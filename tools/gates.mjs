@@ -78,6 +78,7 @@ const gates = [
   ['amostras em ordem', ['node', 'tools/amostras.mjs'], ['amostras/', 'receitas/', 'nucleo/amostras.js', 'motor/somnucleo.js', 'tools/amostras.mjs'], 3],
   ['bancada amostra', ['node', 'tools/bancadas/amostra.mjs'], [...NAVEGADOR, 'amostras/', 'tools/bancadas/amostra.mjs'], 6],   // 2026-12-01: 2,5 s sozinho
   ['bancada formantes', ['node', 'tools/bancadas/formantes.mjs'], [...NAVEGADOR, 'tools/bancadas/formantes.mjs'], 8],   // 2026-12-01: 3,4 s sozinho, 6,1 s com a bateria inteira
+  ['bancada acaso', ['node', 'tools/bancadas/acaso.mjs'], [...NAVEGADOR, 'tools/bancadas/acaso.mjs'], 12],   // 2026-12-01: 6,8 s sozinho
   ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
   ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 6],   // 2026-12-01: 4,2 e 4,4 s com a bateria inteira (era 4)
   ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 15],   // 2026-12-01: 12,3 s duas vezes com a bateria inteira (era 8)

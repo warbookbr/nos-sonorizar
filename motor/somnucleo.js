@@ -44,8 +44,9 @@ export const FORMATO = { v: 1, tipo: 'som' };
    sopro, calculado aqui) e o banco `formantes` (ressonâncias em paralelo com trajetória entre vogais e
    tratos de criatura); a 17 acrescenta a operação `amostra`, um trecho de gravação citado pelo sha256 do
    arquivo, que o adaptador carrega de forma assíncrona, confere pelo hash e toca como uma fonte como as
-   outras. */
-export const REVISAO_RUNTIME = 17;
+   outras; a 18 acrescenta o lfo ao acaso (`tipo: 'acaso'`, com `oitavas`, `detalhe`, `assimetria` e `canal`),
+   uma curva lenta e irregular sorteada pela semente, para rajadas que não se repetem. */
+export const REVISAO_RUNTIME = 18;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -758,7 +759,7 @@ export function ganhosDaLargura(abertura) {
                   tocado em laço (a `duracao` do nó não vale);
      oscilador    a frequência vira a mais próxima com um número inteiro de ciclos no período
      e lfo        (`freqNoLaco`), de modo que a fase no fim do laço é a do começo; as pontas de um
-                  `alturaEnv` também;
+                  `alturaEnv` também; o lfo ao acaso (revisão 18) sorteia a curva já circular no período;
      envelope     sobe até `pico` em `ataque` e segura (o decaimento e a duração não valem);
      o resto      filtros, ressonadores, saturação, dinâmica e salas são invariantes no tempo, e com a
                   entrada periódica a saída também fica periódica depois de assentar.
@@ -791,6 +792,120 @@ export function aquecimentoDoLaco(g, comEspaco = false) {
   }
   if (comEspaco) a += Math.max(0, ...(g.envios ?? []).map((v) => caudaDoEspaco(v.sala)));
   return a + 0.05;
+}
+/* ----------------------------------------------------------------------------
+   MODULAÇÃO AO ACASO (revisão 18): o lfo de `tipo: 'acaso'` é uma curva lenta e irregular, sorteada pela
+   semente, no lugar de uma forma de onda periódica. O vento real não pulsa: a velocidade do ar sobe e desce
+   em rajadas de duração, força e subida diferentes, e uma soma de senos fixos, por mais incomensuráveis que
+   sejam os períodos, repete a mesma forma a cada rajada (a pessoa ouviu isso como "sempre a mesma abertura
+   e fechamento"). A curva é ruído suave interpolado:
+     pontos       em cada oitava, pontos com valor sorteado uniforme em [-1, 1], espaçados por intervalos
+                  sorteados uniformes entre 0,3 e 1,7 vezes 1 / taxa, então uma rajada pode durar cinco vezes
+                  outra e a subida e a descida de uma mesma rajada têm durações diferentes;
+     interpolação cúbica monótona (Fritsch e Carlson, 1980, com as tangentes de Fritsch e Butland para
+                  pontos desiguais): passa por todos os pontos, não ultrapassa o valor de nenhum par vizinho
+                  (a curva fica em [-1, 1] sem recorte) e tem derivada contínua (nada de quina audível);
+     oitavas      de 1 a 4 curvas somadas, a primeira com `freq` pontos por segundo em média e cada seguinte
+                  2,17 vezes mais rápida (razão não inteira, para os pontos não se alinharem) e com peso
+                  `detalhe` vezes o da anterior. Uma oitava é um vaivém lento e liso; três dão a rajada com os
+                  seus sopros por dentro;
+     faixa        a soma é levada, por uma reta, a ir exatamente de -1 (o ponto mais baixo) a 1 (o mais alto)
+                  no buffer (no período, num laço; na duração do som, fora dele), então `profundidade` é a
+                  excursão exata do parâmetro alvo para cada lado e a receita sabe a calmaria e o pico;
+     assimetria   de 0 a 1: a curva x vira 2 ((x + 1) / 2)^(1 + 3 assimetria) - 1, que passa mais tempo
+                  embaixo e sobe em picos (a calmaria longa e a rajada curta e forte); 0 não muda nada.
+   O lfo multiplica a curva por `profundidade` e a soma ao parâmetro alvo, como os outros tipos. Dois lfo ao
+   acaso com o mesmo `canal` tiram os pontos da mesma semente (sementeDe(semente, 'acaso|N')) e, com os
+   mesmos `freq`, `oitavas`, `detalhe` e `assimetria`, dão a mesma curva: é assim que o nível, o brilho e a
+   altura de um vento andam juntos, cada parâmetro com um modulador só. Sem `canal` vale o id do nó. Num laço
+   (marcador `laco`) cada oitava tem round(taxa * período) pontos, no mínimo 3, com os intervalos esticados
+   para somar o período, e a interpolação dá a volta: a curva fecha sem emenda. Fora do laço, os pontos
+   começam antes do instante 0 e seguem depois do fim, e o buffer dura o grafo. Puro e headless:
+   `acasoAmostras` devolve o Float32Array que o adaptador toca num AudioBufferSourceNode ligado ao ganho da
+   profundidade. */
+export const RAZAO_OITAVA_ACASO = 2.17;
+const ACASO_PADRAO = { freq: 0.2, oitavas: 1, detalhe: 0.5, assimetria: 0 };
+const paramsDoAcaso = (p = {}) => ({
+  freq: Math.max(1e-3, p.freq ?? ACASO_PADRAO.freq),
+  oitavas: Math.max(1, Math.min(4, Math.round(p.oitavas ?? ACASO_PADRAO.oitavas))),
+  detalhe: Math.max(0, Math.min(1, p.detalhe ?? ACASO_PADRAO.detalhe)),
+  assimetria: Math.max(0, Math.min(1, p.assimetria ?? ACASO_PADRAO.assimetria)),
+});
+/* a semente de um lfo ao acaso: a do `canal`, quando dado, ou a do id */
+export function sementeDoAcaso(semente, no) {
+  return sementeDe(semente, no.params.canal != null ? `acaso|${no.params.canal}` : no.id);
+}
+/* os pontos de uma oitava: { T, V } com os instantes crescentes e os valores. Circular: K pontos num período
+   P, mais dois de cada lado deslocados de P, para a interpolação dar a volta. Fora do laço: de antes de 0 até
+   depois de `dur`. */
+function pontosDoAcaso(taxa, dur, prox, circular) {
+  const T = [], V = [];
+  if (circular) {
+    const K = Math.max(3, Math.round(taxa * dur));
+    const s = Array.from({ length: K }, () => 0.3 + 1.4 * prox());
+    const tot = s.reduce((a, b) => a + b, 0);
+    /* o primeiro ponto cai dentro do último intervalo depois de 0, para o ponto anterior (o último, uma volta
+       antes) ficar em t <= 0 */
+    const fase = prox() * s[K - 1] / tot * dur;
+    const t = [], v = [];
+    let acc = fase;
+    for (let k = 0; k < K; k++) { t.push(acc); v.push(prox() * 2 - 1); acc += s[k] / tot * dur; }
+    for (let k = -2; k < K + 2; k++) { const j = ((k % K) + K) % K; T.push(t[j] + Math.floor(k / K) * dur); V.push(v[j]); }
+    return { T, V };
+  }
+  let t = -(2 + prox()) / taxa;
+  while (T.length < 2 || T[T.length - 2] <= dur) { T.push(t); V.push(prox() * 2 - 1); t += (0.3 + 1.4 * prox()) / taxa; }
+  return { T, V };
+}
+/* as tangentes da cúbica monótona nos pontos (Fritsch e Butland para intervalos desiguais; zero num extremo
+   local e nas pontas) */
+function tangentesMonotonas(T, V) {
+  const n = T.length, m = new Float64Array(n);
+  for (let i = 1; i < n - 1; i++) {
+    const h0 = T[i] - T[i - 1], h1 = T[i + 1] - T[i];
+    const d0 = (V[i] - V[i - 1]) / h0, d1 = (V[i + 1] - V[i]) / h1;
+    m[i] = d0 * d1 > 0 ? 3 * (h0 + h1) / ((2 * h1 + h0) / d0 + (h1 + 2 * h0) / d1) : 0;
+  }
+  return m;
+}
+/* as curvas de todas as oitavas de um acaso: [{ T, V, m, peso }] */
+function oitavasDoAcaso(params, semente, dur, circular) {
+  const p = paramsDoAcaso(params);
+  const curvas = [];
+  for (let j = 0; j < p.oitavas; j++) {
+    const prox = rng(sementeDe(semente, `oitava|${j}`));
+    const { T, V } = pontosDoAcaso(p.freq * Math.pow(RAZAO_OITAVA_ACASO, j), dur, prox, circular);
+    const peso = Math.pow(p.detalhe, j);
+    curvas.push({ T, V, m: tangentesMonotonas(T, V), peso });
+  }
+  return { p, curvas };
+}
+/* a cúbica de Hermite no trecho i da curva, no instante t */
+function hermite(c, i, t) {
+  const h = c.T[i + 1] - c.T[i], u = (t - c.T[i]) / h, u2 = u * u, u3 = u2 * u;
+  return (2 * u3 - 3 * u2 + 1) * c.V[i] + (u3 - 2 * u2 + u) * h * c.m[i] + (-2 * u3 + 3 * u2) * c.V[i + 1] + (u3 - u2) * h * c.m[i + 1];
+}
+const assimetrico = (x, a) => (a > 0 ? 2 * Math.pow(Math.max(0, (x + 1) / 2), 1 + 3 * a) - 1 : x);
+/* acasoAmostras(params, semente, n, sr, opcoes): a curva em n amostras, levada a ir exatamente de -1 a 1.
+   Com opcoes.circular o período é n / sr e a curva fecha sem emenda. */
+export function acasoAmostras(params, semente, n, sr = 44100, opcoes = {}) {
+  const circular = !!opcoes.circular;
+  const { p, curvas } = oitavasDoAcaso(params, semente, n / sr, circular);
+  const acc = new Float64Array(n);
+  for (const c of curvas) {
+    let i = 0;
+    for (let k = 0; k < n; k++) {
+      const t = k / sr;
+      while (c.T[i + 1] <= t) i++;
+      acc[k] += c.peso * hermite(c, i, t);
+    }
+  }
+  let lo = Infinity, hi = -Infinity;
+  for (let k = 0; k < n; k++) { if (acc[k] < lo) lo = acc[k]; if (acc[k] > hi) hi = acc[k]; }
+  const out = new Float32Array(n);
+  if (!(hi > lo)) return out;
+  for (let k = 0; k < n; k++) out[k] = assimetrico(Math.max(-1, Math.min(1, 2 * (acc[k] - lo) / (hi - lo) - 1)), p.assimetria);
+  return out;
 }
 /* ----------------------------------------------------------------------------
    VOZ (revisão 16): uma fonte glotal e um banco de formantes, o modelo fonte e filtro da fala (Fant,
@@ -1528,7 +1643,11 @@ const OPS = {
     campos: { cor: { enum: ['branco', 'rosa'], padrao: 'branco', feminino: true }, k: { num: true, padrao: 0.02 }, dur: { num: true, opcional: true }, inicio: INICIO },
     duracao: (p) => (p.dur ? atraso(p) + p.dur : 0) },
   lfo: { papel: 'modulador', desde: 1, entrada: 'nenhuma', alvo: true, modulaveis: ['freq'],   // modulador-fonte: nunca é saída de áudio
-    campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno' }, freq: { num: true, padrao: 5 }, profundidade: { num: true, padrao: 1 }, inicio: INICIO } },
+    /* o tipo `acaso` e os campos `oitavas`, `detalhe`, `assimetria` e `canal` entram na revisão 18 (ver MODULAÇÃO
+       AO ACASO); os campos são opcionais e sem padrão, para o lfo que já existe não ganhar parâmetro no grafo, e
+       só valem no acaso */
+    campos: { tipo: { enum: [...FORMAS_OSC, 'acaso'], padrao: 'seno', enumDesde: { acaso: 18 } }, freq: { num: true, padrao: 5 }, profundidade: { num: true, padrao: 1 }, inicio: INICIO,
+      oitavas: { num: true, opcional: true, desde: 18 }, detalhe: { num: true, opcional: true, desde: 18 }, assimetria: { num: true, opcional: true, desde: 18 }, canal: { num: true, opcional: true, desde: 18 } } },
   /* os tipos novos e o campo `ganho` (dB, só nas prateleiras e no pico) entram na revisão 15: `enumDesde` diz a
      revisão de cada valor, e `ganho` é opcional, sem padrão, para o filtro que já existe não ganhar parâmetro */
   filtro: { papel: 'audio-proc', desde: 1, entrada: 'um', modulaveis: ['freq', 'q'],
@@ -1965,6 +2084,8 @@ export function somNucleo(PASSOS, PARAMS = {}, semente = 0, opcoes = {}) {
       if (!alvo || alvo.no == null) grita(no.passo, 'lfo', null, 'lfo sem alvo');
       else if (!nos.has(alvo.no)) grita(no.passo, 'lfo', alvo.no, `lfo: alvo '${alvo.no}' inexistente`);
       else if (!PARAM_MOD[nos.get(alvo.no).tipo].has(alvo.param)) grita(no.passo, 'lfo', alvo.no, `lfo: '${alvo.no}' (${nos.get(alvo.no).tipo}) não tem param '${alvo.param}'`);
+      /* a curva de um lfo ao acaso (revisão 18) é um buffer calculado antes, e a taxa dele não se move */
+      else if (nos.get(alvo.no).tipo === 'lfo' && nos.get(alvo.no).params.tipo === 'acaso' && alvo.param === 'freq') grita(no.passo, 'lfo', alvo.no, `lfo: a freq do lfo ao acaso '${alvo.no}' não é modulável`);
       else { no.alvo = { no: alvo.no, param: alvo.param }; arestas.push({ de: id, para: alvo.no, kind: 'mod', param: alvo.param }); }
     }
     delete no._de; delete no._alvo;

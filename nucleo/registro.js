@@ -130,12 +130,16 @@ const DESCRICOES = {
     },
   },
   lfo: {
-    desc: 'Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira.',
+    desc: 'Oscilador lento que faz um parâmetro de outro nó oscilar, para tremolo, vibrato e filtro que respira. Desde a revisão 18, o tipo acaso é uma curva lenta e irregular sorteada pela semente (ruído suave interpolado), para rajadas de vento, ondas e chamas que não se repetem.',
     params: {
-      tipo: { desc: 'Forma da oscilação.' },
-      freq: { unidade: 'Hz', faixa: [0.01, 50], desc: 'Taxa da oscilação.' },
+      tipo: { desc: 'Forma da oscilação. Seno, quadrada, triangular e serra são periódicas. Desde a revisão 18, acaso é ruído suave: pontos sorteados a intervalos desiguais (de 0,3 a 1,7 vezes 1 / freq), ligados por uma cúbica monótona que fica em [-1, 1]; cada subida e cada descida tem duração e altura próprias, e num laço a curva fecha sem emenda.' },
+      freq: { unidade: 'Hz', faixa: [0.01, 50], desc: 'Taxa da oscilação; no acaso, quantos pontos por segundo, em média, na oitava mais lenta (0,1 é uma rajada a cada 10 s), e não é modulável.' },
       profundidade: { unidade: 'unidade do alvo', desc: 'Amplitude da oscilação, somada ao valor do parâmetro alvo e medida na unidade dele (Hz para freq, ganho linear para ganho).' },
       inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que a oscilação começa; antes disso o parâmetro alvo fica no valor fixo.' },
+      oitavas: { unidade: '', faixa: [1, 4], desc: 'Só no acaso (revisão 18): quantas curvas somar, cada uma 2,17 vezes mais rápida que a anterior. Uma é um vaivém liso; três dão a rajada com sopros por dentro. Sem ele vale 1.' },
+      detalhe: { unidade: '', faixa: [0, 1], desc: 'Só no acaso (revisão 18): o peso de cada oitava sobre a anterior; 0,5 deixa os sopros rápidos com metade da força da rajada. Sem ele vale 0,5.' },
+      assimetria: { unidade: '', faixa: [0, 1], desc: 'Só no acaso (revisão 18): 0 deixa a curva simétrica; perto de 1 ela passa mais tempo embaixo e sobe em picos curtos (calmaria longa, rajada forte). Sem ele vale 0.' },
+      canal: { unidade: '', faixa: [0, 1000], desc: 'Só no acaso (revisão 18): lfo ao acaso com o mesmo canal e os mesmos freq, oitavas, detalhe e assimetria dão a mesma curva, para o nível, o brilho e a altura de um vento andarem juntos, cada parâmetro com um modulador só. Sem ele, a curva sai do id do nó.' },
     },
   },
   filtro: {

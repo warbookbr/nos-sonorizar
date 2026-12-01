@@ -2,11 +2,11 @@
   "FORMATO": {
     "v": 1,
     "tipo": "som",
-    "runtime": 10
+    "runtime": 18
   },
   "meta": {
     "nome": "_vento",
-    "desc": "Vento gerado: brisa, intensidade 0,5, rajadas lentas (a mais longa de uns 12 s), em laço de 24 s.",
+    "desc": "Vento gerado: brisa, intensidade 0,5, rajadas ao acaso (em média uma a cada 5 s, cada uma com duração, pico e forma próprios, com nível e brilho juntos), em laço de 24 s.",
     "alvo": "vento",
     "finalidade": "ambiente",
     "estilo": "realista",
@@ -41,7 +41,7 @@
         "id": "grave",
         "de": "ar",
         "tipo": "passa-alta",
-        "freq": 200,
+        "freq": 150,
         "q": 0.5
       }
     ],
@@ -51,7 +51,7 @@
         "id": "base",
         "de": "grave",
         "tipo": "passa-baixa",
-        "freq": 3200,
+        "freq": 2800,
         "q": 0.5
       }
     ],
@@ -69,7 +69,7 @@
         "id": "banda1",
         "de": "grave",
         "tipo": "passa-banda",
-        "freq": 900,
+        "freq": 750,
         "q": 0.8
       }
     ],
@@ -94,65 +94,22 @@
     [
       "ganho",
       {
-        "id": "rajadaOnda1",
+        "id": "rajada",
         "de": "mistura",
-        "valor": 1
+        "valor": 0.853
       }
     ],
     [
       "lfo",
       {
-        "id": "rajadaLfo1",
-        "tipo": "seno",
-        "freq": 0.0833333,
-        "profundidade": 0.3,
-        "alvo": {
-          "no": "rajadaOnda1",
-          "param": "ganho"
-        }
-      }
-    ],
-    [
-      "lfo",
-      {
-        "id": "rajadaCor2",
-        "tipo": "seno",
-        "freq": 0.0833333,
-        "profundidade": 450,
-        "alvo": {
-          "no": "banda1",
-          "param": "freq"
-        }
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rajadaOnda2",
-        "de": "rajadaOnda1",
-        "valor": 1
-      }
-    ],
-    [
-      "lfo",
-      {
-        "id": "rajadaLfo2",
-        "tipo": "seno",
-        "freq": 0.291667,
-        "profundidade": 0.225,
-        "alvo": {
-          "no": "rajadaOnda2",
-          "param": "ganho"
-        }
-      }
-    ],
-    [
-      "lfo",
-      {
-        "id": "rajadaCor1",
-        "tipo": "seno",
-        "freq": 0.291667,
-        "profundidade": 1440,
+        "id": "abre",
+        "tipo": "acaso",
+        "freq": 0.4,
+        "oitavas": 3,
+        "detalhe": 0.6,
+        "assimetria": 0.2,
+        "canal": 1,
+        "profundidade": 1680,
         "alvo": {
           "no": "base",
           "param": "freq"
@@ -160,43 +117,35 @@
       }
     ],
     [
-      "ganho",
-      {
-        "id": "rajadaOnda3",
-        "de": "rajadaOnda2",
-        "valor": 1
-      }
-    ],
-    [
       "lfo",
       {
-        "id": "rajadaLfo3",
-        "tipo": "seno",
-        "freq": 0.625,
-        "profundidade": 0.165,
+        "id": "sobe1",
+        "tipo": "acaso",
+        "freq": 0.4,
+        "oitavas": 3,
+        "detalhe": 0.6,
+        "assimetria": 0.2,
+        "canal": 1,
+        "profundidade": 338,
         "alvo": {
-          "no": "rajadaOnda3",
-          "param": "ganho"
+          "no": "banda1",
+          "param": "freq"
         }
       }
     ],
     [
-      "ganho",
-      {
-        "id": "rajadaOnda4",
-        "de": "rajadaOnda3",
-        "valor": 1
-      }
-    ],
-    [
       "lfo",
       {
-        "id": "rajadaLfo4",
-        "tipo": "seno",
-        "freq": 0.666667,
-        "profundidade": 0.105,
+        "id": "forca",
+        "tipo": "acaso",
+        "freq": 0.4,
+        "oitavas": 3,
+        "detalhe": 0.6,
+        "assimetria": 0.2,
+        "canal": 1,
+        "profundidade": 0.297,
         "alvo": {
-          "no": "rajadaOnda4",
+          "no": "rajada",
           "param": "ganho"
         }
       }
@@ -205,7 +154,7 @@
       "envelope",
       {
         "id": "entra",
-        "de": "rajadaOnda4",
+        "de": "rajada",
         "ataque": 1.5,
         "pico": 1,
         "decaimento": 10,
@@ -217,7 +166,7 @@
       {
         "id": "saida",
         "de": "entra",
-        "valor": 0.608
+        "valor": 0.911
       }
     ],
     [

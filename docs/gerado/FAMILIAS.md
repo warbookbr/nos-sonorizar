@@ -164,7 +164,7 @@ Alvos do mapa de cobertura que a família realiza:
 
 ## vento
 
-Vento. Vento contínuo de cenário: ruído filtrado com base larga e bandas que uivam ou assobiam, em rajadas lentas e irregulares de alguns segundos, em laço sem emenda; brisa, ventania ou assobio numa fresta.
+Vento. Vento contínuo de cenário: ruído filtrado com base larga e bandas que uivam ou assobiam, em rajadas ao acaso (cada uma com duração, pico, subida e descida próprios) que levam junto o nível, o brilho e o grave, em laço sem emenda; brisa, ventania ou assobio numa fresta.
 
 | parâmetro | tipo | unidade | padrão | faixa | descrição |
 | --- | --- | --- | --- | --- | --- |

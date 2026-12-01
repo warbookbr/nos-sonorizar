@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, criarReducao, atrasoNoLaco, limitarRealimentacao, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle, curvasDoMovimento, glotalAmostras, bandasDosFormantes, qDaBanda, lerWav, monoDaAmostra } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, criarReducao, atrasoNoLaco, limitarRealimentacao, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle, curvasDoMovimento, glotalAmostras, acasoAmostras, sementeDoAcaso, bandasDosFormantes, qDaBanda, lerWav, monoDaAmostra } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -91,6 +91,23 @@ function bufferDaGlotal(ctx, grafo, no) {
     const a = glotalAmostras(campos, sem, sr, laco ? { circular: true } : {});
     buf = ctx.createBuffer(1, a.length, sr);
     buf.getChannelData(0).set(a);
+    cache.set(chave, buf);
+  }
+  return buf;
+}
+/* o buffer da curva de um lfo ao acaso (revisão 18), calculado pelo núcleo (acasoAmostras) com a semente do
+   canal ou do nó. Fora do laço dura o grafo mais uma folga (a curva começa no início do lfo); num laço tem o
+   período do laço e fecha sem emenda. */
+function bufferDoAcaso(ctx, grafo, no, dur) {
+  const p = no.params, sr = ctx.sampleRate, sem = sementeDoAcaso(grafo.semente, no);
+  const laco = grafo.laco ? periodoDoLaco(grafo.laco.dur, sr) : null;
+  const n = laco ? laco.n : Math.max(1, Math.ceil(sr * (dur + 0.1)));
+  const chave = `acaso|${sem}|${sr}|${n}|${p.freq}|${p.oitavas}|${p.detalhe}|${p.assimetria}${laco ? '|laco' : ''}`;
+  const cache = cacheDe(ctx);
+  let buf = cache.get(chave);
+  if (!buf) {
+    buf = ctx.createBuffer(1, n, sr);
+    buf.getChannelData(0).set(acasoAmostras(p, sem, n, sr, laco ? { circular: true } : {}));
     cache.set(chave, buf);
   }
   return buf;
@@ -330,6 +347,7 @@ export function preparar(receitaOuGrafo, ctx, opts = {}) {
   for (const no of grafo.nos) if (no.tipo === 'pan' || no.tipo === 'movimento') { curvaDoPan(ctx, 0); curvaDoPan(ctx, 1); }
   for (const no of grafo.nos) if (no.tipo === 'largura') bufferDaLargura(ctx, grafo, no);
   for (const no of grafo.nos) if (no.tipo === 'glotal') bufferDaGlotal(ctx, grafo, no);
+  for (const no of grafo.nos) if (no.tipo === 'lfo' && no.params.tipo === 'acaso') bufferDoAcaso(ctx, grafo, no, dur);
   for (const no of grafo.nos) if (no.tipo === 'amostra') bufferDaAmostra(ctx, no.params.sha256);
   for (const e of grafo.envios ?? []) criarEspaco(ctx, e.sala);
   return grafo;
@@ -483,7 +501,18 @@ const ADAPTADORES = {
     },
   },
   lfo: {
-    montar(ctx, { params: p }, { laco }) {
+    montar(ctx, no, { grafo, dur, laco }) {
+      const p = no.params;
+      /* o lfo ao acaso (revisão 18) toca a curva do núcleo num AudioBufferSourceNode, em laço quando a receita
+         tem laço; a taxa dele não é modulável */
+      if (p.tipo === 'acaso') {
+        const src = ctx.createBufferSource();
+        src.buffer = bufferDoAcaso(ctx, grafo, no, dur); src.loop = !!laco;
+        const prof = ctx.createGain();
+        prof.gain.value = p.profundidade;
+        src.connect(prof);
+        return { entrada: null, saida: null, params: {}, fontes: [src], controle: prof };
+      }
       const osc = ctx.createOscillator();
       osc.type = OSC_WEB[p.tipo] || 'sine';
       osc.frequency.value = laco ? freqNoLaco(p.freq, laco.periodo) : p.freq;
