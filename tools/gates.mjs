@@ -39,19 +39,24 @@ const NAVEGADOR = [...BASE, 'pecas-som/', 'receitas/'];
    Medido de novo em 2026-12-01, depois do laço da nuvem reescrito sem mudar bit e do cache da nuvem entre
    contextos (`gates:tudo` de 71,8 s para 42,1 s): testes 16,0 s (teto 21), golden 12,3 s (teto 16),
    auditoria 15,2 s (teto 20), bancada biblioteca 36,7 s (teto 48) e planos 5,1 s sob disputa de núcleo
-   (teto 7), cada um com cerca de 30% de folga. */
+   (teto 7), cada um com cerca de 30% de folga.
+
+   Depois de a bancada da biblioteca fazer uma só passada completa pelos 17 sons e medir só três nas demais
+   (2026-12-01; `gates:tudo` de 42,1 s para 26,9 s): bancada biblioteca 25,9 s (teto 34), testes 12,0 s
+   (teto 16), auditoria 14,1 s (teto 19), golden 11,8 s (teto 16) e planos 0,7 s (teto 5). A bancada da
+   biblioteca sozinha leva 22 s; dividi-la em dois gates não compensa enquanto a auditoria leva 14 s. */
 const gates = [
-  ['planos', ['node', 'tools/planos.mjs'], null, 7],
+  ['planos', ['node', 'tools/planos.mjs'], null, 5],
   ['typecheck', ['npm', 'run', '-s', 'typecheck'], [...BASE, 'tests/', 'tsconfig.json'], 5],
-  ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts', 'cobertura/', 'lacunas/', 'aprovacoes/', 'tools/som.mjs', 'tools/auditar.mjs', 'tools/vereditos.mjs', 'tools/prancha.mjs', 'tools/laboratorio.mjs', 'tools/critico.mjs', 'tools/golden.mjs', 'gravacoes/', '.claude/agents/'], 21],
+  ['testes (vitest)', ['npm', 'run', '-s', 'test'], [...BASE, 'pecas-som/', 'receitas/', 'tests/', 'vitest.config.ts', 'cobertura/', 'lacunas/', 'aprovacoes/', 'tools/som.mjs', 'tools/auditar.mjs', 'tools/vereditos.mjs', 'tools/prancha.mjs', 'tools/laboratorio.mjs', 'tools/critico.mjs', 'tools/golden.mjs', 'gravacoes/', '.claude/agents/'], 16],
   ['receitas em JSON em dia', ['node', 'tools/receitas.mjs'], [...BASE, 'pecas-som/', 'receitas/', 'tools/receitas.mjs'], 2],
   ['assinatura do runtime', ['node', 'tools/runtime.mjs'], ['motor/', 'docs/runtime.json', 'tools/runtime.mjs'], 2],
   ['catálogo e famílias em dia', ['node', 'tools/catalogo.mjs'], ['nucleo/', 'motor/', 'cobertura/', 'docs/gerado/', 'tools/catalogo.mjs'], 2],
   ['calibração em dia', ['node', 'tools/calibracao.mjs'], ['nucleo/', 'motor/', 'docs/gerado/', 'tools/calibracao.mjs'], 4],
   ['golden dos presets', ['node', 'tools/golden.mjs'], [...NAVEGADOR, 'tests/golden/', 'tools/golden.mjs'], 16],
-  ['auditoria técnica das receitas', ['node', 'tools/auditar.mjs', '--todas'], [...NAVEGADOR, 'tools/auditar.mjs'], 20],
+  ['auditoria técnica das receitas', ['node', 'tools/auditar.mjs', '--todas'], [...NAVEGADOR, 'tools/auditar.mjs'], 19],
   ['índice da biblioteca em dia', ['node', 'tools/biblioteca.mjs'], ['receitas/', 'lacunas/', 'aprovacoes/', 'motor/somnucleo.js', 'biblioteca/indice.json', 'tools/biblioteca.mjs', 'tools/lib/aprovacoes.mjs', 'nucleo/aprovacoes.js', 'nucleo/etiquetas.js', 'nucleo/perfis.js'], 2],
-  ['bancada biblioteca', ['node', 'tools/bancadas/biblioteca.mjs'], [...NAVEGADOR, 'nucleo/', 'cobertura/', 'lacunas/', 'biblioteca/', 'biblioteca.html', 'tools/biblioteca.mjs', 'tools/bancadas/biblioteca.mjs'], 48],
+  ['bancada biblioteca', ['node', 'tools/bancadas/biblioteca.mjs'], [...NAVEGADOR, 'nucleo/', 'cobertura/', 'lacunas/', 'biblioteca/', 'biblioteca.html', 'tools/biblioteca.mjs', 'tools/bancadas/biblioteca.mjs'], 34],
   ['bancada voz', ['node', 'tools/bancadas/voz.mjs'], [...NAVEGADOR, 'tools/bancadas/voz.mjs'], 4],
   ['bancada saturacao', ['node', 'tools/bancadas/saturacao.mjs'], [...NAVEGADOR, 'tools/bancadas/saturacao.mjs'], 4],
   ['bancada camadas', ['node', 'tools/bancadas/camadas.mjs'], [...NAVEGADOR, 'tools/bancadas/camadas.mjs'], 4],

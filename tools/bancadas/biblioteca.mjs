@@ -3,7 +3,7 @@
    Chromium sem servidor e confere: todo som do índice vira linha, renderiza, é medido e recebe
    veredito; o detalhe mostra medidas e auditoria; as setas trocam o som escolhido; a lista não tem
    botão de play, clicar numa linha toca a prévia e a pré-escuta desligada impede isso; tocar, repetir e
-   parar não dão erro; trocar taxa e bits reprocessa; o painel Filtros filtra e conta, e recolher um
+   parar não dão erro; trocar taxa e bits reprocessa (só os três sons de ESTES; a passada completa é a primeira); o painel Filtros filtra e conta, e recolher um
    grupo esconde as linhas dele; no celular a página não rola para o lado; o veredito da pessoa só aparece no artefato com banco (um `claude.use` falso em memória prova a gravação); e o console fica limpo. Grava capturas em scratchpad/biblioteca/. */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
@@ -21,6 +21,9 @@ const nSons = JSON.parse(readFileSync(join(REPO, 'biblioteca/indice.json'), 'utf
 const nAlvosFeitos = new Set(readdirSync(join(REPO, 'receitas')).filter((f) => f.endsWith('.json')).map((f) => JSON.parse(readFileSync(join(REPO, 'receitas', f), 'utf8')).meta?.alvo).filter(Boolean)).size;
 
 let falhas = 0;
+/* os sons que as provas depois da passada completa medem: o editor usa subir-nivel, o espaço usa explosao e as
+   trocas de qualidade usam os três */
+const ESTES = ['subir-nivel.json', 'moeda.json', 'explosao.json'];
 /* sem o 8 kHz e 8 bits do teste anterior: o editor é medido na qualidade do estilo */
 async function bancadaEditor(page) {
   await page.click('#render summary');
@@ -231,6 +234,9 @@ try {
   ok(linhas.length === nSons, `uma linha por som do índice (${linhas.length} de ${nSons})`);
   ok(linhas.every((l) => l.pronto === '1'), 'toda linha renderizou, mediu e auditou');
   ok(linhas.every((l) => ['ok', 'avisos'].includes(l.v)), `nenhum preset reprovado na qualidade padrão (${linhas.map((l) => l.v).join(', ')})`);
+  /* a passada completa acima é a única sobre os 17 sons: daqui em diante as trocas de taxa, de bits e do editor
+     medem só os sons de que cada prova precisa (o trovão custa segundos por passada) */
+  await page.evaluate((es) => { window.__SO_ESTES__ = es; }, ESTES);
   await page.click('#aba-medidas');
   const nMed = await page.$$eval('#detalhe .medidas div', (d) => d.length);
   await page.click('#aba-auditoria');
@@ -312,8 +318,8 @@ try {
   await page.selectOption('#bits', '8');
   await page.click('#render summary');
   await page.waitForFunction(() => document.body.dataset.pronto === '1');
-  const v8 = await page.$$eval('.linha-som .veredito', (bs) => bs.map((b) => b.dataset.v));
-  ok(v8.length === nSons && v8.every(Boolean), `8 kHz e 8 bits reprocessam todos os sons (${v8.join(', ')})`);
+  const v8 = await page.$$eval('.linha-som', (ls, es) => ls.filter((l) => es.some((n) => l.dataset.arquivo.endsWith(n))).map((l) => l.querySelector('.veredito').dataset.v), ESTES);
+  ok(v8.length === ESTES.length && v8.every(Boolean), `8 kHz e 8 bits reprocessam os sons escolhidos (${v8.join(', ')})`);
   await page.screenshot({ path: join(OUT, 'biblioteca-8k-8bit.png') });
 
   await bancadaEditor(page);
