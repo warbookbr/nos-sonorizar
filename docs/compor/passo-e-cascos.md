@@ -1,6 +1,6 @@
 # Passo e cascos
 
-Não há gerador de passo ainda; ele é a etapa 7 do plano `docs/planos/2026-12-01-ferramentas-de-criacao.md` e deve cobrir superfície, peso, calçado e ritmo de andar, correr e galope de quadrúpede, o que inclui cascos de cavalo. A receita que existe é `_passo` (preset semeado do `PISOS.grama` do jogo, finalidade `passo`, qualidade macio), que realiza o alvo `passo-grama`. No mapa, passo na pedra e na água rasa são possíveis hoje; na madeira e no metal, com o ressonador, também; no cascalho, com `inicio` e a nuvem.
+O gerador `passo` (`nucleo/geradores/passo.js`, etapa 7 do plano `docs/planos/2026-12-01-ferramentas-de-criacao.md`) cobre a família: `npm run som -- gerar passo --superficie grama|terra|pedra|madeira|metal|cascalho|neve|agua --calcado descalco|tenis|bota|salto|casco --peso KG --ritmo um|andar|correr|trote|galope --ciclos N --variacao V [--espaco sala]`. Cada batida é um estalo do calçado, um baque grave pelo peso, os modos do piso na madeira e no metal e, nas superfícies granulares e na água, uma rajada de grãos com envelope que cai; o pé tem calcanhar e ponta, o casco um golpe só. Para o casco, `andar` é o passo de quatro batidas iguais, `trote` são pares diagonais com a segunda pata 35 a 70 ms depois, alternando forte e fraco, e `galope` são quatro batidas em dois pares com suspensão (padrão `galope` de `nucleo/blocos.js`). Os sons de exemplo são `passo-grama-andar`, `passo-pedra-bota`, `passo-cascalho-correr`, `cascos-galope-pedra` e `cascos-trote-terra`; o `_passo` herdado do jogo continua como estava.
 
 ## Camadas e por que existem
 
@@ -23,6 +23,10 @@ O `_passo` fica entre os dois materiais e não acerta nenhum: brilho de 1,6 kHz 
 ## O que a pessoa reprovou
 
 Nenhum passo foi julgado ainda. O `_passo` é o preset herdado do jogo, mantido byte a byte.
+
+## O que se aprendeu fazendo o gerador
+
+As medidas do acervo são de um passo só, então o ajuste e a comparação usam `--ritmo um`, ou `--trecho 0:0.55` num som de vários passos. O número de eventos pesa muito na distância e oscila com a semente na grama, porque a nuvem de grãos às vezes forma dois aglomerados; meça mais de uma semente antes de mudar uma constante. O crítico ouviu a grama densa como "bloco de ruído plano" até os grãos ganharem um envelope que cai e ficarem mais esparsos e audíveis um a um, e ouviu um ressonador de madeira dura no casco como linhas tonais paradas, que saíram. No galope, quatro batidas igualmente espaçadas soaram como um "trrr" mecânico; dois pares com um vão entre eles e a dianteira mais forte resolveram.
 
 ## Como mexer
 

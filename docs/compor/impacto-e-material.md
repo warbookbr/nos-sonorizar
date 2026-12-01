@@ -1,6 +1,6 @@
 # Impacto e material
 
-Não há gerador de impacto ainda; ele é a etapa 7 do plano `docs/planos/2026-12-01-ferramentas-de-criacao.md`, sobre os blocos de composição e o ajuste automático. As receitas que existem são `impacto-madeira`, `impacto-metal`, `soco` e `madeira-caindo`, todas com finalidade `impacto`. No mapa, impacto em vidro, pedra e plástico, aterrissagem, chute, bloqueio, impacto em armadura e colisão de veículo estão como possíveis hoje.
+O gerador `impacto` (`nucleo/geradores/impacto.js`, etapa 7 do plano `docs/planos/2026-12-01-ferramentas-de-criacao.md`) cobre a família: `npm run som -- gerar impacto --material madeira|metal|vidro|pedra|plastico|carne|terra --forca F --tamanho M --dureza D [--superficie madeira|metal|pedra|terra] [--fragmentos X] [--espaco sala]`. Ele monta quatro camadas sobre os blocos (estalo pela dureza, ressonância do material com a fundamental movida pelo tamanho, corpo grave de ruído pela força e tamanho, e cauda de ruído em duas partes, clara e curta e escura e longa, porque o agudo morre antes), sem oscilador; as constantes por material estão em `MODELO`. Os sons gerados `impacto-madeira-gerado`, `impacto-metal-gerado` e `soco-gerado` medem distância de 0,29, 0,49 e 0,44 ao acervo, contra 1,16, 1,31 e 1,50 das receitas antigas `impacto-madeira`, `impacto-metal` e `soco`, que continuam no repositório para a pessoa comparar, junto com `madeira-caindo`. O mapa liga ao gerador os alvos de impacto em madeira, metal, vidro, pedra, plástico e carne, soco, chute, bloqueio, impacto em armadura, aterrissagem e vidro quebrando (com `--fragmentos`).
 
 ## Camadas e por que existem
 
@@ -21,6 +21,10 @@ Contra isso, a nossa madeira tem saliência de 0,93, brilho de 477 Hz, 0% de ene
 ## O que a pessoa reprovou
 
 Nenhum impacto foi julgado pela pessoa ainda. As discrepâncias acima vêm só das medidas, e o perfil calibrado já pune parte delas (teto de saliência de 0,84 no impacto e 0,74 na madeira, e a madeira pede não ser tonal), então a auditoria hoje avisa.
+
+## Um engano do envelope
+
+O `envelope` segura o pico até `duracao - decaimento` e só então cai 80 dB em `decaimento`; ele não é uma constante de tempo. Na primeira versão do gerador o corpo e a cauda tinham `decaimento` curto e duração longa, e a prancha mostrou um bloco de ruído plano por 0,4 s. Para uma queda exponencial desde o pico, use `decaimento` igual à duração menos o ataque; a queda até -40 dB fica perto da metade da duração.
 
 ## Como mexer
 

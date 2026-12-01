@@ -10,19 +10,21 @@
 const alvo = (id, rotulo, finalidade = null, precisa = [], gerador = null) => ({ id, rotulo, finalidade, precisa, ...(gerador ? { familia: gerador.familia, params: gerador.params ?? {} } : {}) });
 const bipe = (params) => ({ familia: 'bipe', params });
 const trovao = (params) => ({ familia: 'trovao', params });
+const impacto = (params) => ({ familia: 'impacto', params });
+const passo = (params) => ({ familia: 'passo', params });
 const CAMADAS = 'inicio-por-no', MODAL = 'ressonador-modal', SAT = 'saturacao', ESPACO = 'espaco-convolucao';
 const VOZ = 'sintese-de-voz', LACO = 'laco-continuo', PARAM = 'parametro-do-jogo';
 
 export default [
   { id: 'personagem', rotulo: 'Personagem', alvos: [
-    alvo('passo-grama', 'Passo na grama', 'passo'),
-    alvo('passo-pedra', 'Passo na pedra', 'passo'),
-    alvo('passo-madeira', 'Passo na madeira', 'passo', [MODAL]),
-    alvo('passo-metal', 'Passo no metal', 'passo', [MODAL]),
-    alvo('passo-cascalho', 'Passo no cascalho', 'passo', [CAMADAS]),
-    alvo('passo-agua', 'Passo na água rasa', 'passo'),
+    alvo('passo-grama', 'Passo na grama', 'passo', [], passo({ superficie: 'grama', calcado: 'tenis', ritmo: 'andar' })),
+    alvo('passo-pedra', 'Passo na pedra', 'passo', [], passo({ superficie: 'pedra', calcado: 'bota', ritmo: 'andar' })),
+    alvo('passo-madeira', 'Passo na madeira', 'passo', [MODAL], passo({ superficie: 'madeira', calcado: 'bota', ritmo: 'andar' })),
+    alvo('passo-metal', 'Passo no metal', 'passo', [MODAL], passo({ superficie: 'metal', calcado: 'bota', ritmo: 'andar' })),
+    alvo('passo-cascalho', 'Passo no cascalho', 'passo', [CAMADAS], passo({ superficie: 'cascalho', calcado: 'bota', ritmo: 'andar' })),
+    alvo('passo-agua', 'Passo na água rasa', 'passo', [], passo({ superficie: 'agua', calcado: 'bota', ritmo: 'andar' })),
     alvo('pulo', 'Pulo', null),
-    alvo('aterrissagem', 'Aterrissagem', 'impacto', [CAMADAS]),
+    alvo('aterrissagem', 'Aterrissagem', 'impacto', [CAMADAS], impacto({ material: 'terra', forca: 0.9, tamanho: 0.9, dureza: 0.3 })),
     alvo('deslizar', 'Deslizar', null),
     alvo('escalar', 'Escalar', null, [CAMADAS]),
     alvo('nadar', 'Nadar', null),
@@ -30,12 +32,12 @@ export default [
     alvo('esforco', 'Esforço não verbal', null, [VOZ]),
   ] },
   { id: 'combate', rotulo: 'Combate', alvos: [
-    alvo('soco', 'Soco', 'impacto', [CAMADAS, MODAL]),
-    alvo('chute', 'Chute', 'impacto', [CAMADAS, MODAL]),
+    alvo('soco', 'Soco', 'impacto', [CAMADAS, MODAL], impacto({ material: 'carne', forca: 0.9, tamanho: 0.5, dureza: 0.3 })),
+    alvo('chute', 'Chute', 'impacto', [CAMADAS, MODAL], impacto({ material: 'carne', forca: 1, tamanho: 0.9, dureza: 0.4 })),
     alvo('golpe-lamina', 'Golpe de lâmina', null),
-    alvo('impacto-carne', 'Impacto em carne', 'impacto', [CAMADAS]),
-    alvo('impacto-armadura', 'Impacto em armadura', 'impacto', [MODAL]),
-    alvo('bloqueio', 'Bloqueio', 'impacto', [MODAL]),
+    alvo('impacto-carne', 'Impacto em carne', 'impacto', [CAMADAS], impacto({ material: 'carne', forca: 0.7, tamanho: 0.6, dureza: 0.3 })),
+    alvo('impacto-armadura', 'Impacto em armadura', 'impacto', [MODAL], impacto({ material: 'metal', forca: 0.9, tamanho: 0.8, dureza: 0.9 })),
+    alvo('bloqueio', 'Bloqueio', 'impacto', [MODAL], impacto({ material: 'madeira', forca: 0.9, tamanho: 0.7, dureza: 0.7 })),
     alvo('dano-recebido', 'Dano recebido', null),
     alvo('morte', 'Morte', null, [CAMADAS]),
     alvo('disparo-pistola', 'Disparo de pistola', 'disparo', [CAMADAS, SAT, ESPACO]),
@@ -46,12 +48,12 @@ export default [
     alvo('explosao', 'Explosão', 'explosao', [CAMADAS, SAT, ESPACO]),
   ] },
   { id: 'objetos', rotulo: 'Objetos e física', alvos: [
-    alvo('impacto-madeira', 'Impacto em madeira', 'impacto', [MODAL]),
-    alvo('impacto-metal', 'Impacto em metal', 'impacto', [MODAL]),
-    alvo('impacto-vidro', 'Impacto em vidro', 'impacto', [MODAL]),
-    alvo('impacto-pedra', 'Impacto em pedra', 'impacto'),
-    alvo('impacto-plastico', 'Impacto em plástico', 'impacto', [MODAL]),
-    alvo('quebra-vidro', 'Vidro quebrando', 'impacto', [CAMADAS, MODAL]),
+    alvo('impacto-madeira', 'Impacto em madeira', 'impacto', [MODAL], impacto({ material: 'madeira' })),
+    alvo('impacto-metal', 'Impacto em metal', 'impacto', [MODAL], impacto({ material: 'metal' })),
+    alvo('impacto-vidro', 'Impacto em vidro', 'impacto', [MODAL], impacto({ material: 'vidro', tamanho: 0.1, dureza: 0.8 })),
+    alvo('impacto-pedra', 'Impacto em pedra', 'impacto', [], impacto({ material: 'pedra', dureza: 0.7 })),
+    alvo('impacto-plastico', 'Impacto em plástico', 'impacto', [MODAL], impacto({ material: 'plastico' })),
+    alvo('quebra-vidro', 'Vidro quebrando', 'impacto', [CAMADAS, MODAL], impacto({ material: 'vidro', forca: 0.9, tamanho: 0.2, dureza: 0.9, fragmentos: 0.8, superficie: 'pedra' })),
     alvo('madeira-caindo', 'Madeira caindo', 'impacto', [CAMADAS, MODAL]),
     alvo('arrastar', 'Arrastar', null),
     alvo('rolar', 'Rolar', null, [MODAL]),

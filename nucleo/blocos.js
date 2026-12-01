@@ -58,11 +58,12 @@ const estalo = {
     filtro: { tipo: 'enum', unidade: '', valores: ['passa-baixa', 'passa-alta'], padrao: 'passa-baixa', desc: 'Passa-baixa deixa o estalo opaco e encorpado; passa-alta o deixa fino, como estampido de boca.' },
     dureza: NUM('ganho', [0, 20], 0, 'Drive da saturação dura, que corta o pico em degrau; 0 não satura.'),
     forca: NUM('ganho', [0.02, 2], 1, 'Nível de saída do estalo.'),
+    ataque: NUM('s', [0, 0.05], 0, 'Subida do estalo até o pico; 0 usa a subida quase instantânea (0,5 ms, ou um décimo da duração). Uma subida de alguns milissegundos é o golpe que cede um pouco (madeira, pele) em vez do clique seco; fica limitada à metade da duração.'),
     inicio: INICIO,
   },
   gerar(prefixo, params, opcoes) {
     const c = contexto(estalo, prefixo, params, opcoes), { p } = c;
-    const ataque = Math.min(0.0005, p.duracao * 0.1);
+    const ataque = p.ataque > 0 ? Math.min(p.ataque, p.duracao * 0.5) : Math.min(0.0005, p.duracao * 0.1);
     const PASSOS = [
       ['ruido', { id: c.id('ruido'), cor: 'branco', dur: p.duracao, ...c.ini() }],
       ['filtro', { id: c.id('filtro'), de: c.id('ruido'), tipo: p.filtro, freq: c.par('brilho', p.brilho), q: 0.7 }],
@@ -292,12 +293,15 @@ const espaco = {
 /* ---- ritmo ---- */
 /* Padrões: `offsets` são frações do ciclo, uma por batida; `forcas` o peso relativo de cada uma;
    `ciclo` o tempo típico de um ciclo completo, em segundos. O galope de quatro batidas é desigual: o par
-   de patas de trás e o par da frente chegam em instantes diferentes, e depois há o tempo de suspensão. */
+   de patas de trás e o par da frente chegam em instantes diferentes, cada par com as duas patas quase
+   juntas, e depois há o tempo de suspensão. (Etapa 7: os pares ficaram mais juntos e a última batida, a
+   da dianteira que guia, a mais forte, porque o crítico ouviu as quatro batidas igualmente espaçadas como
+   um trrr mecânico.) */
 export const PADROES_RITMO = {
   regular: { offsets: [0], forcas: [1], ciclo: 0, nota: 'uma batida por ciclo, sem tempo típico: informe `ciclo`' },
   andar: { offsets: [0, 0.5], forcas: [1, 0.9], ciclo: 1.1, nota: 'dois passos por ciclo, de pé alternado, a cerca de 110 passos por minuto' },
   correr: { offsets: [0, 0.5], forcas: [1, 0.95], ciclo: 0.56, nota: 'dois passos por ciclo, de pé alternado, a cerca de 215 passos por minuto' },
-  galope: { offsets: [0, 0.17, 0.32, 0.47], forcas: [0.85, 1, 0.9, 0.75], ciclo: 0.62, nota: 'quatro batidas desiguais por ciclo (as duas de trás, as duas da frente) e uma suspensão' },
+  galope: { offsets: [0, 0.12, 0.3, 0.42], forcas: [0.7, 0.8, 0.85, 1], ciclo: 0.62, nota: 'quatro batidas desiguais por ciclo, em dois pares: as duas patas de trás quase juntas, um vão, as duas da frente quase juntas (a dianteira que guia é a mais pesada) e a suspensão; o ta-ra-ta-tam' },
 };
 
 const ritmo = {

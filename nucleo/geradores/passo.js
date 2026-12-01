@@ -1,0 +1,194 @@
+/* passo.js — a família do passo: pés ou cascos numa superfície, num ritmo, montada sobre os blocos de
+   nucleo/blocos.js (etapa 7 de docs/planos/2026-12-01-ferramentas-de-criacao.md).
+
+   Cada batida é um impacto do calçado na superfície. O calçado decide a dureza do golpe (descalço e
+   tênis são macios e graves, bota é firme, salto é um clique agudo, casco de cavalo é queratina dura,
+   quase madeira dura) e se há dois golpes, calcanhar e ponta, ou um só (o casco). A superfície decide o
+   resto: uma superfície dura (pedra, madeira, metal) devolve um golpe nítido e grave e, na madeira e no
+   metal, os modos do piso (bloco `ressonanciaMaterial`); uma superfície granular (grama, cascalho, neve)
+   e a água rasa somam uma rajada de grãos (bloco `rajada`, processo de Poisson com taxa que cai), que é
+   o atrito e o esmagamento; terra e grama abafam o estalo. O peso de quem anda está no corpo grave (bloco
+   `caudaRuido` rosa com passa-baixa), mais forte e mais grave quanto mais pesado.
+
+   O ritmo vem do bloco `ritmo` (`instantesDoRitmo`): um passo, andar e correr de pé alternado, e para
+   o casco os andamentos do cavalo: passo de quatro batidas iguais, trote de duas batidas em pares
+   diagonais (as duas patas de cada par chegam quase juntas) e galope de quatro batidas desiguais com
+   suspensão. A variação sorteada pela semente mexe no instante e na força de cada batida e no brilho e
+   no grão de cada golpe, para passos repetidos não soarem como a mesma amostra.
+
+   As constantes (SUPERFICIES, CALCADOS) foram ajustadas contra gravacoes/passo-grama.json e
+   passo-pedra.json com um passo só (`--ritmo um`), com `npm run som -- ajustar passo` e as pranchas, e
+   contra o crítico de escuta nos cascos, que não têm gravação no acervo; um ajuste novo muda estas
+   constantes, nunca os números de uma receita gerada. Puro e headless. */
+import { rng, sementeDe, SALAS } from '../../motor/somnucleo.js';
+import { resolverParams, resolverSemente, montarReceita, curto } from './comum.js';
+import { blocos, juntar, instantesDoRitmo } from '../blocos.js';
+
+const { estalo, ressonanciaMaterial, caudaRuido, rajada } = blocos;
+
+/* cada superfície: o ganho mestre (`nivel`, mixagem), quanto ela deixa sobrar da ponta do pé (`ponta`: a grama, a neve e a água engolem o segundo golpe), quanto ela deixa passar do estalo do calçado (`estalo`, multiplica o nível, e
+   `brilho`, multiplica o corte), o baque grave (`corpo`, corte e nível relativos e duração), os modos do piso
+   (`res`) e os grãos (`graos`) */
+export const SUPERFICIES = {
+  grama: { nivel: 1.6, ponta: 0.3, estalo: 0.35, brilho: 0.6, corpo: { corte: 1.4, nivel: 1, dur: 0.3 }, res: null, graos: { forma: 'grao', taxa: 350, dec: 0.25, dur: 0.8, largura: 3, brilho: 1000, q: 0.4, nivel: 0.9, atraso: 0.004 } },
+  terra: { nivel: 2.5, ponta: 0.6, estalo: 0.25, brilho: 0.25, corpo: { corte: 0.9, nivel: 0.9, dur: 0.25 }, res: { material: 'terra', nivel: 0.1 }, graos: { forma: 'grao', taxa: 160, dec: 0.05, dur: 0.2, largura: 4, brilho: 700, q: 0.6, nivel: 0.2, atraso: 0.004 } },
+  pedra: { nivel: 6, ponta: 1, estalo: 1.6, brilho: 0.8, corpo: { corte: 1.5, nivel: 1, dur: 0.18 }, res: null, graos: { forma: 'grao', taxa: 90, dec: 0.04, dur: 0.15, largura: 1.5, brilho: 2500, q: 0.7, nivel: 0.045, atraso: 0.002 } },
+  madeira: { nivel: 3, ponta: 1, estalo: 0.8, brilho: 0.6, corpo: { corte: 1.2, nivel: 0.8, dur: 0.25 }, res: { material: 'madeira', fundamental: 140, decaimento: 0.2, nivel: 0.12 }, graos: null },
+  metal: { nivel: 3, ponta: 1, estalo: 0.8, brilho: 0.9, corpo: { corte: 1.1, nivel: 0.6, dur: 0.2 }, res: { material: 'metal', fundamental: 420, decaimento: 0.5, nivel: 0.05 }, graos: null },
+  cascalho: { nivel: 2, ponta: 0.6, estalo: 0.35, brilho: 0.7, corpo: { corte: 1, nivel: 1.6, dur: 0.25 }, res: null, graos: { forma: 'grao', taxa: 220, dec: 0.12, dur: 0.6, largura: 1.2, brilho: 2200, q: 0.6, nivel: 1.2, atraso: 0.006 } },
+  neve: { nivel: 2, ponta: 0.3, estalo: 0.15, brilho: 0.4, corpo: { corte: 0.7, nivel: 0.6, dur: 0.25 }, res: null, graos: { forma: 'grao', taxa: 500, dec: 0.15, dur: 0.5, largura: 5, brilho: 1500, q: 0.8, nivel: 0.8, atraso: 0.015 } },
+  agua: { nivel: 2, ponta: 0.5, estalo: 0.2, brilho: 0.5, corpo: { corte: 1.4, nivel: 0.7, dur: 0.25 }, res: null, graos: { forma: 'grao', taxa: 800, dec: 0.18, dur: 0.6, largura: 3.5, brilho: 3200, q: 0.5, nivel: 0.8, atraso: 0.01 } },
+};
+
+/* cada calçado: dureza do golpe (0 a 1), o corte do estalo, o nível do estalo, se tem ponta (segundo
+   golpe) e a fração de nível dela, o peso relativo e a duração relativa do baque grave (`corpo`, `durCorpo`) e dos grãos que levanta (`graos`). O casco é um golpe só, duro e seco: um ressonador de madeira dura no casco deixava linhas tonais paradas que o crítico ouviu como ressonância, e saiu. */
+export const CALCADOS = {
+  descalco: { dureza: 0.1, brilho: 1400, estalo: 0.25, ponta: 0.6, corpo: 0.8, graos: 0.7, casco: false },
+  tenis: { dureza: 0.3, brilho: 2600, estalo: 0.4, ponta: 0.55, corpo: 0.9, graos: 1, casco: false },
+  bota: { dureza: 0.7, brilho: 4000, estalo: 0.75, ponta: 0.7, corpo: 1, graos: 1, casco: false },
+  salto: { dureza: 0.95, brilho: 7500, estalo: 0.9, ponta: 0.3, corpo: 0.5, graos: 0.6, casco: false },
+  casco: { dureza: 1, brilho: 7000, estalo: 1, ponta: 0, corpo: 0.45, durCorpo: 0.45, graos: 0.6, casco: true },
+};
+
+const ENVIO = 0.2;
+const RITMOS = ['um', 'andar', 'correr', 'trote', 'galope'];
+/* o andamento de cada ritmo: o padrão do bloco `ritmo`, o ciclo (s), quantas batidas por ciclo e se cada
+   batida é um par de patas quase juntas (trote do cavalo); para o casco, `andar` é o passo do cavalo, de
+   quatro batidas iguais */
+function andamento(ritmo, casco) {
+  if (ritmo === 'um') return { padrao: 'regular', ciclo: 1, porCiclo: 1, par: false, ponta: 0.12 };
+  if (casco) {
+    if (ritmo === 'andar') return { padrao: 'regular', ciclo: 0.3, porCiclo: 4, par: false, ponta: 0 };
+    if (ritmo === 'trote') return { padrao: 'andar', ciclo: 0.72, porCiclo: 1, par: true, ponta: 0 };
+    return { padrao: 'galope', ciclo: 0, porCiclo: 1, par: false, ponta: 0 };
+  }
+  if (ritmo === 'andar') return { padrao: 'andar', ciclo: 0, porCiclo: 1, par: false, ponta: 0.11 };
+  if (ritmo === 'trote') return { padrao: 'correr', ciclo: 0.66, porCiclo: 1, par: false, ponta: 0.045 };
+  if (ritmo === 'galope') return { padrao: 'galope', ciclo: 0.7, porCiclo: 1, par: false, ponta: 0.03 };
+  return { padrao: 'correr', ciclo: 0, porCiclo: 1, par: false, ponta: 0.035 };
+}
+
+const parametros = {
+  superficie: { tipo: 'enum', unidade: '', valores: Object.keys(SUPERFICIES), padrao: 'pedra', desc: 'Onde se pisa: grama, terra, pedra, madeira, metal, cascalho, neve ou água rasa. Pedra, madeira e metal dão golpe nítido (madeira e metal com os modos do piso); grama, cascalho, neve e água somam grãos de atrito.' },
+  calcado: { tipo: 'enum', unidade: '', valores: Object.keys(CALCADOS), padrao: 'bota', desc: 'O que bate no chão: descalço e tênis são macios, bota é firme, salto é um clique agudo, casco é a queratina dura do cavalo (um golpe só por pata).' },
+  peso: { tipo: 'num', unidade: 'kg', faixa: [10, 800], padrao: 70, desc: 'Peso de quem anda: mais peso é baque mais grave e mais forte (uma criança perto de 25 kg, um adulto 70, um cavalo 500).' },
+  ritmo: { tipo: 'enum', unidade: '', valores: RITMOS, padrao: 'andar', desc: 'Um passo só, andar, correr, trote ou galope. Para pés, trote é uma corrida leve e galope um saltitar; para o casco, andar é o passo de quatro batidas iguais, trote são pares diagonais e galope são quatro batidas desiguais com suspensão.' },
+  ciclos: { tipo: 'inteiro', unidade: '', faixa: [1, 8], padrao: 2, desc: 'Quantos ciclos do ritmo tocar (no andar de pés, um ciclo são dois passos; no galope, quatro batidas). Sem efeito em um passo.' },
+  espaco: { tipo: 'enum', unidade: '', valores: ['nenhum', ...SALAS], padrao: 'nenhum', desc: 'Sala para onde vai parte do som (ar-livre para uma estrada, sala para um corredor); nenhum deixa o passo seco, para o jogo pôr o ambiente.' },
+  variacao: { tipo: 'num', unidade: '', faixa: [0, 1], padrao: 0.3, desc: 'Quanto cada batida varia no instante, na força, no brilho e no grão, sorteado pela semente; 0 repete a mesma batida.' },
+};
+
+const limitar = (x, a, b) => Math.min(b, Math.max(a, x));
+const r3 = (x) => Number(x.toPrecision(3));
+
+/* as batidas: os instantes do ritmo e, por batida, a força; o trote do casco desdobra cada batida num
+   par diagonal com a segunda pata uns 35 a 70 ms depois, e o passo do cavalo põe quatro batidas por ciclo */
+export function batidasDoPasso(p, semente) {
+  const cal = CALCADOS[p.calcado];
+  const a = andamento(p.ritmo, cal.casco);
+  const ciclos = p.ritmo === 'um' ? 1 : p.ciclos * a.porCiclo;
+  /* o cavalo mantém o andamento com mais regularidade que uma pessoa: o instante varia menos */
+  const base = instantesDoRitmo({ padrao: a.padrao, ciclos, ciclo: a.ciclo, variacao: cal.casco ? p.variacao * 0.4 : p.variacao }, semente);
+  const alea = rng(sementeDe(semente, 'passo|par'));
+  const out = [];
+  for (const b of base) {
+    const forca = a.padrao === 'regular' && cal.casco ? b.forca * (b.i % 2 ? 0.85 : 1) : b.forca;
+    /* no trote, as batidas alternam o par diagonal mais forte e o mais fraco */
+    const f = a.par && b.i % 2 ? forca * 0.65 : forca;
+    out.push({ t: b.t, forca: f });
+    if (a.par) out.push({ t: b.t + 0.035 + 0.025 * alea() * (0.3 + p.variacao), forca: f * 0.8 });
+  }
+  return { batidas: out.map((b, i) => ({ ...b, i, t: r3(Math.max(0, b.t)) })), andamento: a };
+}
+
+const passo = {
+  id: 'passo',
+  rotulo: 'Passo',
+  desc: 'Passos de pé ou de casco numa superfície, num ritmo: cada batida é o impacto do calçado no chão, com calcanhar e ponta, os modos do piso duro e os grãos da superfície granular; cobre andar, correr, um passo só e os andamentos do cavalo.',
+  parametros,
+  sinonimos: [
+    'passo', 'passos', 'pisada', 'pisando', 'andando', 'andar', 'caminhando', 'correndo', 'corrida', 'pegada', 'passos na grama', 'passos no cascalho', 'passos na neve',
+    'passos na madeira', 'passos de bota', 'salto alto', 'pés descalços', 'cascos', 'cascos de cavalo', 'cavalo galopando', 'galope', 'trote', 'cavalgada', 'chapinhar', 'pisando na água',
+    'footstep', 'footsteps', 'walking', 'running', 'steps', 'hooves', 'horse gallop', 'horse trot', 'galloping', 'stomp',
+  ],
+  exemplos: [
+    { pedido: 'alguém correndo na grama', params: { superficie: 'grama', calcado: 'tenis', ritmo: 'correr', ciclos: 3 } },
+    { pedido: 'passos de bota em madeira', params: { superficie: 'madeira', calcado: 'bota', ritmo: 'andar', ciclos: 2 } },
+    { pedido: 'cascos de cavalo galopando na estrada de pedra', params: { superficie: 'pedra', calcado: 'casco', peso: 500, ritmo: 'galope', ciclos: 3 } },
+    { pedido: 'cavalo trotando na terra', params: { superficie: 'terra', calcado: 'casco', peso: 500, ritmo: 'trote', ciclos: 3 } },
+    { pedido: 'salto alto no piso de pedra', params: { superficie: 'pedra', calcado: 'salto', peso: 60, ritmo: 'andar', ciclos: 2 } },
+    { pedido: 'passos pesados no cascalho', params: { superficie: 'cascalho', calcado: 'bota', peso: 100, ritmo: 'andar', ciclos: 2 } },
+    { pedido: 'pisada na neve', params: { superficie: 'neve', calcado: 'bota', ritmo: 'um' } },
+    { pedido: 'andando na água rasa', params: { superficie: 'agua', calcado: 'bota', ritmo: 'andar', ciclos: 2 } },
+    { pedido: 'pés descalços no chão de madeira', params: { superficie: 'madeira', calcado: 'descalco', peso: 60, ritmo: 'andar', ciclos: 2 } },
+    { pedido: 'passos numa grade de metal', params: { superficie: 'metal', calcado: 'bota', ritmo: 'andar', ciclos: 2 } },
+  ],
+  alvos: ['passo-grama', 'passo-pedra', 'passo-madeira', 'passo-metal', 'passo-cascalho', 'passo-agua'],
+
+  gerar(params = {}, semente, extra = {}) {
+    const p = resolverParams(passo, params);
+    const s = resolverSemente(passo, semente);
+    const sup = SUPERFICIES[p.superficie], cal = CALCADOS[p.calcado];
+    const { batidas, andamento: a } = batidasDoPasso(p, s);
+    const alea = rng(sementeDe(s, 'passo|golpe'));
+    const massa = p.peso / 70;
+    const corteCorpo = limitar(150 * sup.corpo.corte * massa ** -0.2, 50, 600);
+    const nivelCorpo = limitar(0.32 * sup.corpo.nivel * cal.corpo * Math.sqrt(Math.min(massa, 9)) / (1 + 0.15 * Math.max(0, massa - 1)), 0.02, 1);
+    const partes = [];
+    for (const b of batidas) {
+      /* o sorteio é consumido igual em toda batida, para a semente não depender da variação */
+      const v = () => 1 + (alea() * 2 - 1) * 0.25 * p.variacao;
+      const vb = v(), vn = v(), vg = v();
+      const f = b.forca;
+      const k = b.i + 1;
+      const brilho = r3(limitar(cal.brilho * sup.brilho * vb, 300, 16000));
+      const nivelEstalo = r3(limitar(cal.estalo * sup.estalo * f * vn * 0.7, 0.02, 2));
+      const golpe = estalo(`g${k}`, { duracao: r3(0.012 - 0.009 * cal.dureza), brilho, forca: nivelEstalo, inicio: b.t });
+      partes.push(golpe);
+      const durCorpo = r3(sup.corpo.dur * (cal.durCorpo ?? 1) * (0.8 + 0.2 * Math.min(massa, 8) ** 0.5)), ataqueCorpo = r3(0.003 + 0.008 * (1 - cal.dureza));
+      /* o envelope segura o pico até `duracao - decaimento` e cai 80 dB em `decaimento`: decaimento
+         igual ao resto da duração dá a queda exponencial desde o pico */
+      partes.push(caudaRuido(`c${k}`, { cor: 'rosa', k: 0.1, brilho: r3(corteCorpo), duracao: durCorpo, ataque: ataqueCorpo, decaimento: r3(durCorpo - ataqueCorpo), nivel: r3(limitar(nivelCorpo * f, 0.01, 1)), inicio: b.t }));
+      if (sup.res) partes.push(ressonanciaMaterial(`r${k}`, { material: sup.res.material, fundamental: sup.res.fundamental ?? 0, decaimento: sup.res.decaimento ?? 0, nivel: r3(sup.res.nivel * f) }, { de: golpe.saida }));
+      if (sup.graos) {
+        const g = sup.graos;
+        const ti = r3(b.t + g.atraso);
+        const graos = rajada(`a${k}`, { forma: g.forma, duracao: g.dur, taxa: r3(limitar(g.taxa * vg * (0.7 + 0.3 * Math.min(massa, 3)), 1, 2000)), decaimentoTaxa: g.dec, largura: g.largura, brilho: r3(limitar(g.brilho * vb, 200, 16000)), q: g.q, variacao: 0.8, nivel: r3(limitar(g.nivel * cal.graos * f, 0.01, 2)), inicio: ti });
+        /* os grãos rareiam e também perdem força: um envelope que cai desde o pico, para o farfalhar se
+           desfazer em vez de parar em bloco quando a nuvem acaba */
+        partes.push({ ...graos, saida: null });
+        partes.push({ bloco: 'graosEnv', PARAMS: {}, saida: `e${k}`, PASSOS: [['envelope', { id: `e${k}`, de: graos.saida, ataque: 0.002, pico: 1, decaimento: r3(g.dur - 0.002), duracao: g.dur, inicio: ti }]] });
+      }
+      /* a ponta: um segundo golpe mais fraco depois do calcanhar */
+      if (cal.ponta > 0 && a.ponta > 0) {
+        const tp = r3(b.t + a.ponta * (0.85 + 0.3 * alea()));
+        partes.push(estalo(`p${k}`, { duracao: r3(0.012 - 0.009 * cal.dureza), brilho: r3(brilho * 0.8), forca: r3(limitar(nivelEstalo * cal.ponta * sup.ponta, 0.02, 2)), inicio: tp }));
+        const durPonta = r3(durCorpo * 1.5);
+        partes.push(caudaRuido(`q${k}`, { cor: 'rosa', k: 0.1, brilho: r3(corteCorpo), duracao: durPonta, ataque: 0.004, decaimento: r3(durPonta - 0.004), nivel: r3(limitar(nivelCorpo * f * 0.5 * sup.ponta, 0.01, 1)), inicio: tp }));
+      } else alea();
+    }
+    const { PASSOS, PARAMS } = juntar(partes, {
+      soma: 'mistura',
+      cadeia: [
+        ['filtro', { id: 'limpo', tipo: 'passa-alta', freq: 35, q: 0.7 }],
+        ['ganho', { id: 'nivelado', valor: sup.nivel }],
+        ['saturacao', { id: 'saida', tipo: 'tanh', drive: 1, nivel: 1 }],
+      ],
+      ...(p.espaco !== 'nenhum' ? { espaco: { sala: p.espaco, envio: ENVIO } } : {}),
+    });
+    const quem = cal.casco ? 'cascos' : p.calcado === 'descalco' ? 'pés descalços' : `${p.calcado === 'tenis' ? 'tênis' : p.calcado}`;
+    const como = p.ritmo === 'um' ? 'um passo' : `${p.ritmo}, ${p.ciclos} ciclos (${batidas.length} batidas)`;
+    const sup_ = { agua: 'água rasa' }[p.superficie] ?? p.superficie;
+    const meta = {
+      nome: 'passo',
+      desc: `Passo gerado: ${quem} em ${sup_}, ${como}, ${curto(p.peso)} kg, variação ${curto(p.variacao)}${p.espaco !== 'nenhum' ? `, em ${p.espaco}` : ''}.`,
+      alvo: `passo-${p.superficie}`, finalidade: 'passo', estilo: 'realista',
+      qualidades: ['grama', 'neve', 'terra'].includes(p.superficie) || ['descalco', 'tenis'].includes(p.calcado) ? ['macio'] : ['duro'],
+    };
+    /* o mapa só tem alvos de passo de gente; cascos e superfícies sem alvo ficam sem `alvo` */
+    if (cal.casco || !passo.alvos.includes(meta.alvo)) delete meta.alvo;
+    return montarReceita(passo, { meta, PARAMS, PASSOS }, p, s, extra);
+  },
+};
+
+export default passo;
