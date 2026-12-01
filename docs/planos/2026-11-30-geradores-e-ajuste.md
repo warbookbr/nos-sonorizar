@@ -1,5 +1,5 @@
 ---
-estado: ativo
+estado: concluido
 nucleo: sim
 areas: autoria, bancadas, runtime, contrato
 engine: sim
@@ -55,3 +55,5 @@ A análise de `docs/pesquisa/2026-11-30-desempenho-dos-gates.md` mostrou que o t
 Passo 2: a bancada da biblioteca faz uma só passada completa pelos 17 sons (a de abertura, que prova que todo som renderiza, é medido e recebe veredito) e, depois dela, fixa `__SO_ESTES__` em `subir-nivel`, `moeda` e `explosao` para as trocas de taxa e bits e para o editor, que antes repetiam quatro passadas completas (cerca de 28 s só na volta à qualidade do estilo). Todas as provas continuam; a de 8 kHz e 8 bits confere o veredito dos três sons reprocessados. A bancada passou de 36,7 s para 25,9 s dentro da bateria (22 s sozinha) e `gates:tudo` de 42,1 s para 26,9 s. Não dividi a bancada em dois gates porque a auditoria, em 14 s, já seria o caminho crítico.
 
 Passo 3: a janela de Hann da nuvem passou a sair de uma recorrência de seno e cosseno (rotação) em vez de `Math.cos` por amostra, decisão da pessoa mesmo mudando o último bit de umas poucas amostras de Float32 (no máximo 3,7e-9, cerca de 170 dB abaixo do pico, inaudível). A impressão digital do golden não mudou e só o hash de `trovao-longe/sr48k` mudou, de `4540b81f…` para `5eefa282…`; `golden:gerar` e `runtime:gerar` foram rodados. A preparação do `trovao-longe` num contexto novo caiu de cerca de 2,2 s (antes de tudo) e 1,2 s (depois do passo 1) para cerca de 0,4 s, e `gates:tudo` foi de 71,8 s para 42,1 s (passo 1), 26,9 s (passo 2) e 25,1 s (passo 3). A cópia do engine precisa ser atualizada junto, senão a `somab` pode acusar diferença.
+
+2026-12-01: plano concluído pela sessão session_01Gz8kbTupd7dXemAQzyFS2s. As etapas abertas (ajuste automático, geradores de impacto e passo, guia de composição e skill) passam para docs/planos/2026-12-01-ferramentas-de-criacao.md, aprovado pela pessoa a partir de docs/pesquisa/2026-12-01-levantamento-ferramentas.md.
