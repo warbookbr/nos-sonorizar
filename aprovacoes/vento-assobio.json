@@ -1,0 +1,26 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "vento-assobio",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "2e0122cef574d29cc1d9f1fcedda0a635288ecfffeeb92d42c6b116cf1358103",
+      "veredito": "reprovado",
+      "nota": "a entonação que faz a curva horizontal se subida e decida esta muito padrão também, digo sobe -> desce, o mesmo defeito de refetição que o outro vento.",
+      "medidas": {
+        "bandas.grave": 0.01317,
+        "brilho.centroidePotenciaHz": 1837,
+        "decaimento.fimAudivelS": 23.99,
+        "envelope.retomadas": 5,
+        "eventos.lista.0.brilhoHz": 1843,
+        "nivel.rmsGlobalDb": -22.91,
+        "planicidade.media": 0.001151,
+        "tom.saliencia": 0.7576
+      },
+      "id": "07lujeycjo8hl9fa84o0"
+    }
+  ]
+}

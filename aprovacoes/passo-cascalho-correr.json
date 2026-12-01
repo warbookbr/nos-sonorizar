@@ -22,6 +22,24 @@
         "tom.saliencia": 0.4044
       },
       "id": "rkq4fpxpe39lmvur3sas"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "9bf77e6133e00a87f27a355cdf7374fae83c7564c7e371432052c30f25715032",
+      "veredito": "reprovado",
+      "nota": "o som esta meio beatilizado demais.",
+      "medidas": {
+        "bandas.grave": 0.07267,
+        "brilho.centroidePotenciaHz": 4011,
+        "decaimento.ate40dBMs": 174.1,
+        "decaimento.fimAudivelS": 1.625,
+        "envelope.retomadas": 5,
+        "eventos.lista.0.brilhoHz": 3824,
+        "nivel.rmsGlobalDb": -30.84,
+        "planicidade.media": 0.09046,
+        "tom.saliencia": 0.2877
+      },
+      "id": "wfnlcfb9livccebtpim6"
     }
   ]
 }

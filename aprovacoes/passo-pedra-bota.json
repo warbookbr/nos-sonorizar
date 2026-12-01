@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "passo-pedra-bota",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "aaa98432aa35b97ad4d3aeeafd3476d50d2b53d68db166360a8ba976bc9d6237",
+      "veredito": "reprovado",
+      "nota": "parece alguém batendo com um martelo de plastico",
+      "medidas": {
+        "bandas.grave": 0.1488,
+        "brilho.centroidePotenciaHz": 1599,
+        "decaimento.ate40dBMs": 52.24,
+        "decaimento.fimAudivelS": 1.817,
+        "envelope.retomadas": 7,
+        "eventos.lista.0.brilhoHz": 1227,
+        "nivel.rmsGlobalDb": -35.09,
+        "planicidade.media": 0.001682,
+        "tom.saliencia": 0.3686
+      },
+      "id": "0rdng8kfqvgol50flu2u"
+    }
+  ]
+}

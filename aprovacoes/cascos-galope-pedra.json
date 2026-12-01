@@ -22,6 +22,24 @@
         "tom.saliencia": 0.3206
       },
       "id": "9sxsfb40xz3qxy0tlww3"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "cd20544677b63b149213e7b4268c42f7da6f86450f85c6831c6d74ce6620394a",
+      "veredito": "reprovado",
+      "nota": "parece bolinha de gude caindo no chão tipo um som pouco organico e muito fino, não sei explicar",
+      "medidas": {
+        "bandas.grave": 0.1448,
+        "brilho.centroidePotenciaHz": 1422,
+        "decaimento.ate40dBMs": 46.44,
+        "decaimento.fimAudivelS": 2.165,
+        "envelope.retomadas": 12,
+        "eventos.lista.0.brilhoHz": 1385,
+        "nivel.rmsGlobalDb": -29.38,
+        "planicidade.media": 0.002702,
+        "tom.saliencia": 0.2966
+      },
+      "id": "2q2o1hq3epnlgvt67fmw"
     }
   ]
 }

@@ -1,0 +1,26 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "motor-carro",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "53a04423c8b442a7394020e97ca18c3dfb251255cc3a2bcbae337e44408e218b",
+      "veredito": "reprovado",
+      "nota": "parece distorcido como um helicoptero distorcendo o ar com as helices cortando o vento sabe?",
+      "medidas": {
+        "bandas.grave": 0.8614,
+        "brilho.centroidePotenciaHz": 185.3,
+        "decaimento.fimAudivelS": 3.988,
+        "envelope.retomadas": 0,
+        "eventos.lista.0.brilhoHz": 204.1,
+        "nivel.rmsGlobalDb": -14.99,
+        "planicidade.media": 0.002055,
+        "tom.saliencia": 0.01449
+      },
+      "id": "1nt3ou5lfb7p33d0i4vx"
+    }
+  ]
+}

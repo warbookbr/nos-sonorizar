@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "_agua",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "bffcf1b904f96491313a393f64d1cca164dabbb173267b84a31e540c5c4e6015",
+      "veredito": "reprovado",
+      "nota": "parece um barulho de rolagem de personagem, de vulto ou coisa assim, mas não de água",
+      "medidas": {
+        "bandas.grave": 0.6475,
+        "brilho.centroidePotenciaHz": 206.2,
+        "decaimento.ate40dBMs": 168.3,
+        "decaimento.fimAudivelS": 0.2206,
+        "envelope.retomadas": 0,
+        "eventos.lista.0.brilhoHz": 209.5,
+        "nivel.rmsGlobalDb": -27.92,
+        "planicidade.media": 0.000001372,
+        "tom.saliencia": 0.4946
+      },
+      "id": "zx2i5vb6hz0bhk67lifv"
+    }
+  ]
+}

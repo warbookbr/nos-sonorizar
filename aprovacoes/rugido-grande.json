@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "rugido-grande",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "7d29e5acdf236817c193047bf9725ea4fdcf2a0b6fc4f3ee4df9a331cc44448f",
+      "veredito": "reprovado",
+      "nota": "mui chiado também, e a entonação do rugido parece um carrinho de jogo beatilizado.",
+      "medidas": {
+        "bandas.grave": 0.6605,
+        "brilho.centroidePotenciaHz": 576.2,
+        "decaimento.ate40dBMs": 1329,
+        "decaimento.fimAudivelS": 1.8,
+        "envelope.retomadas": 0,
+        "eventos.lista.0.brilhoHz": 695.6,
+        "nivel.rmsGlobalDb": -17.91,
+        "planicidade.media": 0.01074,
+        "tom.saliencia": 0.5721
+      },
+      "id": "i1u26vpnqs472l9nli6o"
+    }
+  ]
+}

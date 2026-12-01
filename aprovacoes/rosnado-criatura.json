@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "rosnado-criatura",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "956cf66af842d917f67de7b051f334af71718f1e35012394c351f2c6767749ec",
+      "veredito": "reprovado",
+      "nota": "tem muito chiado junto do rosnado",
+      "medidas": {
+        "bandas.grave": 0.6115,
+        "brilho.centroidePotenciaHz": 442.6,
+        "decaimento.ate40dBMs": 214.8,
+        "decaimento.fimAudivelS": 1.37,
+        "envelope.retomadas": 2,
+        "eventos.lista.0.brilhoHz": 475.9,
+        "nivel.rmsGlobalDb": -15.93,
+        "planicidade.media": 0.007861,
+        "tom.saliencia": 0.6451
+      },
+      "id": "cgbpjhxgi5qao9uxk5wq"
+    }
+  ]
+}

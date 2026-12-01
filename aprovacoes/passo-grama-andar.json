@@ -58,6 +58,24 @@
         "tom.saliencia": 0.3761
       },
       "id": "dkehs2h53ehizciuqjnq"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "c936823ea1a83d73182ac0858da2917259e7c00c62a565bbdd3f73fc26abbebf",
+      "veredito": "reprovado",
+      "nota": "tambem falhando no sentido de qualidade, parece bealitizado",
+      "medidas": {
+        "bandas.grave": 0.05943,
+        "brilho.centroidePotenciaHz": 2724,
+        "decaimento.ate40dBMs": 232.2,
+        "decaimento.fimAudivelS": 1.846,
+        "envelope.retomadas": 3,
+        "eventos.lista.0.brilhoHz": 2676,
+        "nivel.rmsGlobalDb": -32.37,
+        "planicidade.media": 0.05673,
+        "tom.saliencia": 0.3504
+      },
+      "id": "bx5xn8nfzgqn0aw9gy5l"
     }
   ]
 }

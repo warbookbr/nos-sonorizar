@@ -22,6 +22,23 @@
         "tom.saliencia": 0.4976
       },
       "id": "hinfx0m213082d1qn1pr"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "2866e4c6ffe37ccffff9aba8d532f256bdebdc66636b070c4d27501ea24c619b",
+      "veredito": "reprovado",
+      "nota": "ainda ta muito padrão tipo, o barulho do inicio e do fim de cada rajada segue a mesma entonação de abertura e de fechanmento, oque parece fazer ficar muito generico. Da pra variar mais entre pico e calmaria e também alterar a abertura e fechamento.",
+      "medidas": {
+        "bandas.grave": 0.02612,
+        "brilho.centroidePotenciaHz": 1629,
+        "decaimento.fimAudivelS": 23.99,
+        "envelope.retomadas": 3,
+        "eventos.lista.0.brilhoHz": 1634,
+        "nivel.rmsGlobalDb": -21.47,
+        "planicidade.media": 0.001528,
+        "tom.saliencia": 0.3878
+      },
+      "id": "waz2ceay3qz0t17ukyfa"
     }
   ]
 }

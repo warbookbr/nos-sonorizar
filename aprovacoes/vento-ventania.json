@@ -1,0 +1,26 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "vento-ventania",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "9194a2c9f3921fa117c965532fdeb5f745feec1ba095c4c4e85e4816ee8a6631",
+      "veredito": "reprovado",
+      "nota": "parece que tem algum tecido farfalhando junto do vento, e entre os 18 e os 21 segundos parece farfalhar ainda mais",
+      "medidas": {
+        "bandas.grave": 0.2634,
+        "brilho.centroidePotenciaHz": 1491,
+        "decaimento.fimAudivelS": 23.99,
+        "envelope.retomadas": 3,
+        "eventos.lista.0.brilhoHz": 1505,
+        "nivel.rmsGlobalDb": -21.24,
+        "planicidade.media": 0.004747,
+        "tom.saliencia": 0.3928
+      },
+      "id": "a4tl8ezhn6d5mzhulv9n"
+    }
+  ]
+}
