@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "trovao-montanha",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "0e3301f342b8bf4c96c88bb29af2a3e6f3766a7e93500b7c24c93ccd65f62f1d",
+      "veredito": "reprovado",
+      "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+      "medidas": {
+        "nivel.rmsGlobalDb": -36.47,
+        "decaimento.fimAudivelS": 5.991,
+        "decaimento.ate40dBMs": 3402,
+        "bandas.grave": 0.6534,
+        "envelope.retomadas": 11,
+        "tom.saliencia": 0.4406,
+        "brilho.centroidePotenciaHz": 204.9,
+        "planicidade.media": 7.954e-8,
+        "eventos.lista.0.brilhoHz": 204.7
+      },
+      "id": "conversa-2026-12-01-lona-trovao-montanha"
+    }
+  ]
+}

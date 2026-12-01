@@ -19007,6 +19007,33 @@
     }
   ],
   "aprovacoes": {
+    "_agua": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "_agua",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "bffcf1b904f96491313a393f64d1cca164dabbb173267b84a31e540c5c4e6015",
+          "veredito": "reprovado",
+          "nota": "parece um barulho de rolagem de personagem, de vulto ou coisa assim, mas não de água",
+          "medidas": {
+            "bandas.grave": 0.6475,
+            "brilho.centroidePotenciaHz": 206.2,
+            "decaimento.ate40dBMs": 168.3,
+            "decaimento.fimAudivelS": 0.2206,
+            "envelope.retomadas": 0,
+            "eventos.lista.0.brilhoHz": 209.5,
+            "nivel.rmsGlobalDb": -27.92,
+            "planicidade.media": 0.000001372,
+            "tom.saliencia": 0.4946
+          },
+          "id": "zx2i5vb6hz0bhk67lifv"
+        }
+      ]
+    },
     "_vento": {
       "FORMATO": {
         "v": 1,
@@ -19031,6 +19058,23 @@
             "tom.saliencia": 0.4976
           },
           "id": "hinfx0m213082d1qn1pr"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "2866e4c6ffe37ccffff9aba8d532f256bdebdc66636b070c4d27501ea24c619b",
+          "veredito": "reprovado",
+          "nota": "ainda ta muito padrão tipo, o barulho do inicio e do fim de cada rajada segue a mesma entonação de abertura e de fechanmento, oque parece fazer ficar muito generico. Da pra variar mais entre pico e calmaria e também alterar a abertura e fechamento.",
+          "medidas": {
+            "bandas.grave": 0.02612,
+            "brilho.centroidePotenciaHz": 1629,
+            "decaimento.fimAudivelS": 23.99,
+            "envelope.retomadas": 3,
+            "eventos.lista.0.brilhoHz": 1634,
+            "nivel.rmsGlobalDb": -21.47,
+            "planicidade.media": 0.001528,
+            "tom.saliencia": 0.3878
+          },
+          "id": "waz2ceay3qz0t17ukyfa"
         }
       ]
     },
@@ -19058,6 +19102,24 @@
             "tom.saliencia": 0.3206
           },
           "id": "9sxsfb40xz3qxy0tlww3"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "cd20544677b63b149213e7b4268c42f7da6f86450f85c6831c6d74ce6620394a",
+          "veredito": "reprovado",
+          "nota": "parece bolinha de gude caindo no chão tipo um som pouco organico e muito fino, não sei explicar",
+          "medidas": {
+            "bandas.grave": 0.1448,
+            "brilho.centroidePotenciaHz": 1422,
+            "decaimento.ate40dBMs": 46.44,
+            "decaimento.fimAudivelS": 2.165,
+            "envelope.retomadas": 12,
+            "eventos.lista.0.brilhoHz": 1385,
+            "nivel.rmsGlobalDb": -29.38,
+            "planicidade.media": 0.002702,
+            "tom.saliencia": 0.2966
+          },
+          "id": "2q2o1hq3epnlgvt67fmw"
         }
       ]
     },
@@ -19133,6 +19195,32 @@
         }
       ]
     },
+    "motor-carro": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "motor-carro",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "53a04423c8b442a7394020e97ca18c3dfb251255cc3a2bcbae337e44408e218b",
+          "veredito": "reprovado",
+          "nota": "parece distorcido como um helicoptero distorcendo o ar com as helices cortando o vento sabe?",
+          "medidas": {
+            "bandas.grave": 0.8614,
+            "brilho.centroidePotenciaHz": 185.3,
+            "decaimento.fimAudivelS": 3.988,
+            "envelope.retomadas": 0,
+            "eventos.lista.0.brilhoHz": 204.1,
+            "nivel.rmsGlobalDb": -14.99,
+            "planicidade.media": 0.002055,
+            "tom.saliencia": 0.01449
+          },
+          "id": "1nt3ou5lfb7p33d0i4vx"
+        }
+      ]
+    },
     "passo-cascalho-correr": {
       "FORMATO": {
         "v": 1,
@@ -19157,6 +19245,24 @@
             "tom.saliencia": 0.4044
           },
           "id": "rkq4fpxpe39lmvur3sas"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "9bf77e6133e00a87f27a355cdf7374fae83c7564c7e371432052c30f25715032",
+          "veredito": "reprovado",
+          "nota": "o som esta meio beatilizado demais.",
+          "medidas": {
+            "bandas.grave": 0.07267,
+            "brilho.centroidePotenciaHz": 4011,
+            "decaimento.ate40dBMs": 174.1,
+            "decaimento.fimAudivelS": 1.625,
+            "envelope.retomadas": 5,
+            "eventos.lista.0.brilhoHz": 3824,
+            "nivel.rmsGlobalDb": -30.84,
+            "planicidade.media": 0.09046,
+            "tom.saliencia": 0.2877
+          },
+          "id": "wfnlcfb9livccebtpim6"
         }
       ]
     },
@@ -19220,6 +19326,105 @@
             "tom.saliencia": 0.3761
           },
           "id": "dkehs2h53ehizciuqjnq"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "c936823ea1a83d73182ac0858da2917259e7c00c62a565bbdd3f73fc26abbebf",
+          "veredito": "reprovado",
+          "nota": "tambem falhando no sentido de qualidade, parece bealitizado",
+          "medidas": {
+            "bandas.grave": 0.05943,
+            "brilho.centroidePotenciaHz": 2724,
+            "decaimento.ate40dBMs": 232.2,
+            "decaimento.fimAudivelS": 1.846,
+            "envelope.retomadas": 3,
+            "eventos.lista.0.brilhoHz": 2676,
+            "nivel.rmsGlobalDb": -32.37,
+            "planicidade.media": 0.05673,
+            "tom.saliencia": 0.3504
+          },
+          "id": "bx5xn8nfzgqn0aw9gy5l"
+        }
+      ]
+    },
+    "passo-pedra-bota": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "passo-pedra-bota",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "aaa98432aa35b97ad4d3aeeafd3476d50d2b53d68db166360a8ba976bc9d6237",
+          "veredito": "reprovado",
+          "nota": "parece alguém batendo com um martelo de plastico",
+          "medidas": {
+            "bandas.grave": 0.1488,
+            "brilho.centroidePotenciaHz": 1599,
+            "decaimento.ate40dBMs": 52.24,
+            "decaimento.fimAudivelS": 1.817,
+            "envelope.retomadas": 7,
+            "eventos.lista.0.brilhoHz": 1227,
+            "nivel.rmsGlobalDb": -35.09,
+            "planicidade.media": 0.001682,
+            "tom.saliencia": 0.3686
+          },
+          "id": "0rdng8kfqvgol50flu2u"
+        }
+      ]
+    },
+    "rosnado-criatura": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "rosnado-criatura",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "956cf66af842d917f67de7b051f334af71718f1e35012394c351f2c6767749ec",
+          "veredito": "reprovado",
+          "nota": "tem muito chiado junto do rosnado",
+          "medidas": {
+            "bandas.grave": 0.6115,
+            "brilho.centroidePotenciaHz": 442.6,
+            "decaimento.ate40dBMs": 214.8,
+            "decaimento.fimAudivelS": 1.37,
+            "envelope.retomadas": 2,
+            "eventos.lista.0.brilhoHz": 475.9,
+            "nivel.rmsGlobalDb": -15.93,
+            "planicidade.media": 0.007861,
+            "tom.saliencia": 0.6451
+          },
+          "id": "cgbpjhxgi5qao9uxk5wq"
+        }
+      ]
+    },
+    "rugido-grande": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "rugido-grande",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "7d29e5acdf236817c193047bf9725ea4fdcf2a0b6fc4f3ee4df9a331cc44448f",
+          "veredito": "reprovado",
+          "nota": "mui chiado também, e a entonação do rugido parece um carrinho de jogo beatilizado.",
+          "medidas": {
+            "bandas.grave": 0.6605,
+            "brilho.centroidePotenciaHz": 576.2,
+            "decaimento.ate40dBMs": 1329,
+            "decaimento.fimAudivelS": 1.8,
+            "envelope.retomadas": 0,
+            "eventos.lista.0.brilhoHz": 695.6,
+            "nivel.rmsGlobalDb": -17.91,
+            "planicidade.media": 0.01074,
+            "tom.saliencia": 0.5721
+          },
+          "id": "i1u26vpnqs472l9nli6o"
         }
       ]
     },
@@ -19235,6 +19440,33 @@
           "canonSha": "3d53454a24505eec6da14313344f5f1a65c353734042f27c8c86875fe11219c6",
           "veredito": "reprovado",
           "nota": "parece muito com o Mario (som marcante de jogo existente); precisa ser original"
+        }
+      ]
+    },
+    "trovao-esquerda": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "trovao-esquerda",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "c1ee8e3ab3d7a965aa0d63717bac54141dabfa10491a1ee639eb3153b8b476d1",
+          "veredito": "reprovado",
+          "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+          "medidas": {
+            "nivel.rmsGlobalDb": -34.84,
+            "decaimento.fimAudivelS": 5.66,
+            "decaimento.ate40dBMs": 3553,
+            "bandas.grave": 0.4785,
+            "envelope.retomadas": 11,
+            "tom.saliencia": 0.4921,
+            "brilho.centroidePotenciaHz": 280.6,
+            "planicidade.media": 1.556e-7,
+            "eventos.lista.0.brilhoHz": 408.2
+          },
+          "id": "conversa-2026-12-01-lona-trovao-esquerda"
         }
       ]
     },
@@ -19262,6 +19494,24 @@
             "tom.saliencia": 0.393
           },
           "id": "2l21m773iu6b85tze8p1"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "332cb272f265f9a9ad8c6fd676d4b3fc685058452a5d3ab86a8811f7a226c028",
+          "veredito": "reprovado",
+          "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+          "medidas": {
+            "nivel.rmsGlobalDb": -33.49,
+            "decaimento.fimAudivelS": 11.31,
+            "decaimento.ate40dBMs": 4690,
+            "bandas.grave": 0.5229,
+            "envelope.retomadas": 21,
+            "tom.saliencia": 0.4991,
+            "brilho.centroidePotenciaHz": 261.8,
+            "planicidade.media": 5.007e-8,
+            "eventos.lista.0.brilhoHz": 262.1
+          },
+          "id": "conversa-2026-12-01-lona-trovao-longe"
         }
       ]
     },
@@ -19289,6 +19539,51 @@
             "tom.saliencia": 0.3329
           },
           "id": "bpks88n6r0wj4kvibbww"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "58291e18da52d6e7f7da99d2f4cb2c42c53a3909728193973baf9b717c6b146e",
+          "veredito": "reprovado",
+          "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+          "medidas": {
+            "nivel.rmsGlobalDb": -34.86,
+            "decaimento.fimAudivelS": 7.483,
+            "decaimento.ate40dBMs": 754.6,
+            "bandas.grave": 0.42,
+            "envelope.retomadas": 15,
+            "tom.saliencia": 0.5201,
+            "brilho.centroidePotenciaHz": 306.5,
+            "planicidade.media": 3.161e-7,
+            "eventos.lista.0.brilhoHz": 308.2
+          },
+          "id": "conversa-2026-12-01-lona-trovao-medio"
+        }
+      ]
+    },
+    "trovao-montanha": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "trovao-montanha",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "0e3301f342b8bf4c96c88bb29af2a3e6f3766a7e93500b7c24c93ccd65f62f1d",
+          "veredito": "reprovado",
+          "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+          "medidas": {
+            "nivel.rmsGlobalDb": -36.47,
+            "decaimento.fimAudivelS": 5.991,
+            "decaimento.ate40dBMs": 3402,
+            "bandas.grave": 0.6534,
+            "envelope.retomadas": 11,
+            "tom.saliencia": 0.4406,
+            "brilho.centroidePotenciaHz": 204.9,
+            "planicidade.media": 7.954e-8,
+            "eventos.lista.0.brilhoHz": 204.7
+          },
+          "id": "conversa-2026-12-01-lona-trovao-montanha"
         }
       ]
     },
@@ -19316,6 +19611,24 @@
             "tom.saliencia": 0.3184
           },
           "id": "cfw4dcsnxzo6wap9koxb"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "8723c62c309c05b6e52c176316066afb289c1319acde3a55c761d22be93b1a1c",
+          "veredito": "reprovado",
+          "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+          "medidas": {
+            "nivel.rmsGlobalDb": -32.25,
+            "decaimento.fimAudivelS": 7.303,
+            "decaimento.ate40dBMs": 3820,
+            "bandas.grave": 0.6206,
+            "envelope.retomadas": 12,
+            "tom.saliencia": 0.4556,
+            "brilho.centroidePotenciaHz": 219.8,
+            "planicidade.media": 0.0002233,
+            "eventos.lista.0.brilhoHz": 265.7
+          },
+          "id": "conversa-2026-12-01-lona-trovao-perto"
         }
       ]
     },
@@ -19355,6 +19668,76 @@
             "tom.saliencia": 0.3329
           },
           "id": "dcrvxiz0q3qy8vddepx9"
+        },
+        {
+          "data": "2026-12-01",
+          "canonSha": "5feb748872dc4f70fb906a6551ffba418ce42d1c6a8d00c0da5248e00e7cdc00",
+          "veredito": "reprovado",
+          "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+          "medidas": {
+            "nivel.rmsGlobalDb": -34.76,
+            "decaimento.fimAudivelS": 10.46,
+            "decaimento.ate40dBMs": 4301,
+            "bandas.grave": 0.4037,
+            "envelope.retomadas": 17,
+            "tom.saliencia": 0.5442,
+            "brilho.centroidePotenciaHz": 309,
+            "planicidade.media": 2.381e-7,
+            "eventos.lista.0.brilhoHz": 175.7
+          },
+          "id": "conversa-2026-12-01-lona-trovao"
+        }
+      ]
+    },
+    "vento-assobio": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "vento-assobio",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "2e0122cef574d29cc1d9f1fcedda0a635288ecfffeeb92d42c6b116cf1358103",
+          "veredito": "reprovado",
+          "nota": "a entonação que faz a curva horizontal se subida e decida esta muito padrão também, digo sobe -> desce, o mesmo defeito de refetição que o outro vento.",
+          "medidas": {
+            "bandas.grave": 0.01317,
+            "brilho.centroidePotenciaHz": 1837,
+            "decaimento.fimAudivelS": 23.99,
+            "envelope.retomadas": 5,
+            "eventos.lista.0.brilhoHz": 1843,
+            "nivel.rmsGlobalDb": -22.91,
+            "planicidade.media": 0.001151,
+            "tom.saliencia": 0.7576
+          },
+          "id": "07lujeycjo8hl9fa84o0"
+        }
+      ]
+    },
+    "vento-ventania": {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "aprovacao"
+      },
+      "som": "vento-ventania",
+      "veredictos": [
+        {
+          "data": "2026-12-01",
+          "canonSha": "9194a2c9f3921fa117c965532fdeb5f745feec1ba095c4c4e85e4816ee8a6631",
+          "veredito": "reprovado",
+          "nota": "parece que tem algum tecido farfalhando junto do vento, e entre os 18 e os 21 segundos parece farfalhar ainda mais",
+          "medidas": {
+            "bandas.grave": 0.2634,
+            "brilho.centroidePotenciaHz": 1491,
+            "decaimento.fimAudivelS": 23.99,
+            "envelope.retomadas": 3,
+            "eventos.lista.0.brilhoHz": 1505,
+            "nivel.rmsGlobalDb": -21.24,
+            "planicidade.media": 0.004747,
+            "tom.saliencia": 0.3928
+          },
+          "id": "a4tl8ezhn6d5mzhulv9n"
         }
       ]
     }

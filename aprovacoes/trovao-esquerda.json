@@ -1,0 +1,27 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "trovao-esquerda",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "c1ee8e3ab3d7a965aa0d63717bac54141dabfa10491a1ee639eb3153b8b476d1",
+      "veredito": "reprovado",
+      "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+      "medidas": {
+        "nivel.rmsGlobalDb": -34.84,
+        "decaimento.fimAudivelS": 5.66,
+        "decaimento.ate40dBMs": 3553,
+        "bandas.grave": 0.4785,
+        "envelope.retomadas": 11,
+        "tom.saliencia": 0.4921,
+        "brilho.centroidePotenciaHz": 280.6,
+        "planicidade.media": 1.556e-7,
+        "eventos.lista.0.brilhoHz": 408.2
+      },
+      "id": "conversa-2026-12-01-lona-trovao-esquerda"
+    }
+  ]
+}

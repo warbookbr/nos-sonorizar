@@ -22,6 +22,24 @@
         "tom.saliencia": 0.3184
       },
       "id": "cfw4dcsnxzo6wap9koxb"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "8723c62c309c05b6e52c176316066afb289c1319acde3a55c761d22be93b1a1c",
+      "veredito": "reprovado",
+      "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+      "medidas": {
+        "nivel.rmsGlobalDb": -32.25,
+        "decaimento.fimAudivelS": 7.303,
+        "decaimento.ate40dBMs": 3820,
+        "bandas.grave": 0.6206,
+        "envelope.retomadas": 12,
+        "tom.saliencia": 0.4556,
+        "brilho.centroidePotenciaHz": 219.8,
+        "planicidade.media": 0.0002233,
+        "eventos.lista.0.brilhoHz": 265.7
+      },
+      "id": "conversa-2026-12-01-lona-trovao-perto"
     }
   ]
 }

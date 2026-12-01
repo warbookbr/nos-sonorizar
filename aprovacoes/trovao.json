@@ -34,6 +34,24 @@
         "tom.saliencia": 0.3329
       },
       "id": "dcrvxiz0q3qy8vddepx9"
+    },
+    {
+      "data": "2026-12-01",
+      "canonSha": "5feb748872dc4f70fb906a6551ffba418ce42d1c6a8d00c0da5248e00e7cdc00",
+      "veredito": "reprovado",
+      "nota": "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)",
+      "medidas": {
+        "nivel.rmsGlobalDb": -34.76,
+        "decaimento.fimAudivelS": 10.46,
+        "decaimento.ate40dBMs": 4301,
+        "bandas.grave": 0.4037,
+        "envelope.retomadas": 17,
+        "tom.saliencia": 0.5442,
+        "brilho.centroidePotenciaHz": 309,
+        "planicidade.media": 2.381e-7,
+        "eventos.lista.0.brilhoHz": 175.7
+      },
+      "id": "conversa-2026-12-01-lona-trovao"
     }
   ]
 }
