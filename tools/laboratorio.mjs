@@ -200,7 +200,7 @@ export async function medir(lista) {
     if (legenda.length) console.log(`\n${legenda.map(([c, r]) => `  ${c}: ${r}`).join('\n')}`);
     const m0 = medidas[0];
     console.log(`\n  render: ${m0.sr} Hz${medidas.some((m) => m.variante === 'espaco') ? ', com o espaço onde a receita envia para uma sala' : ', seco'}${trecho ? `; trecho de ${seg(m0.t0)} a ${seg(m0.t1)} (o render inteiro dura ${seg(m0.duracaoRender)})` : ``}${typeof o.so === 'string' ? `; só o ramo até o nó "${o.so}"` : ''}`);
-    if (resumo) console.log(`  referência: ${resumo.n} gravações de ${resumo.alvo}; "abaixo" e "acima" marcam o que sai da faixa de 10% a 90%; a distância soma o afastamento da mediana em unidades da dispersão das gravações`);
+    if (resumo) console.log(`  referência: ${resumo.n} gravações boas de ${resumo.alvo}${resumo.descartadas ? ` (${resumo.descartadas} descartada${resumo.descartadas > 1 ? "s" : ""} pela pessoa)` : ""}; "abaixo" e "acima" marcam o que sai da faixa de 10% a 90%; a distância soma o afastamento da mediana em unidades da dispersão das gravações`);
     if (resumo && trecho) console.log('  aviso: com --trecho a distância compara o recorte com gravações inteiras');
     for (const a of avisos) console.log(`  aviso: ${a}`);
     return 0;
@@ -242,7 +242,7 @@ export async function varrer(lista) {
     imprimirTabela([cab, ...medidas.map((m, i) => [...variam.map((k) => String(itens[i].params[k])), ...tabelaContraAcervo(m.descritores, resumo, MEDIDAS_VARRER).map((x) => `${x.valor == null ? '-' : formatarMedida(x.cam, x.valor)}${x.posicao === 'abaixo' ? ' -' : x.posicao === 'acima' ? ' +' : ''}`), `${txtDistancia(dist[i])}${i === melhor ? '  <- mais perto' : ''}`])]);
     const fixos = Object.entries(pares).filter(([, v]) => v.length === 1).map(([k, v]) => `${k}=${v[0]}`);
     console.log(`\n  ${familia}${fixos.length ? ` com ${fixos.join(', ')}` : ''}; render ${medidas[0].sr} Hz${medidas.some((m) => m.variante === 'espaco') ? ', com o espaço' : ', seco'}`);
-    console.log(resumo ? `  referência: ${resumo.n} gravações de ${resumo.alvo}; "-" e "+" marcam o que fica abaixo ou acima da faixa de 10% a 90%; distância 0 é a mediana, por volta de 1 é um som típico, acima de 2 já está longe` : '  sem gravações de referência para esta família (use --referencia <alvo>): sem distância');
+    console.log(resumo ? `  referência: ${resumo.n} gravações boas de ${resumo.alvo}${resumo.descartadas ? ` (${resumo.descartadas} descartada${resumo.descartadas > 1 ? "s" : ""} pela pessoa)` : ""}; "-" e "+" marcam o que fica abaixo ou acima da faixa de 10% a 90%; distância 0 é a mediana, por volta de 1 é um som típico, acima de 2 já está longe` : '  sem gravações de referência para esta família (use --referencia <alvo>): sem distância');
     if (resumo && trecho) console.log('  aviso: com --trecho a distância compara o recorte com gravações inteiras');
     for (const a of avisos) console.log(`  aviso: ${a}`);
     return 0;

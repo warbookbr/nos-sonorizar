@@ -1,8 +1,9 @@
 /* Vitest do gerador `trovao` (nucleo/geradores/trovao.js): parâmetros declarados e recusa de valor fora da
-   faixa, receita válida e determinística, sem oscilador nem fonte tonal, a nuvem no modelo raio com a
-   camada de ronco no mesmo canal, o terreno escolhendo a sala, e a física que o gerador promete (estalo
-   só perto, começo gradual longe, duração que cresce com o canal). Headless: a forma do som sai das
-   chegadas da nuvem, sem renderizar. */
+   faixa, receita válida e determinística, sem oscilador, sem fonte tonal e sem onda em N, as nuvens do
+   modelo raio no mesmo canal, o terreno escolhendo a sala, e a física que o gerador promete (rasgo só
+   perto e sem golpe seco, começo gradual longe, duração que cresce com o canal, reverberação longa,
+   distância e obstrução baixando o nível, posição no estéreo). Headless: a forma do som sai das
+   chegadas da nuvem e dos PARAMS, sem renderizar. */
 import { describe, it, expect } from 'vitest';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { GERADORES, gerar } from '../nucleo/geradores.js';
@@ -18,10 +19,10 @@ const PERTO = { distancia: 0.5, intensidade: 0.9, comprimento: 6 };
 const MEDIO = { distancia: 2, intensidade: 0.8, comprimento: 7 };
 const LONGE = { distancia: 8, intensidade: 0.7, comprimento: 13 };
 
-/* as chegadas da nuvem de choques de uma receita gerada, com os PARAMS resolvidos */
+/* as chegadas da nuvem do rolar de uma receita gerada, com os PARAMS resolvidos */
 function choques(r: any) {
   const g = grafoDaReceita(r);
-  const no = g.nos.find((n: any) => n.id === 'choques');
+  const no = g.nos.find((n: any) => n.id === 'rolar');
   return chegadasDaNuvem(no.params, sementeDaNuvem(g.semente, no), 44100);
 }
 /* fração da energia dos choques que chega nos primeiros `s` segundos */
@@ -29,7 +30,7 @@ const fracaoAte = (ch: any[], s: number) => ch.filter((c) => c.t < s).reduce((a,
 
 describe('gerador trovao: declaração', () => {
   it('tem os parâmetros de alto nível pedidos, com unidades e faixas', () => {
-    expect(Object.keys(T.parametros)).toEqual(['distancia', 'intensidade', 'comprimento', 'duracao', 'terreno']);
+    expect(Object.keys(T.parametros)).toEqual(['distancia', 'intensidade', 'comprimento', 'duracao', 'terreno', 'obstrucao', 'posicao']);
     expect(T.parametros.distancia).toMatchObject({ tipo: 'num', unidade: 'km', faixa: [0.3, 15] });
     expect(T.parametros.terreno.valores).toEqual(['aberto', 'vale', 'montanha']);
     expect(T.alvos).toEqual(['trovao']);
@@ -61,20 +62,28 @@ describe('gerador trovao: a receita', () => {
       expect(v.erros, JSON.stringify(p)).toEqual([]);
       expect(receitaParaJSON(a)).toBe(receitaParaJSON(b));
       expect(receitaParaJSON(c)).not.toBe(receitaParaJSON(a));
-      expect(a.FORMATO.runtime).toBe(7);
+      // estéreo: pan e largura são da revisão 9 do runtime
+      expect(a.FORMATO.runtime).toBe(9);
       expect(a.meta.gerador).toMatchObject({ familia: 'trovao', semente: 5 });
       expect(a.meta.finalidade).toBe('trovao');
     }
   });
 
-  it('não tem oscilador nem fonte tonal: só nuvens no modelo raio, no mesmo canal', () => {
-    const r = gerar('trovao', MEDIO, 1);
+  it('não tem oscilador, fonte tonal nem onda em N: o estrondo é de grãos de ruído no canal do raio', () => {
+    const r = gerar('trovao', PERTO, 1);
     const ops = r.PASSOS.map(([op]: any) => op);
-    for (const proibida of ['oscilador', 'lfo', 'alturaEnv', 'ressonador']) expect(ops).not.toContain(proibida);
+    for (const proibida of ['oscilador', 'lfo', 'ressonador']) expect(ops).not.toContain(proibida);
+    // a única varredura é a do corte do filtro da cauda, que escurece enquanto some
+    expect(r.PASSOS.filter(([op]: any) => op === 'alturaEnv').map(([, a]: any) => a.de)).toEqual(['caudaGrave']);
     const nuvens = r.PASSOS.filter(([op]: any) => op === 'nuvem').map(([, a]: any) => a);
-    expect(nuvens.map((n: any) => n.forma).sort()).toEqual(['grao', 'onda-n']);
-    for (const n of nuvens) { expect(n.modelo).toBe('raio'); expect(n.canal).toBe(1); }
+    // a onda em N individual era o que a pessoa ouviu como "objeto caindo" e "foguetes"
+    for (const n of nuvens) expect(n.forma, n.id).toBe('grao');
+    const raio = nuvens.filter((n: any) => n.modelo === 'raio');
+    expect(raio.map((n: any) => n.id).sort()).toEqual(['eco', 'leito', 'rasgo', 'rolar']);
+    // o rolar, o leito e o eco dividem o canal; o rasgo é o trecho de baixo, com trechos curtos e canal próprio
+    for (const n of raio) expect(n.canal, n.id).toBe(n.id === 'rasgo' ? undefined : 1);
     expect(grafoDaReceita(r).orfaos).toEqual([]);
+    expect(grafoDaReceita(r).canais).toBe(2);
   });
 
   it('o terreno escolhe a sala do marcador espaco', () => {
@@ -93,12 +102,12 @@ describe('gerador trovao: a receita', () => {
 });
 
 describe('gerador trovao: a física', () => {
-  it('perto, a energia chega concentrada no começo (estalo e rasgo); longe, o começo é gradual', () => {
-    expect(fracaoAte(choques(gerar('trovao', PERTO, 1)), 0.3)).toBeGreaterThan(0.15);
+  it('perto, a energia chega concentrada no começo (rasgo); longe, o começo é gradual', () => {
+    expect(fracaoAte(choques(gerar('trovao', PERTO, 1)), 0.3)).toBeGreaterThan(0.05);
     expect(fracaoAte(choques(gerar('trovao', LONGE, 1)), 0.3)).toBeLessThan(0.02);
   });
 
-  it('o choque perto é mais agudo que longe: o corte da absorção cai com a distância', () => {
+  it('o grão perto é mais claro que longe: o corte da absorção cai com a distância', () => {
     const corteMedio = (p: any) => { const ch = choques(gerar('trovao', p, 1)); return ch.reduce((a: number, c: any) => a + c.corte, 0) / ch.length; };
     expect(corteMedio(PERTO)).toBeGreaterThan(corteMedio(MEDIO));
     expect(corteMedio(MEDIO)).toBeGreaterThan(corteMedio(LONGE) * 1.5);
@@ -107,5 +116,39 @@ describe('gerador trovao: a física', () => {
   it('canal mais longo rola por mais tempo', () => {
     const dur = (comprimento: number) => duracaoDoGrafo(grafoDaReceita(gerar('trovao', { distancia: 4, comprimento }, 1)));
     expect(dur(14)).toBeGreaterThan(dur(3));
+  });
+
+  it('o rasgo perto sobe em dezenas de ms, nunca um golpe seco, e não existe longe', () => {
+    const perto = gerar('trovao', PERTO, 1), longe = gerar('trovao', LONGE, 1);
+    expect(perto.PARAMS.ataqueRasgo).toBeGreaterThanOrEqual(0.02);
+    expect(perto.PASSOS.some(([, a]: any) => a.id === 'rasgo')).toBe(true);
+    expect(longe.PASSOS.some(([, a]: any) => a.id === 'rasgo')).toBe(false);
+  });
+
+  it('a reverberação do ar livre cai devagar, por segundos, depois do estrondo', () => {
+    for (const p of [PERTO, MEDIO, LONGE]) {
+      const P = gerar('trovao', p, 1).PARAMS;
+      expect(P.quedaCauda, JSON.stringify(p)).toBeGreaterThanOrEqual(4);
+      expect(P.duracao - P.janela, JSON.stringify(p)).toBeGreaterThan(1);
+    }
+  });
+
+  it('a distância e a obstrução baixam o nível e tiram o rasgo e o leito (o trovão atrás da montanha)', () => {
+    const P = (p: any) => gerar('trovao', p, 1).PARAMS;
+    expect(P(LONGE).nivel).toBeLessThan(P(PERTO).nivel);
+    const aberto = P({ distancia: 0.5, comprimento: 7 }), atras = P({ distancia: 0.5, comprimento: 7, obstrucao: 1 });
+    expect(atras.nivel).toBeLessThan(aberto.nivel * 0.6);
+    expect(atras.corteRolar).toBeLessThan(aberto.corteRolar);
+    expect(atras.nivelLeito).toBeLessThan(aberto.nivelLeito * 0.5);
+    expect(atras.nivelRasgo).toBeLessThan(aberto.nivelRasgo * 0.5);
+  });
+
+  it('a posição põe o som direto no estéreo e deixa o difuso largo', () => {
+    const r = gerar('trovao', { ...MEDIO, posicao: -0.7 }, 1);
+    expect(r.PARAMS.posicao).toBe(-0.7);
+    const pan = r.PASSOS.find(([op]: any) => op === 'pan')[1];
+    expect(pan.de).toBe('direto');
+    expect(r.PASSOS.find(([op]: any) => op === 'largura')[1].de).toBe('difuso');
+    expect(() => gerar('trovao', { posicao: 2 })).toThrow(/posicao/);
   });
 });

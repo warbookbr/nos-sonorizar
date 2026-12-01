@@ -7,6 +7,8 @@ import { PERFIS, TECNICO, validarPerfil, combinar, valorEm } from '../nucleo/per
 import { analisar } from '../nucleo/descritores.js';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { REFERENCIAS, SR } from '../nucleo/referencias.js';
+// @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
+import { gravacoesBoas } from '../nucleo/gravacoes.js';
 
 const P: Record<string, any> = PERFIS;
 const descritores = analisar(REFERENCIAS['seno-440'].gerar(), SR).descritores;
@@ -115,7 +117,8 @@ describe('calibração pelas gravações reais', () => {
 
   async function gravacoes(alvo: string): Promise<any[]> {
     const { readFileSync } = await import('node:fs');
-    return JSON.parse(readFileSync(new URL(`../gravacoes/${alvo}.json`, import.meta.url), 'utf8')).gravacoes;
+    // só as gravações que a pessoa não descartou calibram o perfil
+    return gravacoesBoas(JSON.parse(readFileSync(new URL(`../gravacoes/${alvo}.json`, import.meta.url), 'utf8')));
   }
   const calibradas = (ids: string[]) => Object.entries(combinar(ids[0], ids.slice(1)).regras as Record<string, any>).filter(([, r]) => r.origem === 'calibrado');
   function passa(medidas: Record<string, any>, cam: string, r: any): boolean {

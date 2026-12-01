@@ -145,10 +145,13 @@ async function medir(alvos) {
     const arquivos = lista.map(baixar);
     const dec = await decodificar(arquivos);
     const gravacoes = [];
+    /* a curadoria da pessoa (campo `pessoa`) sobrevive a uma nova medida da mesma gravação */
+    const arqAlvo = join(DIR, `${a.id}.json`);
+    const antes = existsSync(arqAlvo) ? new Map(JSON.parse(readFileSync(arqAlvo, 'utf8')).gravacoes.map((g) => [g.id, g.pessoa])) : new Map();
     lista.forEach((c, i) => {
       if (dec[i].erro) { console.warn(`${a.id}/${c.id}: falha ao decodificar (${dec[i].erro})`); return; }
       const m = medirAmostras(dec[i].amostras, TAXA, { recortar: a.recortarPrimeiroEvento !== false });
-      gravacoes.push({ origem: 'freesound', id: c.id, nome: c.nome, autor: c.autor, licenca: c.licenca, url: c.url, duracaoArquivoS: arred(c.duracao), medidoEm: data, taxaHz: TAXA, canaisOriginais: dec[i].canais, ...m });
+      gravacoes.push({ origem: 'freesound', id: c.id, nome: c.nome, autor: c.autor, licenca: c.licenca, url: c.url, duracaoArquivoS: arred(c.duracao), medidoEm: data, taxaHz: TAXA, canaisOriginais: dec[i].canais, ...m, ...(antes.get(c.id) ? { pessoa: antes.get(c.id) } : {}) });
     });
     const saida = { FORMATO: { v: 1, tipo: 'gravacoes' }, alvo: a.id, finalidade: a.finalidade, receita: a.receita, consulta: a.consulta, gravacoes };
     writeFileSync(join(DIR, `${a.id}.json`), JSON.stringify(saida, null, 1) + '\n');

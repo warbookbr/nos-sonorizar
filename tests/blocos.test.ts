@@ -276,13 +276,16 @@ describe('ritmo', () => {
 
 /* os geradores reescritos sobre os blocos: a receita é a de antes. O arquivo de fixture foi gravado com o
    código anterior aos blocos, com os parâmetros-padrão, os exemplos de cada gerador e casos extremos, em
-   várias sementes. Valem o conteúdo (chaves em qualquer ordem, passos na ordem) e o somCanonico. */
-const ANTES: any[] = JSON.parse(readFileSync(new URL('./fixtures/geradores-antes.json', import.meta.url), 'utf8'));
+   várias sementes. Valem o conteúdo (chaves em qualquer ordem, passos na ordem) e o somCanonico. O
+   trovão foi refeito de propósito em 2026-12-01, depois da escuta da pessoa (docs/compor/trovao.md), e
+   seus casos da fixture ficam como registro da versão dos blocos, sem valer mais como prova. */
+const TODOS_ANTES: any[] = JSON.parse(readFileSync(new URL('./fixtures/geradores-antes.json', import.meta.url), 'utf8'));
+const ANTES = TODOS_ANTES.filter((c) => c.familia !== 'trovao');
 
 describe('geradores sobre os blocos: mesma receita de antes', () => {
   it('a fixture cobre os dois geradores com vários casos', () => {
     expect(ANTES.filter((c) => c.familia === 'bipe').length).toBeGreaterThanOrEqual(20);
-    expect(ANTES.filter((c) => c.familia === 'trovao').length).toBeGreaterThanOrEqual(20);
+    expect(TODOS_ANTES.filter((c) => c.familia === 'trovao').length).toBeGreaterThanOrEqual(20);
   });
 
   it.each(ANTES.map((c, i) => [`${c.familia} ${c.pedido} semente ${c.semente} (${i})`, c]))('%s', (_n, c: any) => {

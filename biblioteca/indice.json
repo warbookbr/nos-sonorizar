@@ -13680,17 +13680,445 @@
       }
     },
     {
-      "arquivo": "receitas/trovao-longe.json",
-      "canonSha": "29654de31e726c191bddda81cf925443526d680df253cc7804a387713bd45410",
+      "arquivo": "receitas/trovao-esquerda.json",
+      "canonSha": "c1ee8e3ab3d7a965aa0d63717bac54141dabfa10491a1ee639eb3153b8b476d1",
       "receita": {
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 7
+          "runtime": 9
+        },
+        "meta": {
+          "nome": "trovao-esquerda",
+          "desc": "Trovão gerado a 1,5 km (a média distância, com um estrondo que cresce e rola): canal de 3 km, intensidade 0,6, 12,84 s, terreno aberto, à esquerda (-0,6).",
+          "alvo": "trovao",
+          "finalidade": "trovao",
+          "estilo": "realista",
+          "qualidades": [
+            "pesado",
+            "reverberante"
+          ],
+          "gerador": {
+            "familia": "trovao",
+            "params": {
+              "distancia": 1.5,
+              "intensidade": 0.6,
+              "comprimento": 3,
+              "duracao": 0,
+              "terreno": "aberto",
+              "obstrucao": 0,
+              "posicao": -0.6
+            },
+            "semente": 8
+          }
+        },
+        "PARAMS": {
+          "distancia": 1500,
+          "comprimento": 3000,
+          "altura": 1200,
+          "janela": 1.783,
+          "duracao": 12.835,
+          "corteGrao": 3000,
+          "larguraRolar": 59.933,
+          "corteRolar": 755,
+          "entradaRolar": 0.423,
+          "duracaoRolar": 1.783,
+          "nivelRolar": 1,
+          "corteLeito": 318,
+          "nivelLeito": 0.12,
+          "corteCauda": 478,
+          "inicioCauda": 0.854,
+          "subidaCauda": 0.529,
+          "quedaCauda": 11.451,
+          "duracaoCauda": 11.981,
+          "nivelCauda": 0.8,
+          "ritmoCauda": 8.589,
+          "nivelFundo": 0.013,
+          "fundoAte": 0.423,
+          "fundoSai": 0.211,
+          "corteCaudaFim": 215,
+          "atrasoEco": 1.188,
+          "duracaoEco": 1.783,
+          "larguraEco": 89.899,
+          "corteEco": 453,
+          "fadeEco": 0.802,
+          "nivelEco": 0.45,
+          "fade": 0.802,
+          "nivel": 0.95,
+          "posicao": -0.6,
+          "abertura": 0.75,
+          "envio": 0.45
+        },
+        "PASSOS": [
+          [
+            "nuvem",
+            {
+              "id": "rolar",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 14,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "janela",
+              "canal": 1,
+              "forma": "grao",
+              "largura": "larguraRolar",
+              "corte": "corteGrao"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolarGrave",
+              "de": "rolar",
+              "tipo": "passa-baixa",
+              "freq": "corteRolar",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolarEntra",
+              "de": "rolarGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolarCresce",
+              "de": "rolarEntra",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "rolarNivel",
+              "de": "rolarCresce",
+              "valor": "nivelRolar"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "direto",
+              "de": [
+                "rolarNivel"
+              ]
+            }
+          ],
+          [
+            "pan",
+            {
+              "id": "diretoPan",
+              "de": "direto",
+              "posicao": "posicao"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "leito",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 14,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "janela",
+              "canal": 1,
+              "forma": "grao",
+              "largura": 320,
+              "corte": "corteGrao"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "leitoGrave",
+              "de": "leito",
+              "tipo": "passa-baixa",
+              "freq": "corteLeito",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "leitoEntra",
+              "de": "leitoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "leitoNivel",
+              "de": "leitoEntra",
+              "valor": "nivelLeito"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "cauda",
+              "modelo": "poisson",
+              "forma": "grao",
+              "largura": 260,
+              "taxa": 30,
+              "decaimentoTaxa": "ritmoCauda",
+              "variacao": 0.9,
+              "distancia": "distancia",
+              "corte": 1500,
+              "polos": 1,
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "caudaGrave",
+              "de": "cauda",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "caudaEscurece",
+              "de": "caudaGrave",
+              "freq0": "corteCauda",
+              "freq1": "corteCaudaFim",
+              "tempo": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "caudaEnv",
+              "de": "caudaGrave",
+              "ataque": "subidaCauda",
+              "pico": 1,
+              "decaimento": "quedaCauda",
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "caudaNivel",
+              "de": "caudaEnv",
+              "valor": "nivelCauda"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "fundo",
+              "cor": "rosa",
+              "k": 0.02
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "fundoGrave",
+              "de": "fundo",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "fundoEnv",
+              "de": "fundoGrave",
+              "ataque": 0.008,
+              "pico": 1,
+              "decaimento": "fundoSai",
+              "duracao": "fundoAte"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "fundoNivel",
+              "de": "fundoEnv",
+              "valor": "nivelFundo"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "eco",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 14,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "duracaoEco",
+              "canal": 1,
+              "forma": "grao",
+              "largura": "larguraEco",
+              "corte": "corteGrao",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "ecoGrave",
+              "de": "eco",
+              "tipo": "passa-baixa",
+              "freq": "corteEco",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "ecoEntra",
+              "de": "ecoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fadeEco",
+              "duracao": "duracaoEco",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "ecoNivel",
+              "de": "ecoEntra",
+              "valor": "nivelEco"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "difuso",
+              "de": [
+                "leitoNivel",
+                "ecoNivel",
+                "caudaNivel",
+                "fundoNivel"
+              ]
+            }
+          ],
+          [
+            "largura",
+            {
+              "id": "difusoLargo",
+              "de": "difuso",
+              "abertura": "abertura"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "mistura",
+              "de": [
+                "diretoPan",
+                "difusoLargo"
+              ]
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "limpo",
+              "de": "mistura",
+              "tipo": "passa-alta",
+              "freq": 25,
+              "q": 0.7
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "nivelado",
+              "de": "limpo",
+              "valor": "nivel"
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "saida",
+              "de": "nivelado",
+              "tipo": "tanh",
+              "drive": 1,
+              "nivel": 1
+            }
+          ],
+          [
+            "espaco",
+            {
+              "de": "saida",
+              "sala": "ar-livre",
+              "envio": "envio"
+            }
+          ]
+        ],
+        "semente": 8
+      }
+    },
+    {
+      "arquivo": "receitas/trovao-longe.json",
+      "canonSha": "332cb272f265f9a9ad8c6fd676d4b3fc685058452a5d3ab86a8811f7a226c028",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 9
         },
         "meta": {
           "nome": "trovao-longe",
-          "desc": "Trovão gerado a 8 km (longe, só ronco grave que rola): canal de 13 km, intensidade 0,7, 13,36 s, terreno aberto.",
+          "desc": "Trovão gerado a 8 km (longe, só o estrondo grave e abafado que rola): canal de 9 km, intensidade 0,6, 17,93 s, terreno aberto.",
           "alvo": "trovao",
           "finalidade": "trovao",
           "estilo": "realista",
@@ -13702,125 +14130,359 @@
             "familia": "trovao",
             "params": {
               "distancia": 8,
-              "intensidade": 0.7,
-              "comprimento": 13,
+              "intensidade": 0.6,
+              "comprimento": 9,
               "duracao": 0,
-              "terreno": "aberto"
+              "terreno": "aberto",
+              "obstrucao": 0,
+              "posicao": 0
             },
-            "semente": 1
+            "semente": 4
           }
         },
         "PARAMS": {
           "distancia": 8000,
-          "comprimento": 13000,
+          "comprimento": 9000,
           "altura": 2000,
-          "janela": 12.161,
-          "duracao": 13.361,
-          "larguraChoque": 2,
-          "corteChoque": 5000,
-          "corteRonco": 474,
-          "nivelChoques": 0.454,
-          "nivelRonco": 0.301,
-          "entradaRonco": 0.029,
-          "driveChoques": 1.415,
-          "fade": 3.5,
-          "nivel": 1.909,
-          "envio": 0.3
+          "janela": 8.201,
+          "duracao": 17.927,
+          "corteGrao": 3000,
+          "larguraRolar": 84.409,
+          "corteRolar": 794,
+          "entradaRolar": 1.22,
+          "duracaoRolar": 8.201,
+          "nivelRolar": 1,
+          "corteLeito": 232,
+          "nivelLeito": 0.12,
+          "corteCauda": 538,
+          "inicioCauda": 4.046,
+          "subidaCauda": 3,
+          "quedaCauda": 10.881,
+          "duracaoCauda": 13.881,
+          "nivelCauda": 0.8,
+          "ritmoCauda": 8.161,
+          "nivelFundo": 0.022,
+          "fundoAte": 1.22,
+          "fundoSai": 0.61,
+          "corteCaudaFim": 242,
+          "atrasoEco": 1.488,
+          "duracaoEco": 8.201,
+          "larguraEco": 126.613,
+          "corteEco": 476,
+          "fadeEco": 2.5,
+          "nivelEco": 0.45,
+          "fade": 2.5,
+          "nivel": 0.78,
+          "posicao": 0,
+          "abertura": 0.75,
+          "envio": 0.45
         },
         "PASSOS": [
           [
             "nuvem",
             {
-              "id": "choques",
+              "id": "rolar",
               "modelo": "raio",
               "distancia": "distancia",
               "comprimento": "comprimento",
               "altura": "altura",
               "tortuosidade": 0.55,
-              "ramos": 19,
-              "segmento": 6,
+              "ramos": 14,
+              "segmento": 40,
               "velocidade": 343,
               "sombra": 40000,
-              "quedaCanal": 3500,
-              "polos": 4,
-              "quedaCorte": 0.6,
-              "variacao": 0.5,
-              "duracao": "janela",
-              "canal": 1,
-              "forma": "onda-n",
-              "largura": "larguraChoque",
-              "corte": "corteChoque"
-            }
-          ],
-          [
-            "saturacao",
-            {
-              "id": "choquesDenso",
-              "de": "choques",
-              "tipo": "tanh",
-              "drive": "driveChoques",
-              "nivel": 1
-            }
-          ],
-          [
-            "ganho",
-            {
-              "id": "choquesNivel",
-              "de": "choquesDenso",
-              "valor": "nivelChoques"
-            }
-          ],
-          [
-            "nuvem",
-            {
-              "id": "ronco",
-              "modelo": "raio",
-              "distancia": "distancia",
-              "comprimento": "comprimento",
-              "altura": "altura",
-              "tortuosidade": 0.55,
-              "ramos": 19,
-              "segmento": 6,
-              "velocidade": 343,
-              "sombra": 40000,
-              "quedaCanal": 3500,
-              "polos": 4,
-              "quedaCorte": 0.6,
-              "variacao": 0.5,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
               "duracao": "janela",
               "canal": 1,
               "forma": "grao",
-              "largura": 180,
-              "corte": "corteChoque"
+              "largura": "larguraRolar",
+              "corte": "corteGrao"
             }
           ],
           [
             "filtro",
             {
-              "id": "roncoGrave",
-              "de": "ronco",
+              "id": "rolarGrave",
+              "de": "rolar",
               "tipo": "passa-baixa",
-              "freq": "corteRonco",
+              "freq": "corteRolar",
               "q": 0.6
             }
           ],
           [
             "envelope",
             {
-              "id": "roncoEntra",
-              "de": "roncoGrave",
-              "ataque": "entradaRonco",
+              "id": "rolarEntra",
+              "de": "rolarGrave",
+              "ataque": "entradaRolar",
               "pico": 1,
               "decaimento": "fade",
-              "duracao": "duracao"
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolarCresce",
+              "de": "rolarEntra",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
             }
           ],
           [
             "ganho",
             {
-              "id": "roncoNivel",
-              "de": "roncoEntra",
-              "valor": "nivelRonco"
+              "id": "rolarNivel",
+              "de": "rolarCresce",
+              "valor": "nivelRolar"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "direto",
+              "de": [
+                "rolarNivel"
+              ]
+            }
+          ],
+          [
+            "pan",
+            {
+              "id": "diretoPan",
+              "de": "direto",
+              "posicao": "posicao"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "leito",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 14,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "janela",
+              "canal": 1,
+              "forma": "grao",
+              "largura": 320,
+              "corte": "corteGrao"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "leitoGrave",
+              "de": "leito",
+              "tipo": "passa-baixa",
+              "freq": "corteLeito",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "leitoEntra",
+              "de": "leitoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "leitoNivel",
+              "de": "leitoEntra",
+              "valor": "nivelLeito"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "cauda",
+              "modelo": "poisson",
+              "forma": "grao",
+              "largura": 260,
+              "taxa": 30,
+              "decaimentoTaxa": "ritmoCauda",
+              "variacao": 0.9,
+              "distancia": "distancia",
+              "corte": 1500,
+              "polos": 1,
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "caudaGrave",
+              "de": "cauda",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "caudaEscurece",
+              "de": "caudaGrave",
+              "freq0": "corteCauda",
+              "freq1": "corteCaudaFim",
+              "tempo": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "caudaEnv",
+              "de": "caudaGrave",
+              "ataque": "subidaCauda",
+              "pico": 1,
+              "decaimento": "quedaCauda",
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "caudaNivel",
+              "de": "caudaEnv",
+              "valor": "nivelCauda"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "fundo",
+              "cor": "rosa",
+              "k": 0.02
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "fundoGrave",
+              "de": "fundo",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "fundoEnv",
+              "de": "fundoGrave",
+              "ataque": 0.008,
+              "pico": 1,
+              "decaimento": "fundoSai",
+              "duracao": "fundoAte"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "fundoNivel",
+              "de": "fundoEnv",
+              "valor": "nivelFundo"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "eco",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 14,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "duracaoEco",
+              "canal": 1,
+              "forma": "grao",
+              "largura": "larguraEco",
+              "corte": "corteGrao",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "ecoGrave",
+              "de": "eco",
+              "tipo": "passa-baixa",
+              "freq": "corteEco",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "ecoEntra",
+              "de": "ecoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fadeEco",
+              "duracao": "duracaoEco",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "ecoNivel",
+              "de": "ecoEntra",
+              "valor": "nivelEco"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "difuso",
+              "de": [
+                "leitoNivel",
+                "ecoNivel",
+                "caudaNivel",
+                "fundoNivel"
+              ]
+            }
+          ],
+          [
+            "largura",
+            {
+              "id": "difusoLargo",
+              "de": "difuso",
+              "abertura": "abertura"
             }
           ],
           [
@@ -13828,8 +14490,8 @@
             {
               "id": "mistura",
               "de": [
-                "choquesNivel",
-                "roncoNivel"
+                "diretoPan",
+                "difusoLargo"
               ]
             }
           ],
@@ -13839,26 +14501,15 @@
               "id": "limpo",
               "de": "mistura",
               "tipo": "passa-alta",
-              "freq": 22,
+              "freq": 25,
               "q": 0.7
-            }
-          ],
-          [
-            "envelope",
-            {
-              "id": "cauda",
-              "de": "limpo",
-              "ataque": 0.0005,
-              "pico": 1,
-              "decaimento": "fade",
-              "duracao": "duracao"
             }
           ],
           [
             "ganho",
             {
               "id": "nivelado",
-              "de": "cauda",
+              "de": "limpo",
               "valor": "nivel"
             }
           ],
@@ -13881,21 +14532,21 @@
             }
           ]
         ],
-        "semente": 1
+        "semente": 4
       }
     },
     {
       "arquivo": "receitas/trovao-medio.json",
-      "canonSha": "5e3a2a1a2ec0650abf37b481eb8491a6c22ef8acf4d532c7a9db2a7dc33bf00d",
+      "canonSha": "58291e18da52d6e7f7da99d2f4cb2c42c53a3909728193973baf9b717c6b146e",
       "receita": {
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 7
+          "runtime": 9
         },
         "meta": {
           "nome": "trovao-medio",
-          "desc": "Trovão gerado a 2 km (a média distância, com um começo surdo e ronco que rola): canal de 7 km, intensidade 0,8, 10,41 s, terreno aberto.",
+          "desc": "Trovão gerado a 2 km (a média distância, com um estrondo que cresce e rola): canal de 3 km, intensidade 0,95, 13,96 s, terreno aberto.",
           "alvo": "trovao",
           "finalidade": "trovao",
           "estilo": "realista",
@@ -13907,125 +14558,359 @@
             "familia": "trovao",
             "params": {
               "distancia": 2,
-              "intensidade": 0.8,
-              "comprimento": 7,
+              "intensidade": 0.95,
+              "comprimento": 3,
               "duracao": 0,
-              "terreno": "aberto"
+              "terreno": "aberto",
+              "obstrucao": 0,
+              "posicao": 0
             },
-            "semente": 1
+            "semente": 7
           }
         },
         "PARAMS": {
           "distancia": 2000,
-          "comprimento": 7000,
-          "altura": 2000,
-          "janela": 9.208,
-          "duracao": 10.408,
-          "larguraChoque": 2.2,
-          "corteChoque": 5000,
-          "corteRonco": 527,
-          "nivelChoques": 0.685,
-          "nivelRonco": 0.384,
-          "entradaRonco": 0.113,
-          "driveChoques": 1.559,
-          "fade": 3.5,
-          "nivel": 1.527,
-          "envio": 0.3
+          "comprimento": 3000,
+          "altura": 1200,
+          "janela": 3.003,
+          "duracao": 13.957,
+          "corteGrao": 3000,
+          "larguraRolar": 72.773,
+          "corteRolar": 763,
+          "entradaRolar": 0.531,
+          "duracaoRolar": 3.003,
+          "nivelRolar": 1,
+          "corteLeito": 303,
+          "nivelLeito": 0.12,
+          "corteCauda": 488,
+          "inicioCauda": 1.541,
+          "subidaCauda": 1.062,
+          "quedaCauda": 11.353,
+          "duracaoCauda": 12.415,
+          "nivelCauda": 0.8,
+          "ritmoCauda": 8.515,
+          "nivelFundo": 0.015,
+          "fundoAte": 0.531,
+          "fundoSai": 0.265,
+          "corteCaudaFim": 220,
+          "atrasoEco": 1.239,
+          "duracaoEco": 3.003,
+          "larguraEco": 109.159,
+          "corteEco": 458,
+          "fadeEco": 1.351,
+          "nivelEco": 0.45,
+          "fade": 1.351,
+          "nivel": 1.095,
+          "posicao": 0,
+          "abertura": 0.75,
+          "envio": 0.45
         },
         "PASSOS": [
           [
             "nuvem",
             {
-              "id": "choques",
+              "id": "rolar",
               "modelo": "raio",
               "distancia": "distancia",
               "comprimento": "comprimento",
               "altura": "altura",
               "tortuosidade": 0.55,
-              "ramos": 20,
-              "segmento": 6,
+              "ramos": 19,
+              "segmento": 40,
               "velocidade": 343,
               "sombra": 40000,
-              "quedaCanal": 3500,
-              "polos": 4,
-              "quedaCorte": 0.6,
-              "variacao": 0.5,
-              "duracao": "janela",
-              "canal": 1,
-              "forma": "onda-n",
-              "largura": "larguraChoque",
-              "corte": "corteChoque"
-            }
-          ],
-          [
-            "saturacao",
-            {
-              "id": "choquesDenso",
-              "de": "choques",
-              "tipo": "tanh",
-              "drive": "driveChoques",
-              "nivel": 1
-            }
-          ],
-          [
-            "ganho",
-            {
-              "id": "choquesNivel",
-              "de": "choquesDenso",
-              "valor": "nivelChoques"
-            }
-          ],
-          [
-            "nuvem",
-            {
-              "id": "ronco",
-              "modelo": "raio",
-              "distancia": "distancia",
-              "comprimento": "comprimento",
-              "altura": "altura",
-              "tortuosidade": 0.55,
-              "ramos": 20,
-              "segmento": 6,
-              "velocidade": 343,
-              "sombra": 40000,
-              "quedaCanal": 3500,
-              "polos": 4,
-              "quedaCorte": 0.6,
-              "variacao": 0.5,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
               "duracao": "janela",
               "canal": 1,
               "forma": "grao",
-              "largura": 180,
-              "corte": "corteChoque"
+              "largura": "larguraRolar",
+              "corte": "corteGrao"
             }
           ],
           [
             "filtro",
             {
-              "id": "roncoGrave",
-              "de": "ronco",
+              "id": "rolarGrave",
+              "de": "rolar",
               "tipo": "passa-baixa",
-              "freq": "corteRonco",
+              "freq": "corteRolar",
               "q": 0.6
             }
           ],
           [
             "envelope",
             {
-              "id": "roncoEntra",
-              "de": "roncoGrave",
-              "ataque": "entradaRonco",
+              "id": "rolarEntra",
+              "de": "rolarGrave",
+              "ataque": "entradaRolar",
               "pico": 1,
               "decaimento": "fade",
-              "duracao": "duracao"
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolarCresce",
+              "de": "rolarEntra",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
             }
           ],
           [
             "ganho",
             {
-              "id": "roncoNivel",
-              "de": "roncoEntra",
-              "valor": "nivelRonco"
+              "id": "rolarNivel",
+              "de": "rolarCresce",
+              "valor": "nivelRolar"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "direto",
+              "de": [
+                "rolarNivel"
+              ]
+            }
+          ],
+          [
+            "pan",
+            {
+              "id": "diretoPan",
+              "de": "direto",
+              "posicao": "posicao"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "leito",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 19,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "janela",
+              "canal": 1,
+              "forma": "grao",
+              "largura": 320,
+              "corte": "corteGrao"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "leitoGrave",
+              "de": "leito",
+              "tipo": "passa-baixa",
+              "freq": "corteLeito",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "leitoEntra",
+              "de": "leitoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "leitoNivel",
+              "de": "leitoEntra",
+              "valor": "nivelLeito"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "cauda",
+              "modelo": "poisson",
+              "forma": "grao",
+              "largura": 260,
+              "taxa": 30,
+              "decaimentoTaxa": "ritmoCauda",
+              "variacao": 0.9,
+              "distancia": "distancia",
+              "corte": 1500,
+              "polos": 1,
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "caudaGrave",
+              "de": "cauda",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "caudaEscurece",
+              "de": "caudaGrave",
+              "freq0": "corteCauda",
+              "freq1": "corteCaudaFim",
+              "tempo": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "caudaEnv",
+              "de": "caudaGrave",
+              "ataque": "subidaCauda",
+              "pico": 1,
+              "decaimento": "quedaCauda",
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "caudaNivel",
+              "de": "caudaEnv",
+              "valor": "nivelCauda"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "fundo",
+              "cor": "rosa",
+              "k": 0.02
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "fundoGrave",
+              "de": "fundo",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "fundoEnv",
+              "de": "fundoGrave",
+              "ataque": 0.008,
+              "pico": 1,
+              "decaimento": "fundoSai",
+              "duracao": "fundoAte"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "fundoNivel",
+              "de": "fundoEnv",
+              "valor": "nivelFundo"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "eco",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 19,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "duracaoEco",
+              "canal": 1,
+              "forma": "grao",
+              "largura": "larguraEco",
+              "corte": "corteGrao",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "ecoGrave",
+              "de": "eco",
+              "tipo": "passa-baixa",
+              "freq": "corteEco",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "ecoEntra",
+              "de": "ecoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fadeEco",
+              "duracao": "duracaoEco",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "ecoNivel",
+              "de": "ecoEntra",
+              "valor": "nivelEco"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "difuso",
+              "de": [
+                "leitoNivel",
+                "ecoNivel",
+                "caudaNivel",
+                "fundoNivel"
+              ]
+            }
+          ],
+          [
+            "largura",
+            {
+              "id": "difusoLargo",
+              "de": "difuso",
+              "abertura": "abertura"
             }
           ],
           [
@@ -14033,8 +14918,8 @@
             {
               "id": "mistura",
               "de": [
-                "choquesNivel",
-                "roncoNivel"
+                "diretoPan",
+                "difusoLargo"
               ]
             }
           ],
@@ -14044,26 +14929,15 @@
               "id": "limpo",
               "de": "mistura",
               "tipo": "passa-alta",
-              "freq": 22,
+              "freq": 25,
               "q": 0.7
-            }
-          ],
-          [
-            "envelope",
-            {
-              "id": "cauda",
-              "de": "limpo",
-              "ataque": 0.0005,
-              "pico": 1,
-              "decaimento": "fade",
-              "duracao": "duracao"
             }
           ],
           [
             "ganho",
             {
               "id": "nivelado",
-              "de": "cauda",
+              "de": "limpo",
               "valor": "nivel"
             }
           ],
@@ -14086,21 +14960,449 @@
             }
           ]
         ],
-        "semente": 1
+        "semente": 7
       }
     },
     {
-      "arquivo": "receitas/trovao-perto.json",
-      "canonSha": "0ea9924f2879b287838b37331e1eb9f6853c99d9090384b523bf6f360b5f3a9f",
+      "arquivo": "receitas/trovao-montanha.json",
+      "canonSha": "0e3301f342b8bf4c96c88bb29af2a3e6f3766a7e93500b7c24c93ccd65f62f1d",
       "receita": {
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 7
+          "runtime": 9
+        },
+        "meta": {
+          "nome": "trovao-montanha",
+          "desc": "Trovão gerado a 6 km (longe, só o estrondo grave e abafado que rola): canal de 3 km, intensidade 0,95, 13,33 s, terreno aberto, atrás de um obstáculo (0,8).",
+          "alvo": "trovao",
+          "finalidade": "trovao",
+          "estilo": "realista",
+          "qualidades": [
+            "pesado",
+            "reverberante"
+          ],
+          "gerador": {
+            "familia": "trovao",
+            "params": {
+              "distancia": 6,
+              "intensidade": 0.95,
+              "comprimento": 3,
+              "duracao": 0,
+              "terreno": "aberto",
+              "obstrucao": 0.8,
+              "posicao": 0
+            },
+            "semente": 13
+          }
+        },
+        "PARAMS": {
+          "distancia": 6000,
+          "comprimento": 3000,
+          "altura": 1200,
+          "janela": 2.747,
+          "duracao": 13.326,
+          "corteGrao": 3000,
+          "larguraRolar": 112.839,
+          "corteRolar": 726,
+          "entradaRolar": 0.962,
+          "duracaoRolar": 2.747,
+          "nivelRolar": 1,
+          "corteLeito": 227,
+          "nivelLeito": 0.043,
+          "corteCauda": 485,
+          "inicioCauda": 1.098,
+          "subidaCauda": 1.248,
+          "quedaCauda": 10.979,
+          "duracaoCauda": 12.227,
+          "nivelCauda": 0.544,
+          "ritmoCauda": 8.234,
+          "nivelFundo": 0.02,
+          "fundoAte": 0.962,
+          "fundoSai": 0.481,
+          "corteCaudaFim": 218,
+          "atrasoEco": 1.436,
+          "duracaoEco": 2.747,
+          "larguraEco": 169.258,
+          "corteEco": 436,
+          "fadeEco": 1.236,
+          "nivelEco": 0.27,
+          "fade": 1.236,
+          "nivel": 0.553,
+          "posicao": 0,
+          "abertura": 0.75,
+          "envio": 0.45
+        },
+        "PASSOS": [
+          [
+            "nuvem",
+            {
+              "id": "rolar",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 19,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "janela",
+              "canal": 1,
+              "forma": "grao",
+              "largura": "larguraRolar",
+              "corte": "corteGrao"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolarGrave",
+              "de": "rolar",
+              "tipo": "passa-baixa",
+              "freq": "corteRolar",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolarEntra",
+              "de": "rolarGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolarCresce",
+              "de": "rolarEntra",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "rolarNivel",
+              "de": "rolarCresce",
+              "valor": "nivelRolar"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "direto",
+              "de": [
+                "rolarNivel"
+              ]
+            }
+          ],
+          [
+            "pan",
+            {
+              "id": "diretoPan",
+              "de": "direto",
+              "posicao": "posicao"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "leito",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 19,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "janela",
+              "canal": 1,
+              "forma": "grao",
+              "largura": 320,
+              "corte": "corteGrao"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "leitoGrave",
+              "de": "leito",
+              "tipo": "passa-baixa",
+              "freq": "corteLeito",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "leitoEntra",
+              "de": "leitoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "leitoNivel",
+              "de": "leitoEntra",
+              "valor": "nivelLeito"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "cauda",
+              "modelo": "poisson",
+              "forma": "grao",
+              "largura": 260,
+              "taxa": 30,
+              "decaimentoTaxa": "ritmoCauda",
+              "variacao": 0.9,
+              "distancia": "distancia",
+              "corte": 1500,
+              "polos": 1,
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "caudaGrave",
+              "de": "cauda",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "caudaEscurece",
+              "de": "caudaGrave",
+              "freq0": "corteCauda",
+              "freq1": "corteCaudaFim",
+              "tempo": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "caudaEnv",
+              "de": "caudaGrave",
+              "ataque": "subidaCauda",
+              "pico": 1,
+              "decaimento": "quedaCauda",
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "caudaNivel",
+              "de": "caudaEnv",
+              "valor": "nivelCauda"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "fundo",
+              "cor": "rosa",
+              "k": 0.02
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "fundoGrave",
+              "de": "fundo",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "fundoEnv",
+              "de": "fundoGrave",
+              "ataque": 0.008,
+              "pico": 1,
+              "decaimento": "fundoSai",
+              "duracao": "fundoAte"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "fundoNivel",
+              "de": "fundoEnv",
+              "valor": "nivelFundo"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "eco",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 19,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "duracaoEco",
+              "canal": 1,
+              "forma": "grao",
+              "largura": "larguraEco",
+              "corte": "corteGrao",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "ecoGrave",
+              "de": "eco",
+              "tipo": "passa-baixa",
+              "freq": "corteEco",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "ecoEntra",
+              "de": "ecoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fadeEco",
+              "duracao": "duracaoEco",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "ecoNivel",
+              "de": "ecoEntra",
+              "valor": "nivelEco"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "difuso",
+              "de": [
+                "leitoNivel",
+                "ecoNivel",
+                "caudaNivel",
+                "fundoNivel"
+              ]
+            }
+          ],
+          [
+            "largura",
+            {
+              "id": "difusoLargo",
+              "de": "difuso",
+              "abertura": "abertura"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "mistura",
+              "de": [
+                "diretoPan",
+                "difusoLargo"
+              ]
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "limpo",
+              "de": "mistura",
+              "tipo": "passa-alta",
+              "freq": 25,
+              "q": 0.7
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "nivelado",
+              "de": "limpo",
+              "valor": "nivel"
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "saida",
+              "de": "nivelado",
+              "tipo": "tanh",
+              "drive": 1,
+              "nivel": 1
+            }
+          ],
+          [
+            "espaco",
+            {
+              "de": "saida",
+              "sala": "ar-livre",
+              "envio": "envio"
+            }
+          ]
+        ],
+        "semente": 13
+      }
+    },
+    {
+      "arquivo": "receitas/trovao-perto.json",
+      "canonSha": "8723c62c309c05b6e52c176316066afb289c1319acde3a55c761d22be93b1a1c",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 9
         },
         "meta": {
           "nome": "trovao-perto",
-          "desc": "Trovão gerado a 0,5 km (perto, com estalo e rasgo antes do ronco): canal de 6 km, intensidade 0,9, 6,241 s, terreno aberto.",
+          "desc": "Trovão gerado a 0,5 km (perto, com um rasgo que se funde no estrondo): canal de 7 km, intensidade 0,8, 15,17 s, terreno aberto.",
           "alvo": "trovao",
           "finalidade": "trovao",
           "estilo": "realista",
@@ -14112,125 +15414,445 @@
             "familia": "trovao",
             "params": {
               "distancia": 0.5,
-              "intensidade": 0.9,
-              "comprimento": 6,
+              "intensidade": 0.8,
+              "comprimento": 7,
               "duracao": 0,
-              "terreno": "aberto"
+              "terreno": "aberto",
+              "obstrucao": 0,
+              "posicao": 0
             },
-            "semente": 1
+            "semente": 25
           }
         },
         "PARAMS": {
           "distancia": 500,
-          "comprimento": 6000,
+          "comprimento": 7000,
           "altura": 2000,
-          "janela": 5.041,
-          "duracao": 6.241,
-          "larguraChoque": 2.4,
-          "corteChoque": 5000,
-          "corteRonco": 580,
-          "nivelChoques": 0.915,
-          "nivelRonco": 0.986,
-          "entradaRonco": 0.285,
-          "driveChoques": 1.854,
-          "fade": 2.809,
-          "nivel": 1.094,
-          "envio": 0.3
+          "janela": 5.138,
+          "duracao": 15.168,
+          "corteGrao": 3000,
+          "larguraRolar": 47.244,
+          "corteRolar": 719,
+          "entradaRolar": 0.123,
+          "duracaoRolar": 5.138,
+          "nivelRolar": 1,
+          "corteLeito": 374,
+          "nivelLeito": 0.12,
+          "corteCauda": 438,
+          "inicioCauda": 0.342,
+          "subidaCauda": 3,
+          "quedaCauda": 11.826,
+          "duracaoCauda": 14.826,
+          "nivelCauda": 0.8,
+          "ritmoCauda": 8.869,
+          "nivelFundo": 0.008,
+          "fundoAte": 0.123,
+          "fundoSai": 0.062,
+          "corteCaudaFim": 197,
+          "atrasoEco": 0.991,
+          "duracaoEco": 5.138,
+          "larguraEco": 70.865,
+          "corteEco": 431,
+          "fadeEco": 2.312,
+          "nivelEco": 0.45,
+          "fade": 2.312,
+          "nivel": 1.038,
+          "posicao": 0,
+          "abertura": 0.75,
+          "envio": 0.45,
+          "comprimentoRasgo": 600,
+          "corteRasgo": 12000,
+          "ataqueRasgo": 0.022,
+          "duracaoRasgo": 0.74,
+          "nivelRasgo": 1.106
         },
         "PASSOS": [
           [
             "nuvem",
             {
-              "id": "choques",
+              "id": "rasgo",
               "modelo": "raio",
               "distancia": "distancia",
-              "comprimento": "comprimento",
+              "comprimento": "comprimentoRasgo",
               "altura": "altura",
               "tortuosidade": 0.55,
-              "ramos": 22,
-              "segmento": 6,
+              "ramos": 0,
+              "segmento": 4,
               "velocidade": 343,
               "sombra": 40000,
-              "quedaCanal": 3500,
-              "polos": 4,
-              "quedaCorte": 0.6,
-              "variacao": 0.5,
-              "duracao": "janela",
-              "canal": 1,
-              "forma": "onda-n",
-              "largura": "larguraChoque",
-              "corte": "corteChoque"
-            }
-          ],
-          [
-            "saturacao",
-            {
-              "id": "choquesDenso",
-              "de": "choques",
-              "tipo": "tanh",
-              "drive": "driveChoques",
-              "nivel": 1
-            }
-          ],
-          [
-            "ganho",
-            {
-              "id": "choquesNivel",
-              "de": "choquesDenso",
-              "valor": "nivelChoques"
-            }
-          ],
-          [
-            "nuvem",
-            {
-              "id": "ronco",
-              "modelo": "raio",
-              "distancia": "distancia",
-              "comprimento": "comprimento",
-              "altura": "altura",
-              "tortuosidade": 0.55,
-              "ramos": 22,
-              "segmento": 6,
-              "velocidade": 343,
-              "sombra": 40000,
-              "quedaCanal": 3500,
-              "polos": 4,
-              "quedaCorte": 0.6,
-              "variacao": 0.5,
-              "duracao": "janela",
-              "canal": 1,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "duracaoRasgo",
               "forma": "grao",
-              "largura": 180,
-              "corte": "corteChoque"
+              "largura": 2.5,
+              "corte": "corteRasgo",
+              "ganho": 2
             }
           ],
           [
             "filtro",
             {
-              "id": "roncoGrave",
-              "de": "ronco",
+              "id": "rasgoClaro",
+              "de": "rasgo",
+              "tipo": "passa-alta",
+              "freq": 350,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rasgoEntra",
+              "de": "rasgoClaro",
+              "ataque": "ataqueRasgo",
+              "pico": 1,
+              "decaimento": 0.718,
+              "duracao": "duracaoRasgo"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "rasgoForte",
+              "de": "rasgoEntra",
+              "valor": 2
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "rasgoNivel",
+              "de": "rasgoForte",
+              "valor": "nivelRasgo"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "rolar",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 17,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "janela",
+              "canal": 1,
+              "forma": "grao",
+              "largura": "larguraRolar",
+              "corte": "corteGrao"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "rolarGrave",
+              "de": "rolar",
               "tipo": "passa-baixa",
-              "freq": "corteRonco",
+              "freq": "corteRolar",
               "q": 0.6
             }
           ],
           [
             "envelope",
             {
-              "id": "roncoEntra",
-              "de": "roncoGrave",
-              "ataque": "entradaRonco",
+              "id": "rolarEntra",
+              "de": "rolarGrave",
+              "ataque": "entradaRolar",
               "pico": 1,
               "decaimento": "fade",
-              "duracao": "duracao"
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolarCresce",
+              "de": "rolarEntra",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
             }
           ],
           [
             "ganho",
             {
-              "id": "roncoNivel",
-              "de": "roncoEntra",
-              "valor": "nivelRonco"
+              "id": "rolarAntes",
+              "de": "rolarCresce",
+              "valor": 0.5
+            }
+          ],
+          [
+            "saturacao",
+            {
+              "id": "rolarContido",
+              "de": "rolarAntes",
+              "tipo": "tanh",
+              "drive": 3,
+              "nivel": 1
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "rolarNivel",
+              "de": "rolarContido",
+              "valor": "nivelRolar"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "direto",
+              "de": [
+                "rasgoNivel",
+                "rolarNivel"
+              ]
+            }
+          ],
+          [
+            "pan",
+            {
+              "id": "diretoPan",
+              "de": "direto",
+              "posicao": "posicao"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "leito",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 17,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "janela",
+              "canal": 1,
+              "forma": "grao",
+              "largura": 320,
+              "corte": "corteGrao"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "leitoGrave",
+              "de": "leito",
+              "tipo": "passa-baixa",
+              "freq": "corteLeito",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "leitoEntra",
+              "de": "leitoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "leitoNivel",
+              "de": "leitoEntra",
+              "valor": "nivelLeito"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "cauda",
+              "modelo": "poisson",
+              "forma": "grao",
+              "largura": 260,
+              "taxa": 30,
+              "decaimentoTaxa": "ritmoCauda",
+              "variacao": 0.9,
+              "distancia": "distancia",
+              "corte": 1500,
+              "polos": 1,
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "caudaGrave",
+              "de": "cauda",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "caudaEscurece",
+              "de": "caudaGrave",
+              "freq0": "corteCauda",
+              "freq1": "corteCaudaFim",
+              "tempo": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "caudaEnv",
+              "de": "caudaGrave",
+              "ataque": "subidaCauda",
+              "pico": 1,
+              "decaimento": "quedaCauda",
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "caudaNivel",
+              "de": "caudaEnv",
+              "valor": "nivelCauda"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "fundo",
+              "cor": "rosa",
+              "k": 0.02
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "fundoGrave",
+              "de": "fundo",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "fundoEnv",
+              "de": "fundoGrave",
+              "ataque": 0.008,
+              "pico": 1,
+              "decaimento": "fundoSai",
+              "duracao": "fundoAte"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "fundoNivel",
+              "de": "fundoEnv",
+              "valor": "nivelFundo"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "eco",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 17,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "duracaoEco",
+              "canal": 1,
+              "forma": "grao",
+              "largura": "larguraEco",
+              "corte": "corteGrao",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "ecoGrave",
+              "de": "eco",
+              "tipo": "passa-baixa",
+              "freq": "corteEco",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "ecoEntra",
+              "de": "ecoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fadeEco",
+              "duracao": "duracaoEco",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "ecoNivel",
+              "de": "ecoEntra",
+              "valor": "nivelEco"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "difuso",
+              "de": [
+                "leitoNivel",
+                "ecoNivel",
+                "caudaNivel",
+                "fundoNivel"
+              ]
+            }
+          ],
+          [
+            "largura",
+            {
+              "id": "difusoLargo",
+              "de": "difuso",
+              "abertura": "abertura"
             }
           ],
           [
@@ -14238,8 +15860,8 @@
             {
               "id": "mistura",
               "de": [
-                "choquesNivel",
-                "roncoNivel"
+                "diretoPan",
+                "difusoLargo"
               ]
             }
           ],
@@ -14249,26 +15871,15 @@
               "id": "limpo",
               "de": "mistura",
               "tipo": "passa-alta",
-              "freq": 22,
+              "freq": 25,
               "q": 0.7
-            }
-          ],
-          [
-            "envelope",
-            {
-              "id": "cauda",
-              "de": "limpo",
-              "ataque": 0.0005,
-              "pico": 1,
-              "decaimento": "fade",
-              "duracao": "duracao"
             }
           ],
           [
             "ganho",
             {
               "id": "nivelado",
-              "de": "cauda",
+              "de": "limpo",
               "valor": "nivel"
             }
           ],
@@ -14291,21 +15902,21 @@
             }
           ]
         ],
-        "semente": 1
+        "semente": 25
       }
     },
     {
       "arquivo": "receitas/trovao.json",
-      "canonSha": "5e3a2a1a2ec0650abf37b481eb8491a6c22ef8acf4d532c7a9db2a7dc33bf00d",
+      "canonSha": "5feb748872dc4f70fb906a6551ffba418ce42d1c6a8d00c0da5248e00e7cdc00",
       "receita": {
         "FORMATO": {
           "v": 1,
           "tipo": "som",
-          "runtime": 7
+          "runtime": 9
         },
         "meta": {
           "nome": "trovao",
-          "desc": "Trovão gerado a 2 km (a média distância, com um começo surdo e ronco que rola): canal de 7 km, intensidade 0,8, 10,41 s, terreno aberto.",
+          "desc": "Trovão gerado a 3 km (longe, só o estrondo grave e abafado que rola): canal de 8 km, intensidade 0,9, 15,6 s, terreno aberto.",
           "alvo": "trovao",
           "finalidade": "trovao",
           "estilo": "realista",
@@ -14316,126 +15927,360 @@
           "gerador": {
             "familia": "trovao",
             "params": {
-              "distancia": 2,
-              "intensidade": 0.8,
-              "comprimento": 7,
+              "distancia": 3,
+              "intensidade": 0.9,
+              "comprimento": 8,
               "duracao": 0,
-              "terreno": "aberto"
+              "terreno": "aberto",
+              "obstrucao": 0,
+              "posicao": 0
             },
-            "semente": 1
+            "semente": 4
           }
         },
         "PARAMS": {
-          "distancia": 2000,
-          "comprimento": 7000,
+          "distancia": 3000,
+          "comprimento": 8000,
           "altura": 2000,
-          "janela": 9.208,
-          "duracao": 10.408,
-          "larguraChoque": 2.2,
-          "corteChoque": 5000,
-          "corteRonco": 527,
-          "nivelChoques": 0.685,
-          "nivelRonco": 0.384,
-          "entradaRonco": 0.113,
-          "driveChoques": 1.559,
-          "fade": 3.5,
-          "nivel": 1.527,
-          "envio": 0.3
+          "janela": 4.783,
+          "duracao": 15.598,
+          "corteGrao": 3000,
+          "larguraRolar": 78.152,
+          "corteRolar": 774,
+          "entradaRolar": 1.349,
+          "duracaoRolar": 4.783,
+          "nivelRolar": 1,
+          "corteLeito": 282,
+          "nivelLeito": 0.12,
+          "corteCauda": 502,
+          "inicioCauda": 3.389,
+          "subidaCauda": 0.994,
+          "quedaCauda": 11.215,
+          "duracaoCauda": 12.209,
+          "nivelCauda": 0.8,
+          "ritmoCauda": 8.411,
+          "nivelFundo": 0.017,
+          "fundoAte": 1.349,
+          "fundoSai": 0.674,
+          "corteCaudaFim": 226,
+          "atrasoEco": 1.312,
+          "duracaoEco": 4.783,
+          "larguraEco": 117.228,
+          "corteEco": 464,
+          "fadeEco": 2.152,
+          "nivelEco": 0.45,
+          "fade": 2.152,
+          "nivel": 1.02,
+          "posicao": 0,
+          "abertura": 0.75,
+          "envio": 0.45
         },
         "PASSOS": [
           [
             "nuvem",
             {
-              "id": "choques",
+              "id": "rolar",
               "modelo": "raio",
               "distancia": "distancia",
               "comprimento": "comprimento",
               "altura": "altura",
               "tortuosidade": 0.55,
-              "ramos": 20,
-              "segmento": 6,
+              "ramos": 19,
+              "segmento": 40,
               "velocidade": 343,
               "sombra": 40000,
-              "quedaCanal": 3500,
-              "polos": 4,
-              "quedaCorte": 0.6,
-              "variacao": 0.5,
-              "duracao": "janela",
-              "canal": 1,
-              "forma": "onda-n",
-              "largura": "larguraChoque",
-              "corte": "corteChoque"
-            }
-          ],
-          [
-            "saturacao",
-            {
-              "id": "choquesDenso",
-              "de": "choques",
-              "tipo": "tanh",
-              "drive": "driveChoques",
-              "nivel": 1
-            }
-          ],
-          [
-            "ganho",
-            {
-              "id": "choquesNivel",
-              "de": "choquesDenso",
-              "valor": "nivelChoques"
-            }
-          ],
-          [
-            "nuvem",
-            {
-              "id": "ronco",
-              "modelo": "raio",
-              "distancia": "distancia",
-              "comprimento": "comprimento",
-              "altura": "altura",
-              "tortuosidade": 0.55,
-              "ramos": 20,
-              "segmento": 6,
-              "velocidade": 343,
-              "sombra": 40000,
-              "quedaCanal": 3500,
-              "polos": 4,
-              "quedaCorte": 0.6,
-              "variacao": 0.5,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
               "duracao": "janela",
               "canal": 1,
               "forma": "grao",
-              "largura": 180,
-              "corte": "corteChoque"
+              "largura": "larguraRolar",
+              "corte": "corteGrao"
             }
           ],
           [
             "filtro",
             {
-              "id": "roncoGrave",
-              "de": "ronco",
+              "id": "rolarGrave",
+              "de": "rolar",
               "tipo": "passa-baixa",
-              "freq": "corteRonco",
+              "freq": "corteRolar",
               "q": 0.6
             }
           ],
           [
             "envelope",
             {
-              "id": "roncoEntra",
-              "de": "roncoGrave",
-              "ataque": "entradaRonco",
+              "id": "rolarEntra",
+              "de": "rolarGrave",
+              "ataque": "entradaRolar",
               "pico": 1,
               "decaimento": "fade",
-              "duracao": "duracao"
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "rolarCresce",
+              "de": "rolarEntra",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
             }
           ],
           [
             "ganho",
             {
-              "id": "roncoNivel",
-              "de": "roncoEntra",
-              "valor": "nivelRonco"
+              "id": "rolarNivel",
+              "de": "rolarCresce",
+              "valor": "nivelRolar"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "direto",
+              "de": [
+                "rolarNivel"
+              ]
+            }
+          ],
+          [
+            "pan",
+            {
+              "id": "diretoPan",
+              "de": "direto",
+              "posicao": "posicao"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "leito",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 19,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "janela",
+              "canal": 1,
+              "forma": "grao",
+              "largura": 320,
+              "corte": "corteGrao"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "leitoGrave",
+              "de": "leito",
+              "tipo": "passa-baixa",
+              "freq": "corteLeito",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "leitoEntra",
+              "de": "leitoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fade",
+              "duracao": "duracaoRolar"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "leitoNivel",
+              "de": "leitoEntra",
+              "valor": "nivelLeito"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "cauda",
+              "modelo": "poisson",
+              "forma": "grao",
+              "largura": 260,
+              "taxa": 30,
+              "decaimentoTaxa": "ritmoCauda",
+              "variacao": 0.9,
+              "distancia": "distancia",
+              "corte": 1500,
+              "polos": 1,
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "caudaGrave",
+              "de": "cauda",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "caudaEscurece",
+              "de": "caudaGrave",
+              "freq0": "corteCauda",
+              "freq1": "corteCaudaFim",
+              "tempo": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "caudaEnv",
+              "de": "caudaGrave",
+              "ataque": "subidaCauda",
+              "pico": 1,
+              "decaimento": "quedaCauda",
+              "duracao": "duracaoCauda",
+              "inicio": "inicioCauda"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "caudaNivel",
+              "de": "caudaEnv",
+              "valor": "nivelCauda"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "fundo",
+              "cor": "rosa",
+              "k": 0.02
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "fundoGrave",
+              "de": "fundo",
+              "tipo": "passa-baixa",
+              "freq": "corteCauda",
+              "q": 0.5
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "fundoEnv",
+              "de": "fundoGrave",
+              "ataque": 0.008,
+              "pico": 1,
+              "decaimento": "fundoSai",
+              "duracao": "fundoAte"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "fundoNivel",
+              "de": "fundoEnv",
+              "valor": "nivelFundo"
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "eco",
+              "modelo": "raio",
+              "distancia": "distancia",
+              "comprimento": "comprimento",
+              "altura": "altura",
+              "tortuosidade": 0.55,
+              "ramos": 19,
+              "segmento": 40,
+              "velocidade": 343,
+              "sombra": 40000,
+              "quedaCanal": 3000,
+              "polos": 1,
+              "quedaCorte": 0.8,
+              "variacao": 0.8,
+              "turbulencia": 1.5,
+              "duracao": "duracaoEco",
+              "canal": 1,
+              "forma": "grao",
+              "largura": "larguraEco",
+              "corte": "corteGrao",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "ecoGrave",
+              "de": "eco",
+              "tipo": "passa-baixa",
+              "freq": "corteEco",
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "ecoEntra",
+              "de": "ecoGrave",
+              "ataque": "entradaRolar",
+              "pico": 1,
+              "decaimento": "fadeEco",
+              "duracao": "duracaoEco",
+              "inicio": "atrasoEco"
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "ecoNivel",
+              "de": "ecoEntra",
+              "valor": "nivelEco"
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "difuso",
+              "de": [
+                "leitoNivel",
+                "ecoNivel",
+                "caudaNivel",
+                "fundoNivel"
+              ]
+            }
+          ],
+          [
+            "largura",
+            {
+              "id": "difusoLargo",
+              "de": "difuso",
+              "abertura": "abertura"
             }
           ],
           [
@@ -14443,8 +16288,8 @@
             {
               "id": "mistura",
               "de": [
-                "choquesNivel",
-                "roncoNivel"
+                "diretoPan",
+                "difusoLargo"
               ]
             }
           ],
@@ -14454,26 +16299,15 @@
               "id": "limpo",
               "de": "mistura",
               "tipo": "passa-alta",
-              "freq": 22,
+              "freq": 25,
               "q": 0.7
-            }
-          ],
-          [
-            "envelope",
-            {
-              "id": "cauda",
-              "de": "limpo",
-              "ataque": 0.0005,
-              "pico": 1,
-              "decaimento": "fade",
-              "duracao": "duracao"
             }
           ],
           [
             "ganho",
             {
               "id": "nivelado",
-              "de": "cauda",
+              "de": "limpo",
               "valor": "nivel"
             }
           ],
@@ -14496,7 +16330,7 @@
             }
           ]
         ],
-        "semente": 1
+        "semente": 4
       }
     },
     {

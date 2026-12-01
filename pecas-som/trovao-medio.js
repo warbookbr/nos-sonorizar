@@ -12,26 +12,44 @@ export const FORMATO = { v: 1, tipo: 'som' };
 
 /* dimensionais nomeados: mexer varia o som sem tocar na estrutura dos passos. Os
    números saem via String(double) — reimportar reabre o MESMO bit (não arredonda). */
-export const PARAMS = { distancia: 2000, comprimento: 7000, altura: 2000, janela: 9.208, duracao: 10.408, larguraChoque: 2.2, corteChoque: 5000, corteRonco: 527, nivelChoques: 0.685, nivelRonco: 0.384, entradaRonco: 0.113, driveChoques: 1.559, fade: 3.5, nivel: 1.527, envio: 0.3 };
+export const PARAMS = { distancia: 2000, comprimento: 3000, altura: 1200, janela: 3.003, duracao: 13.957, corteGrao: 3000, larguraRolar: 72.773, corteRolar: 763, entradaRolar: 0.531, duracaoRolar: 3.003, nivelRolar: 1, corteLeito: 303, nivelLeito: 0.12, corteCauda: 488, inicioCauda: 1.541, subidaCauda: 1.062, quedaCauda: 11.353, duracaoCauda: 12.415, nivelCauda: 0.8, ritmoCauda: 8.515, nivelFundo: 0.015, fundoAte: 0.531, fundoSai: 0.265, corteCaudaFim: 220, atrasoEco: 1.239, duracaoEco: 3.003, larguraEco: 109.159, corteEco: 458, fadeEco: 1.351, nivelEco: 0.45, fade: 1.351, nivel: 1.095, posicao: 0, abertura: 0.75, envio: 0.45 };
 
 /* semente do RNG determinístico (o ruído sai dela): reabrir com a mesma semente
    reproduz o mesmo som — sem ela, reabrir mudaria o chiado. */
-export const semente = 1;
+export const semente = 7;
 
 /* os passos citam o NOME do parâmetro (ou o número inline), na ordem — a lista É o som.
    Exportado (não `const` privado): sem isto a aba não relê a lista e o som não reabre. */
 export const PASSOS = [
-  ['nuvem', { id: 'choques', modelo: 'raio', distancia: 'distancia', comprimento: 'comprimento', altura: 'altura', tortuosidade: 0.55, ramos: 20, segmento: 6, velocidade: 343, sombra: 40000, quedaCanal: 3500, polos: 4, quedaCorte: 0.6, variacao: 0.5, duracao: 'janela', canal: 1, forma: 'onda-n', largura: 'larguraChoque', corte: 'corteChoque' }],
-  ['saturacao', { id: 'choquesDenso', de: 'choques', tipo: 'tanh', drive: 'driveChoques', nivel: 1 }],
-  ['ganho', { id: 'choquesNivel', de: 'choquesDenso', valor: 'nivelChoques' }],
-  ['nuvem', { id: 'ronco', modelo: 'raio', distancia: 'distancia', comprimento: 'comprimento', altura: 'altura', tortuosidade: 0.55, ramos: 20, segmento: 6, velocidade: 343, sombra: 40000, quedaCanal: 3500, polos: 4, quedaCorte: 0.6, variacao: 0.5, duracao: 'janela', canal: 1, forma: 'grao', largura: 180, corte: 'corteChoque' }],
-  ['filtro', { id: 'roncoGrave', de: 'ronco', tipo: 'passa-baixa', freq: 'corteRonco', q: 0.6 }],
-  ['envelope', { id: 'roncoEntra', de: 'roncoGrave', ataque: 'entradaRonco', pico: 1, decaimento: 'fade', duracao: 'duracao' }],
-  ['ganho', { id: 'roncoNivel', de: 'roncoEntra', valor: 'nivelRonco' }],
-  ['soma', { id: 'mistura', de: ['choquesNivel', 'roncoNivel'] }],
-  ['filtro', { id: 'limpo', de: 'mistura', tipo: 'passa-alta', freq: 22, q: 0.7 }],
-  ['envelope', { id: 'cauda', de: 'limpo', ataque: 0.0005, pico: 1, decaimento: 'fade', duracao: 'duracao' }],
-  ['ganho', { id: 'nivelado', de: 'cauda', valor: 'nivel' }],
+  ['nuvem', { id: 'rolar', modelo: 'raio', distancia: 'distancia', comprimento: 'comprimento', altura: 'altura', tortuosidade: 0.55, ramos: 19, segmento: 40, velocidade: 343, sombra: 40000, quedaCanal: 3000, polos: 1, quedaCorte: 0.8, variacao: 0.8, turbulencia: 1.5, duracao: 'janela', canal: 1, forma: 'grao', largura: 'larguraRolar', corte: 'corteGrao' }],
+  ['filtro', { id: 'rolarGrave', de: 'rolar', tipo: 'passa-baixa', freq: 'corteRolar', q: 0.6 }],
+  ['envelope', { id: 'rolarEntra', de: 'rolarGrave', ataque: 'entradaRolar', pico: 1, decaimento: 'fade', duracao: 'duracaoRolar' }],
+  ['envelope', { id: 'rolarCresce', de: 'rolarEntra', ataque: 'entradaRolar', pico: 1, decaimento: 'fade', duracao: 'duracaoRolar' }],
+  ['ganho', { id: 'rolarNivel', de: 'rolarCresce', valor: 'nivelRolar' }],
+  ['soma', { id: 'direto', de: ['rolarNivel'] }],
+  ['pan', { id: 'diretoPan', de: 'direto', posicao: 'posicao' }],
+  ['nuvem', { id: 'leito', modelo: 'raio', distancia: 'distancia', comprimento: 'comprimento', altura: 'altura', tortuosidade: 0.55, ramos: 19, segmento: 40, velocidade: 343, sombra: 40000, quedaCanal: 3000, polos: 1, quedaCorte: 0.8, variacao: 0.8, turbulencia: 1.5, duracao: 'janela', canal: 1, forma: 'grao', largura: 320, corte: 'corteGrao' }],
+  ['filtro', { id: 'leitoGrave', de: 'leito', tipo: 'passa-baixa', freq: 'corteLeito', q: 0.6 }],
+  ['envelope', { id: 'leitoEntra', de: 'leitoGrave', ataque: 'entradaRolar', pico: 1, decaimento: 'fade', duracao: 'duracaoRolar' }],
+  ['ganho', { id: 'leitoNivel', de: 'leitoEntra', valor: 'nivelLeito' }],
+  ['nuvem', { id: 'cauda', modelo: 'poisson', forma: 'grao', largura: 260, taxa: 30, decaimentoTaxa: 'ritmoCauda', variacao: 0.9, distancia: 'distancia', corte: 1500, polos: 1, duracao: 'duracaoCauda', inicio: 'inicioCauda' }],
+  ['filtro', { id: 'caudaGrave', de: 'cauda', tipo: 'passa-baixa', freq: 'corteCauda', q: 0.5 }],
+  ['alturaEnv', { id: 'caudaEscurece', de: 'caudaGrave', freq0: 'corteCauda', freq1: 'corteCaudaFim', tempo: 'duracaoCauda', inicio: 'inicioCauda' }],
+  ['envelope', { id: 'caudaEnv', de: 'caudaGrave', ataque: 'subidaCauda', pico: 1, decaimento: 'quedaCauda', duracao: 'duracaoCauda', inicio: 'inicioCauda' }],
+  ['ganho', { id: 'caudaNivel', de: 'caudaEnv', valor: 'nivelCauda' }],
+  ['ruido', { id: 'fundo', cor: 'rosa', k: 0.02 }],
+  ['filtro', { id: 'fundoGrave', de: 'fundo', tipo: 'passa-baixa', freq: 'corteCauda', q: 0.5 }],
+  ['envelope', { id: 'fundoEnv', de: 'fundoGrave', ataque: 0.008, pico: 1, decaimento: 'fundoSai', duracao: 'fundoAte' }],
+  ['ganho', { id: 'fundoNivel', de: 'fundoEnv', valor: 'nivelFundo' }],
+  ['nuvem', { id: 'eco', modelo: 'raio', distancia: 'distancia', comprimento: 'comprimento', altura: 'altura', tortuosidade: 0.55, ramos: 19, segmento: 40, velocidade: 343, sombra: 40000, quedaCanal: 3000, polos: 1, quedaCorte: 0.8, variacao: 0.8, turbulencia: 1.5, duracao: 'duracaoEco', canal: 1, forma: 'grao', largura: 'larguraEco', corte: 'corteGrao', inicio: 'atrasoEco' }],
+  ['filtro', { id: 'ecoGrave', de: 'eco', tipo: 'passa-baixa', freq: 'corteEco', q: 0.6 }],
+  ['envelope', { id: 'ecoEntra', de: 'ecoGrave', ataque: 'entradaRolar', pico: 1, decaimento: 'fadeEco', duracao: 'duracaoEco', inicio: 'atrasoEco' }],
+  ['ganho', { id: 'ecoNivel', de: 'ecoEntra', valor: 'nivelEco' }],
+  ['soma', { id: 'difuso', de: ['leitoNivel', 'ecoNivel', 'caudaNivel', 'fundoNivel'] }],
+  ['largura', { id: 'difusoLargo', de: 'difuso', abertura: 'abertura' }],
+  ['soma', { id: 'mistura', de: ['diretoPan', 'difusoLargo'] }],
+  ['filtro', { id: 'limpo', de: 'mistura', tipo: 'passa-alta', freq: 25, q: 0.7 }],
+  ['ganho', { id: 'nivelado', de: 'limpo', valor: 'nivel' }],
   ['saturacao', { id: 'saida', de: 'nivelado', tipo: 'tanh', drive: 1, nivel: 1 }],
   ['espaco', { de: 'saida', sala: 'ar-livre', envio: 'envio' }],
 ];
@@ -39,12 +57,12 @@ export const PASSOS = [
 export const meta = {
   nome: 'trovao-medio',
   tipo: 'som',
-  desc: 'Trovão gerado a 2 km (a média distância, com um começo surdo e ronco que rola): canal de 7 km, intensidade 0,8, 10,41 s, terreno aberto.',
+  desc: 'Trovão gerado a 2 km (a média distância, com um estrondo que cresce e rola): canal de 3 km, intensidade 0,95, 13,96 s, terreno aberto.',
   alvo: 'trovao',
   finalidade: 'trovao',
   estilo: 'realista',
   qualidades: ['pesado', 'reverberante'],
-  gerador: { familia: 'trovao', params: { distancia: 2, intensidade: 0.8, comprimento: 7, duracao: 0, terreno: 'aberto' }, semente: 1 },
+  gerador: { familia: 'trovao', params: { distancia: 2, intensidade: 0.95, comprimento: 3, duracao: 0, terreno: 'aberto', obstrucao: 0, posicao: 0 }, semente: 7 },
   /* CALCULADA no load (não guardada): a duração implícita do grafo, um dono só —
      a aba/o jogo leem isto ao carregar o módulo, antes de construir(). */
   duracao: duracaoDoGrafo(somNucleo(PASSOS, PARAMS, semente)),

@@ -49,7 +49,12 @@
     "bandas.brilho": 0.0000114405
    },
    "eventosNoArquivo": 2,
-   "primeiroEventoApenas": false
+   "primeiroEventoApenas": false,
+   "pessoa": {
+    "veredito": "boa",
+    "data": "2026-12-01",
+    "nota": "Baixinho e distante, como um trovão atrás de uma montanha, em que o som não chega inteiro; limpo e bem legível como trovão. A distância é característica, não defeito."
+   }
   },
   {
    "origem": "freesound",
@@ -92,7 +97,16 @@
     "bandas.brilho": 0.0000273765
    },
    "eventosNoArquivo": 3,
-   "primeiroEventoApenas": false
+   "primeiroEventoApenas": false,
+   "pessoa": {
+    "veredito": "boa",
+    "data": "2026-12-01",
+    "nota": "Bom, mais próximo, alto e limpo, com chuva leve e uma goteira em metal.",
+    "contem": [
+     "chuva",
+     "goteira"
+    ]
+   }
   },
   {
    "origem": "freesound",
@@ -135,7 +149,16 @@
     "bandas.brilho": 0.0000174704
    },
    "eventosNoArquivo": 1,
-   "primeiroEventoApenas": false
+   "primeiroEventoApenas": false,
+   "pessoa": {
+    "veredito": "boa",
+    "data": "2026-12-01",
+    "nota": "Trovões distantes; a chuva tem um chiado pior.",
+    "contem": [
+     "chuva",
+     "chiado"
+    ]
+   }
   },
   {
    "origem": "freesound",
@@ -178,7 +201,12 @@
     "bandas.brilho": 0.0000679517
    },
    "eventosNoArquivo": 2,
-   "primeiroEventoApenas": false
+   "primeiroEventoApenas": false,
+   "pessoa": {
+    "veredito": "boa",
+    "data": "2026-12-01",
+    "nota": "Limpo, sem chuva, e cai mais à esquerda no estéreo."
+   }
   },
   {
    "origem": "freesound",
@@ -221,7 +249,15 @@
     "bandas.brilho": 0.0000609065
    },
    "eventosNoArquivo": 3,
-   "primeiroEventoApenas": false
+   "primeiroEventoApenas": false,
+   "pessoa": {
+    "veredito": "boa",
+    "data": "2026-12-01",
+    "nota": "Bom, mas tem alguém falando ou uma ovelha no meio: não serve como trovão limpo.",
+    "contem": [
+     "voz"
+    ]
+   }
   },
   {
    "origem": "freesound",
@@ -264,7 +300,12 @@
     "bandas.brilho": 0.000106261
    },
    "eventosNoArquivo": 1,
-   "primeiroEventoApenas": false
+   "primeiroEventoApenas": false,
+   "pessoa": {
+    "veredito": "descartada",
+    "data": "2026-12-01",
+    "nota": "Não deveria estar em trovão: é um balão estourado em câmera lenta."
+   }
   },
   {
    "origem": "freesound",
@@ -307,7 +348,12 @@
     "bandas.brilho": 7.07501e-7
    },
    "eventosNoArquivo": 2,
-   "primeiroEventoApenas": false
+   "primeiroEventoApenas": false,
+   "pessoa": {
+    "veredito": "boa",
+    "data": "2026-12-01",
+    "nota": "Boa (no conjunto do que a pessoa disse estar bom, sem comentário próprio)."
+   }
   },
   {
    "origem": "freesound",
@@ -350,7 +396,12 @@
     "bandas.brilho": 0.00000359771
    },
    "eventosNoArquivo": 2,
-   "primeiroEventoApenas": false
+   "primeiroEventoApenas": false,
+   "pessoa": {
+    "veredito": "boa",
+    "data": "2026-12-01",
+    "nota": "Boa (no conjunto do que a pessoa disse estar bom, sem comentário próprio)."
+   }
   }
  ]
 }

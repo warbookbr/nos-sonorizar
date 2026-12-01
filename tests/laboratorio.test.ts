@@ -94,12 +94,12 @@ describe('trecho e parâmetros', () => {
 describe('ramo do grafo até um nó', () => {
   const r = json('receitas/trovao-perto.json');
   it('guarda só o que alimenta o nó e põe a saída nele', () => {
-    const q = ramoAte(r, 'choquesNivel');
+    const q = ramoAte(r, 'rasgoNivel');
     const ids = q.PASSOS.filter(([op]: any) => op !== 'saida').map(([, a]: any) => a.id);
-    expect(ids).toEqual(['choques', 'choquesDenso', 'choquesNivel']);
-    expect(q.PASSOS[q.PASSOS.length - 1]).toEqual(['saida', { de: 'choquesNivel' }]);
+    expect(ids).toEqual(['rasgo', 'rasgoClaro', 'rasgoEntra', 'rasgoForte', 'rasgoNivel']);
+    expect(q.PASSOS[q.PASSOS.length - 1]).toEqual(['saida', { de: 'rasgoNivel' }]);
     const g = grafoDaReceita(q);
-    expect(g.saida).toBe('choquesNivel');
+    expect(g.saida).toBe('rasgoNivel');
     expect(g.orfaos).toEqual([]);
     expect(g.envios).toEqual([]);
   });
@@ -109,7 +109,7 @@ describe('ramo do grafo até um nó', () => {
     expect(grafoDaReceita(q).envios.length).toBe(1);
   });
   it('recusa nó que não existe, com a lista dos que existem', () => {
-    expect(() => ramoAte(r, 'nao-existe')).toThrow(/não existe.*choques/);
+    expect(() => ramoAte(r, 'nao-existe')).toThrow(/não existe.*rasgo/);
   });
 });
 
@@ -160,7 +160,7 @@ describe('pico por janela', () => {
 
 describe('chegadas da nuvem', () => {
   const r = gerar('trovao', { distancia: 2, intensidade: 0.8, comprimento: 7 }, 1);
-  const g = grafoDaReceita(r), no = g.nos.find((n: any) => n.id === 'choques');
+  const g = grafoDaReceita(r), no = g.nos.find((n: any) => n.id === 'rolar');
   const ch = chegadasDaNuvem(no.params, sementeDaNuvem(g.semente, no));
   it('resume contagem, instantes e energia por janela e é determinístico', () => {
     const a = resumoDaNuvem(ch, { primeiros: 5, janela: 0.5 });

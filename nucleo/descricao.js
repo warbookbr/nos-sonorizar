@@ -17,7 +17,7 @@
    resumoReferencia(gravacoes) e compararComReferencia(descritores, resumo): mediana e faixa de 10% a 90%
      das gravações reais de um alvo (gravacoes/<alvo>.json) e as linhas que põem o som ao lado delas. */
 import { valorEm } from './perfis.js';
-import { CAMINHOS_MEDIDAS } from './gravacoes.js';
+import { CAMINHOS_MEDIDAS, gravacoesBoas } from './gravacoes.js';
 import { LIMIAR_TONAL, BANDAS } from './descritores.js';
 
 /* limiares das palavras (todos aqui, para a descrição ser auditável) */
@@ -259,10 +259,11 @@ export const CAMINHOS_REFERENCIA = [
   'nivel.cristaDb', 'nivel.rmsGlobalDb',
 ];
 const quantil = (v, p) => { if (!v.length) return null; const x = (v.length - 1) * p, i = Math.floor(x), f = x - i; return i + 1 < v.length ? v[i] + f * (v[i + 1] - v[i]) : v[i]; };
-/* mediana e faixa de 10% a 90% de cada medida nas gravações (`gravacoes` é o conteúdo de gravacoes/<alvo>.json) */
+/* mediana e faixa de 10% a 90% de cada medida nas gravações (`gravacoes` é o conteúdo de gravacoes/<alvo>.json);
+   só entram as que a pessoa não descartou (gravacoesBoas), e `descartadas` diz quantas ficaram de fora */
 export function resumoReferencia(gravacoes, caminhos = CAMINHOS_REFERENCIA) {
-  const lista = gravacoes?.gravacoes ?? [];
-  const out = { alvo: gravacoes?.alvo ?? '', n: lista.length, medidas: {} };
+  const lista = gravacoesBoas(gravacoes);
+  const out = { alvo: gravacoes?.alvo ?? '', n: lista.length, descartadas: (gravacoes?.gravacoes?.length ?? 0) - lista.length, medidas: {} };
   for (const cam of caminhos) {
     const v = lista.map((g) => g.medidas?.[cam]).filter((x) => typeof x === 'number' && Number.isFinite(x)).sort((a, b) => a - b);
     out.medidas[cam] = { n: v.length, p10: quantil(v, 0.1), mediana: quantil(v, 0.5), p90: quantil(v, 0.9), min: v[0] ?? null, max: v[v.length - 1] ?? null };
