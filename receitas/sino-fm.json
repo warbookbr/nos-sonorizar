@@ -1,0 +1,204 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som",
+    "runtime": 14
+  },
+  "meta": {
+    "nome": "sino-fm",
+    "desc": "Sino de FM: razão inarmônica entre modulador e portadora e índice que cai, metálico no golpe e puro na cauda",
+    "finalidade": "alerta",
+    "estilo": "estilizado",
+    "qualidades": [
+      "metalico",
+      "sustentado"
+    ]
+  },
+  "PARAMS": {
+    "nota": 523.25,
+    "razao": 1.4142,
+    "indiceGolpe": 6,
+    "indiceCauda": 0.3,
+    "quedaIndice": 4,
+    "picoCorpo": 0.34,
+    "duracaoCorpo": 6,
+    "grave": {
+      "de": "nota",
+      "vezes": 0.5
+    },
+    "batimento": 0.8,
+    "picoGrave": 0.2,
+    "duracaoGrave": 7.5,
+    "notaTinido": {
+      "de": "nota",
+      "vezes": 2.76
+    },
+    "razaoTinido": 3.1416,
+    "indiceTinido": 5,
+    "quedaTinido": 0.3,
+    "picoTinido": 0.14,
+    "duracaoTinido": 0.6,
+    "picoBadalo": 0.1,
+    "envioSala": 0.2
+  },
+  "PASSOS": [
+    [
+      "fm",
+      {
+        "id": "corpo",
+        "freq": "nota",
+        "razao": "razao",
+        "indice": "indiceGolpe",
+        "indiceFinal": "indiceCauda",
+        "queda": "quedaIndice"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "corpoEnv",
+        "de": "corpo",
+        "ataque": 0.006,
+        "pico": "picoCorpo",
+        "decaimento": 6,
+        "duracao": "duracaoCorpo"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "grave1",
+        "tipo": "seno",
+        "freq": "grave"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "grave2",
+        "tipo": "seno",
+        "freq": {
+          "de": "grave",
+          "mais": 0.8
+        }
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "grave2g",
+        "de": "grave2",
+        "valor": 0.45
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "graves",
+        "de": [
+          "grave1",
+          "grave2g"
+        ]
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "graveEnv",
+        "de": "graves",
+        "ataque": 0.012,
+        "pico": "picoGrave",
+        "decaimento": 7.5,
+        "duracao": "duracaoGrave"
+      }
+    ],
+    [
+      "fm",
+      {
+        "id": "tinido",
+        "freq": "notaTinido",
+        "razao": "razaoTinido",
+        "indice": "indiceTinido",
+        "indiceFinal": 0.2,
+        "queda": "quedaTinido"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "tinidoEnv",
+        "de": "tinido",
+        "ataque": 0.001,
+        "pico": "picoTinido",
+        "decaimento": 0.55,
+        "duracao": "duracaoTinido"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "badalo",
+        "cor": "branco",
+        "dur": 0.03
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "badaloBanda",
+        "de": "badalo",
+        "tipo": "passa-banda",
+        "freq": 3200,
+        "q": 0.6
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "badaloEnv",
+        "de": "badaloBanda",
+        "ataque": 0.0005,
+        "pico": "picoBadalo",
+        "decaimento": 0.02,
+        "duracao": 0.025
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "sino",
+        "de": [
+          "corpoEnv",
+          "graveEnv",
+          "tinidoEnv",
+          "badaloEnv"
+        ]
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "limpo",
+        "de": "sino",
+        "tipo": "passa-alta",
+        "freq": 90,
+        "q": 0.7
+      }
+    ],
+    [
+      "espaco",
+      {
+        "de": "limpo",
+        "sala": "sala",
+        "envio": "envioSala"
+      }
+    ],
+    [
+      "saida",
+      {
+        "de": "limpo"
+      }
+    ]
+  ],
+  "semente": 1
+}

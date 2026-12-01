@@ -35,8 +35,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    declara valores que o jogo move enquanto o som toca (rotação, intensidade, carga), cada um com faixa,
    padrão, curva e os parâmetros que move, e `voz.definir` passa a aceitar o nome de um controle; a 13
    acrescenta a operação `movimento`, uma fonte que passa por quem ouve (projétil, carro, flecha), com o
-   atraso variável que produz o doppler, o ganho pela distância, a absorção do ar e o pan calculados aqui. */
-export const REVISAO_RUNTIME = 13;
+   atraso variável que produz o doppler, o ganho pela distância, a absorção do ar e o pan calculados aqui;
+   a 14 acrescenta a síntese FM, a operação `fm` (portadora, razão do modulador, índice e trajetória do
+   índice). */
+export const REVISAO_RUNTIME = 14;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -773,6 +775,7 @@ export function aquecimentoDoLaco(g, comEspaco = false) {
     const p = n.params, i = p.inicio ?? 0;
     if (n.tipo === 'envelope') a = Math.max(a, i + p.ataque);
     else if (n.tipo === 'alturaEnv' || (n.tipo === 'pan' && p.ate != null)) a = Math.max(a, i + p.tempo);
+    else if (n.tipo === 'fm') a = Math.max(a, i + (p.indiceFinal != null ? p.queda : 0));
     else if (n.tipo === 'ressonador') a = Math.max(a, inicioMontante(g, n) + Math.max(...p.modos.map((m) => m.decaimento)));
     else if (n.tipo === 'compressor') a = Math.max(a, p.ataque + 5 * p.soltura);
     else if (n.tipo === 'limitador') a = Math.max(a, p.adiante + 5 * p.soltura);
@@ -979,6 +982,85 @@ export function dopplerDoMovimento(p, f, t, atrasoMax = 10) {
 }
 
 /* ----------------------------------------------------------------------------
+   SÍNTESE FM (revisão 14): a operação `fm`, a forma clássica de sinos, metais brilhantes, magia e ficção
+   científica. Uma portadora de frequência fc é modulada em frequência por um oscilador seno de frequência
+   fm = razao * fc, com a profundidade do desvio de frequência dada pelo índice de modulação I:
+       y(t) = sin(2 pi fc t + I sen(2 pi fm t))        (desvio de pico = I * fm)
+   O espectro é o da identidade de Jacobi e Anger: y = soma sobre n inteiro de J_n(I) sen(2 pi (fc + n fm) t),
+   onde J_n é a função de Bessel de primeira espécie de ordem n. Ou seja:
+     parciais     em fc + n * fm, para todo n inteiro (as bandas laterais), de amplitude |J_n(I)|; uma
+                  frequência negativa reflete para |f| (com a fase trocada, o que não muda a amplitude de
+                  um parcial isolado). A soma das potências J_n(I)^2 é 1, então a energia do som não
+                  depende do índice: o índice só reparte a energia entre as parciais. Com I = 0 só resta a
+                  portadora (J_0(0) = 1); I maior espalha a energia para fora, e o som fica mais brilhante.
+     harmonia     razao inteira (1, 2, 3...) põe todas as parciais em múltiplos de um mesmo tom (timbre de
+                  corda e metal); razao inarmônica (1,4; 2,76; 3,5) põe parciais que não são múltiplos de
+                  nada, o timbre de sino, gongo e barra metálica. Razão racional p/q dá um tom fundamental
+                  em fc / q.
+     largura      a banda que carrega quase toda a energia (regra de Carson) é B = 2 fm (I + 1): as bandas
+                  laterais além de |n| = I + 1 têm menos de 2% da potência (`bandaFM` devolve a conta exata).
+     brilho       cresce com o índice, e o `centroideFM` dá o centroide espectral previsto. Um índice que
+                  cai no tempo (`indice` a `indiceFinal` em `queda` segundos, em rampa linear, e depois fica
+                  parado) escurece o som enquanto ele soa, a assinatura do sino e do pluck de FM.
+   Vale para a portadora de forma seno; com outra forma (`tipo`) cada harmônico da portadora ganha o mesmo
+   padrão de bandas laterais, e o espectro fica mais denso. A modulação é a de frequência do Web Audio (o
+   modulador soma ao `frequency` da portadora), que dá a fase y = sen(2 pi fc t + I - I cos(2 pi fm t)):
+   a mesma amplitude |J_n(I)| por parcial, com uma fase constante a mais. O adaptador monta dois
+   OscillatorNode (a portadora e o modulador, sempre seno) e três ganhos: a frequência `freq` é a saída de
+   uma fonte constante que alimenta as duas frequências (a do modulador multiplicada por `razao`), e o ganho
+   do desvio vale indice * razao * freq, o produto da fonte do índice (um AudioParam com a trajetória
+   agendada) pela do modulador; assim uma varredura de `freq` (alturaEnv, lfo, voz.definir) leva junto a
+   razão e o índice, e o espectro mantém a forma enquanto o tom sobe ou desce. Nada disso usa aleatoriedade.
+   Num laço (revisão 10) a portadora e o modulador são levados às frequências com número inteiro de ciclos
+   no período (a razão efetiva muda um pouco), a trajetória do índice entra no aquecimento e depois o
+   índice segura em `indiceFinal`. As funções abaixo são o espectro esperado, usadas pela bancada e pelos
+   testes; o som quem toca é o Web Audio, e `fmAmostras` é a referência analítica, que não é a mesma
+   sequência de amostras nem pretende ser. */
+export function besselJ(n, x) {
+  /* J_n(x) = (1/pi) integral de 0 a pi de cos(n t - x sen t) dt, pela regra do ponto médio: o integrando é
+     par e periódico, então a regra converge exponencialmente, e 512 pontos dão o erro de arredondamento */
+  const N = 512;
+  let s = 0;
+  for (let i = 0; i < N; i++) { const t = Math.PI * (i + 0.5) / N; s += Math.cos(n * t - x * Math.sin(t)); }
+  return s / N;
+}
+/* o índice no instante t (segundos desde o início do nó): de `indice` a `indiceFinal` em `queda`, linear, e depois parado */
+export function indiceDoFM(p, t = 0) {
+  const i0 = p.indice ?? 2;
+  if (p.indiceFinal == null) return i0;
+  const q = p.queda ?? 0.5;
+  if (!(q > 0) || t >= q) return p.indiceFinal;
+  return i0 + (p.indiceFinal - i0) * (Math.max(0, t) / q);
+}
+/* as parciais de ordem -K a K: { n, freq (fc + n fm, negativa quando reflete), freqAudivel (|freq|), amp (|J_n(I)|) } */
+export function parciaisFM(portadora, razao, indice, K = Math.ceil(Math.abs(indice)) + 6) {
+  const fm = portadora * razao, lista = [];
+  for (let n = -K; n <= K; n++) lista.push({ n, freq: portadora + n * fm, freqAudivel: Math.abs(portadora + n * fm), amp: Math.abs(besselJ(n, indice)) });
+  return lista;
+}
+/* a regra de Carson, a banda em Hz que carrega quase toda a energia: 2 fm (I + 1) */
+export const larguraDeCarson = (fm, indice) => 2 * fm * (Math.abs(indice) + 1);
+/* a menor ordem N tal que as bandas de |n| <= N carregam a fração pedida da potência, e a largura 2 N fm */
+export function bandaFM(fm, indice, fracao = 0.98) {
+  let soma = besselJ(0, indice) ** 2, N = 0;
+  while (soma < fracao && N < 200) { N++; soma += 2 * besselJ(N, indice) ** 2; }
+  return { ordem: N, largura: 2 * N * fm };
+}
+/* o centroide espectral previsto (Hz): soma de f J^2 sobre a soma de J^2, com as frequências refletidas em |f| */
+export function centroideFM(portadora, razao, indice) {
+  const K = Math.ceil(Math.abs(indice)) + 30;
+  let a = 0, b = 0;
+  for (const q of parciaisFM(portadora, razao, indice, K)) { a += q.freqAudivel * q.amp * q.amp; b += q.amp * q.amp; }
+  return b > 0 ? a / b : portadora;
+}
+/* a referência analítica y(t) = sen(2 pi fc t + I(t) sen(2 pi fm t)) (seno, índice quase estático) */
+export function fmAmostras(p, sr = 44100, n = sr) {
+  const fc = p.freq ?? 440, fm = fc * (p.razao ?? 1), y = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const t = i / sr; y[i] = Math.sin(2 * Math.PI * fc * t + indiceDoFM(p, t) * Math.sin(2 * Math.PI * fm * t)); }
+  return y;
+}
+
+/* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
      - audio-fonte      : produz áudio, sem entrada (`oscilador`, `ruido`)
@@ -1092,6 +1174,11 @@ const OPS = {
       lado: { enum: ['esquerda', 'direita'], padrao: 'esquerda', desde: 13 }, instante: { num: true, padrao: 1, desde: 13 },
       corte: { num: true, padrao: 10000, desde: 13 }, som: { num: true, padrao: 343, desde: 13 } },
     duracao: (p, no, g) => { const D = duracaoMontante(g, no); return D + atrasoMaxDoMovimento(p, D); } },
+  /* síntese FM (revisão 14): descrita acima, em SÍNTESE FM. `freq` é a portadora, `razao` a do modulador
+     sobre ela, `indice` o índice inicial e `indiceFinal` (opcional) o que ele atinge depois de `queda` s */
+  fm: { papel: 'audio-fonte', desde: 14, entrada: 'nenhuma', modulaveis: ['freq', 'indice'],
+    campos: { tipo: { enum: FORMAS_OSC, padrao: 'seno', desde: 14 }, freq: { num: true, padrao: 440, desde: 14 }, razao: { num: true, padrao: 1, desde: 14 },
+      indice: { num: true, padrao: 2, desde: 14 }, indiceFinal: { num: true, opcional: true, desde: 14 }, queda: { num: true, padrao: 0.5, desde: 14 }, inicio: INICIO } },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
     campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 }, inicio: INICIO },
     duracao: (p) => atraso(p) + p.tempo },

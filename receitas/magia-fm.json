@@ -1,0 +1,248 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som",
+    "runtime": 14
+  },
+  "meta": {
+    "nome": "magia-fm",
+    "desc": "Magia de FM: a altura sobe numa varredura enquanto o brilho de uma camada sobe e o de outra cai",
+    "finalidade": "magia",
+    "estilo": "estilizado",
+    "qualidades": [
+      "brilhante"
+    ]
+  },
+  "PARAMS": {
+    "inicioA": 300,
+    "fimA": 1200,
+    "tempoVarredura": 1.5,
+    "razaoA": 2.005,
+    "indiceA0": 1,
+    "indiceA1": 5,
+    "picoA": 0.31,
+    "vibratoHz": 6,
+    "vibratoProf": 8,
+    "cintilarHz": 7.5,
+    "cintilarProf": 1,
+    "inicioB": 900,
+    "fimB": 2100,
+    "razaoB": 3.5,
+    "indiceB0": 4,
+    "indiceB1": 0.5,
+    "quedaB": 1.5,
+    "picoB": 0.085,
+    "picoCoro": 0.155,
+    "picoFaisca": 0.3,
+    "envioSala": 0.35
+  },
+  "PASSOS": [
+    [
+      "fm",
+      {
+        "id": "carga",
+        "freq": "inicioA",
+        "razao": "razaoA",
+        "indice": "indiceA0",
+        "indiceFinal": "indiceA1",
+        "queda": "tempoVarredura"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "subida",
+        "de": "carga",
+        "freq0": "inicioA",
+        "freq1": "fimA",
+        "tempo": "tempoVarredura"
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "tremor",
+        "tipo": "seno",
+        "freq": "vibratoHz",
+        "profundidade": "vibratoProf",
+        "alvo": {
+          "no": "carga",
+          "param": "freq"
+        },
+        "inicio": 0.2
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "cintilar",
+        "tipo": "seno",
+        "freq": "cintilarHz",
+        "profundidade": "cintilarProf",
+        "alvo": {
+          "no": "carga",
+          "param": "indice"
+        },
+        "inicio": 0.3
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "cargaEnv",
+        "de": "carga",
+        "ataque": 1,
+        "pico": "picoA",
+        "decaimento": 0.9,
+        "duracao": 2.4
+      }
+    ],
+    [
+      "fm",
+      {
+        "id": "cintila",
+        "freq": "inicioB",
+        "razao": "razaoB",
+        "indice": "indiceB0",
+        "indiceFinal": "indiceB1",
+        "queda": "quedaB",
+        "inicio": 0.1
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "cintilaSobe",
+        "de": "cintila",
+        "freq0": "inicioB",
+        "freq1": "fimB",
+        "tempo": "tempoVarredura",
+        "inicio": 0.1
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "cintilaEnv",
+        "de": "cintila",
+        "ataque": 1.3,
+        "pico": "picoB",
+        "decaimento": 0.6,
+        "duracao": 2.2,
+        "inicio": 0.1
+      }
+    ],
+    [
+      "fm",
+      {
+        "id": "coro",
+        "freq": {
+          "de": "inicioA",
+          "vezes": 1.007
+        },
+        "razao": "razaoA",
+        "indice": "indiceA0",
+        "indiceFinal": "indiceA1",
+        "queda": "tempoVarredura"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "coroSobe",
+        "de": "coro",
+        "freq0": {
+          "de": "inicioA",
+          "vezes": 1.007
+        },
+        "freq1": {
+          "de": "fimA",
+          "vezes": 1.007
+        },
+        "tempo": "tempoVarredura"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "coroEnv",
+        "de": "coro",
+        "ataque": 1.1,
+        "pico": "picoCoro",
+        "decaimento": 0.9,
+        "duracao": 2.4
+      }
+    ],
+    [
+      "nuvem",
+      {
+        "id": "faiscas",
+        "modelo": "poisson",
+        "forma": "clique",
+        "taxa": 55,
+        "decaimentoTaxa": 0,
+        "corte": 0,
+        "duracao": 2.2,
+        "ganho": 1
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "faiscasAguda",
+        "de": "faiscas",
+        "tipo": "passa-alta",
+        "freq": 4500,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "faiscasEnv",
+        "de": "faiscasAguda",
+        "ataque": 1.4,
+        "pico": "picoFaisca",
+        "decaimento": 0.75,
+        "duracao": 2.4
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "magia",
+        "de": [
+          "cargaEnv",
+          "cintilaEnv",
+          "coroEnv",
+          "faiscasEnv"
+        ]
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "limpo",
+        "de": "magia",
+        "tipo": "passa-alta",
+        "freq": 120,
+        "q": 0.7
+      }
+    ],
+    [
+      "espaco",
+      {
+        "de": "limpo",
+        "sala": "caverna",
+        "envio": "envioSala"
+      }
+    ],
+    [
+      "saida",
+      {
+        "de": "limpo"
+      }
+    ]
+  ],
+  "semente": 1
+}

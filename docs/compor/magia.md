@@ -1,6 +1,6 @@
 # Magia e energia
 
-A receita que existe é `raio` (estilo estilizado, finalidade `magia`, alvo `raio`), um raio de energia de ficção. No mapa, carga de energia, feitiço, teletransporte, escudo e disparo de laser são possíveis hoje; portal e máquina futurista precisam do laço contínuo. O trovão de verdade é outra família (`docs/compor/trovao.md`).
+As receitas que existem são `raio` (estilo estilizado, finalidade `magia`, alvo `raio`), um raio de energia de ficção, e `magia-fm`, uma carga que sobe e brilha feita de síntese FM (ver "Síntese FM" em `README.md`). No mapa, carga de energia, feitiço, teletransporte, escudo e disparo de laser são possíveis hoje; portal e máquina futurista precisam do laço contínuo. O trovão de verdade é outra família (`docs/compor/trovao.md`).
 
 ## Camadas e por que existem
 

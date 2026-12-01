@@ -7643,6 +7643,258 @@
       }
     },
     {
+      "arquivo": "receitas/magia-fm.json",
+      "canonSha": "acabdf0b32bac614ed16a78159042480c08dd66e52ab3a773e7b06b28ce0f210",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 11
+        },
+        "meta": {
+          "nome": "magia-fm",
+          "desc": "Magia de FM: a altura sobe numa varredura enquanto o brilho de uma camada sobe e o de outra cai",
+          "finalidade": "magia",
+          "estilo": "estilizado",
+          "qualidades": [
+            "brilhante"
+          ]
+        },
+        "PARAMS": {
+          "inicioA": 300,
+          "fimA": 1200,
+          "tempoVarredura": 1.5,
+          "razaoA": 2.005,
+          "indiceA0": 1,
+          "indiceA1": 5,
+          "picoA": 0.31,
+          "vibratoHz": 6,
+          "vibratoProf": 8,
+          "cintilarHz": 7.5,
+          "cintilarProf": 1,
+          "inicioB": 900,
+          "fimB": 2100,
+          "razaoB": 3.5,
+          "indiceB0": 4,
+          "indiceB1": 0.5,
+          "quedaB": 1.5,
+          "picoB": 0.085,
+          "picoCoro": 0.155,
+          "picoFaisca": 0.3,
+          "envioSala": 0.35
+        },
+        "PASSOS": [
+          [
+            "fm",
+            {
+              "id": "carga",
+              "freq": "inicioA",
+              "razao": "razaoA",
+              "indice": "indiceA0",
+              "indiceFinal": "indiceA1",
+              "queda": "tempoVarredura"
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "subida",
+              "de": "carga",
+              "freq0": "inicioA",
+              "freq1": "fimA",
+              "tempo": "tempoVarredura"
+            }
+          ],
+          [
+            "lfo",
+            {
+              "id": "tremor",
+              "tipo": "seno",
+              "freq": "vibratoHz",
+              "profundidade": "vibratoProf",
+              "alvo": {
+                "no": "carga",
+                "param": "freq"
+              },
+              "inicio": 0.2
+            }
+          ],
+          [
+            "lfo",
+            {
+              "id": "cintilar",
+              "tipo": "seno",
+              "freq": "cintilarHz",
+              "profundidade": "cintilarProf",
+              "alvo": {
+                "no": "carga",
+                "param": "indice"
+              },
+              "inicio": 0.3
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "cargaEnv",
+              "de": "carga",
+              "ataque": 1,
+              "pico": "picoA",
+              "decaimento": 0.9,
+              "duracao": 2.4
+            }
+          ],
+          [
+            "fm",
+            {
+              "id": "cintila",
+              "freq": "inicioB",
+              "razao": "razaoB",
+              "indice": "indiceB0",
+              "indiceFinal": "indiceB1",
+              "queda": "quedaB",
+              "inicio": 0.1
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "cintilaSobe",
+              "de": "cintila",
+              "freq0": "inicioB",
+              "freq1": "fimB",
+              "tempo": "tempoVarredura",
+              "inicio": 0.1
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "cintilaEnv",
+              "de": "cintila",
+              "ataque": 1.3,
+              "pico": "picoB",
+              "decaimento": 0.6,
+              "duracao": 2.2,
+              "inicio": 0.1
+            }
+          ],
+          [
+            "fm",
+            {
+              "id": "coro",
+              "freq": {
+                "de": "inicioA",
+                "vezes": 1.007
+              },
+              "razao": "razaoA",
+              "indice": "indiceA0",
+              "indiceFinal": "indiceA1",
+              "queda": "tempoVarredura"
+            }
+          ],
+          [
+            "alturaEnv",
+            {
+              "id": "coroSobe",
+              "de": "coro",
+              "freq0": {
+                "de": "inicioA",
+                "vezes": 1.007
+              },
+              "freq1": {
+                "de": "fimA",
+                "vezes": 1.007
+              },
+              "tempo": "tempoVarredura"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "coroEnv",
+              "de": "coro",
+              "ataque": 1.1,
+              "pico": "picoCoro",
+              "decaimento": 0.9,
+              "duracao": 2.4
+            }
+          ],
+          [
+            "nuvem",
+            {
+              "id": "faiscas",
+              "modelo": "poisson",
+              "forma": "clique",
+              "taxa": 55,
+              "decaimentoTaxa": 0,
+              "corte": 0,
+              "duracao": 2.2,
+              "ganho": 1
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "faiscasAguda",
+              "de": "faiscas",
+              "tipo": "passa-alta",
+              "freq": 4500,
+              "q": 0.7
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "faiscasEnv",
+              "de": "faiscasAguda",
+              "ataque": 1.4,
+              "pico": "picoFaisca",
+              "decaimento": 0.75,
+              "duracao": 2.4
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "magia",
+              "de": [
+                "cargaEnv",
+                "cintilaEnv",
+                "coroEnv",
+                "faiscasEnv"
+              ]
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "limpo",
+              "de": "magia",
+              "tipo": "passa-alta",
+              "freq": 120,
+              "q": 0.7
+            }
+          ],
+          [
+            "espaco",
+            {
+              "de": "limpo",
+              "sala": "caverna",
+              "envio": "envioSala"
+            }
+          ],
+          [
+            "saida",
+            {
+              "de": "limpo"
+            }
+          ]
+        ],
+        "semente": 1
+      }
+    },
+    {
       "arquivo": "receitas/moeda.json",
       "canonSha": "e08d839fe0a5480c20f0b310bf4b9c5eec031e113e2cfc2ed7a8681c52dfa628",
       "receita": {
@@ -12701,6 +12953,214 @@
               "id": "saida",
               "de": "mistura",
               "valor": "nivel"
+            }
+          ]
+        ],
+        "semente": 1
+      }
+    },
+    {
+      "arquivo": "receitas/sino-fm.json",
+      "canonSha": "f533df7ab8c5e517007a970aa5e954a00fce1296cf2b0cd5e7d8c3bca0e53365",
+      "receita": {
+        "FORMATO": {
+          "v": 1,
+          "tipo": "som",
+          "runtime": 11
+        },
+        "meta": {
+          "nome": "sino-fm",
+          "desc": "Sino de FM: razão inarmônica entre modulador e portadora e índice que cai, metálico no golpe e puro na cauda",
+          "finalidade": "alerta",
+          "estilo": "estilizado",
+          "qualidades": [
+            "metalico",
+            "sustentado"
+          ]
+        },
+        "PARAMS": {
+          "nota": 523.25,
+          "razao": 1.4142,
+          "indiceGolpe": 6,
+          "indiceCauda": 0.3,
+          "quedaIndice": 4,
+          "picoCorpo": 0.34,
+          "duracaoCorpo": 6,
+          "grave": {
+            "de": "nota",
+            "vezes": 0.5
+          },
+          "batimento": 0.8,
+          "picoGrave": 0.2,
+          "duracaoGrave": 7.5,
+          "notaTinido": {
+            "de": "nota",
+            "vezes": 2.76
+          },
+          "razaoTinido": 3.1416,
+          "indiceTinido": 5,
+          "quedaTinido": 0.3,
+          "picoTinido": 0.14,
+          "duracaoTinido": 0.6,
+          "picoBadalo": 0.1,
+          "envioSala": 0.2
+        },
+        "PASSOS": [
+          [
+            "fm",
+            {
+              "id": "corpo",
+              "freq": "nota",
+              "razao": "razao",
+              "indice": "indiceGolpe",
+              "indiceFinal": "indiceCauda",
+              "queda": "quedaIndice"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "corpoEnv",
+              "de": "corpo",
+              "ataque": 0.006,
+              "pico": "picoCorpo",
+              "decaimento": 6,
+              "duracao": "duracaoCorpo"
+            }
+          ],
+          [
+            "oscilador",
+            {
+              "id": "grave1",
+              "tipo": "seno",
+              "freq": "grave"
+            }
+          ],
+          [
+            "oscilador",
+            {
+              "id": "grave2",
+              "tipo": "seno",
+              "freq": {
+                "de": "grave",
+                "mais": 0.8
+              }
+            }
+          ],
+          [
+            "ganho",
+            {
+              "id": "grave2g",
+              "de": "grave2",
+              "valor": 0.45
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "graves",
+              "de": [
+                "grave1",
+                "grave2g"
+              ]
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "graveEnv",
+              "de": "graves",
+              "ataque": 0.012,
+              "pico": "picoGrave",
+              "decaimento": 7.5,
+              "duracao": "duracaoGrave"
+            }
+          ],
+          [
+            "fm",
+            {
+              "id": "tinido",
+              "freq": "notaTinido",
+              "razao": "razaoTinido",
+              "indice": "indiceTinido",
+              "indiceFinal": 0.2,
+              "queda": "quedaTinido"
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "tinidoEnv",
+              "de": "tinido",
+              "ataque": 0.001,
+              "pico": "picoTinido",
+              "decaimento": 0.55,
+              "duracao": "duracaoTinido"
+            }
+          ],
+          [
+            "ruido",
+            {
+              "id": "badalo",
+              "cor": "branco",
+              "dur": 0.03
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "badaloBanda",
+              "de": "badalo",
+              "tipo": "passa-banda",
+              "freq": 3200,
+              "q": 0.6
+            }
+          ],
+          [
+            "envelope",
+            {
+              "id": "badaloEnv",
+              "de": "badaloBanda",
+              "ataque": 0.0005,
+              "pico": "picoBadalo",
+              "decaimento": 0.02,
+              "duracao": 0.025
+            }
+          ],
+          [
+            "soma",
+            {
+              "id": "sino",
+              "de": [
+                "corpoEnv",
+                "graveEnv",
+                "tinidoEnv",
+                "badaloEnv"
+              ]
+            }
+          ],
+          [
+            "filtro",
+            {
+              "id": "limpo",
+              "de": "sino",
+              "tipo": "passa-alta",
+              "freq": 90,
+              "q": 0.7
+            }
+          ],
+          [
+            "espaco",
+            {
+              "de": "limpo",
+              "sala": "sala",
+              "envio": "envioSala"
+            }
+          ],
+          [
+            "saida",
+            {
+              "de": "limpo"
             }
           ]
         ],

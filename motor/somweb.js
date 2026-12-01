@@ -246,6 +246,40 @@ const ADAPTADORES = {
       return { entrada: null, saida: osc, params: { freq: osc.frequency }, fontes: [osc] };
     },
   },
+  fm: {
+    /* síntese FM (revisão 14; a matemática do espectro está no núcleo, em SÍNTESE FM). Dois osciladores com
+       a frequência própria em 0, ambos movidos por entradas de áudio: a portadora (forma `tipo`) recebe
+       `freq` (a saída de uma fonte constante, o AudioParam `freq`) mais o desvio, e o modulador seno
+       recebe `freq` vezes `razao`. O desvio é o modulador vezes `indice * razao * freq`, que sai de dois
+       ganhos em série cujo ganho é movido por outro sinal: a fonte do índice (o AudioParam `indice`, com a
+       trajetória agendada) passa por um ganho movido por `razao * freq`. Assim `freq` varrida por um
+       alturaEnv, um lfo ou voz.definir leva junto a razão e o índice. */
+    montar(ctx, { params: p }, { laco }) {
+      const fc = laco ? freqNoLaco(p.freq, laco.periodo) : p.freq;
+      const fm = laco ? freqNoLaco(p.freq * p.razao, laco.periodo) : p.freq * p.razao;
+      const razao = fc > 0 ? fm / fc : p.razao;
+      const base = ctx.createConstantSource(); base.offset.value = fc;
+      const portadora = ctx.createOscillator(); portadora.type = OSC_WEB[p.tipo] || 'sine'; portadora.frequency.value = 0;
+      const modulador = ctx.createOscillator(); modulador.type = 'sine'; modulador.frequency.value = 0;
+      const frequenciaDoModulador = ctx.createGain(); frequenciaDoModulador.gain.value = razao;
+      const indice = ctx.createConstantSource(); indice.offset.value = p.indice;
+      const produto = ctx.createGain(); produto.gain.value = 0;     // indice * razao * freq, o desvio de pico em Hz
+      const desvio = ctx.createGain(); desvio.gain.value = 0;       // modulador * desvio de pico
+      base.connect(portadora.frequency);
+      base.connect(frequenciaDoModulador); frequenciaDoModulador.connect(modulador.frequency);
+      frequenciaDoModulador.connect(produto.gain); indice.connect(produto);
+      produto.connect(desvio.gain); modulador.connect(desvio);
+      desvio.connect(portadora.frequency);
+      return { entrada: null, saida: portadora, params: { freq: base.offset, indice: indice.offset }, fontes: [portadora, modulador, base, indice] };
+    },
+    agendar(no, m, _montados, quando) {   // a trajetória do índice: de `indice` a `indiceFinal` em `queda`, e fica
+      const p = no.params;
+      if (!m || p.indiceFinal == null) return;
+      const t0 = quando + (p.inicio ?? 0), ap = m.params.indice;
+      ap.setValueAtTime(p.indice, t0);
+      ap.linearRampToValueAtTime(p.indiceFinal, t0 + Math.max(1e-4, p.queda));
+    },
+  },
   ruido: {
     montar(ctx, no, { grafo, dur }) {
       const src = ctx.createBufferSource();

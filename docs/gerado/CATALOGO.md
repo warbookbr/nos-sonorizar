@@ -16,6 +16,22 @@ A operação `oscilador` é uma fonte de áudio, que gera sinal sem depender de 
 | `freq` | num | Hz | `440` | 20 a 20000 | Frequência fundamental. |
 | `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que o oscilador começa a soar; permite camadas que entram em instantes diferentes. |
 
+## fm
+
+Síntese FM: uma portadora modulada em frequência por um modulador seno, que dá o timbre de sinos, metais brilhantes, magia e ficção científica. As parciais caem em portadora mais e menos múltiplos da frequência do modulador (portadora vezes razao), com amplitude |J_n(índice)|, e a banda que carrega quase toda a energia tem 2 vezes a frequência do modulador vezes (índice + 1) (regra de Carson). Razão inteira dá timbre harmônico (metal, corda); razão inarmônica (1,4; 2,76) dá sino e gongo. O índice pode cair no tempo, e com ele o brilho: o sino começa metálico e se aquieta. Fonte de áudio, sem entrada; uma varredura de `freq` (alturaEnv) leva o modulador junto.
+
+A operação `fm` é uma fonte de áudio, que gera sinal sem depender de outro nó. Não recebe entrada, e o passo não tem o campo `de`. Um modulador pode mirar os parâmetros `freq` e `indice`.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `tipo` | enum: `'seno'`, `'quadrada'`, `'triangular'`, `'serra'` |  | `'seno'` | sem faixa | Forma de onda da portadora; seno é o FM clássico, as outras dão a cada harmônico da portadora as mesmas bandas laterais e o espectro fica mais denso. O modulador é sempre seno. |
+| `freq` | num | Hz | `440` | 20 a 20000 | Frequência da portadora; um alturaEnv, um lfo ou o jogo podem movê-la, e o modulador acompanha pela razão. |
+| `razao` | num |  | `1` | 0.1 a 16 | Frequência do modulador sobre a da portadora. Inteira (1, 2, 3) dá parciais em múltiplos de um tom; inarmônica (1,4; 2,76; 3,5) dá o timbre de sino e gongo. |
+| `indice` | num |  | `2` | 0 a 20 | Índice de modulação inicial, o desvio de pico dividido pela frequência do modulador: 0 é a portadora pura, 1 a 3 timbre suave, 5 ou mais metálico e brilhante. A potência total não muda com o índice. |
+| `indiceFinal` | num |  | não definido | 0 a 20 | Opcional: o índice que a trajetória atinge depois de `queda` segundos, em rampa linear; depois fica parado nele. Sem ele o índice é constante. |
+| `queda` | num | s | `0.5` | 0.001 a 30 | Duração da trajetória do índice de `indice` a `indiceFinal`; sem `indiceFinal` não tem efeito. |
+| `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a fonte começa a soar; a trajetória do índice começa junto. |
+
 ## ruido
 
 Ruído semeado pela semente da receita e pelo id do nó, a base de sons sem altura definida como passos, vento e água.

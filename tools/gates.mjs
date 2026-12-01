@@ -73,6 +73,7 @@ const gates = [
   ['bancada variacao', ['node', 'tools/bancadas/variacao.mjs'], [...NAVEGADOR, 'biblioteca/', 'biblioteca.html', 'tools/bancadas/variacao.mjs'], 5],
   ['bancada movimento', ['node', 'tools/bancadas/movimento.mjs'], [...NAVEGADOR, 'tools/bancadas/movimento.mjs'], 8],
   ['bancada controles', ['node', 'tools/bancadas/controles.mjs'], [...NAVEGADOR, 'biblioteca/', 'biblioteca.html', 'tools/bancadas/controles.mjs'], 25],
+  ['bancada fm', ['node', 'tools/bancadas/fm.mjs'], [...NAVEGADOR, 'tools/bancadas/fm.mjs'], 5],   // 2026-12-01: 2,8 s
   ['bancada sintetizar', ['node', 'tools/bancadas/sintetizar.mjs'], [...NAVEGADOR, 'tools/bancadas/sintetizar.mjs'], 4],
   ['bancada analisar', ['node', 'tools/bancadas/analisar.mjs'], [...NAVEGADOR, 'tools/bancadas/analisar.mjs'], 4],
   ['bancada somtela', ['node', 'tools/bancadas/somtela.mjs'], [...NAVEGADOR, 'som.html', 'tools/bancadas/somtela.mjs'], 8],
