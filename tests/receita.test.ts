@@ -42,7 +42,7 @@ describe('validarReceita', () => {
   });
 
   it('receita sem FORMATO vale como v1, com aviso', async () => {
-    const r = receitaDe(await carregar('_agua')); delete r.FORMATO;
+    const r = receitaDe(await carregar('_bolha')); delete r.FORMATO;
     const v = validarReceita(r);
     expect(v.ok).toBe(true);
     expect(v.avisos.join(' ')).toMatch(/sem FORMATO/);

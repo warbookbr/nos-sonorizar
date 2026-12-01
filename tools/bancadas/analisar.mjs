@@ -252,16 +252,16 @@ ok(PR.ripple.lenta > PR.ripple.rapida * 4 && PR.ripple.maxLfo < 0.7, 'vento: OND
 // (d) BOLHA: tonal e varre PRA CIMA (já provado no [1]; aqui pelo mesmo eixo do catálogo)
 const B4 = C._bolha;
 ok(B4.flatness < 0.05 && B4.pitchFim > B4.pitchIni + 200, 'bolha: TONAL (flatness baixa) e o tom varre PRA CIMA', `flatness ${f(B4.flatness, 3)} · ${f(B4.pitchIni, 0)}→${f(B4.pitchFim, 0)} Hz`);
-// (e) AGUA: grave/abafada (centroide baixo, o lowpass da lambida)
+// (e) AGUA: o riacho de bolhas (revisão 20) — sustentado e claro, não o "vulto" grave e abafado de antes
 const A4 = C._agua;
-ok(A4.centroide < 500, 'agua: GRAVE/abafada (centroide baixo — o passa-baixa da lambida)', `${f(A4.centroide, 0)} Hz`);
+ok(A4.dur > 2.0 && A4.centroide > 1000 && A4.centroide < 6000, 'agua: riacho SUSTENTADO e com o brilho de água corrente (bolhas de 1 a 6 kHz, não o sopro grave da lambida)', `dur ${f(A4.dur, 2)} s · ${f(A4.centroide, 0)} Hz`);
 // (f) DISCRIMINAÇÃO: passo ≠ vento ≠ bolha ≠ agua — cada eixo separa um par
 console.log('\n[6] os presets DIFEREM entre si (cada medida separa um par)');
-ok(P4.centroide > V4.centroide && V4.centroide > A4.centroide, 'brilho DISCRIMINA: passo > vento > agua (centroide decrescente)', `${f(P4.centroide, 0)} > ${f(V4.centroide, 0)} > ${f(A4.centroide, 0)} Hz`);
+ok(P4.centroide > V4.centroide && A4.centroide > V4.centroide, 'brilho DISCRIMINA: o vento é mais escuro que o passo e que a água de bolhas', `vento ${f(V4.centroide, 0)} < passo ${f(P4.centroide, 0)} e água ${f(A4.centroide, 0)} Hz`);
 ok(P4.flatness > B4.flatness * 10, 'passo LARGO ≠ bolha TONAL (flatness: um espalha, o outro é linha)', `${f(P4.flatness, 3)} vs ${f(B4.flatness, 3)}`);
 ok(V4.dur > P4.dur * 5, 'vento SUSTENTADO ≠ passo CURTO (duração)', `${f(V4.dur, 2)} s vs ${f(P4.dur, 2)} s`);
 ok(PR.n >= 4, 'o catálogo tem N presets curados (passo/vento/bolha/agua)', `${PR.n} presets`);
 
 if (errs.length) { falhas++; console.log(`\n  FALHA erros de página: ${errs.join(' | ')}`); }
-console.log(falhas ? `\nanalisar: ${falhas} falha(s)` : '\nanalisar: o espectrograma + descritores MEDEM o som — sweep sobe, seno vira linha, filtro corta agudo, tudo determinístico; e o CATÁLOGO de presets soa do tipo certo (passo curto/largo, vento sustentado/ondulado, bolha tonal, agua grave) e cada um DIFERE do outro');
+console.log(falhas ? `\nanalisar: ${falhas} falha(s)` : '\nanalisar: o espectrograma + descritores MEDEM o som — sweep sobe, seno vira linha, filtro corta agudo, tudo determinístico; e o CATÁLOGO de presets soa do tipo certo (passo curto/largo, vento sustentado/ondulado, bolha tonal, agua de bolhas) e cada um DIFERE do outro');
 process.exit(falhas ? 1 : 0);

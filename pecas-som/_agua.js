@@ -1,16 +1,23 @@
-/* PRESET-SOM _agua (Aba Som, S4) — a LAMBIDA de água (onda na margem) re-expressa como
-   GRAFO de evento, com os NÚMEROS do `lambida()` do motor/som.js. Nível FÁCIL do
-   vocabulário (D-73): som pronto pra variar, feito COM os blocos do S3 — editável (S3) e
-   analisável (S3.5) ao abrir. A lambida é o preset mais BARATO do som.js: uma rajada curta
-   de ruído por um passa-BAIXA, com envelope lento — GRAVE e ABAFADA (brilho baixo).
+/* PRESET-SOM _agua — água corrente: um riacho em laço contínuo, feito de bolhas.
 
-   Números do `lambida()`: ruido (o `noiseBuf` = `makeNoise(5)`, meio-rosa k=0.02, já bem
-   escuro, corte ~151 Hz) → passa-baixa em 300..700 Hz (peguei o meio, 500 Hz) → envelope
-   com ataque 0.05 s (a subida lenta) e duração 0.15..0.40 s (peguei 0.35). Contra o _passo
-   (grão de 1800 Hz, brilho ALTO), a água é o oposto no espectro: centroide BAIXO, sem
-   agudo — é o que a análise mede pra discriminar "abafado" de "estalado".
+   A versão antiga era a "lambida" do som.js do jogo, um ruído rosa grave por um passa-baixa com envelope, e a
+   pessoa a reprovou em 2026-12-01: "parece um barulho de rolagem de personagem, de vulto ou coisa assim, mas
+   não de água". Um sopro de ruído grave que sobe e desce é, por construção, um "whoosh"
+   (docs/pesquisa/2026-12-01-diagnostico-farfalhar-e-bitizado.md, correção 7). O que faz a água soar como água
+   são as bolhas de ar presas nela, cada uma um seno curto na frequência de Minnaert do seu raio, que sobe de
+   altura e cai exponencialmente (a forma `bolha` da nuvem, revisão 20 do runtime; NUVEM DE BOLHAS no núcleo).
 
-   Determinístico (a semente semeia o `ruido`). O A/B fiel ao som.js é o S5. */
+   Camadas, todas num laço de 12 s sem emenda (marcador `laco`, com as nuvens circulares):
+     bolhas      o corpo do riacho: 350 bolhas por segundo de 0,8 a 6 mm (de 540 Hz a 4 kHz), muitas pequenas e
+                 poucas grandes (expoente 2,2), com o fluxo subindo e descendo devagar e ao acaso (lfo `acaso`,
+                 canal 1);
+     espuma      a superfície que borrifa: 1500 bolhas por segundo de 0,25 a 1,5 mm (de 2 a 13 kHz), mais forte
+                 quando o fluxo se agita (a mesma curva, canal 1);
+     gorgolejo   poucas bolhas grandes, de 4 a 14 mm (de 230 a 800 Hz), 8 por segundo, as golfadas graves;
+     leito       um murmúrio de ruído rosa num passa-banda largo em 450 Hz, baixo, que dá volume de água por
+                 baixo das bolhas.
+   Um passa-alta em 120 Hz tira o grave sem sentido, o envelope sobe em meio segundo e segura. Determinístico:
+   a semente sorteia os instantes, os raios e a curva do fluxo. */
 
 import { somNucleo, duracaoDoGrafo } from '../motor/somnucleo.js';
 import { construirGrafo } from '../motor/somweb.js';
@@ -19,32 +26,37 @@ import { construirGrafo } from '../motor/somweb.js';
    versionada. O contrato com o engine está em docs/CONTRATO.md. Aditivo: não entra no grafo nem no áudio. */
 export const FORMATO = { v: 1, tipo: 'som' };
 
-export const PARAMS = {
-  corte: 420,        // Hz do passa-baixa (som.js lambida: 300 + rand*400 — peguei o lado grave)
-  ataque: 0.05,      // s de subida lenta (som.js lambida)
-  pico: 0.7,         // ganho de pico
-  decaimento: 0.28,  // s de cauda
-  duracao: 0.35,     // s (som.js lambida: 0.15 + rand*0.25, ~0.35)
-};
+/* sem PARAMS nomeados: os números ficam nos passos, como no _vento, para a aba Som abrir e editar a peça */
+export const PARAMS = {};
 
 export const semente = 77;
 
-/* ruido escuro → passa-baixa → envelope lento. O envelope é o único nó de áudio livre = a
-   SAÍDA. Sem `alturaEnv` nem `lfo`: a água é ruído filtrado puro (não-tonal, grave). */
 export const PASSOS = [
-  ['ruido',    { id: 'agua', cor: 'rosa', k: 0.02 }],
-  ['filtro',   { id: 'lp', de: 'agua', tipo: 'passa-baixa', freq: 'corte', q: 1 }],
-  ['envelope', { id: 'saida', de: 'lp', ataque: 'ataque', pico: 'pico', decaimento: 'decaimento', duracao: 'duracao' }],
+  ['nuvem', { id: 'bolhas', modelo: 'poisson', forma: 'bolha', taxa: 350, duracao: 12, raioMin: 0.8, raioMax: 6, expoenteRaio: 2.2, subida: 0.1, variacao: 0.7, ganho: 1 }],
+  ['ganho', { id: 'fluxo', de: 'bolhas', valor: 1 }],
+  ['lfo', { id: 'onda', tipo: 'acaso', freq: 0.3, oitavas: 3, detalhe: 0.6, canal: 1, profundidade: 0.25, alvo: { no: 'fluxo', param: 'ganho' } }],
+  ['nuvem', { id: 'espuma', modelo: 'poisson', forma: 'bolha', taxa: 1500, duracao: 12, raioMin: 0.25, raioMax: 1.5, expoenteRaio: 1.5, subida: 0.1, variacao: 0.8, ganho: 0.9 }],
+  ['ganho', { id: 'borrifo', de: 'espuma', valor: 1 }],
+  ['lfo', { id: 'brilha', tipo: 'acaso', freq: 0.3, oitavas: 3, detalhe: 0.6, canal: 1, profundidade: 0.5, alvo: { no: 'borrifo', param: 'ganho' } }],
+  ['nuvem', { id: 'gorgolejo', modelo: 'poisson', forma: 'bolha', taxa: 8, duracao: 12, raioMin: 4, raioMax: 14, expoenteRaio: 1.5, subida: 0.15, variacao: 0.6, ganho: 0.5 }],
+  ['ruido', { id: 'corrente', cor: 'rosa', k: 0.15 }],
+  ['filtro', { id: 'leito', de: 'corrente', tipo: 'passa-banda', freq: 450, q: 0.5 }],
+  ['ganho', { id: 'gLeito', de: 'leito', valor: 0.25 }],
+  ['soma', { id: 'agua', de: ['fluxo', 'borrifo', 'gorgolejo', 'gLeito'] }],
+  ['filtro', { id: 'limpo', de: 'agua', tipo: 'passa-alta', freq: 120, q: 0.7 }],
+  ['envelope', { id: 'entra', de: 'limpo', ataque: 0.5, pico: 1, decaimento: 5, duracao: 12 }],
+  ['ganho', { id: 'saida', de: 'entra', valor: 0.6 }],
+  ['laco', { dur: 12 }],
 ];
 
 export const meta = {
   nome: '_agua',
   tipo: 'som',
-  desc: 'lambida de água (ruído grave abafado por passa-baixa) — preset semeado do lambida() do som.js',
-  alvo: 'agua-lambida',
-  estilo: 'estilizado',
-  finalidade: 'agua-movimento',
-  qualidades: ['abafado'],
+  desc: 'Água corrente: um riacho em laço de 12 s, feito de bolhas (corpo de 0,8 a 6 mm, espuma de 0,25 a 1,5 mm, gorgolejos graves) com o fluxo que sobe e desce ao acaso e um murmúrio de leito.',
+  alvo: 'rio',
+  estilo: 'realista',
+  finalidade: 'ambiente',
+  qualidades: [],
   duracao: duracaoDoGrafo(somNucleo(PASSOS, PARAMS, semente)),
 };
 

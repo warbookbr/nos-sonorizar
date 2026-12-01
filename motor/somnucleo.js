@@ -48,8 +48,11 @@ export const FORMATO = { v: 1, tipo: 'som' };
    uma curva lenta e irregular sorteada pela semente, para rajadas que não se repetem; a 19 acrescenta à glotal
    o sopro escuro (`corteSopro`, o ruído do sopro por um passa-baixa de dois polos, a aspiração em vez do
    chiado branco) e o `caos` (período e amplitude que vagam por um passeio aleatório e sub-harmônico que
-   troca de fase ao acaso, a garganta áspera em vez do zumbido regular). */
-export const REVISAO_RUNTIME = 19;
+   troca de fase ao acaso, a garganta áspera em vez do zumbido regular); a 20 acrescenta à nuvem a forma
+   `bolha`, a nuvem de bolhas (cada impulso é uma bolha de ar na água: um seno curto na frequência de Minnaert
+   do raio sorteado, que sobe de altura e cai exponencialmente), com `raioMin`, `raioMax`, `expoenteRaio` e
+   `subida`. */
+export const REVISAO_RUNTIME = 20;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -359,7 +362,8 @@ export function deslocamentoDoEco(canal, k) { return canal === 0 ? 0 : (k % 2 ? 
      forma           'onda-n': rampa de +1 a -1 em `largura` ms, a onda de choque de pressão; 'clique': par
                      de amostras +1 e -1 de sinal sorteado (sem deslocamento DC); 'grao': ruído branco curto
                      de `largura` ms com janela de Hann (grãos longos e sobrepostos viram um ronco contínuo
-                     que segue a densidade dos impulsos).
+                     que segue a densidade dos impulsos); 'bolha' (revisão 20): uma bolha de ar na água, ver
+                     NUVEM DE BOLHAS abaixo (`largura` não vale).
      absorcao        o ar absorve o agudo com a distância: com `corte` > 0, cada impulso passa por um
                      passa-baixa de um polo cujo corte é `corte` Hz a 1 km e cai com
                      (1 km / distância) elevado a `quedaCorte` (0,5 por padrão: o corte cai com a raiz da
@@ -523,9 +527,25 @@ export function nuvemAmostras(params, semente, sr = 44100, opcoes = {}) {
   const ondaN = p.forma === 'onda-n', clique = p.forma === 'clique';
   const nPolos = Math.max(1, Math.min(4, Math.round(p.polos)));
   let forma = new Float64Array(1024);
+  /* as bolhas (revisão 20) sorteiam o raio de outro rng, depois de tudo, então os instantes e as forças são os
+     mesmos de qualquer outra forma com a mesma semente */
+  const bolha = p.forma === 'bolha';
+  const proxB = bolha ? rng(sementeDe(semente, 'bolha')) : null;
+  const pb = bolha ? paramsDaBolha(p) : null;
   for (const ch of chegadas) {
     const i0 = Math.round(ch.t * sr);
     if (i0 >= n) continue;
+    if (bolha) {
+      const r = raioDaBolha(pb, proxB()), b = bolhaDoRaio(r, pb.subida, sr);
+      const L = Math.min(Math.ceil(b.duracao * sr), circular ? n : n - i0);
+      const amp = ch.amp * Math.sqrt(r / pb.raioMax);
+      for (let k = 0; k < L; k++) {
+        const t = k / sr;
+        const j = i0 + k;
+        buf[j < n ? j : j - n] += amp * Math.exp(-b.queda * t) * Math.sin(2 * Math.PI * b.freq * (t + 0.5 * b.sigma * t * t));
+      }
+      continue;
+    }
     const L = clique ? 2 : Math.max(2, Math.round(ch.largura / 1000 * sr));
     let sinal = 1;
     if (!ondaN) {
@@ -583,6 +603,47 @@ export function nuvemAmostras(params, semente, sr = 44100, opcoes = {}) {
   const out = new Float32Array(n);
   for (let i = 0; i < n; i++) out[i] = buf[i] * g;
   return out;
+}
+
+/* ----------------------------------------------------------------------------
+   NUVEM DE BOLHAS (revisão 20): a forma `bolha` da nuvem. A água que corre, pinga ou borbulha soa pelas bolhas
+   de ar presas nela: cada bolha, ao se formar, oscila como uma mola de ar na frequência de Minnaert (1933),
+   f0 = 3,26 / r (r em metros; uma bolha de 1 mm soa em 3,26 kHz, uma de 5 mm em 652 Hz), com o som de um seno
+   que cai exponencialmente e sobe um pouco de altura enquanto ela sobe para a superfície (van den Doel, Physically
+   based models for liquid sounds, ACM TAP 2005, de onde vêm as duas fórmulas a seguir). Para cada chegada da
+   nuvem (o modelo `poisson` dá a densidade: `taxa` bolhas por segundo, com `decaimentoTaxa`):
+     raio         sorteado entre `raioMin` e `raioMax` (mm; padrões 1 e 8) numa lei de potência de expoente
+                  `expoenteRaio` (padrão 2,5): a densidade de raios cai com r^-expoente, então há muitas bolhas
+                  pequenas e agudas e poucas grandes e graves, como na água real; 0 é uniforme;
+     altura       f(t) = f0 (1 + sigma t), com sigma = `subida` vezes a taxa de queda (subida padrão 0,1, o
+                  chilreio da bolha; 0 é um seno parado); a fase é a integral, 2 pi f0 (t + sigma t^2 / 2), e
+                  começa em 0, então a bolha entra sem clique;
+     queda        a amplitude cai com exp(-d t), d = 0,13 f0 + 0,0072 f0^1,5 por segundo (o amortecimento
+                  viscoso, térmico e por radiação): a bolha de 1 mm some em uns 4 ms, a de 8 mm em uns 60 ms; a
+                  bolha soa até cair 60 dB (ln 1000 / d segundos);
+     força        a da chegada (com a `variacao`) vezes a raiz de r / raioMax: a bolha maior é mais forte.
+   O raio sai de um rng próprio (sementeDe(semente, 'bolha')), depois das chegadas, então a semente, a taxa e o
+   `canal` decidem os instantes como nas outras formas. `largura`, `corte`, `polos` e `espalha` não valem na
+   bolha. Num laço (nuvem circular), a cauda de uma bolha que passa do fim volta pelo começo, como as outras.
+   O buffer sai normalizado para pico `ganho`, como toda nuvem. */
+const paramsDaBolha = (p) => {
+  const lo = Math.max(0.05, p.raioMin ?? 1), hi = Math.max(lo, p.raioMax ?? 8);
+  return { raioMin: lo, raioMax: hi, expoenteRaio: Math.max(0, p.expoenteRaio ?? 2.5), subida: Math.max(0, p.subida ?? 0.1) };
+};
+/* o raio (mm) de uma bolha para o sorteio u em [0, 1): inversa da distribuição r^-b entre raioMin e raioMax */
+export function raioDaBolha(pb, u) {
+  const { raioMin: a, raioMax: c, expoenteRaio: b } = pb;
+  if (c <= a) return a;
+  if (Math.abs(b - 1) < 1e-9) return a * Math.pow(c / a, u);
+  const e = 1 - b;
+  return Math.pow(Math.pow(a, e) + u * (Math.pow(c, e) - Math.pow(a, e)), 1 / e);
+}
+/* a bolha de raio r (mm): frequência de Minnaert (Hz, limitada abaixo de Nyquist), taxa de queda d (1/s), sigma
+   (1/s) e duração até -60 dB (s) */
+export function bolhaDoRaio(r, subida = 0.1, sr = 44100) {
+  const freq = Math.min(3.26 / (r / 1000), sr * 0.4);
+  const queda = 0.13 * freq + 0.0072 * Math.pow(freq, 1.5);
+  return { freq, queda, sigma: subida * queda, duracao: Math.log(1000) / queda };
 }
 
 /* ----------------------------------------------------------------------------
@@ -1725,7 +1786,7 @@ const OPS = {
   nuvem: { papel: 'audio-fonte', desde: 7, entrada: 'nenhuma', modulaveis: [],
     campos: {
       modelo: { enum: ['poisson', 'raio'], padrao: 'poisson', desde: 7 },
-      forma: { enum: ['onda-n', 'clique', 'grao'], padrao: 'onda-n', feminino: true, desde: 7 },
+      forma: { enum: ['onda-n', 'clique', 'grao', 'bolha'], padrao: 'onda-n', feminino: true, desde: 7, enumDesde: { bolha: 20 } },
       duracao: { num: true, padrao: 1, desde: 7 }, largura: { num: true, padrao: 2, desde: 7 },
       taxa: { num: true, padrao: 100, desde: 7 }, decaimentoTaxa: { num: true, padrao: 0, desde: 7 },
       distancia: { num: true, padrao: 0, desde: 7 }, comprimento: { num: true, padrao: 5000, desde: 7 },
@@ -1736,6 +1797,10 @@ const OPS = {
       corte: { num: true, padrao: 0, desde: 7 }, quedaCorte: { num: true, padrao: 0.5, desde: 7 },
       variacao: { num: true, padrao: 0.5, desde: 7 }, ganho: { num: true, padrao: 1, desde: 7 },
       canal: { num: true, opcional: true, desde: 7 }, inicio: INICIO,
+      /* revisão 20, só na forma bolha (NUVEM DE BOLHAS): opcionais e sem padrão, para a nuvem que já existe não
+         ganhar parâmetro */
+      raioMin: { num: true, opcional: true, desde: 20 }, raioMax: { num: true, opcional: true, desde: 20 },
+      expoenteRaio: { num: true, opcional: true, desde: 20 }, subida: { num: true, opcional: true, desde: 20 },
     },
     duracao: (p) => atraso(p) + p.duracao },
   /* estéreo (revisão 9): descritos acima, em ESTÉREO. `inicio` do pan é o instante em que a trajetória

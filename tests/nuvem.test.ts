@@ -24,7 +24,7 @@ describe('nuvem: vocabulário e revisão', () => {
       expect(OPERACOES.nuvem.params[k]?.desc, k).toBeTruthy();
     }
     expect(OPERACOES.nuvem.params.modelo.valores).toEqual(['poisson', 'raio']);
-    expect(OPERACOES.nuvem.params.forma.valores).toEqual(['onda-n', 'clique', 'grao']);
+    expect(OPERACOES.nuvem.params.forma.valores).toEqual(['onda-n', 'clique', 'grao', 'bolha']);
   });
 
   it('uma receita com nuvem exige a revisão 7 e um runtime anterior a recusa', () => {

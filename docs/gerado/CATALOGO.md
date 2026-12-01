@@ -54,7 +54,7 @@ A operação `nuvem` é uma fonte de áudio, que gera sinal sem depender de outr
 | parâmetro | tipo | unidade | padrão | faixa | descrição |
 | --- | --- | --- | --- | --- | --- |
 | `modelo` | enum: `'poisson'`, `'raio'` |  | `'poisson'` | sem faixa | Como os instantes saem: poisson (aleatórios, com taxa e queda da taxa) ou raio (a distância de cada trecho de um canal de raio até quem ouve, dividida pela velocidade do som). |
-| `forma` | enum: `'onda-n'`, `'clique'`, `'grao'` |  | `'onda-n'` | sem faixa | Forma de cada impulso: onda-n (choque de pressão, rampa de +1 a -1), clique (par +1 e -1, sem DC) ou grao (ruído curto com janela de Hann; grãos longos sobrepostos viram ronco contínuo). |
+| `forma` | enum: `'onda-n'`, `'clique'`, `'grao'`, `'bolha'` |  | `'onda-n'` | sem faixa | Forma de cada impulso: onda-n (choque de pressão, rampa de +1 a -1), clique (par +1 e -1, sem DC) ou grao (ruído curto com janela de Hann; grãos longos sobrepostos viram ronco contínuo). Desde a revisão 20, bolha: uma bolha de ar na água, um seno curto na frequência de Minnaert do raio sorteado (3,26 kHz para 1 mm), que sobe de altura e cai exponencialmente (riacho, chuva na água, gota, fervura). |
 | `duracao` | num | s | `1` | 0.01 a 30 | Duração do buffer; impulso que chega depois fica de fora. |
 | `largura` | num | ms | `2` | 0.05 a 500 | Largura da onda em N ou do grão; no modelo raio ela é proporcional à raiz da energia por metro do trecho e alarga com a raiz quarta da distância (Few). Sem efeito no clique. |
 | `taxa` | num | impulsos/s | `100` | 0.1 a 5000 | Modelo poisson: impulsos por segundo no início. |
@@ -76,6 +76,10 @@ A operação `nuvem` é uma fonte de áudio, que gera sinal sem depender de outr
 | `ganho` | num | ganho | `1` | 0 a 2 | Pico do buffer, que sai normalizado para pico 1 e multiplicado por este valor. |
 | `canal` | num |  | não definido | 0 a 1000 | Opcional: nós com o mesmo canal na mesma receita compartilham os instantes e a geometria, o que deixa uma camada de grãos seguir os choques de outra. |
 | `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que a nuvem começa a soar. |
+| `raioMin` | num | mm | não definido | 0.1 a 50 | Só na forma bolha (revisão 20), opcional: o menor raio sorteado; 1 mm soa em 3,26 kHz (Minnaert: f = 3,26 / r). Sem ele, 1. |
+| `raioMax` | num | mm | não definido | 0.1 a 50 | Só na forma bolha (revisão 20), opcional: o maior raio sorteado; 8 mm soa em 408 Hz e dura uns 60 ms, 20 mm é um gorgolejo grave. Sem ele, 8. |
+| `expoenteRaio` | num |  | não definido | 0 a 6 | Só na forma bolha (revisão 20), opcional: a densidade dos raios cai com r elevado a menos este expoente; 2 a 3 dá muitas bolhas pequenas e poucas grandes, como na água real, 0 é uniforme. Sem ele, 2,5. |
+| `subida` | num |  | não definido | 0 a 1 | Só na forma bolha (revisão 20), opcional: quanto a altura sobe enquanto a bolha soa, em fração da taxa de queda (f = f0 (1 + subida d t)); 0,1 é o chilreio típico, 0 um seno parado. Sem ele, 0,1. |
 
 ## glotal
 
