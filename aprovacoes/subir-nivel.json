@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "subir-nivel",
+  "veredictos": [
+    {
+      "data": "2026-12-01",
+      "canonSha": "3d53454a24505eec6da14313344f5f1a65c353734042f27c8c86875fe11219c6",
+      "veredito": "reprovado",
+      "nota": "parece muito com o Mario (som marcante de jogo existente); precisa ser original"
+    }
+  ]
+}

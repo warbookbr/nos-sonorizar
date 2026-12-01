@@ -12,26 +12,54 @@ export const FORMATO = { v: 1, tipo: 'som', runtime: 4 };
 
 /* dimensionais nomeados: mexer varia o som sem tocar na estrutura dos passos. Os
    números saem via String(double) — reimportar reabre o MESMO bit (não arredonda). */
-export const PARAMS = { nota1: 988, nota2: 1319, entrada: 0.07, ataque: 0.003, pico: 0.45, dec1: 0.04, dur1: 0.07, dec2: 0.14, dur2: 0.3 };
+export const PARAMS = {
+  nota1: 1311, nota2: 2205, entrada: 0.055,
+  ataque: 0.001, pico1: 0.38, dec1: 0.09, dur1: 0.1, pico2: 0.42, dec2: 0.2, dur2: 0.21,
+  pulso: 0.08, pulso2: 0.06, harmonico: 0.45, tilintar: 0.12, tilintar0: 0.1,
+};
 
 /* semente do RNG determinístico (o ruído sai dela): reabrir com a mesma semente
    reproduz o mesmo som — sem ela, reabrir mudaria o chiado. */
 export const semente = 1;
 
 /* os passos citam o NOME do parâmetro (ou o número inline), na ordem — a lista É o som.
-   Exportado (não `const` privado): sem isto a aba não relê a lista e o som não reabre. */
+   Exportado (não `const` privado): sem isto a aba não relê a lista e o som não reabre.
+   Desenho próprio, depois da reprovação de 2026-12-01 ("parece muito com o Mario"): em vez da quarta em
+   onda quadrada, uma sexta maior (mi6 para dó#7) em onda triangular com um fio de pulso, a primeira nota
+   curta emendando na segunda, e um tilintar metálico de ressonador no ataque de cada nota. */
 export const PASSOS = [
-  ['oscilador', { id: 'a', tipo: 'quadrada', freq: 'nota1' }],
-  ['envelope', { id: 'ea', de: 'a', ataque: 'ataque', pico: 'pico', decaimento: 'dec1', duracao: 'dur1' }],
-  ['oscilador', { id: 'b', tipo: 'quadrada', freq: 'nota2', inicio: 'entrada' }],
-  ['envelope', { id: 'eb', de: 'b', ataque: 'ataque', pico: 'pico', decaimento: 'dec2', duracao: 'dur2', inicio: 'entrada' }],
-  ['soma', { id: 'saida', de: ['ea', 'eb'] }],
+  /* tilintar do primeiro toque: um clique curto que faz soar um modo uma oitava acima da primeira nota */
+  ['ruido', { id: 'clique0', cor: 'branco', dur: 0.002 }],
+  ['envelope', { id: 'clique0Env', de: 'clique0', ataque: 0.0002, pico: 1, decaimento: 0.001, duracao: 0.002 }],
+  ['ressonador', { id: 'tilintar0Res', de: 'clique0Env', ganho: 'tilintar0', modos: [{ freq: { de: 'nota1', vezes: 2 }, ganho: 0.8, decaimento: 0.06 }] }],
+  /* primeira nota: triangular com um fio de pulso na mesma altura, curta */
+  ['oscilador', { id: 'tri1', tipo: 'triangular', freq: 'nota1' }],
+  ['oscilador', { id: 'pul1', tipo: 'quadrada', freq: 'nota1' }],
+  ['ganho', { id: 'pul1g', de: 'pul1', valor: 'pulso' }],
+  ['soma', { id: 'n1', de: ['tri1', 'pul1g'] }],
+  ['envelope', { id: 'n1Env', de: 'n1', ataque: 'ataque', pico: 'pico1', decaimento: 'dec1', duracao: 'dur1' }],
+  /* segunda nota, uma sexta maior acima: triangular, segundo harmônico em seno e um fio de pulso */
+  ['oscilador', { id: 'tri2', tipo: 'triangular', freq: 'nota2', inicio: 'entrada' }],
+  ['oscilador', { id: 'har2', tipo: 'seno', freq: { de: 'nota2', vezes: 2 }, inicio: 'entrada' }],
+  ['ganho', { id: 'har2g', de: 'har2', valor: 'harmonico' }],
+  ['oscilador', { id: 'pul2', tipo: 'quadrada', freq: 'nota2', inicio: 'entrada' }],
+  ['ganho', { id: 'pul2g', de: 'pul2', valor: 'pulso2' }],
+  ['soma', { id: 'n2', de: ['tri2', 'har2g', 'pul2g'] }],
+  ['envelope', { id: 'n2Env', de: 'n2', ataque: 'ataque', pico: 'pico2', decaimento: 'dec2', duracao: 'dur2', inicio: 'entrada' }],
+  /* tilintar da segunda: dois modos inarmônicos (2 e 2,32 vezes a nota), o brilho metálico da moeda */
+  ['ruido', { id: 'clique', cor: 'branco', dur: 0.002, inicio: 'entrada' }],
+  ['envelope', { id: 'cliqueEnv', de: 'clique', ataque: 0.0002, pico: 1, decaimento: 0.001, duracao: 0.002, inicio: 'entrada' }],
+  ['ressonador', { id: 'tilintarRes', de: 'cliqueEnv', ganho: 'tilintar', modos: [
+    { freq: { de: 'nota2', vezes: 2 }, ganho: 0.5, decaimento: 0.1 },
+    { freq: { de: 'nota2', vezes: 2.32 }, ganho: 0.5, decaimento: 0.05 },
+  ] }],
+  ['soma', { id: 'saida', de: ['tilintar0Res', 'n1Env', 'n2Env', 'tilintarRes'] }],
 ];
 
 export const meta = {
   nome: 'moeda',
   tipo: 'som',
-  desc: 'Moeda retrô: duas notas de onda quadrada, a segunda mais aguda entrando aos 0,07 s',
+  desc: 'Moeda retrô original: sexta maior em onda triangular com fio de pulso (mi6 e dó#7), a segunda emendando aos 0,055 s, com tilintar metálico de ressonador',
   alvo: 'moeda',
   finalidade: 'coleta',
   estilo: 'retro',

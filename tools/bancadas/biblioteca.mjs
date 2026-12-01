@@ -54,7 +54,10 @@ async function bancadaEditor(page) {
   await page.mouse.click(r0.x + r0.w * 0.25, r0.y + r0.h / 2);
   const c2 = await cabeca();
   ok(Math.abs(c2 - dur * 0.25) <= dur * 0.02 + 0.003, `clicar na régua também move a cabeça (${c2.toFixed(3)} s)`);
-  ok((await page.$$eval('.marcador', (m) => m.length)) === 4, 'o som subir-nivel mostra 4 marcadores de evento na régua');
+  /* o subir-nivel de 2026-12-01 tem 9 eventos medidos: cinco notas (três da subida, a chegada e o cume) e
+     quatro toques da cintilação que o detector separa; os outros três toques ficam por baixo do cume */
+  const nMarc = await page.$$eval('.marcador', (m) => m.length);
+  ok(nMarc === 9, `o som subir-nivel mostra 9 marcadores de evento na régua (${nMarc})`);
   ok(/evento 1: \d+ ms/.test(await page.$eval('.marcador', (m) => m.title)), 'cada marcador tem dica com o tempo do evento');
 
   await page.mouse.click(o.x + 1, o.y + o.h / 2);

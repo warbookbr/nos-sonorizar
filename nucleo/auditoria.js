@@ -15,8 +15,13 @@
 
    `regrasPessoa` (nucleo/etiquetas.js, `regrasDaPessoa`) são as regras que as etiquetas das versões
    reprovadas pela pessoa geraram. Entram no caráter como avisos de origem 'pessoa', medidos no seco, com
-   a etiqueta e a data de onde vieram, para a próxima versão mostrar se corrigiu o que a pessoa ouviu. */
+   a etiqueta e a data de onde vieram, para a próxima versão mostrar se corrigiu o que a pessoa ouviu.
+
+   Todo som com duas ou mais notas passa também pela checagem de originalidade (nucleo/originalidade.js):
+   a melodia é comparada com motivos famosos de jogos, e a semelhança acima do limiar vira aviso de origem
+   'pessoa' (etiqueta 'originalidade'), porque foi a pessoa que reprovou a moeda que imitava o Mario. */
 import { TECNICO, PERFIS, combinar, valorEm } from './perfis.js';
+import { itemOriginalidade } from './originalidade.js';
 
 export const FORMATO_AUDITORIA = { v: 1, tipo: 'auditoria' };
 
@@ -74,6 +79,8 @@ export function auditar(descritores, { finalidade = null, qualidades = [], estil
     if (p.data) item.desde = p.data;
     carater.push(item);
   }
+  const original = itemOriginalidade(descritores);
+  if (original) carater.push(original);
   const reprovacoes = tecnico.filter((i) => i.situacao === 'fora').length;
   const avisos = carater.filter((i) => i.situacao === 'fora').length;
   const avisosDeFonte = carater.filter((i) => i.situacao === 'fora' && i.origem !== 'estimativa').length;
