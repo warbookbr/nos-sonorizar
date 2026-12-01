@@ -18,6 +18,9 @@
                                             mede várias versões numa página só, ao lado das gravações do alvo
      varrer <familia> --param nome=a,b,c [--param outro=v]... [--referencia alvo]
                                             uma linha por valor, com as medidas e a distância ao acervo
+     ajustar <familia> --alvo A [--fixar nome=valor]... [--rodadas N] [--max-renders N] [--salvar nome] [--json]
+                                            busca os parâmetros da família que levam o som para perto do
+                                            acervo do alvo e dentro das regras; não grava sem --salvar
      nuvem <receita> [--no id] [--primeiros N] [--envelope s]
                                             as chegadas de um nó nuvem e a energia por janela, sem navegador
      cobertura [familia]                    o mapa de efeitos de um jogo e o estado de cada alvo
@@ -47,6 +50,7 @@ import { cobertura, FAMILIAS, resumoDaCobertura } from '../nucleo/cobertura.js';
 import { serializarEvento } from '../motor/somexport.js';
 import { receitaDe, receitaParaJSON, validarReceita, duracaoDe } from '../motor/receita.js';
 import { medir, varrer, nuvem } from './laboratorio.mjs';
+import { ajustar as ajustarParametros } from './lib/ajustar.mjs';
 
 const [cmd, ...args] = process.argv.slice(2);
 const opcoes = (lista) => {
@@ -214,6 +218,16 @@ const comandos = {
   varrer,
   nuvem,
 
+  async ajustar(lista) {
+    const r = await ajustarParametros(lista);
+    if (!r.salvar) return r.codigo;
+    const { nome, evento, sobrescrever } = r.salvar;
+    if (existsSync(join(REPO, 'pecas-som', `${nome}.js`)) && !sobrescrever) { console.error(`pecas-som/${nome}.js já existe (use outro nome em --salvar ou --sobrescrever)`); return 1; }
+    await salvar(nome, evento, sobrescrever);
+    console.log(`gravado pecas-som/${nome}.js e receitas/${nome}.json; biblioteca e golden atualizados`);
+    return comandos.auditar([`receitas/${nome}.json`]);
+  },
+
   cobertura([familia]) {
     const pasta = join(REPO, 'lacunas');
     const caps = Object.fromEntries(readdirSync(pasta).filter((f) => f.endsWith('.json')).map((f) => { const l = JSON.parse(readFileSync(join(pasta, f), 'utf8')); return [l.id, l]; }));
@@ -299,7 +313,7 @@ function modelo(tonal) {
 }
 
 if (!cmd || !comandos[cmd]) {
-  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 28).join('\n'));
+  console.log(readFileSync(new URL(import.meta.url), 'utf8').match(/\/\*([\s\S]*?)\*\//)[1].split('\n').slice(0, 31).join('\n'));
   process.exit(cmd ? 2 : 0);
 }
 process.exit(await comandos[cmd](args));
