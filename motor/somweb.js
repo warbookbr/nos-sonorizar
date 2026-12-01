@@ -11,7 +11,7 @@
    do alvo (o tremor). Todo acesso a Web Audio mora DENTRO das funções, então o
    módulo importa headless (vitest) sem tocar em globais de browser. Ver somnucleo.js. */
 
-import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle } from './somnucleo.js';
+import { somNucleo, grafoDaReceita, rng, sementeDe, ruidoAmostras, duracaoDoGrafo, duracaoComEspaco, curvaSaturacao, qDoModo, ganhoDoModo, respostaDoEspaco, comprimentoDoEspaco, nuvemAmostras, sementeDaNuvem, criarDinamica, curvaPan, respostaDaLargura, ganhosDaLargura, ruidoPeriodico, periodoDoLaco, freqNoLaco, voltasDeAquecimento, instanciar, grafoDoDisparo, aplicarControles, valorDoControle, curvasDoMovimento } from './somnucleo.js';
 
 /* ----------------------------------------------------------------------------
    PREPARAÇÃO com cache por contexto: os buffers de ruído e de nuvem, as curvas e as respostas das salas são
@@ -219,7 +219,7 @@ export function preparar(receitaOuGrafo, ctx, opts = {}) {
   for (const no of grafo.nos) if (no.tipo === 'ruido') bufferDeRuido(ctx, grafo, no, dur);
   for (const no of grafo.nos) if (no.tipo === 'saturacao') curvaDeSaturacao(ctx, no.params);
   for (const no of grafo.nos) if (no.tipo === 'nuvem') bufferDeNuvem(ctx, grafo, no);
-  for (const no of grafo.nos) if (no.tipo === 'pan') { curvaDoPan(ctx, 0); curvaDoPan(ctx, 1); }
+  for (const no of grafo.nos) if (no.tipo === 'pan' || no.tipo === 'movimento') { curvaDoPan(ctx, 0); curvaDoPan(ctx, 1); }
   for (const no of grafo.nos) if (no.tipo === 'largura') bufferDaLargura(ctx, grafo, no);
   for (const e of grafo.envios ?? []) criarEspaco(ctx, e.sala);
   return grafo;
@@ -433,6 +433,41 @@ const ADAPTADORES = {
         entrada.connect(m); conv.connect(sd); m.connect(canal); sd.connect(canal); canal.connect(junta, 0, c);
       }
       return { entrada, saida: junta, params: {}, fontes: [] };
+    },
+  },
+  movimento: {
+    /* (revisão 13) a fonte que passa: entrada mono -> DelayNode com o atraso que muda no tempo (o doppler
+       físico) -> passa-baixa da absorção do ar -> ganho da distância -> o pan da revisão 9 (fonte constante
+       da posição pelas duas curvas de `curvaPan`). As quatro curvas saem de `curvasDoMovimento`, no núcleo,
+       e são agendadas em `agendar` com setValueCurveAtTime a partir de `quando`. */
+    montar(ctx, no, { dur }) {
+      const curvas = curvasDoMovimento(no.params, dur, ctx.sampleRate);
+      const entrada = ctx.createGain();
+      entrada.channelCount = 1; entrada.channelCountMode = 'explicit'; entrada.gain.value = 1;
+      const atraso = ctx.createDelay(Math.max(0.01, curvas.atrasoMax + 0.05));
+      atraso.delayTime.value = curvas.atraso[0];
+      const ar = ctx.createBiquadFilter();
+      ar.type = 'lowpass'; ar.Q.value = Math.SQRT1_2; ar.frequency.value = curvas.corte[0];
+      const dist = ctx.createGain();
+      dist.gain.value = curvas.ganho[0];
+      entrada.connect(atraso); atraso.connect(ar); ar.connect(dist);
+      const pos = ctx.createConstantSource();
+      pos.offset.value = curvas.pan[0];
+      const junta = ctx.createChannelMerger(2);
+      for (let c = 0; c < 2; c++) {
+        const curva = ctx.createWaveShaper();
+        curva.curve = curvaDoPan(ctx, c); curva.oversample = 'none';
+        const g = ctx.createGain();
+        g.gain.value = 0;
+        pos.connect(curva); curva.connect(g.gain);
+        dist.connect(g); g.connect(junta, 0, c);
+      }
+      return { entrada, saida: junta, params: {}, fontes: [pos], inicio: 0, curvas, aps: { atraso: atraso.delayTime, corte: ar.frequency, ganho: dist.gain, pan: pos.offset } };
+    },
+    agendar(_no, m, _montados, quando) {
+      if (!m) return;
+      const { curvas: c, aps } = m, dur = (c.n - 1) * c.passo;
+      for (const k of ['atraso', 'corte', 'ganho', 'pan']) aps[k].setValueCurveAtTime(c[k], quando, dur);
     },
   },
   alturaEnv: {   // modulador sem nó próprio: varre a frequência do alvo

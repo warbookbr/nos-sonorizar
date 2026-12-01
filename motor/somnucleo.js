@@ -33,8 +33,10 @@ export const FORMATO = { v: 1, tipo: 'som' };
    o marcador `variacao`, que declara quais parâmetros variam de um disparo para outro, e `instanciar`, que
    sorteia a receita de um disparo a partir do número dele; a 12 acrescenta o marcador `controles`, que
    declara valores que o jogo move enquanto o som toca (rotação, intensidade, carga), cada um com faixa,
-   padrão, curva e os parâmetros que move, e `voz.definir` passa a aceitar o nome de um controle. */
-export const REVISAO_RUNTIME = 12;
+   padrão, curva e os parâmetros que move, e `voz.definir` passa a aceitar o nome de um controle; a 13
+   acrescenta a operação `movimento`, uma fonte que passa por quem ouve (projétil, carro, flecha), com o
+   atraso variável que produz o doppler, o ganho pela distância, a absorção do ar e o pan calculados aqui. */
+export const REVISAO_RUNTIME = 13;
 
 /* ----------------------------------------------------------------------------
    RNG determinístico (mulberry32). Sem Date, sem Math.random — mesma semente,
@@ -898,6 +900,85 @@ export function aplicarControles(g, valores = {}) {
 }
 
 /* ----------------------------------------------------------------------------
+   MOVIMENTO (revisão 13): algo que passa (projétil, carro, flecha) muda de altura, volume, brilho e
+   posição ao mesmo tempo, e tudo isso sai da geometria. Quem ouve está na origem, olhando para a frente,
+   e a fonte anda numa reta à frente dele, a `distancia` d (a distância mínima), com `velocidade` v; o
+   tempo s da fonte é o tempo do som que entra no nó (o som emitido), e a posição lateral dela é
+     passagem      x(s) = v (s - instante), de um lado ao outro, passando à frente de quem ouve em `instante`;
+     aproximacao   x(s) = v min(0, s - instante): chega pelo lado e para à frente, em `instante`;
+     afastamento   x(s) = v max(0, s - instante): parte da frente em `instante` e se afasta pelo outro lado;
+   com x negativo à esquerda quando `lado` (o lado de onde vem) é 'esquerda', e o espelho quando é
+   'direita'. A distância é r(s) = raiz(d² + x²). O som emitido em s chega a quem ouve em
+   t(s) = s + (r(s) - d) / c, com c a velocidade do som (`som`): o atraso a menos é o da distância mínima,
+   para o instante da passagem ser ouvido em `instante`. Como |dr/ds| <= v < c, t(s) cresce, e para cada t
+   da saída há um só s, achado por bissecção. Daí, no tempo t de quem ouve:
+     atraso(t)  = t - s, que o adaptador põe num DelayNode com automação; um atraso que diminui comprime o
+                  sinal no tempo e sobe a altura, um que aumenta a desce, e a frequência ouvida é a do doppler
+                  de fonte em movimento, f c / (c + vr), com vr = dr/ds a velocidade radial (positiva quando
+                  se afasta); ela sai da física do atraso, sem fórmula no caminho do som;
+     ganho(t)   = d / r(s): a pressão cai com 1 / distância, e o pico, 1, é a passagem;
+     corte(t)   = `corte` (100 m / r(s)), preso entre 20 Hz e 0,45 da taxa: a absorção do ar, um
+                  passa-baixa cujo corte cai com a distância (`corte` é o corte a 100 m; 0 não filtra);
+     pan(t)     = x(s) / r(s), o seno do ângulo da fonte, de -1 (à esquerda) a 1 (à direita), pela lei de
+                  potência constante do pan da revisão 9.
+   As curvas saem amostradas a cada `PASSO_MOVIMENTO` segundos, e o adaptador as aplica com
+   setValueCurveAtTime (que interpola em linha reta entre os pontos). O nó acrescenta à duração do que chega
+   a ele o atraso do fim, (r(D) - d) / c para a emissão terminando em D. */
+export const PASSO_MOVIMENTO = 0.001;
+/* a posição lateral e a distância da fonte no tempo de emissão s */
+export function posicaoDoMovimento(p, s) {
+  const u = s - p.instante;
+  const x0 = p.trajetoria === 'aproximacao' ? Math.min(0, u) : p.trajetoria === 'afastamento' ? Math.max(0, u) : u;
+  const x = (p.lado === 'direita' ? -1 : 1) * p.velocidade * x0;
+  return { x, r: Math.hypot(p.distancia, x) };
+}
+/* o instante t em que quem ouve recebe o som emitido em s */
+export function chegadaDoMovimento(p, s) { return s + (posicaoDoMovimento(p, s).r - p.distancia) / p.som; }
+/* o tempo de emissão s do som ouvido em t (bissecção: t(s) cresce, e s fica entre t - atraso e t; o
+   palpite `atrasoMax` dá o primeiro limite de baixo, que se alarga até a chegada ficar antes de t) */
+export function emissaoDoMovimento(p, t, atrasoMax = 1) {
+  let lo = t - Math.max(atrasoMax, 1e-3) - 1e-6, hi = t;
+  for (let passo = Math.max(atrasoMax, 0.01); chegadaDoMovimento(p, lo) >= t; passo *= 2) lo -= passo;
+  for (let k = 0; k < 60 && hi - lo > 1e-10; k++) { const m = (lo + hi) / 2; if (chegadaDoMovimento(p, m) < t) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+/* o maior atraso no intervalo de emissão [0, D]: a distância máxima está numa das pontas */
+function atrasoMaxDoMovimento(p, D) {
+  return Math.max(0, ...[0, D].map((s) => (posicaoDoMovimento(p, s).r - p.distancia) / p.som));
+}
+/* as curvas de atraso, ganho, corte e pan para a saída de `dur` segundos, amostradas a cada `passo` */
+export function curvasDoMovimento(p, dur, sr = 44100, passo = PASSO_MOVIMENTO) {
+  const n = Math.max(2, Math.ceil(dur / passo) + 1);
+  const atrasoMax = atrasoMaxDoMovimento(p, dur);
+  const atraso = new Float32Array(n), ganho = new Float32Array(n), corte = new Float32Array(n), pan = new Float32Array(n);
+  const teto = sr * 0.45;
+  let maior = 0;
+  for (let k = 0; k < n; k++) {
+    const t = k * passo, s = emissaoDoMovimento(p, t, atrasoMax), { x, r } = posicaoDoMovimento(p, s);
+    atraso[k] = Math.max(0, t - s);
+    if (atraso[k] > maior) maior = atraso[k];
+    ganho[k] = p.distancia / r;
+    corte[k] = p.corte > 0 ? Math.min(teto, Math.max(20, p.corte * 100 / r)) : teto;
+    pan[k] = x / r;
+  }
+  return { passo, n, atraso, ganho, corte, pan, atrasoMax: maior };
+}
+/* o silêncio físico no começo de um som com movimento, em segundos: o tempo que o primeiro som emitido
+   leva a chegar a quem ouve, além da distância mínima (o maior entre os nós `movimento`; 0 sem eles) */
+export function atrasoInicialDoGrafo(g) {
+  let a = 0;
+  for (const n of g.nos) if (n.tipo === 'movimento') a = Math.max(a, chegadaDoMovimento(n.params, 0));
+  return a;
+}
+/* a frequência que quem ouve recebe em t de um tom de frequência f na fonte (a fórmula do doppler de fonte
+   em movimento, f c / (c + vr)); não entra no som, serve para medir o render contra ela */
+export function dopplerDoMovimento(p, f, t, atrasoMax = 10) {
+  const s = emissaoDoMovimento(p, t, atrasoMax), h = 1e-5;
+  const vr = (posicaoDoMovimento(p, s + h).r - posicaoDoMovimento(p, s - h).r) / (2 * h);
+  return f * p.som / (p.som + vr);
+}
+
+/* ----------------------------------------------------------------------------
    VOCABULÁRIO. Cada tipo declara seu PAPEL no grafo — o que decide como o nó
    entra na resolução de arestas, na detecção de saída e na modulação:
      - audio-fonte      : produz áudio, sem entrada (`oscilador`, `ruido`)
@@ -1004,6 +1085,13 @@ const OPS = {
     campos: { posicao: { num: true, padrao: 0, desde: 9 }, ate: { num: true, opcional: true, desde: 9 }, tempo: { num: true, padrao: 1, desde: 9 }, inicio: { num: true, opcional: true, desde: 9 } } },
   largura: { papel: 'audio-proc', desde: 9, entrada: 'um', modulaveis: [], estereo: true,
     campos: { abertura: { num: true, padrao: 0.7, desde: 9 } } },
+  /* movimento (revisão 13): descrito acima, em MOVIMENTO. Estéreo, como o pan. */
+  movimento: { papel: 'audio-proc', desde: 13, entrada: 'um', modulaveis: [], estereo: true,
+    campos: { trajetoria: { enum: ['passagem', 'aproximacao', 'afastamento'], padrao: 'passagem', feminino: true, desde: 13 },
+      velocidade: { num: true, padrao: 30, desde: 13 }, distancia: { num: true, padrao: 10, desde: 13 },
+      lado: { enum: ['esquerda', 'direita'], padrao: 'esquerda', desde: 13 }, instante: { num: true, padrao: 1, desde: 13 },
+      corte: { num: true, padrao: 10000, desde: 13 }, som: { num: true, padrao: 343, desde: 13 } },
+    duracao: (p, no, g) => { const D = duracaoMontante(g, no); return D + atrasoMaxDoMovimento(p, D); } },
   alturaEnv: { papel: 'modulador', desde: 1, entrada: 'um', modulaveis: [],   // sweep de frequência do `de`
     campos: { freq0: { num: true, padrao: 200 }, freq1: { num: true, padrao: 800 }, tempo: { num: true, padrao: 0.1 }, inicio: INICIO },
     duracao: (p) => atraso(p) + p.tempo },

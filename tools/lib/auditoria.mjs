@@ -8,7 +8,7 @@ import { REPO } from './repo.mjs';
 import { renderizarArquivos, renderizarEventos } from './ouvir.mjs';
 import { analisar } from '../../nucleo/descritores.js';
 import { auditar, quantizar, renderDoEstilo, pedeEspaco } from '../../nucleo/auditoria.js';
-import { grafoDaReceita } from '../../motor/somnucleo.js';
+import { grafoDaReceita, atrasoInicialDoGrafo } from '../../motor/somnucleo.js';
 import { receitaDe } from '../../motor/receita.js';
 import { regrasPessoaDe, lerAprovacoes } from './aprovacoes.mjs';
 
@@ -49,20 +49,21 @@ export async function medirEAuditar(arquivos, { finalidade = null, qualidades = 
   for (const c of arquivos) regras.set(c, regrasPessoaDe(await receitaDoCaminho(c), registros));
   for (const g of grupos.values()) {
     for (const r of await renderizarArquivos(g.caminhos, { sampleRate: g.sr }, g.caminhos.filter((c) => espaco.has(c)))) {
-      porCaminho.set(r.caminho, { caminho: r.caminho, ...medirRender(r, g.bits, metas.get(r.caminho), regras.get(r.caminho), !!grafoDaReceita(await receitaDoCaminho(r.caminho)).laco) });
+      porCaminho.set(r.caminho, { caminho: r.caminho, ...medirRender(r, g.bits, metas.get(r.caminho), regras.get(r.caminho), grafoDaReceita(await receitaDoCaminho(r.caminho))) });
     }
   }
   return arquivos.map((c) => porCaminho.get(c));
 }
 
 /* mede e audita um render (amostras secas e, se houver, com espaço) no perfil de `m` */
-function medirRender(r, bits, m, regrasPessoa = [], laco = false) {
+function medirRender(r, bits, m, regrasPessoa = [], grafo = null) {
+  const laco = !!grafo?.laco, silencioFisicoMs = grafo ? atrasoInicialDoGrafo(grafo) * 1000 : 0;
   const amostras = quantizar(r.amostras, bits);
   /* num laço (revisão 10) o render é um ciclo, e a medida traz a costura dele, que a auditoria confere */
   const { descritores } = analisar(amostras, r.sr, laco ? { laco: true } : {});
   const amostrasEspaco = r.amostrasEspaco ? quantizar(r.amostrasEspaco, bits) : null;
   const descritoresEspaco = amostrasEspaco ? analisar(amostrasEspaco, r.sr, laco ? { laco: true } : {}).descritores : null;
-  return { sr: r.sr, bits, amostras, descritores, ...(descritoresEspaco ? { amostrasEspaco, descritoresEspaco } : {}), relatorio: auditar(descritores, { finalidade: m.finalidade ?? null, qualidades: m.qualidades ?? [], estilo: m.estilo ?? null, descritoresEspaco, regrasPessoa }) };
+  return { sr: r.sr, bits, amostras, descritores, ...(descritoresEspaco ? { amostrasEspaco, descritoresEspaco } : {}), relatorio: auditar(descritores, { finalidade: m.finalidade ?? null, qualidades: m.qualidades ?? [], estilo: m.estilo ?? null, descritoresEspaco, regrasPessoa, silencioFisicoMs }) };
 }
 
 /* o mesmo que medirEAuditar para receitas EM MEMÓRIA (objetos), sem gravar arquivo: um Chromium e uma
@@ -82,7 +83,7 @@ export async function medirEAuditarReceitas(receitas, { finalidade = null, quali
   for (const g of grupos.values()) {
     const comEspaco = g.indices.map((i, j) => (pedeEspaco({ finalidade: metas[i].finalidade ?? null, qualidades: metas[i].qualidades ?? [], estilo: metas[i].estilo ?? null }) && grafoDaReceita(receitas[i]).envios.length ? j : -1)).filter((j) => j >= 0);
     const rs = await renderizarEventos(g.indices.map((i) => receitas[i]), { sampleRate: g.sr }, comEspaco);
-    rs.forEach((r, j) => { const i = g.indices[j]; out[i] = { indice: i, nome: receitas[i].meta?.nome ?? '', ...medirRender(r, g.bits, metas[i], regrasPessoaDe(receitas[i]), !!grafoDaReceita(receitas[i]).laco) }; });
+    rs.forEach((r, j) => { const i = g.indices[j]; out[i] = { indice: i, nome: receitas[i].meta?.nome ?? '', ...medirRender(r, g.bits, metas[i], regrasPessoaDe(receitas[i]), grafoDaReceita(receitas[i])) }; });
   }
   return out;
 }

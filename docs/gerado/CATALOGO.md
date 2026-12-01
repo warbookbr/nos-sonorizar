@@ -212,6 +212,22 @@ A operação `largura` é um processador de áudio, que transforma o sinal que r
 | --- | --- | --- | --- | --- | --- |
 | `abertura` | num |  | `0.7` | 0 a 1 | De 0 (o mesmo sinal nos dois canais) a 1 (canais quase sem correlação); a correlação entre os canais fica perto de cos(abertura * 90°) e a energia total não muda. |
 
+## movimento
+
+Algo que passa por quem ouve (projétil, carro, flecha, passarinho): a fonte anda numa reta à frente, e o núcleo calcula pela geometria o atraso que muda no tempo (que produz a queda de altura do doppler de forma física, num DelayNode), o ganho que cai com a distância, a absorção do ar (um passa-baixa cujo corte cai com a distância) e o pan de um lado ao outro. Alimente-o com a fonte parada; daí em diante o grafo é estéreo. A duração conta o atraso do fim.
+
+A operação `movimento` é um processador de áudio, que transforma o sinal que recebe. Recebe uma entrada, nomeada pelo campo `de` do passo. Nenhum parâmetro dela pode ser mirado por um modulador.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `trajetoria` | enum: `'passagem'`, `'aproximacao'`, `'afastamento'` |  | `'passagem'` | sem faixa | passagem (vem de um lado, passa à frente em `instante` e vai para o outro), aproximacao (vem de um lado e para à frente em `instante`) ou afastamento (parte da frente em `instante` e vai para o outro lado). |
+| `velocidade` | num | m/s | `30` | 1 a 330 | Velocidade da fonte; precisa ser menor que a do som. A altura sobe c / (c - v) na chegada e desce c / (c + v) na partida: 30 m/s dão +9,6% e -8%. |
+| `distancia` | num | m | `10` | 0.5 a 1000 | Distância mínima, a da passagem; perto, a mudança de altura, de volume e de lado é brusca, longe é lenta e suave. |
+| `lado` | enum: `'esquerda'`, `'direita'` |  | `'esquerda'` | sem faixa | O lado de onde a fonte vem: esquerda (vai para a direita) ou direita (vai para a esquerda). |
+| `instante` | num | s | `1` | 0 a 30 | Quando quem ouve escuta a passagem (a fonte à frente, na distância mínima), contado do começo do som. |
+| `corte` | num | Hz | `10000` | 0 a 20000 | Absorção do ar: corte do passa-baixa a 100 m, que cai na proporção da distância (a 10 m é dez vezes maior); 0 não filtra. |
+| `som` | num | m/s | `343` | 300 a 360 | Velocidade do som, que converte distância em atraso. |
+
 ## espaco
 
 Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral, e, desde a revisão 7, as de eco de terreno vale e montanha, de poucos ecos discretos e tardios (tabela em docs/gerado/CATALOGO.md).

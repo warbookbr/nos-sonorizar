@@ -164,6 +164,18 @@ const DESCRICOES = {
       abertura: { unidade: '', faixa: [0, 1], desc: 'De 0 (o mesmo sinal nos dois canais) a 1 (canais quase sem correlação); a correlação entre os canais fica perto de cos(abertura * 90°) e a energia total não muda.' },
     },
   },
+  movimento: {
+    desc: 'Algo que passa por quem ouve (projétil, carro, flecha, passarinho): a fonte anda numa reta à frente, e o núcleo calcula pela geometria o atraso que muda no tempo (que produz a queda de altura do doppler de forma física, num DelayNode), o ganho que cai com a distância, a absorção do ar (um passa-baixa cujo corte cai com a distância) e o pan de um lado ao outro. Alimente-o com a fonte parada; daí em diante o grafo é estéreo. A duração conta o atraso do fim.',
+    params: {
+      trajetoria: { desc: 'passagem (vem de um lado, passa à frente em `instante` e vai para o outro), aproximacao (vem de um lado e para à frente em `instante`) ou afastamento (parte da frente em `instante` e vai para o outro lado).' },
+      velocidade: { unidade: 'm/s', faixa: [1, 330], desc: 'Velocidade da fonte; precisa ser menor que a do som. A altura sobe c / (c - v) na chegada e desce c / (c + v) na partida: 30 m/s dão +9,6% e -8%.' },
+      distancia: { unidade: 'm', faixa: [0.5, 1000], desc: 'Distância mínima, a da passagem; perto, a mudança de altura, de volume e de lado é brusca, longe é lenta e suave.' },
+      lado: { desc: 'O lado de onde a fonte vem: esquerda (vai para a direita) ou direita (vai para a esquerda).' },
+      instante: { unidade: 's', faixa: [0, 30], desc: 'Quando quem ouve escuta a passagem (a fonte à frente, na distância mínima), contado do começo do som.' },
+      corte: { unidade: 'Hz', faixa: [0, 20000], desc: 'Absorção do ar: corte do passa-baixa a 100 m, que cai na proporção da distância (a 10 m é dez vezes maior); 0 não filtra.' },
+      som: { unidade: 'm/s', faixa: [300, 360], desc: 'Velocidade do som, que converte distância em atraso.' },
+    },
+  },
   espaco: {
     desc: 'Marcador sem id, como `saida`: manda parte do som de um nó para uma sala (reverberação por convolução). O som continua mono e seco; o engine liga o envio num barramento da sala, um por sala e não um por disparo, e a biblioteca e a auditoria medem a versão com espaço. Uma receita sem ele não muda. As salas são sala-pequena, sala, caverna, ar-livre e catedral, e, desde a revisão 7, as de eco de terreno vale e montanha, de poucos ecos discretos e tardios (tabela em docs/gerado/CATALOGO.md).',
     params: {

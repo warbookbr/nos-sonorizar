@@ -29,7 +29,7 @@
    (todos os que abrem o artefato leem os vereditos; quem tem permissão de contribuir ou mais grava; `user: {}`
    dá o id de quem votou, que é só o id, nunca o nome). */
 import { renderarOffline } from '../motor/somweb.js';
-import { grafoDaReceita, ESPACOS } from '../motor/somnucleo.js';
+import { grafoDaReceita, ESPACOS, atrasoInicialDoGrafo } from '../motor/somnucleo.js';
 import { analisar } from '../nucleo/descritores.js';
 import { desenharEspectrograma } from '../nucleo/espectrograma.js';
 import { auditar, quantizar } from '../nucleo/auditoria.js';
@@ -178,7 +178,7 @@ async function processar(som) {
   const seco = await medir(false);
   const espaco = som.envios.length ? await medir(true) : null;
   /* as regras que pedem o espaço (seco, reverberante) leem o render com sala; o técnico lê o seco */
-  const rel = auditar(seco.descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som), estilo: estDe(som), descritoresEspaco: espaco?.descritores ?? null, regrasPessoa: regrasDaPessoa(APROVACOES[som.receita.meta?.nome], som.canonSha) });
+  const rel = auditar(seco.descritores, { finalidade: som.receita.meta?.finalidade ?? null, qualidades: qualDe(som), estilo: estDe(som), descritoresEspaco: espaco?.descritores ?? null, regrasPessoa: regrasDaPessoa(APROVACOES[som.receita.meta?.nome], som.canonSha), silencioFisicoMs: som.silencioFisicoMs });
   if (som.res?.urlWav) URL.revokeObjectURL(som.res.urlWav);
   som.res = vistaDe({ sr, bits, rel, seco, espaco }, som);
 }
@@ -934,7 +934,7 @@ function desenharCobertura() {
 function montar(indice) {
   CAPACIDADES = indice.capacidades ?? {};
   APROVACOES = indice.aprovacoes ?? {};
-  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco, variacao: !!g.variacao, controles: g.controles ?? null, valores: {} }; });
+  SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco, variacao: !!g.variacao, controles: g.controles ?? null, valores: {}, silencioFisicoMs: atrasoInicialDoGrafo(g) * 1000 }; });
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
     const s = $(id);

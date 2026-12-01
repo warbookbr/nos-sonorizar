@@ -61,11 +61,14 @@ function avaliar(descritores, cam, r, de) {
 
 /* auditar(descritores, { finalidade, qualidades, estilo }) -> relatório. Sem nenhum deles, só o técnico
    é conferido. */
-export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null, descritoresEspaco = null, regrasPessoa = [] } = {}) {
+export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null, descritoresEspaco = null, regrasPessoa = [], silencioFisicoMs = 0 } = {}) {
   /* um laço (descritores com `costura`, de `analisar(..., { laco: true })`) não precisa silenciar no fim, e
      precisa fechar sem emenda; um som que não é laço segue com as regras de sempre */
   const laco = !!descritores.costura;
-  const tecnico = Object.entries(TECNICO.regras).filter(([, r]) => !(r.exceto === 'laco' && laco) && !(r.so === 'laco' && !laco)).map(([cam, r]) => avaliar(descritores, cam, r, ['tecnico']));
+  /* `silencioFisicoMs`: num som com movimento (revisão 13) o começo é silêncio por física, o tempo que o som
+     da fonte distante leva a chegar (`atrasoInicialDoGrafo`), e só o silêncio além dele conta */
+  const regraDe = (cam, r) => (cam === 'ataque.silencioMs' && silencioFisicoMs > 0 ? { ...r, max: r.max + silencioFisicoMs } : r);
+  const tecnico = Object.entries(TECNICO.regras).filter(([, r]) => !(r.exceto === 'laco' && laco) && !(r.so === 'laco' && !laco)).map(([cam, r]) => avaliar(descritores, cam, regraDe(cam, r), ['tecnico']));
   let carater = [], conflitos = [];
   if (finalidade || qualidades.length || estilo) {
     const c = combinar(finalidade, [estilo, ...qualidades].filter(Boolean));
