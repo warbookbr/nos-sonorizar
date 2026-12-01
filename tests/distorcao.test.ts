@@ -80,9 +80,15 @@ describe('distorção audível: a correção no gerador de passo', () => {
       expect(g.variacao).toBeLessThanOrEqual(0.6);
     }
   });
-  it('o casco tem corpo (toque de ruído) e não ressonador tonal nem clique de 3 ms', () => {
+  it('o casco tem corpo (toque de ruído e baque grave) e não ressonador tonal nem clique de 3 ms', () => {
     const r = passo.gerar(exemplos[3], 1);
-    expect(r.PASSOS.filter(([op]: any) => op === 'ressonador')).toEqual([]);
+    /* o único ressonador é o baque: modos abaixo de 250 Hz que somem em poucos ciclos, antes de virar nota */
+    const res = r.PASSOS.filter(([op]: any) => op === 'ressonador');
+    expect(res.length).toBeGreaterThan(0);
+    for (const [, d] of res as any[]) {
+      expect(d.id).toMatch(/^z\d+$/);
+      for (const m of d.modos) { expect(m.freq).toBeLessThan(250); expect(m.decaimento * m.freq).toBeLessThanOrEqual(6); }
+    }
     const est = r.PASSOS.find(([op, d]: any) => op === 'ruido' && d.id === 'g1Ruido')[1];
     expect(est.dur).toBeGreaterThanOrEqual(0.01);
     expect(r.PASSOS.some(([op, d]: any) => op === 'envelope' && d.id === 'h1Env')).toBe(true);

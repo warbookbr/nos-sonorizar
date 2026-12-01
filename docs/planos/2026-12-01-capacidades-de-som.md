@@ -58,6 +58,8 @@ Voz sem chiado (correção 5 do diagnóstico), feita em 2026-12-01 na revisão 1
 
 Água de bolhas (correção 7 do diagnóstico), feita em 2026-12-01 na revisão 20 do runtime. A `nuvem` ganhou a forma `bolha`: cada chegada é um seno na frequência de Minnaert do raio sorteado (3,26 / r), que sobe de altura (sigma = subida * d) e cai com d = 0,13 f + 0,0072 f^1,5 (van den Doel), com `raioMin`, `raioMax`, `expoenteRaio` (lei de potência) e `subida`, opcionais e sem padrão, e o raio de um rng próprio, para os instantes não mudarem. A `_agua` virou um riacho de bolhas em laço de 12 s (corpo, espuma, gorgolejos e um murmúrio de leito, com o fluxo ao acaso). A bancada `bolhas` mede a bolha de 3 mm a menos de 1% de Minnaert com a subida e a queda a 2% da prevista, o brilho pelo raio e pelo expoente, a densidade, o laço sem emenda e a curtose mediana de 5,06 na `_agua` contra 2,78 do ruído filtrado da lambida. O crítico disse "sim". A `_agua` é preset do `som.js` do jogo: o contrato diz que agora é um laço, que o engine precisa parar com `voz.parar`. A cópia do runtime no engine precisa ser atualizada até a 20.
 
+Passo e casco com corpo grave e microestalos, feito em 2026-12-01 (correções 2 e 3 do diagnóstico): baque de ressonador grave muito amortecido no golpe duro e microestalos de cliques em quatro bandas de ressonância curta na grama e no cascalho. Bota com energia grave de 0,15 para 0,57 e brilho de 1.599 para 510 Hz; galope de 0,14 para 0,46 e de 1.422 para 772 Hz; grama e cascalho com o agudo de 2 a 6 kHz de 41% e 58% para 35% e 41%. Crítico "sim" nos quatro. Detalhes em `docs/compor/passo-e-cascos.md`.
+
 ## Passagens
 
 2026-12-01: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.

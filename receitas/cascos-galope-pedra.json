@@ -10,7 +10,8 @@
     "finalidade": "passo",
     "estilo": "realista",
     "qualidades": [
-      "duro"
+      "duro",
+      "superficie-dura"
     ],
     "gerador": {
       "familia": "passo",
@@ -27,194 +28,194 @@
     }
   },
   "PARAMS": {
-    "g1Brilho": 5360,
-    "g1Forca": 0.259,
-    "h1Brilho": 2270,
-    "h1Nivel": 0.396,
+    "g1Brilho": 4950,
+    "g1Forca": 0.296,
+    "h1Brilho": 1650,
+    "h1Nivel": 0.231,
     "c1Brilho": 152,
     "c1Nivel": 0.335,
     "a1Inicio": 0.002,
     "a1Brilho": 2580,
     "a1Nivel": 0.0185,
     "g2Inicio": 0.0744,
-    "g2Brilho": 5210,
-    "g2Forca": 0.336,
+    "g2Brilho": 5090,
+    "g2Forca": 0.394,
     "h2Inicio": 0.0744,
-    "h2Brilho": 2200,
-    "h2Nivel": 0.514,
+    "h2Brilho": 1700,
+    "h2Nivel": 0.308,
     "c2Inicio": 0.0744,
     "c2Brilho": 152,
     "c2Nivel": 0.396,
     "a2Inicio": 0.0764,
-    "a2Brilho": 2500,
+    "a2Brilho": 2650,
     "a2Nivel": 0.0218,
     "g3Inicio": 0.185,
-    "g3Brilho": 5500,
-    "g3Forca": 0.306,
+    "g3Brilho": 5190,
+    "g3Forca": 0.411,
     "h3Inicio": 0.185,
-    "h3Brilho": 2330,
-    "h3Nivel": 0.469,
+    "h3Brilho": 1730,
+    "h3Nivel": 0.321,
     "c3Inicio": 0.185,
     "c3Brilho": 152,
     "c3Nivel": 0.425,
     "a3Inicio": 0.187,
-    "a3Brilho": 2650,
+    "a3Brilho": 2700,
     "a3Nivel": 0.0234,
     "g4Inicio": 0.259,
-    "g4Brilho": 4760,
-    "g4Forca": 0.429,
+    "g4Brilho": 4880,
+    "g4Forca": 0.479,
     "h4Inicio": 0.259,
-    "h4Brilho": 2010,
-    "h4Nivel": 0.657,
+    "h4Brilho": 1630,
+    "h4Nivel": 0.374,
     "c4Inicio": 0.259,
     "c4Brilho": 152,
     "c4Nivel": 0.49,
     "a4Inicio": 0.261,
-    "a4Brilho": 2290,
+    "a4Brilho": 2540,
     "a4Nivel": 0.027,
     "g5Inicio": 0.616,
-    "g5Brilho": 5130,
-    "g5Forca": 0.288,
+    "g5Brilho": 5270,
+    "g5Forca": 0.353,
     "h5Inicio": 0.616,
-    "h5Brilho": 2170,
-    "h5Nivel": 0.441,
+    "h5Brilho": 1760,
+    "h5Nivel": 0.276,
     "c5Inicio": 0.616,
     "c5Brilho": 152,
     "c5Nivel": 0.354,
     "a5Inicio": 0.618,
-    "a5Brilho": 2460,
+    "a5Brilho": 2740,
     "a5Nivel": 0.0195,
     "g6Inicio": 0.698,
-    "g6Brilho": 5660,
-    "g6Forca": 0.33,
+    "g6Brilho": 4920,
+    "g6Forca": 0.358,
     "h6Inicio": 0.698,
-    "h6Brilho": 2400,
-    "h6Nivel": 0.506,
+    "h6Brilho": 1640,
+    "h6Nivel": 0.279,
     "c6Inicio": 0.698,
     "c6Brilho": 152,
     "c6Nivel": 0.401,
     "a6Inicio": 0.7,
-    "a6Brilho": 2720,
+    "a6Brilho": 2560,
     "a6Nivel": 0.0221,
     "g7Inicio": 0.805,
-    "g7Brilho": 5340,
-    "g7Forca": 0.332,
+    "g7Brilho": 4990,
+    "g7Forca": 0.425,
     "h7Inicio": 0.805,
-    "h7Brilho": 2260,
-    "h7Nivel": 0.508,
+    "h7Brilho": 1660,
+    "h7Nivel": 0.332,
     "c7Inicio": 0.805,
     "c7Brilho": 152,
     "c7Nivel": 0.425,
     "a7Inicio": 0.807,
-    "a7Brilho": 2560,
+    "a7Brilho": 2600,
     "a7Nivel": 0.0234,
     "g8Inicio": 0.876,
-    "g8Brilho": 5300,
-    "g8Forca": 0.39,
+    "g8Brilho": 4750,
+    "g8Forca": 0.436,
     "h8Inicio": 0.876,
-    "h8Brilho": 2240,
-    "h8Nivel": 0.598,
+    "h8Brilho": 1580,
+    "h8Nivel": 0.341,
     "c8Inicio": 0.876,
     "c8Brilho": 152,
     "c8Nivel": 0.469,
     "a8Inicio": 0.878,
-    "a8Brilho": 2550,
+    "a8Brilho": 2470,
     "a8Nivel": 0.0259,
     "g9Inicio": 1.24,
-    "g9Brilho": 4750,
-    "g9Forca": 0.277,
+    "g9Brilho": 4700,
+    "g9Forca": 0.309,
     "h9Inicio": 1.24,
-    "h9Brilho": 2010,
-    "h9Nivel": 0.423,
+    "h9Brilho": 1570,
+    "h9Nivel": 0.241,
     "c9Inicio": 1.24,
     "c9Brilho": 152,
     "c9Nivel": 0.342,
     "a9Inicio": 1.24,
-    "a9Brilho": 2280,
+    "a9Brilho": 2450,
     "a9Nivel": 0.0189,
     "g10Inicio": 1.31,
-    "g10Brilho": 5710,
-    "g10Forca": 0.298,
+    "g10Brilho": 4340,
+    "g10Forca": 0.328,
     "h10Inicio": 1.31,
-    "h10Brilho": 2420,
-    "h10Nivel": 0.456,
+    "h10Brilho": 1450,
+    "h10Nivel": 0.257,
     "c10Inicio": 1.31,
     "c10Brilho": 152,
     "c10Nivel": 0.394,
     "a10Inicio": 1.31,
-    "a10Brilho": 2750,
+    "a10Brilho": 2260,
     "a10Nivel": 0.0217,
     "g11Inicio": 1.43,
-    "g11Brilho": 5470,
-    "g11Forca": 0.313,
+    "g11Brilho": 4750,
+    "g11Forca": 0.359,
     "h11Inicio": 1.43,
-    "h11Brilho": 2310,
-    "h11Nivel": 0.48,
+    "h11Brilho": 1580,
+    "h11Nivel": 0.28,
     "c11Inicio": 1.43,
     "c11Brilho": 152,
     "c11Nivel": 0.41,
     "a11Inicio": 1.43,
-    "a11Brilho": 2630,
+    "a11Brilho": 2470,
     "a11Nivel": 0.0226,
     "g12Inicio": 1.5,
-    "g12Brilho": 4740,
-    "g12Forca": 0.414,
+    "g12Brilho": 4770,
+    "g12Forca": 0.467,
     "h12Inicio": 1.5,
-    "h12Brilho": 2000,
-    "h12Nivel": 0.634,
+    "h12Brilho": 1590,
+    "h12Nivel": 0.365,
     "c12Inicio": 1.5,
     "c12Brilho": 152,
     "c12Nivel": 0.489,
     "a12Inicio": 1.5,
-    "a12Brilho": 2280,
+    "a12Brilho": 2480,
     "a12Nivel": 0.027,
     "g13Inicio": 1.86,
-    "g13Brilho": 5140,
-    "g13Forca": 0.251,
+    "g13Brilho": 4700,
+    "g13Forca": 0.284,
     "h13Inicio": 1.86,
-    "h13Brilho": 2180,
-    "h13Nivel": 0.384,
+    "h13Brilho": 1570,
+    "h13Nivel": 0.222,
     "c13Inicio": 1.86,
     "c13Brilho": 152,
     "c13Nivel": 0.328,
     "a13Inicio": 1.86,
-    "a13Brilho": 2470,
+    "a13Brilho": 2450,
     "a13Nivel": 0.0181,
     "g14Inicio": 1.94,
-    "g14Brilho": 5140,
-    "g14Forca": 0.301,
+    "g14Brilho": 4700,
+    "g14Forca": 0.329,
     "h14Inicio": 1.94,
-    "h14Brilho": 2180,
-    "h14Nivel": 0.461,
+    "h14Brilho": 1570,
+    "h14Nivel": 0.257,
     "c14Inicio": 1.94,
     "c14Brilho": 152,
     "c14Nivel": 0.378,
     "a14Inicio": 1.94,
-    "a14Brilho": 2470,
+    "a14Brilho": 2450,
     "a14Nivel": 0.0209,
     "g15Inicio": 2.04,
-    "g15Brilho": 5570,
-    "g15Forca": 0.333,
+    "g15Brilho": 5220,
+    "g15Forca": 0.372,
     "h15Inicio": 2.04,
-    "h15Brilho": 2360,
-    "h15Nivel": 0.509,
+    "h15Brilho": 1740,
+    "h15Nivel": 0.291,
     "c15Inicio": 2.04,
     "c15Brilho": 152,
     "c15Nivel": 0.433,
     "a15Inicio": 2.04,
-    "a15Brilho": 2680,
+    "a15Brilho": 2720,
     "a15Nivel": 0.0239,
     "g16Inicio": 2.12,
-    "g16Brilho": 4860,
-    "g16Forca": 0.351,
+    "g16Brilho": 4930,
+    "g16Forca": 0.428,
     "h16Inicio": 2.12,
-    "h16Brilho": 2060,
-    "h16Nivel": 0.537,
+    "h16Brilho": 1640,
+    "h16Nivel": 0.335,
     "c16Inicio": 2.12,
     "c16Brilho": 152,
     "c16Nivel": 0.481,
     "a16Inicio": 2.12,
-    "a16Brilho": 2340,
+    "a16Brilho": 2570,
     "a16Nivel": 0.0266,
     "envio": 0.08
   },
@@ -224,7 +225,7 @@
       {
         "id": "g1Ruido",
         "cor": "branco",
-        "dur": 0.015
+        "dur": 0.012
       }
     ],
     [
@@ -244,8 +245,8 @@
         "de": "g1Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015
+        "decaimento": 0.0108,
+        "duracao": 0.012
       }
     ],
     [
@@ -262,7 +263,7 @@
         "id": "h1Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0782
+        "dur": 0.117
       }
     ],
     [
@@ -282,8 +283,64 @@
         "de": "h1Filtro",
         "ataque": 0.002,
         "pico": "h1Nivel",
-        "decaimento": 0.0762,
-        "duracao": 0.0782
+        "decaimento": 0.115,
+        "duracao": 0.117
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z1Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 0
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z1Escuro",
+        "de": "z1Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z1Env",
+        "de": "z1Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 0
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z1",
+        "de": "z1Env",
+        "modos": [
+          {
+            "freq": 86,
+            "ganho": 1,
+            "decaimento": 0.0209
+          },
+          {
+            "freq": 132,
+            "ganho": 0.6,
+            "decaimento": 0.0114
+          },
+          {
+            "freq": 199,
+            "ganho": 0.35,
+            "decaimento": 0.00604
+          }
+        ],
+        "ganho": 0.0872
       }
     ],
     [
@@ -292,7 +349,7 @@
         "id": "c1Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467
+        "dur": 0.03
       }
     ],
     [
@@ -312,8 +369,8 @@
         "de": "c1Filtro",
         "ataque": 0.003,
         "pico": "c1Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467
+        "decaimento": 0.027,
+        "duracao": 0.03
       }
     ],
     [
@@ -365,7 +422,7 @@
       {
         "id": "g2Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g2Inicio"
       }
     ],
@@ -386,8 +443,8 @@
         "de": "g2Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g2Inicio"
       }
     ],
@@ -405,7 +462,7 @@
         "id": "h2Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.086,
+        "dur": 0.103,
         "inicio": "h2Inicio"
       }
     ],
@@ -426,9 +483,65 @@
         "de": "h2Filtro",
         "ataque": 0.002,
         "pico": "h2Nivel",
-        "decaimento": 0.084,
-        "duracao": 0.086,
+        "decaimento": 0.101,
+        "duracao": 0.103,
         "inicio": "h2Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z2Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 0.0744
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z2Escuro",
+        "de": "z2Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z2Env",
+        "de": "z2Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 0.0744
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z2",
+        "de": "z2Env",
+        "modos": [
+          {
+            "freq": 85.3,
+            "ganho": 1,
+            "decaimento": 0.0211
+          },
+          {
+            "freq": 131,
+            "ganho": 0.6,
+            "decaimento": 0.0115
+          },
+          {
+            "freq": 197,
+            "ganho": 0.35,
+            "decaimento": 0.00609
+          }
+        ],
+        "ganho": 0.116
       }
     ],
     [
@@ -437,7 +550,7 @@
         "id": "c2Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c2Inicio"
       }
     ],
@@ -458,8 +571,8 @@
         "de": "c2Filtro",
         "ataque": 0.003,
         "pico": "c2Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c2Inicio"
       }
     ],
@@ -512,7 +625,7 @@
       {
         "id": "g3Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g3Inicio"
       }
     ],
@@ -533,8 +646,8 @@
         "de": "g3Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g3Inicio"
       }
     ],
@@ -552,7 +665,7 @@
         "id": "h3Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0869,
+        "dur": 0.105,
         "inicio": "h3Inicio"
       }
     ],
@@ -573,9 +686,65 @@
         "de": "h3Filtro",
         "ataque": 0.002,
         "pico": "h3Nivel",
-        "decaimento": 0.0849,
-        "duracao": 0.0869,
+        "decaimento": 0.103,
+        "duracao": 0.105,
         "inicio": "h3Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z3Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 0.185
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z3Escuro",
+        "de": "z3Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z3Env",
+        "de": "z3Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 0.185
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z3",
+        "de": "z3Env",
+        "modos": [
+          {
+            "freq": 87.3,
+            "ganho": 1,
+            "decaimento": 0.0206
+          },
+          {
+            "freq": 134,
+            "ganho": 0.6,
+            "decaimento": 0.0112
+          },
+          {
+            "freq": 202,
+            "ganho": 0.35,
+            "decaimento": 0.00595
+          }
+        ],
+        "ganho": 0.121
       }
     ],
     [
@@ -584,7 +753,7 @@
         "id": "c3Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c3Inicio"
       }
     ],
@@ -605,8 +774,8 @@
         "de": "c3Filtro",
         "ataque": 0.003,
         "pico": "c3Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c3Inicio"
       }
     ],
@@ -659,7 +828,7 @@
       {
         "id": "g4Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g4Inicio"
       }
     ],
@@ -680,8 +849,8 @@
         "de": "g4Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g4Inicio"
       }
     ],
@@ -699,7 +868,7 @@
         "id": "h4Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0819,
+        "dur": 0.123,
         "inicio": "h4Inicio"
       }
     ],
@@ -720,9 +889,65 @@
         "de": "h4Filtro",
         "ataque": 0.002,
         "pico": "h4Nivel",
-        "decaimento": 0.0799,
-        "duracao": 0.0819,
+        "decaimento": 0.121,
+        "duracao": 0.123,
         "inicio": "h4Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z4Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 0.259
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z4Escuro",
+        "de": "z4Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z4Env",
+        "de": "z4Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 0.259
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z4",
+        "de": "z4Env",
+        "modos": [
+          {
+            "freq": 80.7,
+            "ganho": 1,
+            "decaimento": 0.0223
+          },
+          {
+            "freq": 123,
+            "ganho": 0.6,
+            "decaimento": 0.0121
+          },
+          {
+            "freq": 186,
+            "ganho": 0.35,
+            "decaimento": 0.00644
+          }
+        ],
+        "ganho": 0.141
       }
     ],
     [
@@ -731,7 +956,7 @@
         "id": "c4Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c4Inicio"
       }
     ],
@@ -752,8 +977,8 @@
         "de": "c4Filtro",
         "ataque": 0.003,
         "pico": "c4Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c4Inicio"
       }
     ],
@@ -765,7 +990,7 @@
         "forma": "grao",
         "duracao": 0.15,
         "largura": 2,
-        "taxa": 1880,
+        "taxa": 1890,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
         "inicio": "a4Inicio"
@@ -806,7 +1031,7 @@
       {
         "id": "g5Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g5Inicio"
       }
     ],
@@ -827,8 +1052,8 @@
         "de": "g5Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g5Inicio"
       }
     ],
@@ -846,7 +1071,7 @@
         "id": "h5Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0805,
+        "dur": 0.13,
         "inicio": "h5Inicio"
       }
     ],
@@ -867,9 +1092,65 @@
         "de": "h5Filtro",
         "ataque": 0.002,
         "pico": "h5Nivel",
-        "decaimento": 0.0785,
-        "duracao": 0.0805,
+        "decaimento": 0.128,
+        "duracao": 0.13,
         "inicio": "h5Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z5Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 0.616
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z5Escuro",
+        "de": "z5Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z5Env",
+        "de": "z5Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 0.616
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z5",
+        "de": "z5Env",
+        "modos": [
+          {
+            "freq": 86.5,
+            "ganho": 1,
+            "decaimento": 0.0208
+          },
+          {
+            "freq": 132,
+            "ganho": 0.6,
+            "decaimento": 0.0113
+          },
+          {
+            "freq": 200,
+            "ganho": 0.35,
+            "decaimento": 0.00601
+          }
+        ],
+        "ganho": 0.104
       }
     ],
     [
@@ -878,7 +1159,7 @@
         "id": "c5Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c5Inicio"
       }
     ],
@@ -899,8 +1180,8 @@
         "de": "c5Filtro",
         "ataque": 0.003,
         "pico": "c5Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c5Inicio"
       }
     ],
@@ -912,7 +1193,7 @@
         "forma": "grao",
         "duracao": 0.15,
         "largura": 2,
-        "taxa": 1880,
+        "taxa": 1980,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
         "inicio": "a5Inicio"
@@ -953,7 +1234,7 @@
       {
         "id": "g6Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g6Inicio"
       }
     ],
@@ -974,8 +1255,8 @@
         "de": "g6Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g6Inicio"
       }
     ],
@@ -993,7 +1274,7 @@
         "id": "h6Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0897,
+        "dur": 0.125,
         "inicio": "h6Inicio"
       }
     ],
@@ -1014,9 +1295,65 @@
         "de": "h6Filtro",
         "ataque": 0.002,
         "pico": "h6Nivel",
-        "decaimento": 0.0877,
-        "duracao": 0.0897,
+        "decaimento": 0.123,
+        "duracao": 0.125,
         "inicio": "h6Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z6Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 0.698
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z6Escuro",
+        "de": "z6Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z6Env",
+        "de": "z6Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 0.698
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z6",
+        "de": "z6Env",
+        "modos": [
+          {
+            "freq": 86.1,
+            "ganho": 1,
+            "decaimento": 0.0209
+          },
+          {
+            "freq": 132,
+            "ganho": 0.6,
+            "decaimento": 0.0114
+          },
+          {
+            "freq": 199,
+            "ganho": 0.35,
+            "decaimento": 0.00603
+          }
+        ],
+        "ganho": 0.105
       }
     ],
     [
@@ -1025,7 +1362,7 @@
         "id": "c6Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c6Inicio"
       }
     ],
@@ -1046,8 +1383,8 @@
         "de": "c6Filtro",
         "ataque": 0.003,
         "pico": "c6Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c6Inicio"
       }
     ],
@@ -1100,7 +1437,7 @@
       {
         "id": "g7Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g7Inicio"
       }
     ],
@@ -1121,8 +1458,8 @@
         "de": "g7Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g7Inicio"
       }
     ],
@@ -1140,7 +1477,7 @@
         "id": "h7Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0834,
+        "dur": 0.103,
         "inicio": "h7Inicio"
       }
     ],
@@ -1161,9 +1498,65 @@
         "de": "h7Filtro",
         "ataque": 0.002,
         "pico": "h7Nivel",
-        "decaimento": 0.0814,
-        "duracao": 0.0834,
+        "decaimento": 0.101,
+        "duracao": 0.103,
         "inicio": "h7Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z7Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 0.805
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z7Escuro",
+        "de": "z7Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z7Env",
+        "de": "z7Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 0.805
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z7",
+        "de": "z7Env",
+        "modos": [
+          {
+            "freq": 76.9,
+            "ganho": 1,
+            "decaimento": 0.0234
+          },
+          {
+            "freq": 118,
+            "ganho": 0.6,
+            "decaimento": 0.0127
+          },
+          {
+            "freq": 178,
+            "ganho": 0.35,
+            "decaimento": 0.00676
+          }
+        ],
+        "ganho": 0.125
       }
     ],
     [
@@ -1172,7 +1565,7 @@
         "id": "c7Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c7Inicio"
       }
     ],
@@ -1193,8 +1586,8 @@
         "de": "c7Filtro",
         "ataque": 0.003,
         "pico": "c7Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c7Inicio"
       }
     ],
@@ -1206,7 +1599,7 @@
         "forma": "grao",
         "duracao": 0.15,
         "largura": 2,
-        "taxa": 2000,
+        "taxa": 1880,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
         "inicio": "a7Inicio"
@@ -1247,7 +1640,7 @@
       {
         "id": "g8Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g8Inicio"
       }
     ],
@@ -1268,8 +1661,8 @@
         "de": "g8Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g8Inicio"
       }
     ],
@@ -1287,7 +1680,7 @@
         "id": "h8Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0777,
+        "dur": 0.138,
         "inicio": "h8Inicio"
       }
     ],
@@ -1308,9 +1701,65 @@
         "de": "h8Filtro",
         "ataque": 0.002,
         "pico": "h8Nivel",
-        "decaimento": 0.0757,
-        "duracao": 0.0777,
+        "decaimento": 0.136,
+        "duracao": 0.138,
         "inicio": "h8Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z8Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 0.876
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z8Escuro",
+        "de": "z8Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z8Env",
+        "de": "z8Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 0.876
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z8",
+        "de": "z8Env",
+        "modos": [
+          {
+            "freq": 78.7,
+            "ganho": 1,
+            "decaimento": 0.0229
+          },
+          {
+            "freq": 120,
+            "ganho": 0.6,
+            "decaimento": 0.0125
+          },
+          {
+            "freq": 182,
+            "ganho": 0.35,
+            "decaimento": 0.0066
+          }
+        ],
+        "ganho": 0.128
       }
     ],
     [
@@ -1319,7 +1768,7 @@
         "id": "c8Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c8Inicio"
       }
     ],
@@ -1340,8 +1789,8 @@
         "de": "c8Filtro",
         "ataque": 0.003,
         "pico": "c8Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c8Inicio"
       }
     ],
@@ -1353,7 +1802,7 @@
         "forma": "grao",
         "duracao": 0.15,
         "largura": 2,
-        "taxa": 2000,
+        "taxa": 1920,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
         "inicio": "a8Inicio"
@@ -1394,7 +1843,7 @@
       {
         "id": "g9Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g9Inicio"
       }
     ],
@@ -1415,8 +1864,8 @@
         "de": "g9Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g9Inicio"
       }
     ],
@@ -1434,7 +1883,7 @@
         "id": "h9Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0819,
+        "dur": 0.112,
         "inicio": "h9Inicio"
       }
     ],
@@ -1455,9 +1904,65 @@
         "de": "h9Filtro",
         "ataque": 0.002,
         "pico": "h9Nivel",
-        "decaimento": 0.0799,
-        "duracao": 0.0819,
+        "decaimento": 0.11,
+        "duracao": 0.112,
         "inicio": "h9Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z9Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 1.24
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z9Escuro",
+        "de": "z9Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z9Env",
+        "de": "z9Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 1.24
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z9",
+        "de": "z9Env",
+        "modos": [
+          {
+            "freq": 86.4,
+            "ganho": 1,
+            "decaimento": 0.0208
+          },
+          {
+            "freq": 132,
+            "ganho": 0.6,
+            "decaimento": 0.0113
+          },
+          {
+            "freq": 200,
+            "ganho": 0.35,
+            "decaimento": 0.00601
+          }
+        ],
+        "ganho": 0.0909
       }
     ],
     [
@@ -1466,7 +1971,7 @@
         "id": "c9Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c9Inicio"
       }
     ],
@@ -1487,8 +1992,8 @@
         "de": "c9Filtro",
         "ataque": 0.003,
         "pico": "c9Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c9Inicio"
       }
     ],
@@ -1500,7 +2005,7 @@
         "forma": "grao",
         "duracao": 0.15,
         "largura": 2,
-        "taxa": 1900,
+        "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
         "inicio": "a9Inicio"
@@ -1541,7 +2046,7 @@
       {
         "id": "g10Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g10Inicio"
       }
     ],
@@ -1562,8 +2067,8 @@
         "de": "g10Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g10Inicio"
       }
     ],
@@ -1581,7 +2086,7 @@
         "id": "h10Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0774,
+        "dur": 0.108,
         "inicio": "h10Inicio"
       }
     ],
@@ -1602,9 +2107,65 @@
         "de": "h10Filtro",
         "ataque": 0.002,
         "pico": "h10Nivel",
-        "decaimento": 0.0754,
-        "duracao": 0.0774,
+        "decaimento": 0.106,
+        "duracao": 0.108,
         "inicio": "h10Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z10Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 1.31
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z10Escuro",
+        "de": "z10Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z10Env",
+        "de": "z10Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 1.31
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z10",
+        "de": "z10Env",
+        "modos": [
+          {
+            "freq": 82.8,
+            "ganho": 1,
+            "decaimento": 0.0217
+          },
+          {
+            "freq": 127,
+            "ganho": 0.6,
+            "decaimento": 0.0118
+          },
+          {
+            "freq": 191,
+            "ganho": 0.35,
+            "decaimento": 0.00627
+          }
+        ],
+        "ganho": 0.0968
       }
     ],
     [
@@ -1613,7 +2174,7 @@
         "id": "c10Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c10Inicio"
       }
     ],
@@ -1634,8 +2195,8 @@
         "de": "c10Filtro",
         "ataque": 0.003,
         "pico": "c10Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c10Inicio"
       }
     ],
@@ -1688,7 +2249,7 @@
       {
         "id": "g11Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g11Inicio"
       }
     ],
@@ -1709,8 +2270,8 @@
         "de": "g11Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g11Inicio"
       }
     ],
@@ -1728,7 +2289,7 @@
         "id": "h11Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0822,
+        "dur": 0.124,
         "inicio": "h11Inicio"
       }
     ],
@@ -1749,9 +2310,65 @@
         "de": "h11Filtro",
         "ataque": 0.002,
         "pico": "h11Nivel",
-        "decaimento": 0.0802,
-        "duracao": 0.0822,
+        "decaimento": 0.122,
+        "duracao": 0.124,
         "inicio": "h11Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z11Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 1.43
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z11Escuro",
+        "de": "z11Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z11Env",
+        "de": "z11Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 1.43
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z11",
+        "de": "z11Env",
+        "modos": [
+          {
+            "freq": 85.4,
+            "ganho": 1,
+            "decaimento": 0.0211
+          },
+          {
+            "freq": 131,
+            "ganho": 0.6,
+            "decaimento": 0.0115
+          },
+          {
+            "freq": 197,
+            "ganho": 0.35,
+            "decaimento": 0.00608
+          }
+        ],
+        "ganho": 0.106
       }
     ],
     [
@@ -1760,7 +2377,7 @@
         "id": "c11Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c11Inicio"
       }
     ],
@@ -1781,8 +2398,8 @@
         "de": "c11Filtro",
         "ataque": 0.003,
         "pico": "c11Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c11Inicio"
       }
     ],
@@ -1835,7 +2452,7 @@
       {
         "id": "g12Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g12Inicio"
       }
     ],
@@ -1856,8 +2473,8 @@
         "de": "g12Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g12Inicio"
       }
     ],
@@ -1875,7 +2492,7 @@
         "id": "h12Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0819,
+        "dur": 0.127,
         "inicio": "h12Inicio"
       }
     ],
@@ -1896,9 +2513,65 @@
         "de": "h12Filtro",
         "ataque": 0.002,
         "pico": "h12Nivel",
-        "decaimento": 0.0799,
-        "duracao": 0.0819,
+        "decaimento": 0.125,
+        "duracao": 0.127,
         "inicio": "h12Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z12Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 1.5
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z12Escuro",
+        "de": "z12Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z12Env",
+        "de": "z12Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 1.5
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z12",
+        "de": "z12Env",
+        "modos": [
+          {
+            "freq": 85.9,
+            "ganho": 1,
+            "decaimento": 0.021
+          },
+          {
+            "freq": 131,
+            "ganho": 0.6,
+            "decaimento": 0.0114
+          },
+          {
+            "freq": 198,
+            "ganho": 0.35,
+            "decaimento": 0.00605
+          }
+        ],
+        "ganho": 0.138
       }
     ],
     [
@@ -1907,7 +2580,7 @@
         "id": "c12Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c12Inicio"
       }
     ],
@@ -1928,8 +2601,8 @@
         "de": "c12Filtro",
         "ataque": 0.003,
         "pico": "c12Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c12Inicio"
       }
     ],
@@ -1941,7 +2614,7 @@
         "forma": "grao",
         "duracao": 0.15,
         "largura": 2,
-        "taxa": 1790,
+        "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
         "inicio": "a12Inicio"
@@ -1982,7 +2655,7 @@
       {
         "id": "g13Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g13Inicio"
       }
     ],
@@ -2003,8 +2676,8 @@
         "de": "g13Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g13Inicio"
       }
     ],
@@ -2022,7 +2695,7 @@
         "id": "h13Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0828,
+        "dur": 0.108,
         "inicio": "h13Inicio"
       }
     ],
@@ -2043,9 +2716,65 @@
         "de": "h13Filtro",
         "ataque": 0.002,
         "pico": "h13Nivel",
-        "decaimento": 0.0808,
-        "duracao": 0.0828,
+        "decaimento": 0.106,
+        "duracao": 0.108,
         "inicio": "h13Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z13Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 1.86
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z13Escuro",
+        "de": "z13Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z13Env",
+        "de": "z13Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 1.86
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z13",
+        "de": "z13Env",
+        "modos": [
+          {
+            "freq": 76.8,
+            "ganho": 1,
+            "decaimento": 0.0234
+          },
+          {
+            "freq": 118,
+            "ganho": 0.6,
+            "decaimento": 0.0128
+          },
+          {
+            "freq": 177,
+            "ganho": 0.35,
+            "decaimento": 0.00676
+          }
+        ],
+        "ganho": 0.0836
       }
     ],
     [
@@ -2054,7 +2783,7 @@
         "id": "c13Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c13Inicio"
       }
     ],
@@ -2075,8 +2804,8 @@
         "de": "c13Filtro",
         "ataque": 0.003,
         "pico": "c13Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c13Inicio"
       }
     ],
@@ -2129,7 +2858,7 @@
       {
         "id": "g14Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g14Inicio"
       }
     ],
@@ -2150,8 +2879,8 @@
         "de": "g14Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g14Inicio"
       }
     ],
@@ -2169,7 +2898,7 @@
         "id": "h14Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0852,
+        "dur": 0.103,
         "inicio": "h14Inicio"
       }
     ],
@@ -2190,9 +2919,65 @@
         "de": "h14Filtro",
         "ataque": 0.002,
         "pico": "h14Nivel",
-        "decaimento": 0.0832,
-        "duracao": 0.0852,
+        "decaimento": 0.101,
+        "duracao": 0.103,
         "inicio": "h14Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z14Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 1.94
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z14Escuro",
+        "de": "z14Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z14Env",
+        "de": "z14Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 1.94
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z14",
+        "de": "z14Env",
+        "modos": [
+          {
+            "freq": 78.3,
+            "ganho": 1,
+            "decaimento": 0.023
+          },
+          {
+            "freq": 120,
+            "ganho": 0.6,
+            "decaimento": 0.0125
+          },
+          {
+            "freq": 181,
+            "ganho": 0.35,
+            "decaimento": 0.00663
+          }
+        ],
+        "ganho": 0.0969
       }
     ],
     [
@@ -2201,7 +2986,7 @@
         "id": "c14Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c14Inicio"
       }
     ],
@@ -2222,8 +3007,8 @@
         "de": "c14Filtro",
         "ataque": 0.003,
         "pico": "c14Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c14Inicio"
       }
     ],
@@ -2235,7 +3020,7 @@
         "forma": "grao",
         "duracao": 0.15,
         "largura": 2,
-        "taxa": 2000,
+        "taxa": 1940,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
         "inicio": "a14Inicio"
@@ -2276,7 +3061,7 @@
       {
         "id": "g15Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g15Inicio"
       }
     ],
@@ -2297,8 +3082,8 @@
         "de": "g15Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g15Inicio"
       }
     ],
@@ -2316,7 +3101,7 @@
         "id": "h15Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0735,
+        "dur": 0.11,
         "inicio": "h15Inicio"
       }
     ],
@@ -2337,9 +3122,65 @@
         "de": "h15Filtro",
         "ataque": 0.002,
         "pico": "h15Nivel",
-        "decaimento": 0.0715,
-        "duracao": 0.0735,
+        "decaimento": 0.108,
+        "duracao": 0.11,
         "inicio": "h15Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z15Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 2.04
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z15Escuro",
+        "de": "z15Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z15Env",
+        "de": "z15Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 2.04
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z15",
+        "de": "z15Env",
+        "modos": [
+          {
+            "freq": 86.6,
+            "ganho": 1,
+            "decaimento": 0.0208
+          },
+          {
+            "freq": 132,
+            "ganho": 0.6,
+            "decaimento": 0.0113
+          },
+          {
+            "freq": 200,
+            "ganho": 0.35,
+            "decaimento": 0.006
+          }
+        ],
+        "ganho": 0.11
       }
     ],
     [
@@ -2348,7 +3189,7 @@
         "id": "c15Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c15Inicio"
       }
     ],
@@ -2369,8 +3210,8 @@
         "de": "c15Filtro",
         "ataque": 0.003,
         "pico": "c15Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c15Inicio"
       }
     ],
@@ -2382,7 +3223,7 @@
         "forma": "grao",
         "duracao": 0.15,
         "largura": 2,
-        "taxa": 1880,
+        "taxa": 2000,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
         "inicio": "a15Inicio"
@@ -2423,7 +3264,7 @@
       {
         "id": "g16Ruido",
         "cor": "branco",
-        "dur": 0.015,
+        "dur": 0.012,
         "inicio": "g16Inicio"
       }
     ],
@@ -2444,8 +3285,8 @@
         "de": "g16Filtro",
         "ataque": 0.002,
         "pico": 1,
-        "decaimento": 0.0135,
-        "duracao": 0.015,
+        "decaimento": 0.0108,
+        "duracao": 0.012,
         "inicio": "g16Inicio"
       }
     ],
@@ -2463,7 +3304,7 @@
         "id": "h16Ruido",
         "cor": "rosa",
         "k": 0.5,
-        "dur": 0.0776,
+        "dur": 0.116,
         "inicio": "h16Inicio"
       }
     ],
@@ -2484,9 +3325,65 @@
         "de": "h16Filtro",
         "ataque": 0.002,
         "pico": "h16Nivel",
-        "decaimento": 0.0756,
-        "duracao": 0.0776,
+        "decaimento": 0.114,
+        "duracao": 0.116,
         "inicio": "h16Inicio"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "z16Sopro",
+        "cor": "branco",
+        "dur": 0.005,
+        "inicio": 2.12
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "z16Escuro",
+        "de": "z16Sopro",
+        "tipo": "passa-baixa",
+        "freq": 600,
+        "q": 0.7
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "z16Env",
+        "de": "z16Escuro",
+        "ataque": 0.001,
+        "pico": 1,
+        "decaimento": 0.004,
+        "duracao": 0.005,
+        "inicio": 2.12
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "z16",
+        "de": "z16Env",
+        "modos": [
+          {
+            "freq": 86.1,
+            "ganho": 1,
+            "decaimento": 0.0209
+          },
+          {
+            "freq": 132,
+            "ganho": 0.6,
+            "decaimento": 0.0114
+          },
+          {
+            "freq": 199,
+            "ganho": 0.35,
+            "decaimento": 0.00603
+          }
+        ],
+        "ganho": 0.126
       }
     ],
     [
@@ -2495,7 +3392,7 @@
         "id": "c16Ruido",
         "cor": "rosa",
         "k": 0.1,
-        "dur": 0.0467,
+        "dur": 0.03,
         "inicio": "c16Inicio"
       }
     ],
@@ -2516,8 +3413,8 @@
         "de": "c16Filtro",
         "ataque": 0.003,
         "pico": "c16Nivel",
-        "decaimento": 0.0437,
-        "duracao": 0.0467,
+        "decaimento": 0.027,
+        "duracao": 0.03,
         "inicio": "c16Inicio"
       }
     ],
@@ -2529,7 +3426,7 @@
         "forma": "grao",
         "duracao": 0.15,
         "largura": 2,
-        "taxa": 1870,
+        "taxa": 1750,
         "decaimentoTaxa": 0.04,
         "variacao": 0.4,
         "inicio": "a16Inicio"
@@ -2572,66 +3469,82 @@
         "de": [
           "g1Sat",
           "h1Env",
+          "z1",
           "c1Env",
           "e1",
           "g2Sat",
           "h2Env",
+          "z2",
           "c2Env",
           "e2",
           "g3Sat",
           "h3Env",
+          "z3",
           "c3Env",
           "e3",
           "g4Sat",
           "h4Env",
+          "z4",
           "c4Env",
           "e4",
           "g5Sat",
           "h5Env",
+          "z5",
           "c5Env",
           "e5",
           "g6Sat",
           "h6Env",
+          "z6",
           "c6Env",
           "e6",
           "g7Sat",
           "h7Env",
+          "z7",
           "c7Env",
           "e7",
           "g8Sat",
           "h8Env",
+          "z8",
           "c8Env",
           "e8",
           "g9Sat",
           "h9Env",
+          "z9",
           "c9Env",
           "e9",
           "g10Sat",
           "h10Env",
+          "z10",
           "c10Env",
           "e10",
           "g11Sat",
           "h11Env",
+          "z11",
           "c11Env",
           "e11",
           "g12Sat",
           "h12Env",
+          "z12",
           "c12Env",
           "e12",
           "g13Sat",
           "h13Env",
+          "z13",
           "c13Env",
           "e13",
           "g14Sat",
           "h14Env",
+          "z14",
           "c14Env",
           "e14",
           "g15Sat",
           "h15Env",
+          "z15",
           "c15Env",
           "e15",
           "g16Sat",
           "h16Env",
+          "z16",
           "c16Env",
           "e16"
         ]
