@@ -71,3 +71,5 @@ Escolher entre dois e camadas mais simples na biblioteca, feito em 2026-12-01 a 
 ## Passagens
 
 2026-12-01: plano aberto pela sessão session_01Gz8kbTupd7dXemAQzyFS2s.
+
+Trovão sem gravação (2026-12-01): o diagnóstico em `docs/pesquisa/2026-12-01-trovao-sem-gravacao.md` mostrou que o rolar soa como caixa porque dura pouco mais de um segundo e cai 20 dB em menos de um segundo com todas as bandas juntas (as gravações boas persistem de 2,5 a 8 s), eixo que a rodada `trovao-rolar-1` não variava; três protótipos com as operações da revisão 21 (ruído em bandas, canal longo com céu que reverbera e chegadas de choque em bandas) ficam dentro da faixa das gravações nessa medida, e a rodada `trovao-abordagens-1` os põe frente a frente para a pessoa (o comando `rodada` ganhou `--par`). Falta publicar a biblioteca, importar as escolhas e refazer o gerador `trovao` sobre a abordagem escolhida, com a persistência como regra de camada.

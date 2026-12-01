@@ -1,15 +1,19 @@
 /* rodada.mjs — o comando `npm run som -- rodada`: gera uma rodada de escolha (nucleo/escolhas.js) a partir de um
    som, de uma camada e dos parâmetros a variar, e a grava em rodadas/<id>.json para a biblioteca empacotar.
 
-     rodada <som> [--camada C] --variar [rotulo:]alvo=a,b ... [--pergunta "texto"] [--id id] [--apos <rodada>]
-            [--base <receita.json>] [--data AAAA-MM-DD] [--sem-medir] [--seco]
+     rodada <som> [--camada C] --variar [rotulo:]alvo=a,b ... [--par "rotulo: alvo=v ... | alvo=v ..."] ...
+            [--pergunta "texto"] [--id id] [--apos <rodada>] [--base <receita.json>] [--data AAAA-MM-DD]
+            [--sem-medir] [--seco]
 
    Cada `--variar` é um par: a versão A com o alvo no valor `a` e a B no valor `b`, o resto como na base. O alvo é
    um nome de PARAMS, `no.campo` ou `oscilacao.campo` (a oscilação lenta da camada), e o valor pode ser absoluto ou
    relativo à base (`*0.7`). O rótulo é para a sessão ("densidade", "brilho"): a pessoa não o vê. A base é a
    receita atual do som (receitas/<som>.json), outra receita (`--base`) ou, com `--apos <rodada>`, a base vencedora
    daquela rodada pelas escolhas importadas em aprovacoes/escolhas/ (para convergir, varie em volta dela com passos
-   menores). Sem `--sem-medir`, o solo da camada de cada versão é renderizado com a sala, como a biblioteca toca,
+   menores). Um `--par` é um par em que A e B mudam coisas diferentes: antes da barra, as mudanças de A (`alvo=valor`
+   separadas por espaço), depois dela, as de B. Serve para pôr duas abordagens frente a frente, e não duas doses da
+   mesma: a base traz as duas, cada uma com o seu nível, e cada versão liga uma e desliga a outra. Os pares de
+   `--variar` vêm primeiro, depois os de `--par`, na ordem dada. Sem `--sem-medir`, o solo da camada de cada versão é renderizado com a sala, como a biblioteca toca,
    e passa pelas regras de camada da finalidade (REGRAS_CAMADAS em nucleo/textura.js); a tabela diz o que fica fora.
    `--seco` só mostra, sem gravar. Depois de gravar, o índice da biblioteca é regerado. */
 import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 'node:fs';
@@ -64,6 +68,21 @@ export function lerVariacao(txt, base) {
   return { rotulo: (rotulo ?? alvo).trim(), alvo, a: lado(a), b: lado(b) };
 }
 
+/* "rotulo: alvo=v alvo=v | alvo=v" -> { rotulo, alvo: null, a: { alvo: valor }, b: { alvo: valor } }: um par em que
+   cada versão tem as suas mudanças (duas abordagens diferentes, e não dois valores do mesmo alvo) */
+export function lerPar(txt, base) {
+  const m = String(txt).match(/^([^:=|]{1,60}):([^|]*)\|([^|]*)$/);
+  if (!m) throw new Error(`--par "${txt}" inválido: use "rotulo: alvo=valor ... | alvo=valor ..." (as mudanças de A, a barra, as de B)`);
+  const lado = (t) => Object.fromEntries(t.trim().split(/\s+/).filter(Boolean).map((x) => {
+    const k = x.match(/^([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)=(.+)$/);
+    if (!k) throw new Error(`--par "${txt}": "${x}" não é alvo=valor`);
+    return [k[1], relativo(base, k[1], k[2])];
+  }));
+  const a = lado(m[2]), b = lado(m[3]);
+  if (!Object.keys(a).length && !Object.keys(b).length) throw new Error(`--par "${txt}": as duas versões estão sem mudança`);
+  return { rotulo: m[1].trim(), alvo: null, a, b };
+}
+
 /* a rodada sem medidas: cada variação vira um par com as duas versões e o canonSha de cada uma */
 export function montarRodada({ id, data, som, camada = null, pergunta, base, de = null, apos = null, variacoes }) {
   if (camada != null && !nomesDasCamadas(base).includes(camada)) throw new Error(`o som "${som}" não tem a camada "${camada}" (tem ${nomesDasCamadas(base).join(', ')})`);
@@ -75,7 +94,7 @@ export function montarRodada({ id, data, som, camada = null, pergunta, base, de 
       grafoDaReceita(receita);
       return { mudancas, canonSha: canonShaDe(receita) };
     };
-    return { id: `p${i + 1}`, rotulo: v.rotulo, alvo: v.alvo, a: versao(v.a), b: versao(v.b) };
+    return { id: `p${i + 1}`, rotulo: v.rotulo, ...(v.alvo != null ? { alvo: v.alvo } : {}), a: versao(v.a), b: versao(v.b) };
   });
   const rodada = { FORMATO: FORMATO_RODADA, id, data, som, camada, pergunta, base: { receita: base, canonSha: canonShaDe(base), ...(de ? { de } : {}) }, pares, ...(apos ? { apos } : {}) };
   const erros = validarRodada(rodada);
@@ -107,10 +126,10 @@ const tabela = (linhas) => {
 };
 
 export async function rodada(lista) {
-  const { soltos, opcoes: o } = lerArgumentos(lista, { booleanas: ['sem-medir', 'seco'], repetidas: ['variar'] });
+  const { soltos, opcoes: o } = lerArgumentos(lista, { booleanas: ['sem-medir', 'seco'], repetidas: ['variar', 'par'] });
   try {
     const som = soltos[0];
-    if (!som || !o.variar.length) throw new Error('uso: rodada <som> [--camada C] --variar [rotulo:]alvo=a,b ... [--pergunta "texto"] [--id id] [--apos <rodada>] [--base <receita.json>] [--sem-medir] [--seco]');
+    if (!som || !(o.variar.length + o.par.length)) throw new Error('uso: rodada <som> [--camada C] --variar [rotulo:]alvo=a,b ... [--par "rotulo: alvo=v ... | alvo=v ..."] ... [--pergunta "texto"] [--id id] [--apos <rodada>] [--base <receita.json>] [--sem-medir] [--seco]');
     let base, de = null;
     const apos = typeof o.apos === 'string' ? o.apos : null;
     if (apos) {
@@ -133,7 +152,7 @@ export async function rodada(lista) {
     }
     if (base.meta?.nome !== som) throw new Error(`a base é do som "${base.meta?.nome}", não de "${som}"`);
     const camada = typeof o.camada === 'string' ? o.camada : null;
-    const variacoes = o.variar.map((v) => lerVariacao(v, base));
+    const variacoes = [...o.variar.map((v) => lerVariacao(v, base)), ...o.par.map((v) => lerPar(v, base))];
     let id = typeof o.id === 'string' ? o.id : null;
     if (!id) { let k = 1; const pre = `${som}-${camada ? camada.normalize('NFD').replace(/[^a-z0-9]+/gi, '-').toLowerCase() : 'inteiro'}`; while (existsSync(join(PASTA_RODADAS, `${pre}-${k}.json`))) k++; id = `${pre}-${k}`; }
     const data = typeof o.data === 'string' ? o.data : new Date().toISOString().slice(0, 10);

@@ -9,7 +9,7 @@ import { aplicarMudancas, relativo, valorDoAlvo, validarRodada, receitaDaVersao,
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { trechoAudivel, nomesDasCamadas } from '../nucleo/camadas.js';
 // @ts-expect-error — módulo .mjs das ferramentas (sem tipos)
-import { montarRodada, lerVariacao, lerRodadas } from '../tools/lib/rodada.mjs';
+import { montarRodada, lerVariacao, lerPar, lerRodadas } from '../tools/lib/rodada.mjs';
 // @ts-expect-error — módulo .mjs das ferramentas (sem tipos)
 import { importarEscolhas } from '../tools/escolhas.mjs';
 // @ts-expect-error — módulo .mjs das ferramentas (sem tipos)
@@ -42,6 +42,14 @@ describe('versões de uma rodada', () => {
       a: { larguraRolar: Number((trovao.PARAMS.larguraRolar * 0.5).toPrecision(4)), larguraFino: Number((trovao.PARAMS.larguraFino * 0.5).toPrecision(4)) },
       b: { larguraRolar: Number((trovao.PARAMS.larguraRolar * 2).toPrecision(4)), larguraFino: Number((trovao.PARAMS.larguraFino * 2).toPrecision(4)) } });
     expect(() => lerVariacao('sem igual', trovao)).toThrow(/inválido/);
+    /* --par: cada versão com as suas mudanças (duas abordagens), e o par sai sem `alvo` */
+    expect(lerPar('largo x estreito: larguraRolar=*2 fade=1 | larguraRolar=*0.5', trovao)).toEqual({ rotulo: 'largo x estreito', alvo: null,
+      a: { larguraRolar: Number((trovao.PARAMS.larguraRolar * 2).toPrecision(4)), fade: 1 }, b: { larguraRolar: Number((trovao.PARAMS.larguraRolar * 0.5).toPrecision(4)) } });
+    expect(() => lerPar('sem barra: fade=1', trovao)).toThrow(/inválido/);
+    expect(() => lerPar('torto: fade | fade=1', trovao)).toThrow(/alvo=valor/);
+    const doPar = montarRodada({ id: 'x', data: '2026-12-01', som: 'trovao', pergunta: 'p', base: trovao, variacoes: [lerPar('a x b: fade=1 | fade=2', trovao)] });
+    expect('alvo' in doPar.pares[0]).toBe(false);
+    expect(doPar.pares[0].a.mudancas).toEqual({ fade: 1 });
   });
 
   it('a oscilação lenta entra como lfo ao acaso no ganho da saída da camada, e com profundidade 0 o resto não muda', () => {

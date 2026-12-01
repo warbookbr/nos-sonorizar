@@ -357,6 +357,8 @@ const CAPTURA_ESCOLHA = '/tmp/claude-0/-home-user-nos-sonorizar/697bfdb6-5eb9-54
 async function bancadaEscolha(browser, erros) {
   const { rodadas } = lerRodadas();
   const r = Object.values(rodadas)[0];
+  /* o banco falso começa vazio: a aba conta os pares de todas as rodadas */
+  const pendentes = Object.values(rodadas).reduce((n, x) => n + x.pares.length, 0);
   const falso = () => {
     const docs = new Map(), ouvintes = new Map();
     let n = 0;
@@ -380,7 +382,7 @@ async function bancadaEscolha(browser, erros) {
   const p = await abrir('dist/biblioteca-artefato.html', falso);
   await p.waitForSelector('body[data-banco="1"]', { timeout: 5000 });
   const aba = await p.$eval('#aba-escolher', (b) => ({ visivel: !b.hidden, n: b.querySelector('#escolher-n').hidden ? null : b.querySelector('#escolher-n').textContent }));
-  ok(aba.visivel && aba.n === String(r.pares.length), `a aba Escolher aparece com os ${aba.n} pares por escolher`);
+  ok(aba.visivel && aba.n === String(pendentes), `a aba Escolher aparece com os ${aba.n} pares por escolher`);
   await p.click('#aba-escolher');
   await p.waitForSelector('.esc-cartao[data-pronto="1"]', { timeout: 30000 });
   const cartao = await p.evaluate(() => {
@@ -415,7 +417,7 @@ async function bancadaEscolha(browser, erros) {
   ok(imp.erros.length === 0 && imp.adicionados[0]?.escolha === 'b', 'o importador aceita a escolha gravada pela página');
   await p.waitForSelector(`.esc-cartao[data-par="${r.pares[1].id}"]`, { timeout: 5000 });
   const passo = await p.$eval('.esc-passos', (o) => ({ atual: o.querySelector('[aria-current="step"]').textContent, primeiro: o.querySelector('button').dataset.escolhido }));
-  ok(passo.atual === '2' && passo.primeiro === 'b' && (await p.$eval('#escolher-n', (n) => n.textContent)) === String(r.pares.length - 1), 'a página passa ao próximo par, marca o escolhido e desconta da aba');
+  ok(passo.atual === '2' && passo.primeiro === 'b' && (await p.$eval('#escolher-n', (n) => n.textContent)) === String(pendentes - 1), 'a página passa ao próximo par, marca o escolhido e desconta da aba');
   await p.click('.esc-passos li:first-child button');
   await p.waitForSelector('.esc-cartao[data-pronto="1"]');
   ok(/Você já escolheu: B está mais perto/.test(await p.$eval('.esc-situacao', (e) => e.textContent)) && await p.$eval('[data-escolha="b"]', (b) => b.getAttribute('aria-pressed') === 'true'), 'voltar a um par mostra o que foi escolhido');

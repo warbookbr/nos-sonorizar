@@ -1,0 +1,3906 @@
+{
+ "FORMATO": {
+  "v": 1,
+  "tipo": "som",
+  "runtime": 21
+ },
+ "meta": {
+  "nome": "trovao",
+  "desc": "Base da rodada de abordagens do trovão: chegadas de choque em bandas, canal longo com céu que reverbera e ruído em bandas, cada uma com o seu nível.",
+  "alvo": "trovao",
+  "finalidade": "trovao",
+  "estilo": "realista",
+  "qualidades": [
+   "pesado",
+   "reverberante"
+  ]
+ },
+ "PARAMS": {
+  "ligaChoques": 1,
+  "ligaCanal": 0,
+  "ligaRuido": 0
+ },
+ "PASSOS": [
+  [
+   "nuvem",
+   {
+    "id": "choquesChoques",
+    "modelo": "poisson",
+    "forma": "onda-n",
+    "largura": 3.2,
+    "taxa": 800,
+    "variacao": 0.9,
+    "duracao": 11.718
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "choquesChoquesFinos",
+    "modelo": "poisson",
+    "forma": "onda-n",
+    "largura": 1.12,
+    "taxa": 800,
+    "variacao": 0.9,
+    "duracao": 11.718
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesFinosNivel",
+    "de": "choquesChoquesFinos",
+    "valor": 0.8
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "choquesMateria",
+    "de": [
+     "choquesChoques",
+     "choquesFinosNivel"
+    ]
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB0Alta",
+    "de": "choquesMateria",
+    "tipo": "passa-alta",
+    "freq": 44.681,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB0Banda",
+    "de": "choquesB0Alta",
+    "tipo": "passa-baixa",
+    "freq": 88.83,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c0Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.498,
+    "pico": 1,
+    "decaimento": 2.419,
+    "duracao": 2.916,
+    "inicio": 0.05
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c0",
+    "de": "choquesB0c0Env",
+    "valor": 0.085
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c1Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.424,
+    "pico": 1,
+    "decaimento": 2.127,
+    "duracao": 2.551,
+    "inicio": 0.832
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c1",
+    "de": "choquesB0c1Env",
+    "valor": 0.167
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c2Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.109,
+    "pico": 1,
+    "decaimento": 3.434,
+    "duracao": 3.543,
+    "inicio": 1.77
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c2",
+    "de": "choquesB0c2Env",
+    "valor": 0.591
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c3Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.093,
+    "pico": 1,
+    "decaimento": 3.039,
+    "duracao": 3.133,
+    "inicio": 2.383
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c3",
+    "de": "choquesB0c3Env",
+    "valor": 0.325
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c4Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.105,
+    "pico": 1,
+    "decaimento": 2.449,
+    "duracao": 2.554,
+    "inicio": 3.151
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c4",
+    "de": "choquesB0c4Env",
+    "valor": 0.117
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c5Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.112,
+    "pico": 1,
+    "decaimento": 3.41,
+    "duracao": 3.522,
+    "inicio": 3.592
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c5",
+    "de": "choquesB0c5Env",
+    "valor": 0.409
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c6Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.064,
+    "pico": 1,
+    "decaimento": 2.664,
+    "duracao": 2.728,
+    "inicio": 4.265
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c6",
+    "de": "choquesB0c6Env",
+    "valor": 0.619
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c7Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.618,
+    "pico": 1,
+    "decaimento": 1.93,
+    "duracao": 2.548,
+    "inicio": 4.645
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c7",
+    "de": "choquesB0c7Env",
+    "valor": 0.094
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c8Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.111,
+    "pico": 1,
+    "decaimento": 2.484,
+    "duracao": 2.595,
+    "inicio": 5.012
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c8",
+    "de": "choquesB0c8Env",
+    "valor": 0.309
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c9Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.069,
+    "pico": 1,
+    "decaimento": 3.01,
+    "duracao": 3.079,
+    "inicio": 5.355
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c9",
+    "de": "choquesB0c9Env",
+    "valor": 0.142
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c10Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.08,
+    "pico": 1,
+    "decaimento": 2.578,
+    "duracao": 2.658,
+    "inicio": 5.997
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c10",
+    "de": "choquesB0c10Env",
+    "valor": 0.325
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB0c11Env",
+    "de": "choquesB0Banda",
+    "ataque": 0.661,
+    "pico": 1,
+    "decaimento": 1.969,
+    "duracao": 2.63,
+    "inicio": 6.908
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0c11",
+    "de": "choquesB0c11Env",
+    "valor": 0.227
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "choquesB0Soma",
+    "de": [
+     "choquesB0c0",
+     "choquesB0c1",
+     "choquesB0c2",
+     "choquesB0c3",
+     "choquesB0c4",
+     "choquesB0c5",
+     "choquesB0c6",
+     "choquesB0c7",
+     "choquesB0c8",
+     "choquesB0c9",
+     "choquesB0c10",
+     "choquesB0c11"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB0Nivel",
+    "de": "choquesB0Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "choquesB0Oscila",
+    "alvo": {
+     "no": "choquesB0Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.1,
+    "profundidade": 0.3,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB1Alta",
+    "de": "choquesMateria",
+    "tipo": "passa-alta",
+    "freq": 88.652,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB1Banda",
+    "de": "choquesB1Alta",
+    "tipo": "passa-baixa",
+    "freq": 176.25,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c0Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.649,
+    "pico": 1,
+    "decaimento": 2.238,
+    "duracao": 2.886,
+    "inicio": 0.05
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c0",
+    "de": "choquesB1c0Env",
+    "valor": 0.116
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c1Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.471,
+    "pico": 1,
+    "decaimento": 2.751,
+    "duracao": 3.222,
+    "inicio": 0.832
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c1",
+    "de": "choquesB1c1Env",
+    "valor": 0.198
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c2Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.082,
+    "pico": 1,
+    "decaimento": 3.533,
+    "duracao": 3.616,
+    "inicio": 1.77
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c2",
+    "de": "choquesB1c2Env",
+    "valor": 0.768
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c3Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.059,
+    "pico": 1,
+    "decaimento": 2.713,
+    "duracao": 2.772,
+    "inicio": 2.383
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c3",
+    "de": "choquesB1c3Env",
+    "valor": 0.327
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c4Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.091,
+    "pico": 1,
+    "decaimento": 3.189,
+    "duracao": 3.279,
+    "inicio": 3.151
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c4",
+    "de": "choquesB1c4Env",
+    "valor": 0.175
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c5Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.063,
+    "pico": 1,
+    "decaimento": 2.373,
+    "duracao": 2.436,
+    "inicio": 3.592
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c5",
+    "de": "choquesB1c5Env",
+    "valor": 0.258
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c6Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.073,
+    "pico": 1,
+    "decaimento": 2.634,
+    "duracao": 2.707,
+    "inicio": 4.265
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c6",
+    "de": "choquesB1c6Env",
+    "valor": 0.349
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c7Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.542,
+    "pico": 1,
+    "decaimento": 2.965,
+    "duracao": 3.507,
+    "inicio": 4.645
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c7",
+    "de": "choquesB1c7Env",
+    "valor": 0.077
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c8Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.056,
+    "pico": 1,
+    "decaimento": 2.867,
+    "duracao": 2.923,
+    "inicio": 5.012
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c8",
+    "de": "choquesB1c8Env",
+    "valor": 0.353
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c9Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.074,
+    "pico": 1,
+    "decaimento": 2.529,
+    "duracao": 2.603,
+    "inicio": 5.355
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c9",
+    "de": "choquesB1c9Env",
+    "valor": 0.092
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c10Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.064,
+    "pico": 1,
+    "decaimento": 3.677,
+    "duracao": 3.74,
+    "inicio": 5.997
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c10",
+    "de": "choquesB1c10Env",
+    "valor": 0.218
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB1c11Env",
+    "de": "choquesB1Banda",
+    "ataque": 0.429,
+    "pico": 1,
+    "decaimento": 2.441,
+    "duracao": 2.87,
+    "inicio": 6.908
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1c11",
+    "de": "choquesB1c11Env",
+    "valor": 0.137
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "choquesB1Soma",
+    "de": [
+     "choquesB1c0",
+     "choquesB1c1",
+     "choquesB1c2",
+     "choquesB1c3",
+     "choquesB1c4",
+     "choquesB1c5",
+     "choquesB1c6",
+     "choquesB1c7",
+     "choquesB1c8",
+     "choquesB1c9",
+     "choquesB1c10",
+     "choquesB1c11"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB1Nivel",
+    "de": "choquesB1Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "choquesB1Oscila",
+    "alvo": {
+     "no": "choquesB1Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.1,
+    "profundidade": 0.3,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB2Alta",
+    "de": "choquesMateria",
+    "tipo": "passa-alta",
+    "freq": 177.305,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB2Banda",
+    "de": "choquesB2Alta",
+    "tipo": "passa-baixa",
+    "freq": 352.5,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c0Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.683,
+    "pico": 1,
+    "decaimento": 2.294,
+    "duracao": 2.977,
+    "inicio": 0.05
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c0",
+    "de": "choquesB2c0Env",
+    "valor": 0.156
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c1Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.408,
+    "pico": 1,
+    "decaimento": 2.348,
+    "duracao": 2.756,
+    "inicio": 0.832
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c1",
+    "de": "choquesB2c1Env",
+    "valor": 0.192
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c2Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.055,
+    "pico": 1,
+    "decaimento": 2.9,
+    "duracao": 2.955,
+    "inicio": 1.77
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c2",
+    "de": "choquesB2c2Env",
+    "valor": 1.199
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c3Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.047,
+    "pico": 1,
+    "decaimento": 3.054,
+    "duracao": 3.101,
+    "inicio": 2.383
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c3",
+    "de": "choquesB2c3Env",
+    "valor": 0.383
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c4Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.038,
+    "pico": 1,
+    "decaimento": 2.837,
+    "duracao": 2.874,
+    "inicio": 3.151
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c4",
+    "de": "choquesB2c4Env",
+    "valor": 0.147
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c5Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.063,
+    "pico": 1,
+    "decaimento": 3.071,
+    "duracao": 3.133,
+    "inicio": 3.592
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c5",
+    "de": "choquesB2c5Env",
+    "valor": 0.273
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c6Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.06,
+    "pico": 1,
+    "decaimento": 3.174,
+    "duracao": 3.234,
+    "inicio": 4.265
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c6",
+    "de": "choquesB2c6Env",
+    "valor": 0.21
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c7Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.212,
+    "pico": 1,
+    "decaimento": 1.605,
+    "duracao": 1.817,
+    "inicio": 4.645
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c7",
+    "de": "choquesB2c7Env",
+    "valor": 0.056
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c8Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.061,
+    "pico": 1,
+    "decaimento": 2.469,
+    "duracao": 2.53,
+    "inicio": 5.012
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c8",
+    "de": "choquesB2c8Env",
+    "valor": 0.17
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c9Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.063,
+    "pico": 1,
+    "decaimento": 2.007,
+    "duracao": 2.07,
+    "inicio": 5.355
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c9",
+    "de": "choquesB2c9Env",
+    "valor": 0.036
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c10Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.06,
+    "pico": 1,
+    "decaimento": 2.727,
+    "duracao": 2.787,
+    "inicio": 5.997
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c10",
+    "de": "choquesB2c10Env",
+    "valor": 0.158
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB2c11Env",
+    "de": "choquesB2Banda",
+    "ataque": 0.342,
+    "pico": 1,
+    "decaimento": 1.932,
+    "duracao": 2.273,
+    "inicio": 6.908
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2c11",
+    "de": "choquesB2c11Env",
+    "valor": 0.055
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "choquesB2Soma",
+    "de": [
+     "choquesB2c0",
+     "choquesB2c1",
+     "choquesB2c2",
+     "choquesB2c3",
+     "choquesB2c4",
+     "choquesB2c5",
+     "choquesB2c6",
+     "choquesB2c7",
+     "choquesB2c8",
+     "choquesB2c9",
+     "choquesB2c10",
+     "choquesB2c11"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB2Nivel",
+    "de": "choquesB2Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "choquesB2Oscila",
+    "alvo": {
+     "no": "choquesB2Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.1,
+    "profundidade": 0.3,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB3Alta",
+    "de": "choquesMateria",
+    "tipo": "passa-alta",
+    "freq": 354.61,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB3Banda",
+    "de": "choquesB3Alta",
+    "tipo": "passa-baixa",
+    "freq": 705,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c0Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.662,
+    "pico": 1,
+    "decaimento": 2.066,
+    "duracao": 2.728,
+    "inicio": 0.05
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c0",
+    "de": "choquesB3c0Env",
+    "valor": 0.151
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c1Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.466,
+    "pico": 1,
+    "decaimento": 2.179,
+    "duracao": 2.646,
+    "inicio": 0.832
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c1",
+    "de": "choquesB3c1Env",
+    "valor": 0.159
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c2Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.04,
+    "pico": 1,
+    "decaimento": 2.335,
+    "duracao": 2.375,
+    "inicio": 1.77
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c2",
+    "de": "choquesB3c2Env",
+    "valor": 0.751
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c3Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.048,
+    "pico": 1,
+    "decaimento": 1.921,
+    "duracao": 1.969,
+    "inicio": 2.383
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c3",
+    "de": "choquesB3c3Env",
+    "valor": 0.301
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c4Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.033,
+    "pico": 1,
+    "decaimento": 2.677,
+    "duracao": 2.71,
+    "inicio": 3.151
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c4",
+    "de": "choquesB3c4Env",
+    "valor": 0.13
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c5Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 2.666,
+    "duracao": 2.696,
+    "inicio": 3.592
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c5",
+    "de": "choquesB3c5Env",
+    "valor": 0.127
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c6Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.044,
+    "pico": 1,
+    "decaimento": 2.217,
+    "duracao": 2.261,
+    "inicio": 4.265
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c6",
+    "de": "choquesB3c6Env",
+    "valor": 0.166
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c7Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.594,
+    "pico": 1,
+    "decaimento": 1.588,
+    "duracao": 2.182,
+    "inicio": 4.645
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c7",
+    "de": "choquesB3c7Env",
+    "valor": 0.041
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c8Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.047,
+    "pico": 1,
+    "decaimento": 2.303,
+    "duracao": 2.351,
+    "inicio": 5.012
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c8",
+    "de": "choquesB3c8Env",
+    "valor": 0.05
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c9Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.048,
+    "pico": 1,
+    "decaimento": 1.735,
+    "duracao": 1.784,
+    "inicio": 5.355
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c9",
+    "de": "choquesB3c9Env",
+    "valor": 0.023
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c10Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.045,
+    "pico": 1,
+    "decaimento": 2.446,
+    "duracao": 2.491,
+    "inicio": 5.997
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c10",
+    "de": "choquesB3c10Env",
+    "valor": 0.075
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB3c11Env",
+    "de": "choquesB3Banda",
+    "ataque": 0.22,
+    "pico": 1,
+    "decaimento": 1.704,
+    "duracao": 1.924,
+    "inicio": 6.908
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3c11",
+    "de": "choquesB3c11Env",
+    "valor": 0.021
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "choquesB3Soma",
+    "de": [
+     "choquesB3c0",
+     "choquesB3c1",
+     "choquesB3c2",
+     "choquesB3c3",
+     "choquesB3c4",
+     "choquesB3c5",
+     "choquesB3c6",
+     "choquesB3c7",
+     "choquesB3c8",
+     "choquesB3c9",
+     "choquesB3c10",
+     "choquesB3c11"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB3Nivel",
+    "de": "choquesB3Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "choquesB3Oscila",
+    "alvo": {
+     "no": "choquesB3Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.1,
+    "profundidade": 0.3,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB4Alta",
+    "de": "choquesMateria",
+    "tipo": "passa-alta",
+    "freq": 709.22,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB4Banda",
+    "de": "choquesB4Alta",
+    "tipo": "passa-baixa",
+    "freq": 1410,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c0Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.246,
+    "pico": 1,
+    "decaimento": 1.007,
+    "duracao": 1.253,
+    "inicio": 0.05
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c0",
+    "de": "choquesB4c0Env",
+    "valor": 0.164
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c1Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.398,
+    "pico": 1,
+    "decaimento": 1.349,
+    "duracao": 1.747,
+    "inicio": 0.832
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c1",
+    "de": "choquesB4c1Env",
+    "valor": 0.152
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c2Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.026,
+    "pico": 1,
+    "decaimento": 1.994,
+    "duracao": 2.02,
+    "inicio": 1.77
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c2",
+    "de": "choquesB4c2Env",
+    "valor": 0.589
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c3Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.034,
+    "pico": 1,
+    "decaimento": 1.607,
+    "duracao": 1.641,
+    "inicio": 2.383
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c3",
+    "de": "choquesB4c3Env",
+    "valor": 0.188
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c4Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.033,
+    "pico": 1,
+    "decaimento": 1.97,
+    "duracao": 2.003,
+    "inicio": 3.151
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c4",
+    "de": "choquesB4c4Env",
+    "valor": 0.077
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c5Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.022,
+    "pico": 1,
+    "decaimento": 1.868,
+    "duracao": 1.889,
+    "inicio": 3.592
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c5",
+    "de": "choquesB4c5Env",
+    "valor": 0.035
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c6Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.023,
+    "pico": 1,
+    "decaimento": 1.891,
+    "duracao": 1.914,
+    "inicio": 4.265
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c6",
+    "de": "choquesB4c6Env",
+    "valor": 0.048
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c7Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.56,
+    "pico": 1,
+    "decaimento": 1.146,
+    "duracao": 1.706,
+    "inicio": 4.645
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c7",
+    "de": "choquesB4c7Env",
+    "valor": 0.033
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c8Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 1.6,
+    "duracao": 1.63,
+    "inicio": 5.012
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c8",
+    "de": "choquesB4c8Env",
+    "valor": 0.023
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c9Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 1.869,
+    "duracao": 1.899,
+    "inicio": 5.355
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c9",
+    "de": "choquesB4c9Env",
+    "valor": 0.009
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c10Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.022,
+    "pico": 1,
+    "decaimento": 1.569,
+    "duracao": 1.591,
+    "inicio": 5.997
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c10",
+    "de": "choquesB4c10Env",
+    "valor": 0.041
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB4c11Env",
+    "de": "choquesB4Banda",
+    "ataque": 0.222,
+    "pico": 1,
+    "decaimento": 1.23,
+    "duracao": 1.452,
+    "inicio": 6.908
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4c11",
+    "de": "choquesB4c11Env",
+    "valor": 0.005
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "choquesB4Soma",
+    "de": [
+     "choquesB4c0",
+     "choquesB4c1",
+     "choquesB4c2",
+     "choquesB4c3",
+     "choquesB4c4",
+     "choquesB4c5",
+     "choquesB4c6",
+     "choquesB4c7",
+     "choquesB4c8",
+     "choquesB4c9",
+     "choquesB4c10",
+     "choquesB4c11"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB4Nivel",
+    "de": "choquesB4Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "choquesB4Oscila",
+    "alvo": {
+     "no": "choquesB4Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.1,
+    "profundidade": 0.3,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB5Alta",
+    "de": "choquesMateria",
+    "tipo": "passa-alta",
+    "freq": 1418.44,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB5Banda",
+    "de": "choquesB5Alta",
+    "tipo": "passa-baixa",
+    "freq": 2820,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c0Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.63,
+    "pico": 1,
+    "decaimento": 0.797,
+    "duracao": 1.427,
+    "inicio": 0.05
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c0",
+    "de": "choquesB5c0Env",
+    "valor": 0.108
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c1Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.217,
+    "pico": 1,
+    "decaimento": 1.087,
+    "duracao": 1.304,
+    "inicio": 0.832
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c1",
+    "de": "choquesB5c1Env",
+    "valor": 0.079
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c2Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.025,
+    "pico": 1,
+    "decaimento": 1.157,
+    "duracao": 1.182,
+    "inicio": 1.77
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c2",
+    "de": "choquesB5c2Env",
+    "valor": 0.248
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c3Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.021,
+    "pico": 1,
+    "decaimento": 1.006,
+    "duracao": 1.027,
+    "inicio": 2.383
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c3",
+    "de": "choquesB5c3Env",
+    "valor": 0.073
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c4Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.021,
+    "pico": 1,
+    "decaimento": 1.025,
+    "duracao": 1.045,
+    "inicio": 3.151
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c4",
+    "de": "choquesB5c4Env",
+    "valor": 0.031
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c5Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.032,
+    "pico": 1,
+    "decaimento": 1.055,
+    "duracao": 1.087,
+    "inicio": 3.592
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c5",
+    "de": "choquesB5c5Env",
+    "valor": 0.015
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c6Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.029,
+    "pico": 1,
+    "decaimento": 1.265,
+    "duracao": 1.294,
+    "inicio": 4.265
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c6",
+    "de": "choquesB5c6Env",
+    "valor": 0.019
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c7Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.303,
+    "pico": 1,
+    "decaimento": 1.157,
+    "duracao": 1.46,
+    "inicio": 4.645
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c7",
+    "de": "choquesB5c7Env",
+    "valor": 0.008
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c8Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.029,
+    "pico": 1,
+    "decaimento": 1.29,
+    "duracao": 1.319,
+    "inicio": 5.012
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c8",
+    "de": "choquesB5c8Env",
+    "valor": 0.007
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c9Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.029,
+    "pico": 1,
+    "decaimento": 1.402,
+    "duracao": 1.431,
+    "inicio": 5.355
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c9",
+    "de": "choquesB5c9Env",
+    "valor": 0.002
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB5c10Env",
+    "de": "choquesB5Banda",
+    "ataque": 0.021,
+    "pico": 1,
+    "decaimento": 1.402,
+    "duracao": 1.423,
+    "inicio": 5.997
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5c10",
+    "de": "choquesB5c10Env",
+    "valor": 0.02
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "choquesB5Soma",
+    "de": [
+     "choquesB5c0",
+     "choquesB5c1",
+     "choquesB5c2",
+     "choquesB5c3",
+     "choquesB5c4",
+     "choquesB5c5",
+     "choquesB5c6",
+     "choquesB5c7",
+     "choquesB5c8",
+     "choquesB5c9",
+     "choquesB5c10"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB5Nivel",
+    "de": "choquesB5Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "choquesB5Oscila",
+    "alvo": {
+     "no": "choquesB5Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.1,
+    "profundidade": 0.3,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB6Alta",
+    "de": "choquesMateria",
+    "tipo": "passa-alta",
+    "freq": 2836.879,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesB6Banda",
+    "de": "choquesB6Alta",
+    "tipo": "passa-baixa",
+    "freq": 5640,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB6c0Env",
+    "de": "choquesB6Banda",
+    "ataque": 0.625,
+    "pico": 1,
+    "decaimento": 0.628,
+    "duracao": 1.253,
+    "inicio": 0.05
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB6c0",
+    "de": "choquesB6c0Env",
+    "valor": 0.013
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB6c1Env",
+    "de": "choquesB6Banda",
+    "ataque": 0.292,
+    "pico": 1,
+    "decaimento": 0.716,
+    "duracao": 1.008,
+    "inicio": 0.832
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB6c1",
+    "de": "choquesB6c1Env",
+    "valor": 0.011
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB6c2Env",
+    "de": "choquesB6Banda",
+    "ataque": 0.021,
+    "pico": 1,
+    "decaimento": 0.728,
+    "duracao": 0.749,
+    "inicio": 1.77
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB6c2",
+    "de": "choquesB6c2Env",
+    "valor": 0.022
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB6c3Env",
+    "de": "choquesB6Banda",
+    "ataque": 0.022,
+    "pico": 1,
+    "decaimento": 1,
+    "duracao": 1.022,
+    "inicio": 2.383
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB6c3",
+    "de": "choquesB6c3Env",
+    "valor": 0.005
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "choquesB6c4Env",
+    "de": "choquesB6Banda",
+    "ataque": 0.018,
+    "pico": 1,
+    "decaimento": 0.619,
+    "duracao": 0.636,
+    "inicio": 3.151
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB6c4",
+    "de": "choquesB6c4Env",
+    "valor": 0.005
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "choquesB6Soma",
+    "de": [
+     "choquesB6c0",
+     "choquesB6c1",
+     "choquesB6c2",
+     "choquesB6c3",
+     "choquesB6c4"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesB6Nivel",
+    "de": "choquesB6Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "choquesB6Oscila",
+    "alvo": {
+     "no": "choquesB6Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.1,
+    "profundidade": 0.3,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "choquesBandas",
+    "de": [
+     "choquesB0Nivel",
+     "choquesB1Nivel",
+     "choquesB2Nivel",
+     "choquesB3Nivel",
+     "choquesB4Nivel",
+     "choquesB5Nivel",
+     "choquesB6Nivel"
+    ]
+   }
+  ],
+  [
+   "largura",
+   {
+    "id": "choquesLargo",
+    "de": "choquesBandas",
+    "abertura": 0.35
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "choquesLimpo",
+    "de": "choquesLargo",
+    "tipo": "passa-alta",
+    "freq": 30,
+    "q": 0.6
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesNivelado",
+    "de": "choquesLimpo",
+    "valor": 0.5
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "choquesLiga",
+    "de": "choquesNivelado",
+    "valor": "ligaChoques"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "canalChoques",
+    "modelo": "raio",
+    "distancia": 1200,
+    "comprimento": 7000,
+    "altura": 2500,
+    "tortuosidade": 0.85,
+    "ramos": 12,
+    "segmento": 1,
+    "velocidade": 343,
+    "sombra": 40000,
+    "quedaCanal": 0,
+    "polos": 2,
+    "quedaCorte": 0.8,
+    "variacao": 0.9,
+    "turbulencia": 4,
+    "canal": 1,
+    "forma": "onda-n",
+    "largura": 3,
+    "corte": 6000,
+    "duracao": 7.145
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "canalChoquesFinos",
+    "modelo": "raio",
+    "distancia": 1200,
+    "comprimento": 7000,
+    "altura": 2500,
+    "tortuosidade": 0.85,
+    "ramos": 12,
+    "segmento": 1,
+    "velocidade": 343,
+    "sombra": 40000,
+    "quedaCanal": 0,
+    "polos": 2,
+    "quedaCorte": 0.8,
+    "variacao": 0.9,
+    "turbulencia": 4,
+    "canal": 2,
+    "forma": "onda-n",
+    "largura": 1.05,
+    "corte": 6000,
+    "duracao": 7.145
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "canalFinosNivel",
+    "de": "canalChoquesFinos",
+    "valor": 0.7
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "canalCanal",
+    "de": [
+     "canalChoques",
+     "canalFinosNivel"
+    ]
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "canalCanalGrave",
+    "de": "canalCanal",
+    "tipo": "passa-baixa",
+    "freq": 3500,
+    "q": 0.5
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "canalCanalEnv",
+    "de": "canalCanalGrave",
+    "ataque": 0.4,
+    "pico": 1,
+    "decaimento": 2.5,
+    "duracao": 7.145
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "canalFundo",
+    "cor": "rosa",
+    "k": 0.02
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "canalFundoGrave",
+    "de": "canalFundo",
+    "tipo": "passa-baixa",
+    "freq": 600,
+    "q": 0.5
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "canalFundoEnv",
+    "de": "canalFundoGrave",
+    "ataque": 0.05,
+    "pico": 1,
+    "decaimento": 2,
+    "duracao": 11.145
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "canalFundoNivel",
+    "de": "canalFundoEnv",
+    "valor": 0.01
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "canalMistura",
+    "de": [
+     "canalCanalEnv",
+     "canalFundoNivel"
+    ]
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "canalLimpo",
+    "de": "canalMistura",
+    "tipo": "passa-alta",
+    "freq": 50,
+    "q": 0.5
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "canalNivelado",
+    "de": "canalLimpo",
+    "valor": 0.9
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "canalLiga",
+    "de": "canalNivelado",
+    "valor": "ligaCanal"
+   }
+  ],
+  [
+   "espaco",
+   {
+    "de": "canalLiga",
+    "sala": "caverna",
+    "envio": 0.4
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "ruidoB0Ruido",
+    "cor": "branco"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB0Alta",
+    "de": "ruidoB0Ruido",
+    "tipo": "passa-alta",
+    "freq": 44.681,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB0Banda",
+    "de": "ruidoB0Alta",
+    "tipo": "passa-baixa",
+    "freq": 88.83,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB0c0Env",
+    "de": "ruidoB0Banda",
+    "ataque": 0.039,
+    "pico": 1,
+    "decaimento": 8.316,
+    "duracao": 8.355,
+    "inicio": 0.25
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0c0",
+    "de": "ruidoB0c0Env",
+    "valor": 0.267
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB0c1Env",
+    "de": "ruidoB0Banda",
+    "ataque": 0.037,
+    "pico": 1,
+    "decaimento": 7.099,
+    "duracao": 7.136,
+    "inicio": 0.669
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0c1",
+    "de": "ruidoB0c1Env",
+    "valor": 0.736
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB0c2Env",
+    "de": "ruidoB0Banda",
+    "ataque": 0.022,
+    "pico": 1,
+    "decaimento": 6.129,
+    "duracao": 6.151,
+    "inicio": 1.251
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0c2",
+    "de": "ruidoB0c2Env",
+    "valor": 0.065
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB0c3Env",
+    "de": "ruidoB0Banda",
+    "ataque": 0.27,
+    "pico": 1,
+    "decaimento": 7.663,
+    "duracao": 7.932,
+    "inicio": 1.805
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0c3",
+    "de": "ruidoB0c3Env",
+    "valor": 0.512
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB0c4Env",
+    "de": "ruidoB0Banda",
+    "ataque": 0.032,
+    "pico": 1,
+    "decaimento": 8.75,
+    "duracao": 8.782,
+    "inicio": 2.152
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0c4",
+    "de": "ruidoB0c4Env",
+    "valor": 0.131
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB0c5Env",
+    "de": "ruidoB0Banda",
+    "ataque": 0.026,
+    "pico": 1,
+    "decaimento": 6.567,
+    "duracao": 6.593,
+    "inicio": 2.629
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0c5",
+    "de": "ruidoB0c5Env",
+    "valor": 0.266
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB0c6Env",
+    "de": "ruidoB0Banda",
+    "ataque": 0.504,
+    "pico": 1,
+    "decaimento": 8.25,
+    "duracao": 8.754,
+    "inicio": 3.119
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0c6",
+    "de": "ruidoB0c6Env",
+    "valor": 0.132
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB0c7Env",
+    "de": "ruidoB0Banda",
+    "ataque": 0.021,
+    "pico": 1,
+    "decaimento": 6.616,
+    "duracao": 6.637,
+    "inicio": 3.736
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0c7",
+    "de": "ruidoB0c7Env",
+    "valor": 0.046
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB0c8Env",
+    "de": "ruidoB0Banda",
+    "ataque": 0.031,
+    "pico": 1,
+    "decaimento": 8.208,
+    "duracao": 8.239,
+    "inicio": 4.206
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0c8",
+    "de": "ruidoB0c8Env",
+    "valor": 0.116
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "ruidoB0Soma",
+    "de": [
+     "ruidoB0c0",
+     "ruidoB0c1",
+     "ruidoB0c2",
+     "ruidoB0c3",
+     "ruidoB0c4",
+     "ruidoB0c5",
+     "ruidoB0c6",
+     "ruidoB0c7",
+     "ruidoB0c8"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB0Nivel",
+    "de": "ruidoB0Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "ruidoB0Oscila",
+    "alvo": {
+     "no": "ruidoB0Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.3,
+    "profundidade": 0.35,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "ruidoB1Ruido",
+    "cor": "branco"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB1Alta",
+    "de": "ruidoB1Ruido",
+    "tipo": "passa-alta",
+    "freq": 88.652,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB1Banda",
+    "de": "ruidoB1Alta",
+    "tipo": "passa-baixa",
+    "freq": 176.25,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB1c0Env",
+    "de": "ruidoB1Banda",
+    "ataque": 0.018,
+    "pico": 1,
+    "decaimento": 8.643,
+    "duracao": 8.661,
+    "inicio": 0.25
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1c0",
+    "de": "ruidoB1c0Env",
+    "valor": 0.469
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB1c1Env",
+    "de": "ruidoB1Banda",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 6.849,
+    "duracao": 6.869,
+    "inicio": 0.669
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1c1",
+    "de": "ruidoB1c1Env",
+    "valor": 1.286
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB1c2Env",
+    "de": "ruidoB1Banda",
+    "ataque": 0.026,
+    "pico": 1,
+    "decaimento": 7.106,
+    "duracao": 7.132,
+    "inicio": 1.251
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1c2",
+    "de": "ruidoB1c2Env",
+    "valor": 0.145
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB1c3Env",
+    "de": "ruidoB1Banda",
+    "ataque": 0.337,
+    "pico": 1,
+    "decaimento": 9.442,
+    "duracao": 9.78,
+    "inicio": 1.805
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1c3",
+    "de": "ruidoB1c3Env",
+    "valor": 0.435
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB1c4Env",
+    "de": "ruidoB1Banda",
+    "ataque": 0.021,
+    "pico": 1,
+    "decaimento": 7.95,
+    "duracao": 7.971,
+    "inicio": 2.152
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1c4",
+    "de": "ruidoB1c4Env",
+    "valor": 0.172
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB1c5Env",
+    "de": "ruidoB1Banda",
+    "ataque": 0.019,
+    "pico": 1,
+    "decaimento": 8.161,
+    "duracao": 8.18,
+    "inicio": 2.629
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1c5",
+    "de": "ruidoB1c5Env",
+    "valor": 0.28
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB1c6Env",
+    "de": "ruidoB1Banda",
+    "ataque": 0.683,
+    "pico": 1,
+    "decaimento": 8.097,
+    "duracao": 8.78,
+    "inicio": 3.119
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1c6",
+    "de": "ruidoB1c6Env",
+    "valor": 0.085
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB1c7Env",
+    "de": "ruidoB1Banda",
+    "ataque": 0.019,
+    "pico": 1,
+    "decaimento": 7.413,
+    "duracao": 7.432,
+    "inicio": 3.736
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1c7",
+    "de": "ruidoB1c7Env",
+    "valor": 0.053
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB1c8Env",
+    "de": "ruidoB1Banda",
+    "ataque": 0.023,
+    "pico": 1,
+    "decaimento": 7.375,
+    "duracao": 7.398,
+    "inicio": 4.206
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1c8",
+    "de": "ruidoB1c8Env",
+    "valor": 0.177
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "ruidoB1Soma",
+    "de": [
+     "ruidoB1c0",
+     "ruidoB1c1",
+     "ruidoB1c2",
+     "ruidoB1c3",
+     "ruidoB1c4",
+     "ruidoB1c5",
+     "ruidoB1c6",
+     "ruidoB1c7",
+     "ruidoB1c8"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB1Nivel",
+    "de": "ruidoB1Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "ruidoB1Oscila",
+    "alvo": {
+     "no": "ruidoB1Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.3,
+    "profundidade": 0.35,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "ruidoB2Ruido",
+    "cor": "branco"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB2Alta",
+    "de": "ruidoB2Ruido",
+    "tipo": "passa-alta",
+    "freq": 177.305,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB2Banda",
+    "de": "ruidoB2Alta",
+    "tipo": "passa-baixa",
+    "freq": 352.5,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB2c0Env",
+    "de": "ruidoB2Banda",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 7.579,
+    "duracao": 7.599,
+    "inicio": 0.25
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2c0",
+    "de": "ruidoB2c0Env",
+    "valor": 0.374
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB2c1Env",
+    "de": "ruidoB2Banda",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 6.791,
+    "duracao": 6.811,
+    "inicio": 0.669
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2c1",
+    "de": "ruidoB2c1Env",
+    "valor": 1.147
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB2c2Env",
+    "de": "ruidoB2Banda",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 8.344,
+    "duracao": 8.364,
+    "inicio": 1.251
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2c2",
+    "de": "ruidoB2c2Env",
+    "valor": 0.241
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB2c3Env",
+    "de": "ruidoB2Banda",
+    "ataque": 0.62,
+    "pico": 1,
+    "decaimento": 6.082,
+    "duracao": 6.702,
+    "inicio": 1.805
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2c3",
+    "de": "ruidoB2c3Env",
+    "valor": 0.32
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB2c4Env",
+    "de": "ruidoB2Banda",
+    "ataque": 0.019,
+    "pico": 1,
+    "decaimento": 7.828,
+    "duracao": 7.847,
+    "inicio": 2.152
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2c4",
+    "de": "ruidoB2c4Env",
+    "valor": 0.156
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB2c5Env",
+    "de": "ruidoB2Banda",
+    "ataque": 0.012,
+    "pico": 1,
+    "decaimento": 7.454,
+    "duracao": 7.466,
+    "inicio": 2.629
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2c5",
+    "de": "ruidoB2c5Env",
+    "valor": 0.3
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB2c6Env",
+    "de": "ruidoB2Banda",
+    "ataque": 0.398,
+    "pico": 1,
+    "decaimento": 6.958,
+    "duracao": 7.356,
+    "inicio": 3.119
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2c6",
+    "de": "ruidoB2c6Env",
+    "valor": 0.054
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB2c7Env",
+    "de": "ruidoB2Banda",
+    "ataque": 0.017,
+    "pico": 1,
+    "decaimento": 7.139,
+    "duracao": 7.157,
+    "inicio": 3.736
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2c7",
+    "de": "ruidoB2c7Env",
+    "valor": 0.047
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB2c8Env",
+    "de": "ruidoB2Banda",
+    "ataque": 0.016,
+    "pico": 1,
+    "decaimento": 8.386,
+    "duracao": 8.401,
+    "inicio": 4.206
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2c8",
+    "de": "ruidoB2c8Env",
+    "valor": 0.08
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "ruidoB2Soma",
+    "de": [
+     "ruidoB2c0",
+     "ruidoB2c1",
+     "ruidoB2c2",
+     "ruidoB2c3",
+     "ruidoB2c4",
+     "ruidoB2c5",
+     "ruidoB2c6",
+     "ruidoB2c7",
+     "ruidoB2c8"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB2Nivel",
+    "de": "ruidoB2Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "ruidoB2Oscila",
+    "alvo": {
+     "no": "ruidoB2Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.3,
+    "profundidade": 0.35,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "ruidoB3Ruido",
+    "cor": "branco"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB3Alta",
+    "de": "ruidoB3Ruido",
+    "tipo": "passa-alta",
+    "freq": 354.61,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB3Banda",
+    "de": "ruidoB3Alta",
+    "tipo": "passa-baixa",
+    "freq": 705,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB3c0Env",
+    "de": "ruidoB3Banda",
+    "ataque": 0.012,
+    "pico": 1,
+    "decaimento": 6.702,
+    "duracao": 6.715,
+    "inicio": 0.25
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3c0",
+    "de": "ruidoB3c0Env",
+    "valor": 0.324
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB3c1Env",
+    "de": "ruidoB3Banda",
+    "ataque": 0.014,
+    "pico": 1,
+    "decaimento": 6.15,
+    "duracao": 6.164,
+    "inicio": 0.669
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3c1",
+    "de": "ruidoB3c1Env",
+    "valor": 0.497
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB3c2Env",
+    "de": "ruidoB3Banda",
+    "ataque": 0.014,
+    "pico": 1,
+    "decaimento": 5.537,
+    "duracao": 5.551,
+    "inicio": 1.251
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3c2",
+    "de": "ruidoB3c2Env",
+    "valor": 0.105
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB3c3Env",
+    "de": "ruidoB3Banda",
+    "ataque": 0.598,
+    "pico": 1,
+    "decaimento": 7.913,
+    "duracao": 8.511,
+    "inicio": 1.805
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3c3",
+    "de": "ruidoB3c3Env",
+    "valor": 0.175
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB3c4Env",
+    "de": "ruidoB3Banda",
+    "ataque": 0.012,
+    "pico": 1,
+    "decaimento": 5.604,
+    "duracao": 5.616,
+    "inicio": 2.152
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3c4",
+    "de": "ruidoB3c4Env",
+    "valor": 0.092
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB3c5Env",
+    "de": "ruidoB3Banda",
+    "ataque": 0.012,
+    "pico": 1,
+    "decaimento": 7.621,
+    "duracao": 7.633,
+    "inicio": 2.629
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3c5",
+    "de": "ruidoB3c5Env",
+    "valor": 0.098
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB3c6Env",
+    "de": "ruidoB3Banda",
+    "ataque": 0.739,
+    "pico": 1,
+    "decaimento": 7.109,
+    "duracao": 7.849,
+    "inicio": 3.119
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3c6",
+    "de": "ruidoB3c6Env",
+    "valor": 0.024
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB3c7Env",
+    "de": "ruidoB3Banda",
+    "ataque": 0.012,
+    "pico": 1,
+    "decaimento": 5.784,
+    "duracao": 5.796,
+    "inicio": 3.736
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3c7",
+    "de": "ruidoB3c7Env",
+    "valor": 0.018
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB3c8Env",
+    "de": "ruidoB3Banda",
+    "ataque": 0.013,
+    "pico": 1,
+    "decaimento": 6.639,
+    "duracao": 6.652,
+    "inicio": 4.206
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3c8",
+    "de": "ruidoB3c8Env",
+    "valor": 0.034
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "ruidoB3Soma",
+    "de": [
+     "ruidoB3c0",
+     "ruidoB3c1",
+     "ruidoB3c2",
+     "ruidoB3c3",
+     "ruidoB3c4",
+     "ruidoB3c5",
+     "ruidoB3c6",
+     "ruidoB3c7",
+     "ruidoB3c8"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB3Nivel",
+    "de": "ruidoB3Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "ruidoB3Oscila",
+    "alvo": {
+     "no": "ruidoB3Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.3,
+    "profundidade": 0.35,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "ruidoB4Ruido",
+    "cor": "branco"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB4Alta",
+    "de": "ruidoB4Ruido",
+    "tipo": "passa-alta",
+    "freq": 709.22,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB4Banda",
+    "de": "ruidoB4Alta",
+    "tipo": "passa-baixa",
+    "freq": 1410,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB4c0Env",
+    "de": "ruidoB4Banda",
+    "ataque": 0.011,
+    "pico": 1,
+    "decaimento": 6.167,
+    "duracao": 6.178,
+    "inicio": 0.25
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB4c0",
+    "de": "ruidoB4c0Env",
+    "valor": 0.131
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB4c1Env",
+    "de": "ruidoB4Banda",
+    "ataque": 0.009,
+    "pico": 1,
+    "decaimento": 4.77,
+    "duracao": 4.779,
+    "inicio": 0.669
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB4c1",
+    "de": "ruidoB4c1Env",
+    "valor": 0.174
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB4c2Env",
+    "de": "ruidoB4Banda",
+    "ataque": 0.007,
+    "pico": 1,
+    "decaimento": 5.333,
+    "duracao": 5.341,
+    "inicio": 1.251
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB4c2",
+    "de": "ruidoB4c2Env",
+    "valor": 0.075
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB4c3Env",
+    "de": "ruidoB4Banda",
+    "ataque": 0.354,
+    "pico": 1,
+    "decaimento": 5.287,
+    "duracao": 5.641,
+    "inicio": 1.805
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB4c3",
+    "de": "ruidoB4c3Env",
+    "valor": 0.05
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB4c4Env",
+    "de": "ruidoB4Banda",
+    "ataque": 0.007,
+    "pico": 1,
+    "decaimento": 5.747,
+    "duracao": 5.754,
+    "inicio": 2.152
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB4c4",
+    "de": "ruidoB4c4Env",
+    "valor": 0.039
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB4c5Env",
+    "de": "ruidoB4Banda",
+    "ataque": 0.011,
+    "pico": 1,
+    "decaimento": 5.414,
+    "duracao": 5.425,
+    "inicio": 2.629
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB4c5",
+    "de": "ruidoB4c5Env",
+    "valor": 0.044
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB4c7Env",
+    "de": "ruidoB4Banda",
+    "ataque": 0.009,
+    "pico": 1,
+    "decaimento": 5.102,
+    "duracao": 5.111,
+    "inicio": 3.736
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB4c7",
+    "de": "ruidoB4c7Env",
+    "valor": 0.007
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB4c8Env",
+    "de": "ruidoB4Banda",
+    "ataque": 0.009,
+    "pico": 1,
+    "decaimento": 5.047,
+    "duracao": 5.056,
+    "inicio": 4.206
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB4c8",
+    "de": "ruidoB4c8Env",
+    "valor": 0.009
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "ruidoB4Soma",
+    "de": [
+     "ruidoB4c0",
+     "ruidoB4c1",
+     "ruidoB4c2",
+     "ruidoB4c3",
+     "ruidoB4c4",
+     "ruidoB4c5",
+     "ruidoB4c7",
+     "ruidoB4c8"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB4Nivel",
+    "de": "ruidoB4Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "ruidoB4Oscila",
+    "alvo": {
+     "no": "ruidoB4Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.3,
+    "profundidade": 0.35,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "ruidoB5Ruido",
+    "cor": "branco"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB5Alta",
+    "de": "ruidoB5Ruido",
+    "tipo": "passa-alta",
+    "freq": 1418.44,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB5Banda",
+    "de": "ruidoB5Alta",
+    "tipo": "passa-baixa",
+    "freq": 2820,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB5c0Env",
+    "de": "ruidoB5Banda",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 3.606,
+    "duracao": 3.616,
+    "inicio": 0.25
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB5c0",
+    "de": "ruidoB5c0Env",
+    "valor": 0.039
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB5c1Env",
+    "de": "ruidoB5Banda",
+    "ataque": 0.007,
+    "pico": 1,
+    "decaimento": 3.571,
+    "duracao": 3.578,
+    "inicio": 0.669
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB5c1",
+    "de": "ruidoB5c1Env",
+    "valor": 0.072
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB5c2Env",
+    "de": "ruidoB5Banda",
+    "ataque": 0.009,
+    "pico": 1,
+    "decaimento": 3.269,
+    "duracao": 3.278,
+    "inicio": 1.251
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB5c2",
+    "de": "ruidoB5c2Env",
+    "valor": 0.023
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB5c3Env",
+    "de": "ruidoB5Banda",
+    "ataque": 0.314,
+    "pico": 1,
+    "decaimento": 4.515,
+    "duracao": 4.829,
+    "inicio": 1.805
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB5c3",
+    "de": "ruidoB5c3Env",
+    "valor": 0.012
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB5c4Env",
+    "de": "ruidoB5Banda",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 4.245,
+    "duracao": 4.254,
+    "inicio": 2.152
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB5c4",
+    "de": "ruidoB5c4Env",
+    "valor": 0.011
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB5c5Env",
+    "de": "ruidoB5Banda",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 3.519,
+    "duracao": 3.529,
+    "inicio": 2.629
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB5c5",
+    "de": "ruidoB5c5Env",
+    "valor": 0.009
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "ruidoB5Soma",
+    "de": [
+     "ruidoB5c0",
+     "ruidoB5c1",
+     "ruidoB5c2",
+     "ruidoB5c3",
+     "ruidoB5c4",
+     "ruidoB5c5"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB5Nivel",
+    "de": "ruidoB5Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "ruidoB5Oscila",
+    "alvo": {
+     "no": "ruidoB5Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.3,
+    "profundidade": 0.35,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "ruidoB6Ruido",
+    "cor": "branco"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB6Alta",
+    "de": "ruidoB6Ruido",
+    "tipo": "passa-alta",
+    "freq": 2836.879,
+    "q": 0.9
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoB6Banda",
+    "de": "ruidoB6Alta",
+    "tipo": "passa-baixa",
+    "freq": 5640,
+    "q": 0.9
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB6c0Env",
+    "de": "ruidoB6Banda",
+    "ataque": 0.007,
+    "pico": 1,
+    "decaimento": 2.309,
+    "duracao": 2.315,
+    "inicio": 0.25
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB6c0",
+    "de": "ruidoB6c0Env",
+    "valor": 0.008
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB6c1Env",
+    "de": "ruidoB6Banda",
+    "ataque": 0.005,
+    "pico": 1,
+    "decaimento": 2.415,
+    "duracao": 2.42,
+    "inicio": 0.669
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB6c1",
+    "de": "ruidoB6c1Env",
+    "valor": 0.009
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoB6c2Env",
+    "de": "ruidoB6Banda",
+    "ataque": 0.007,
+    "pico": 1,
+    "decaimento": 2.109,
+    "duracao": 2.116,
+    "inicio": 1.251
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB6c2",
+    "de": "ruidoB6c2Env",
+    "valor": 0.009
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "ruidoB6Soma",
+    "de": [
+     "ruidoB6c0",
+     "ruidoB6c1",
+     "ruidoB6c2"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoB6Nivel",
+    "de": "ruidoB6Soma",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "ruidoB6Oscila",
+    "alvo": {
+     "no": "ruidoB6Nivel",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 1.3,
+    "profundidade": 0.35,
+    "oitavas": 3,
+    "detalhe": 0.6
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "ruidoBandas",
+    "de": [
+     "ruidoB0Nivel",
+     "ruidoB1Nivel",
+     "ruidoB2Nivel",
+     "ruidoB3Nivel",
+     "ruidoB4Nivel",
+     "ruidoB5Nivel",
+     "ruidoB6Nivel"
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoTremido",
+    "de": "ruidoBandas",
+    "valor": 1
+   }
+  ],
+  [
+   "lfo",
+   {
+    "id": "ruidoTreme",
+    "alvo": {
+     "no": "ruidoTremido",
+     "param": "ganho"
+    },
+    "tipo": "acaso",
+    "freq": 7,
+    "profundidade": 0.8,
+    "oitavas": 3,
+    "detalhe": 0.7,
+    "assimetria": 0.5
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "ruidoFundo",
+    "cor": "rosa",
+    "k": 0.02
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoFundoGrave",
+    "de": "ruidoFundo",
+    "tipo": "passa-baixa",
+    "freq": 500,
+    "q": 0.5
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "ruidoFundoEnv",
+    "de": "ruidoFundoGrave",
+    "ataque": 0.05,
+    "pico": 1,
+    "decaimento": 2,
+    "duracao": 12.597
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoFundoNivel",
+    "de": "ruidoFundoEnv",
+    "valor": 0.002
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "ruidoMistura",
+    "de": [
+     "ruidoTremido",
+     "ruidoFundoNivel"
+    ]
+   }
+  ],
+  [
+   "largura",
+   {
+    "id": "ruidoLargo",
+    "de": "ruidoMistura",
+    "abertura": 0.35
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "ruidoLimpo",
+    "de": "ruidoLargo",
+    "tipo": "passa-alta",
+    "freq": 40,
+    "q": 0.7
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoNivelado",
+    "de": "ruidoLimpo",
+    "valor": 0.5
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "ruidoLiga",
+    "de": "ruidoNivelado",
+    "valor": "ligaRuido"
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "mistura",
+    "de": [
+     "choquesLiga",
+     "canalLiga",
+     "ruidoLiga"
+    ]
+   }
+  ],
+  [
+   "saturacao",
+   {
+    "id": "final",
+    "de": "mistura",
+    "tipo": "tanh",
+    "drive": 1,
+    "nivel": 1
+   }
+  ],
+  [
+   "saida",
+   {
+    "de": "final"
+   }
+  ]
+ ],
+ "semente": 9
+}

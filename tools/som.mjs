@@ -21,7 +21,7 @@
      ajustar <familia> --alvo A [--fixar nome=valor]... [--rodadas N] [--max-renders N] [--salvar nome] [--json]
                                             busca os parâmetros da família que levam o som para perto do
                                             acervo do alvo e dentro das regras; não grava sem --salvar
-     rodada <som> [--camada C] --variar [rotulo:]alvo=a,b ... [--pergunta "texto"] [--apos <rodada>] [--sem-medir] [--seco]
+     rodada <som> [--camada C] --variar [rotulo:]alvo=a,b ... [--par "rotulo: alvo=v ... | alvo=v ..."] ... [--pergunta "texto"] [--apos <rodada>] [--base <receita>] [--sem-medir] [--seco]
                                             gera uma rodada de escolha (pares A e B para a pessoa escolher na
                                             biblioteca) em rodadas/<id>.json; ver tools/lib/rodada.mjs
      nuvem <receita> [--no id] [--primeiros N] [--envelope s]
