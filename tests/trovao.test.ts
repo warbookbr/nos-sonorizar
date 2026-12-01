@@ -77,18 +77,23 @@ describe('gerador trovao: a receita', () => {
     expect(r.PASSOS.filter(([op]: any) => op === 'alturaEnv').map(([, a]: any) => a.de)).toEqual(['caudaGrave']);
     const nuvens = r.PASSOS.filter(([op]: any) => op === 'nuvem').map(([, a]: any) => a);
     /* os grãos de ruído branco somavam um ruído gaussiano, a "lona de plástico" (2026-12-01); a onda em N
-       esparsa e isolada, antes disso, os "foguetes": o rolar, o leito, o eco e a cauda são ondas em N, e as
-       do rolar vêm de trechos de menos de 1 m, milhares de choques sobrepostos sem nenhum se destacar */
+       esparsa e isolada, antes disso, os "foguetes": o rolar, o eco e a cauda são ondas em N, e as do rolar vêm
+       de trechos de menos de 1 m, milhares de choques sobrepostos sem nenhum se destacar. Na quarta versão o eco
+       e a cauda são chegadas de Poisson densas (o eco de chegadas esparsas soava como "plástico, sacola" e a cauda
+       de choques ralos como "falhado" e "bitizado"), o rasgo é um crepitar de Poisson (o do trecho de baixo do canal
+       soava como "madeira batendo"), e o leito, "falhado", saiu */
     for (const n of nuvens) expect(n.forma, n.id).toBe(n.id === 'rasgo' ? 'grao' : 'onda-n');
     expect(nuvens.find((n: any) => n.id === 'rolar').segmento).toBeLessThan(1);
     const raio = nuvens.filter((n: any) => n.modelo === 'raio');
-    expect(raio.map((n: any) => n.id).sort()).toEqual(['eco', 'leito', 'rasgo', 'rolar', 'rolarFino']);
-    // o rolar, o leito e o eco dividem o canal; o rolar fino é outra geometria do mesmo canal; o rasgo é o trecho de baixo
-    for (const n of raio) expect(n.canal, n.id).toBe(n.id === 'rasgo' ? undefined : n.id === 'rolarFino' ? 2 : 1);
+    expect(raio.map((n: any) => n.id).sort()).toEqual(['rolar', 'rolarFino']);
+    expect(nuvens.filter((n: any) => n.modelo === 'poisson').map((n: any) => n.id).sort()).toEqual(['cauda', 'eco', 'rasgo']);
+    expect(nuvens.some((n: any) => n.id === 'leito')).toBe(false);
+    // o rolar fino é outra geometria do mesmo canal
+    for (const n of raio) expect(n.canal, n.id).toBe(n.id === 'rolarFino' ? 2 : 1);
     expect(grafoDaReceita(r).orfaos).toEqual([]);
   });
 
-  it('o rolar incha em janelas sorteadas, e nenhuma passa do fim do trecho', () => {
+  it('o rolar incha em janelas sorteadas em passeio, sobrepostas, e nenhuma passa do fim do trecho', () => {
     const r = gerar('trovao', MEDIO, 3);
     const janelas = r.PASSOS.filter(([op, a]: any) => op === 'envelope' && /^rolarInchado\d+Env$/.test(a.id)).map(([, a]: any) => a);
     expect(janelas.length).toBeGreaterThan(3);
@@ -144,13 +149,12 @@ describe('gerador trovao: a física', () => {
     }
   });
 
-  it('a distância e a obstrução baixam o nível e tiram o rasgo e o leito (o trovão atrás da montanha)', () => {
+  it('a distância e a obstrução baixam o nível e tiram o rasgo (o trovão atrás da montanha)', () => {
     const P = (p: any) => gerar('trovao', p, 1).PARAMS;
     expect(P(LONGE).nivel).toBeLessThan(P(PERTO).nivel);
     const aberto = P({ distancia: 0.5, comprimento: 7 }), atras = P({ distancia: 0.5, comprimento: 7, obstrucao: 1 });
     expect(atras.nivel).toBeLessThan(aberto.nivel * 0.6);
     expect(atras.corteRolar).toBeLessThan(aberto.corteRolar);
-    expect(atras.nivelLeito).toBeLessThan(aberto.nivelLeito * 0.5);
     expect(atras.nivelRasgo).toBeLessThan(aberto.nivelRasgo * 0.5);
   });
 

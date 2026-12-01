@@ -22,7 +22,7 @@
    'pessoa' (etiqueta 'originalidade'), porque foi a pessoa que reprovou a moeda que imitava o Mario. */
 import { TECNICO, PERFIS, combinar, valorEm } from './perfis.js';
 import { itensDistorcao } from './distorcao.js';
-import { itensTextura } from './textura.js';
+import { itensTextura, itensCamadas } from './textura.js';
 import { itemOriginalidade } from './originalidade.js';
 
 export const FORMATO_AUDITORIA = { v: 1, tipo: 'auditoria' };
@@ -62,7 +62,7 @@ function avaliar(descritores, cam, r, de) {
 
 /* auditar(descritores, { finalidade, qualidades, estilo }) -> relatório. Sem nenhum deles, só o técnico
    é conferido. */
-export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null, descritoresEspaco = null, regrasPessoa = [], silencioFisicoMs = 0 } = {}) {
+export function auditar(descritores, { finalidade = null, qualidades = [], estilo = null, descritoresEspaco = null, regrasPessoa = [], silencioFisicoMs = 0, camadas = null } = {}) {
   /* um laço (descritores com `costura`, de `analisar(..., { laco: true })`) não precisa silenciar no fim, e
      precisa fechar sem emenda; um som que não é laço segue com as regras de sempre */
   const laco = !!descritores.costura;
@@ -98,6 +98,9 @@ export function auditar(descritores, { finalidade = null, qualidades = [], estil
     const dt = descritoresEspaco ?? descritores;
     carater.push(...itensTextura(dt, finalidade, avaliar).filter((i) => i.situacao === 'fora').map((i) => (descritoresEspaco ? { ...i, medidoCom: 'espaco' } : i)));
   }
+  /* a escuta por camada (REGRAS_CAMADAS em nucleo/textura.js): `camadas` liga o nome de cada camada às medidas do
+     solo dela, com a sala; os avisos são de origem 'pessoa', com a palavra que ela usou, e só entram quando acusam */
+  if (finalidade && camadas) carater.push(...itensCamadas(camadas, finalidade, avaliar).filter((i) => i.situacao === 'fora'));
   const reprovacoes = tecnico.filter((i) => i.situacao === 'fora').length;
   const avisos = carater.filter((i) => i.situacao === 'fora').length;
   const avisosDeFonte = carater.filter((i) => i.situacao === 'fora' && i.origem !== 'estimativa').length;

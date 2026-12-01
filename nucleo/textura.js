@@ -274,3 +274,157 @@ export function itensTextura(descritores, finalidade, avaliar) {
   if (!regras || !descritores.textura) return [];
   return Object.entries(regras).map(([cam, r]) => avaliar(descritores, cam, r, ['textura']));
 }
+
+/* ---- a escuta por camada (2026-12-01) ----
+
+   A pessoa ouviu cada camada dos trovões sozinha (o solo de nucleo/camadas.js) e disse o que cada uma parecia,
+   em palavras que não são de técnico: o rolar "parece uma caixa de papelão caindo" e "um baque seco de algo
+   caindo e depois rolando um pouco", o do trovão atrás da montanha "alguém destapando algo com uma lona", o leito
+   "falhado", o eco "alguém mexendo em plástico ou sacola", a cauda "quase bom, mas meio falhado" e "bitizado,
+   rouco como alguém gripado", e o rasgo "um cabo de madeira batendo no chão de leve". Cada palavra virou uma
+   medida que separa a camada reprovada do trecho correspondente das gravações boas (o rolar contra o estrondo,
+   o leito, o eco e a cauda contra a cauda, o rasgo contra o primeiro segundo das gravações próximas), medidas
+   como a biblioteca toca (com a sala), só no trecho em que a camada soa (a menos de 40 dB do pico):
+
+     camada.vaos        fração dos quadros de 10 ms, na banda de 60 Hz a 1 kHz, mais de 9 dB abaixo da mediana
+                        dos 250 ms à volta: o som que some por um instante entre chegadas (papelão, sacola,
+                        falhado). Gravações: até 0,011 no estrondo; rolares reprovados, 0,029 e 0,035.
+     camada.estalos     fração dos quadros de 5 ms do agudo (1 a 4 kHz) mais de 8 dB acima da mediana dos 100 ms
+                        à volta: chegadas soltas que saltam do resto (o crepitar de plástico, o falhado).
+     camada.baque       o pico de 30 ms sobre a mediana dos quadros ativos, em dB, de 60 Hz a 2 kHz: o golpe que
+                        salta do corpo (algo caindo).
+     camada.modLento    profundidade da modulação de 0,5 a 8 Hz do envelope de 60 Hz a 1 kHz: uma onda só que
+                        sobe e desce (a lona puxada, o baque e o rolar curto).
+     camada.modMedio    a mesma de 8 a 30 Hz: o volume que tremula (falhado).
+     camada.modAgudo    a de 8 a 30 Hz no envelope de 1 a 4 kHz: o agudo que pisca (plástico, sacola).
+     camada.agudo2k     fração da potência acima de 2 kHz (o rasgo grave e curto é madeira).
+     camada.sustentaS   quanto tempo o envelope de 50 ms fica a menos de 12 dB do pico (o golpe curto de madeira).
+
+   As regras ficam em REGRAS_CAMADAS por finalidade e por nome de camada, com origem 'pessoa', a palavra dela e a
+   faixa das gravações; a auditoria renderiza o solo de cada camada que tem regra e avisa antes de o som chegar
+   à pessoa. */
+const rmsQuadros = (x, n) => { const J = Math.floor(x.length / n), r = new Float64Array(J); for (let j = 0; j < J; j++) { let s = 0; for (let i = j * n; i < (j + 1) * n; i++) s += x[i] * x[i]; r[j] = Math.sqrt(s / n); } return r; };
+const dbDe = (v) => 20 * Math.log10(v + 1e-12);
+const envBanda = (x, sr, lo, hi, q) => rmsQuadros(filtrarBanda(x, sr, lo, hi), Math.max(1, Math.round(q * sr)));
+
+/* a modulação do envelope de uma banda, a 500 Hz de taxa: profundidade RMS das faixas de 0,5 a 8, 8 a 30 e 30 a
+   150 Hz, relativas à média lenta (passa-baixas de ida e volta de segunda ordem) */
+function modulacaoPorFaixa(x, sr, lo, hi) {
+  const env = envBanda(x, sr, lo, hi, 0.002), srE = 1 / 0.002;
+  let mx = 0; for (const v of env) if (v > mx) mx = v;
+  const lento = (f) => {
+    const c = Math.exp(-2 * Math.PI * f / srE), y = new Float64Array(env.length);
+    let a = env[0] ?? 0, b = a;
+    for (let i = 0; i < env.length; i++) { a = c * a + (1 - c) * env[i]; b = c * b + (1 - c) * a; y[i] = b; }
+    a = y[y.length - 1] ?? 0; b = a;
+    for (let i = y.length - 1; i >= 0; i--) { a = c * a + (1 - c) * y[i]; b = c * b + (1 - c) * a; y[i] = b; }
+    return y;
+  };
+  const l05 = lento(0.5), l8 = lento(8), l30 = lento(30), l150 = lento(150);
+  let s1 = 0, s2 = 0, s3 = 0, n = 0;
+  for (let i = 0; i < env.length; i++) {
+    if (!(l05[i] > mx * 0.03)) continue;
+    s1 += (l8[i] / l05[i] - 1) ** 2; s2 += ((l30[i] - l8[i]) / l05[i]) ** 2; s3 += ((l150[i] - l30[i]) / l05[i]) ** 2; n++;
+  }
+  return n ? [Math.sqrt(s1 / n), Math.sqrt(s2 / n), Math.sqrt(s3 / n)] : [0, 0, 0];
+}
+/* fração dos quadros (ativos a `ativoDb`) que fogem da mediana de `w` quadros à volta por mais de `limDb` (negativo: abaixo) */
+function foraDaMediana(e, w, limDb, ativoDb) {
+  const d = Array.from(e, dbDe);
+  let mx = -Infinity; for (const v of d) if (v > mx) mx = v;
+  let n = 0, f = 0;
+  for (let i = 0; i < d.length; i++) {
+    const m = mediana(d.slice(Math.max(0, i - w), i + w + 1));
+    if (m < mx - ativoDb) continue;
+    n++;
+    if (limDb < 0 ? d[i] < m + limDb : d[i] > m + limDb) f++;
+  }
+  return n ? f / n : 0;
+}
+
+/* o trecho em que a camada soa: da primeira à última amostra a menos de 40 dB do pico */
+export function trechoAtivo(a) {
+  let p = 0; for (let i = 0; i < a.length; i++) { const v = Math.abs(a[i]); if (v > p) p = v; }
+  if (!(p > 0)) return a.subarray(0, 0);
+  let i0 = 0; while (i0 < a.length && Math.abs(a[i0]) < p * 0.01) i0++;
+  let i1 = a.length - 1; while (i1 > i0 && Math.abs(a[i1]) < p * 0.01) i1--;
+  return a.subarray(i0, i1 + 1);
+}
+
+/* as medidas de uma camada sozinha (amostras mono, como se ouve): textura, espectro e o grupo `camada` */
+export function medidasDeCamada(amostras, sr) {
+  const x = Float64Array.from(trechoAtivo(amostras));
+  if (x.length < sr * 0.1) return { camada: null, espectro: null, textura: null };
+  const t = texturaDe(x, sr);
+  const [modLento, modMedio] = modulacaoPorFaixa(x, sr, 60, 1000);
+  const [, modAgudo] = modulacaoPorFaixa(x, sr, 1000, Math.min(4000, 0.45 * sr));
+  const grave = envBanda(x, sr, 60, 2000, 0.03);
+  let mx = 0; for (const v of grave) if (v > mx) mx = v;
+  const baque = dbDe(mx) - dbDe(mediana(Array.from(grave).filter((v) => v > mx * 0.05)));
+  let total = 0, alto = 0;
+  const y = filtrarBanda(x, sr, 2000, sr / 2);
+  for (let i = 0; i < x.length; i++) { total += x[i] * x[i]; alto += y[i] * y[i]; }
+  const e50 = rmsQuadros(x, Math.round(0.05 * sr));
+  let p50 = 0; for (const v of e50) if (v > p50) p50 = v;
+  return {
+    espectro: t.espectro,
+    textura: t.textura,
+    camada: {
+      vaos: foraDaMediana(envBanda(x, sr, 60, 1000, 0.01), 12, -9, 30),
+      estalos: foraDaMediana(envBanda(x, sr, 1000, Math.min(4000, 0.45 * sr), 0.005), 10, 8, 40),
+      baque, modLento, modMedio, modAgudo,
+      agudo2k: total > 0 ? alto / total : 0,
+      sustentaS: Array.from(e50).filter((v) => v >= p50 * 10 ** (-12 / 20)).length * 0.05,
+    },
+  };
+}
+
+const P = 'pessoa';
+const PAPELAO = 'A pessoa ouviu o rolar sozinho como "uma caixa de papelão caindo" (trovao) e "um baque seco de algo caindo e depois rolando um pouco" (trovao-perto), em 2026-12-01. ';
+export const REGRAS_CAMADAS = {
+  trovao: {
+    rolar: {
+      'camada.vaos': { max: 0.025, origem: P, etiqueta: 'papelão caindo', nota: PAPELAO + 'O volume some por instantes entre as chegadas: 0,029 e 0,035 nos reprovados; no estrondo das gravações boas, até 0,011 (o primeiro segundo de uma delas, com chuva, chega a 0,045).' },
+      'camada.estalos': { max: 0.03, origem: P, etiqueta: 'algo caindo', nota: PAPELAO + 'Chegadas soltas saltam do agudo: 0,032 e 0,042 nos reprovados, até 0,023 nas gravações.' },
+      'camada.baque': { max: 18, origem: P, etiqueta: 'baque seco', nota: PAPELAO + 'Um golpe salta 19,4 dB do corpo no perto reprovado; o estrondo das gravações fica de 8,4 a 17,9 dB.' },
+      'camada.modLento': { max: 0.75, origem: P, etiqueta: 'lona destapando', nota: 'A pessoa ouviu o rolar do trovao-montanha como "alguém destapando algo com uma lona" e o do perto como algo que cai e rola só um pouco: uma onda só que sobe e desce. Reprovados: 0,81 e 0,98; gravações, de 0,22 a 0,75.' },
+      'camada.modAgudo': { max: 0.4, origem: P, etiqueta: 'algo rolando', nota: PAPELAO + 'O agudo pisca de 8 a 30 Hz: 0,53 no perto reprovado, até 0,33 nas gravações.' },
+    },
+    leito: {
+      'camada.estalos': { max: 0.015, origem: P, etiqueta: 'falhado', nota: 'A pessoa ouviu o leito sozinho como "falhado" (2026-12-01): chegadas esparsas que estalam e somem. Reprovados: 0,027 a 0,082; a cauda das gravações, até 0,010.' },
+      'camada.modMedio': { max: 0.2, origem: P, etiqueta: 'falhado', nota: 'O leito "falhado" tremula de 8 a 30 Hz: 0,22 a 0,42 nos reprovados, até 0,18 na cauda das gravações.' },
+      'textura.curtoseAgudo': { max: 4.2, origem: P, etiqueta: 'falhado', nota: 'O leito "falhado" tinha curtose do agudo de 3,7 a 6,6; a cauda das gravações, até 3,9.' },
+    },
+    eco: {
+      'camada.modAgudo': { max: 0.2, origem: P, etiqueta: 'plástico, sacola', nota: 'A pessoa ouviu o eco sozinho como "alguém mexendo em plástico ou sacola" (2026-12-01): o agudo pisca de 8 a 30 Hz, 0,38 e 0,62 nos reprovados, até 0,16 na cauda das gravações.' },
+      'camada.vaos': { max: 0.015, origem: P, etiqueta: 'plástico, sacola', nota: 'O eco de "plástico" some por instantes: 0,023 e 0,039 nos reprovados, até 0,008 na cauda das gravações.' },
+      'camada.estalos': { max: 0.015, origem: P, etiqueta: 'plástico, sacola', nota: 'O eco de "plástico" estala no agudo: 0,018 e 0,046 nos reprovados, até 0,010 na cauda das gravações.' },
+    },
+    'cauda de ar livre': {
+      'textura.curtoseAgudo': { max: 4.4, origem: P, etiqueta: 'falhado, bitizado', nota: 'A pessoa ouviu a cauda sozinha como "quase bom, mas meio falhado" (trovao, 4,65) e "bitizado, rouco como alguém gripado" (trovao-perto, 4,52), e aprovou a do trovao-montanha (4,28), em 2026-12-01: os choques da cauda crepitam no agudo. A cauda das gravações fica de 3,06 a 3,90.' },
+      'espectro.queda500a2k': { min: 17, origem: P, etiqueta: 'rouco, bitizado', nota: 'A cauda "bitizada, rouca" do trovao-perto caía 15,7 dB de 500 Hz a 2 kHz e deixava o crepitar à mostra; a do trovao, "quase boa", 19,5; a aprovada, do trovao-montanha, 23,6.' },
+    },
+    rasgo: {
+      'camada.agudo2k': { min: 0.3, origem: P, etiqueta: 'madeira batendo', nota: 'A pessoa ouviu o rasgo sozinho como "um cabo de madeira batendo no chão de leve" (trovao-perto, 2026-12-01): um golpe curto com a energia de 250 Hz a 1 kHz e só 0,14 acima de 2 kHz. O estalo de um raio próximo é um rasgo claro, de banda larga.' },
+      'camada.sustentaS': { min: 0.25, origem: P, etiqueta: 'madeira batendo', nota: 'O rasgo de "madeira" ficava 0,15 s a menos de 12 dB do pico: um golpe que cai logo. O rasgo do ar dura algumas centenas de ms.' },
+    },
+  },
+};
+
+/* os itens de aviso das camadas: `porCamada` liga o nome da camada às medidas dela (medidasDeCamada) */
+export function itensCamadas(porCamada, finalidade, avaliar) {
+  const regras = REGRAS_CAMADAS[finalidade];
+  if (!regras || !porCamada) return [];
+  const itens = [];
+  for (const [nome, rs] of Object.entries(regras)) {
+    const d = porCamada[nome];
+    if (!d?.camada) continue;
+    for (const [cam, r] of Object.entries(rs)) {
+      const item = avaliar(d, cam, r, ['pessoa']);
+      itens.push({ ...item, descritor: `${nome}: ${cam}`, camada: nome, etiqueta: r.etiqueta, medidoCom: 'solo da camada' });
+    }
+  }
+  return itens;
+}
+/* as camadas de uma finalidade que têm regra */
+export const camadasComRegra = (finalidade) => Object.keys(REGRAS_CAMADAS[finalidade] ?? {});

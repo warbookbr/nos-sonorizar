@@ -55,8 +55,8 @@ Trovão. Trovão físico: as chegadas de um canal de raio tortuoso viram um estr
 | `comprimento` | num | km | `6` | 1 a 20 | Comprimento do canal do raio, somando o trecho que sobe do chão e o que corre dentro da nuvem; canal mais longo rola por mais tempo. |
 | `duracao` | num | s | `0` | 0 a 30 | Duração alvo: o som se apaga suavemente até esse instante; 0 deixa a geometria e a reverberação decidirem. |
 | `terreno` | enum: `'aberto'`, `'vale'`, `'montanha'` |  | `'aberto'` | sem faixa | Onde se ouve: aberto (descampado), vale (vários ecos discretos até 1,7 s) ou montanha (poucos ecos fortes e tardios, até 2 s). |
-| `obstrucao` | num |  | `0` | 0 a 1 | Quanto do som é barrado no caminho, de 0 (campo aberto) a 1 (atrás de uma montanha): baixa o nível, tira o rasgo e o leito e deixa só os inchaços do rolar chegarem, um pouco mais largos. |
-| `posicao` | num |  | `0` | -1 a 1 | Posição estéreo do som direto, de -1 (esquerda) a 1 (direita); o leito e a reverberação continuam largos. |
+| `obstrucao` | num |  | `0` | 0 a 1 | Quanto do som é barrado no caminho, de 0 (campo aberto) a 1 (atrás de uma montanha): baixa o nível, tira o rasgo e deixa só os inchaços do rolar chegarem, um pouco mais largos. |
+| `posicao` | num |  | `0` | -1 a 1 | Posição estéreo do som direto, de -1 (esquerda) a 1 (direita); o eco e a reverberação continuam largos. |
 
 Exemplos de pedido e os parâmetros que os atendem:
 

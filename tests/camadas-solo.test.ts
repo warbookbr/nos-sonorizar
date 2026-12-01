@@ -61,8 +61,8 @@ describe('camadas de um som', () => {
     expect(um.camadas[0].saida).toBe(true);
   });
   it('as camadas dos sons pedidos têm nomes em linguagem comum', () => {
-    expect(nomesDasCamadas(receita('trovao-esquerda'))).toEqual(['rolar', 'leito', 'cauda de ar livre', 'fundo de tempestade', 'eco']);
-    expect(nomesDasCamadas(receita('trovao-perto'))).toEqual(['rasgo', 'rolar', 'leito', 'cauda de ar livre', 'fundo de tempestade', 'eco']);
+    expect(nomesDasCamadas(receita('trovao-esquerda'))).toEqual(['rolar', 'cauda de ar livre', 'fundo de tempestade', 'eco']);
+    expect(nomesDasCamadas(receita('trovao-perto'))).toEqual(['rasgo', 'rolar', 'cauda de ar livre', 'fundo de tempestade', 'eco']);
     expect(nomesDasCamadas(receita('motor-carro'))).toEqual(['escapamento', 'ruído do escapamento', 'válvulas']);
     expect(nomesDasCamadas(receita('_agua'))).toEqual(['bolhas', 'espuma', 'gorgolejo', 'leito']);
     expect(nomesDasCamadas(receita('rugido-grande'))).toEqual(['voz', 'peito', 'ar']);
