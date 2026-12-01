@@ -70,3 +70,90 @@ Alvos do mapa de cobertura que a família realiza:
 | alvo | finalidade | parâmetros |
 | --- | --- | --- |
 | `trovao` (Trovão) | trovao | `gerar trovao --alvo trovao`, que equivale a `--distancia 2 --intensidade 0.8 --comprimento 7` |
+
+## impacto
+
+Impacto. Um objeto de um material batido por um golpe: estalo pela dureza, modos do material movidos pelo tamanho, corpo grave pela força e cauda de ruído, com superfície e sala opcionais. Cobre batidas em madeira, metal, vidro, pedra e plástico, soco, chute, bloqueio e quedas.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `material` | enum: `'madeira'`, `'metal'`, `'vidro'`, `'pedra'`, `'plastico'`, `'carne'`, `'terra'` |  | `'madeira'` | sem faixa | Material do objeto batido: madeira, metal, vidro, pedra, plástico, carne (soco, chute) ou terra; decide a razão entre os modos, o amortecimento e a cor do golpe. |
+| `forca` | num |  | `0.7` | 0.1 a 1 | Força do golpe, de 0,1 (toque) a 1 (pancada): sobe o nível de todas as camadas e mais o corpo grave que o estalo. |
+| `tamanho` | num | m | `0.3` | 0.03 a 3 | Tamanho do objeto: move a fundamental dos modos (o dobro do tamanho fica uma oitava abaixo), alonga o decaimento e engrossa o corpo grave. |
+| `dureza` | num |  | `0.5` | 0 a 1 | Dureza do golpe, de 0 (mão, pano, borracha) a 1 (martelo, quina): estalo mais curto, mais claro e mais forte, e subida mais rápida. |
+| `superficie` | enum: `'nenhuma'`, `'madeira'`, `'metal'`, `'pedra'`, `'terra'` |  | `'nenhuma'` | sem faixa | Onde o objeto cai ou o que está atrás do golpe; nenhuma é o objeto sozinho. Madeira, metal e pedra somam os modos da superfície, mais graves e mais fracos; terra abafa o estalo. |
+| `fragmentos` | num |  | `0` | 0 a 1 | Quanto o objeto se parte: 0 fica inteiro; acima disso soma uma rajada de cacos em instantes irregulares que se acalma (vidro quebrando, tábua rachando, pedra esfarelando). |
+| `espaco` | enum: `'nenhum'`, `'sala-pequena'`, `'sala'`, `'caverna'`, `'ar-livre'`, `'catedral'`, `'vale'`, `'montanha'` |  | `'nenhum'` | sem faixa | Sala para onde vai parte do som; nenhum deixa o som seco, para o jogo pôr o ambiente. |
+
+Exemplos de pedido e os parâmetros que os atendem:
+
+- batida seca em madeira: `npm run som -- gerar impacto --material madeira --forca 0.7 --tamanho 0.3 --dureza 0.6`
+- pancada em metal: `npm run som -- gerar impacto --material metal --forca 0.8 --tamanho 0.4 --dureza 0.8`
+- soco forte: `npm run som -- gerar impacto --material carne --forca 0.9 --tamanho 0.5 --dureza 0.3`
+- chute no corpo: `npm run som -- gerar impacto --material carne --forca 1 --tamanho 0.9 --dureza 0.4`
+- espada batendo em armadura: `npm run som -- gerar impacto --material metal --forca 0.9 --tamanho 0.8 --dureza 0.9`
+- escudo de madeira bloqueando: `npm run som -- gerar impacto --material madeira --forca 0.9 --tamanho 0.7 --dureza 0.7`
+- copo de vidro batendo na mesa: `npm run som -- gerar impacto --material vidro --forca 0.5 --tamanho 0.1 --dureza 0.8 --superficie madeira`
+- pedra caindo no chão: `npm run som -- gerar impacto --material pedra --forca 0.8 --tamanho 0.2 --dureza 0.8 --superficie pedra`
+- caixa de plástico caindo: `npm run som -- gerar impacto --material plastico --forca 0.6 --tamanho 0.4 --dureza 0.5 --superficie madeira`
+- vidro quebrando: `npm run som -- gerar impacto --material vidro --forca 0.9 --tamanho 0.2 --dureza 0.9 --fragmentos 0.8 --superficie pedra`
+- saco pesado caindo na terra: `npm run som -- gerar impacto --material terra --forca 0.9 --tamanho 0.8 --dureza 0.2`
+
+Pedidos que caem nesta família: impacto, batida, pancada, baque, golpe, colisão, soco, murro, chute, bloqueio, defesa, bater na madeira, bater no metal, pancada em metal, objeto caindo, queda de objeto, coisa caindo no chão, batida em vidro, pedra batendo, impacto em armadura, escudo bloqueando, tapa, impact, hit, thud, knock, punch, kick, block, clang, bonk, wood hit, metal hit, object drop, body hit.
+
+Alvos do mapa de cobertura que a família realiza:
+
+| alvo | finalidade | parâmetros |
+| --- | --- | --- |
+| `impacto-madeira` (Impacto em madeira) | impacto | `gerar impacto --alvo impacto-madeira`, que equivale a `--material madeira` |
+| `impacto-metal` (Impacto em metal) | impacto | `gerar impacto --alvo impacto-metal`, que equivale a `--material metal` |
+| `impacto-vidro` (Impacto em vidro) | impacto | `gerar impacto --alvo impacto-vidro`, que equivale a `--material vidro --tamanho 0.1 --dureza 0.8` |
+| `impacto-pedra` (Impacto em pedra) | impacto | `gerar impacto --alvo impacto-pedra`, que equivale a `--material pedra --dureza 0.7` |
+| `impacto-plastico` (Impacto em plástico) | impacto | `gerar impacto --alvo impacto-plastico`, que equivale a `--material plastico` |
+| `impacto-carne` (Impacto em carne) | impacto | `gerar impacto --alvo impacto-carne`, que equivale a `--material carne --forca 0.7 --tamanho 0.6 --dureza 0.3` |
+| `impacto-armadura` (Impacto em armadura) | impacto | `gerar impacto --alvo impacto-armadura`, que equivale a `--material metal --forca 0.9 --tamanho 0.8 --dureza 0.9` |
+| `soco` (Soco) | impacto | `gerar impacto --alvo soco`, que equivale a `--material carne --forca 0.9 --tamanho 0.5 --dureza 0.3` |
+| `chute` (Chute) | impacto | `gerar impacto --alvo chute`, que equivale a `--material carne --forca 1 --tamanho 0.9 --dureza 0.4` |
+| `bloqueio` (Bloqueio) | impacto | `gerar impacto --alvo bloqueio`, que equivale a `--material madeira --forca 0.9 --tamanho 0.7 --dureza 0.7` |
+| `aterrissagem` (Aterrissagem) | impacto | `gerar impacto --alvo aterrissagem`, que equivale a `--material terra --forca 0.9 --tamanho 0.9 --dureza 0.3` |
+| `quebra-vidro` (Vidro quebrando) | impacto | `gerar impacto --alvo quebra-vidro`, que equivale a `--material vidro --forca 0.9 --tamanho 0.2 --dureza 0.9 --fragmentos 0.8 --superficie pedra` |
+
+## passo
+
+Passo. Passos de pé ou de casco numa superfície, num ritmo: cada batida é o impacto do calçado no chão, com calcanhar e ponta, os modos do piso duro e os grãos da superfície granular; cobre andar, correr, um passo só e os andamentos do cavalo.
+
+| parâmetro | tipo | unidade | padrão | faixa | descrição |
+| --- | --- | --- | --- | --- | --- |
+| `superficie` | enum: `'grama'`, `'terra'`, `'pedra'`, `'madeira'`, `'metal'`, `'cascalho'`, `'neve'`, `'agua'` |  | `'pedra'` | sem faixa | Onde se pisa: grama, terra, pedra, madeira, metal, cascalho, neve ou água rasa. Pedra, madeira e metal dão golpe nítido (madeira e metal com os modos do piso); grama, cascalho, neve e água somam grãos de atrito. |
+| `calcado` | enum: `'descalco'`, `'tenis'`, `'bota'`, `'salto'`, `'casco'` |  | `'bota'` | sem faixa | O que bate no chão: descalço e tênis são macios, bota é firme, salto é um clique agudo, casco é a queratina dura do cavalo (um golpe só por pata). |
+| `peso` | num | kg | `70` | 10 a 800 | Peso de quem anda: mais peso é baque mais grave e mais forte (uma criança perto de 25 kg, um adulto 70, um cavalo 500). |
+| `ritmo` | enum: `'um'`, `'andar'`, `'correr'`, `'trote'`, `'galope'` |  | `'andar'` | sem faixa | Um passo só, andar, correr, trote ou galope. Para pés, trote é uma corrida leve e galope um saltitar; para o casco, andar é o passo de quatro batidas iguais, trote são pares diagonais e galope são quatro batidas desiguais com suspensão. |
+| `ciclos` | inteiro |  | `2` | 1 a 8 | Quantos ciclos do ritmo tocar (no andar de pés, um ciclo são dois passos; no galope, quatro batidas). Sem efeito em um passo. |
+| `espaco` | enum: `'nenhum'`, `'sala-pequena'`, `'sala'`, `'caverna'`, `'ar-livre'`, `'catedral'`, `'vale'`, `'montanha'` |  | `'nenhum'` | sem faixa | Sala para onde vai parte do som (ar-livre para uma estrada, sala para um corredor); nenhum deixa o passo seco, para o jogo pôr o ambiente. |
+| `variacao` | num |  | `0.3` | 0 a 1 | Quanto cada batida varia no instante, na força, no brilho e no grão, sorteado pela semente; 0 repete a mesma batida. |
+
+Exemplos de pedido e os parâmetros que os atendem:
+
+- alguém correndo na grama: `npm run som -- gerar passo --superficie grama --calcado tenis --ritmo correr --ciclos 3`
+- passos de bota em madeira: `npm run som -- gerar passo --superficie madeira --calcado bota --ritmo andar --ciclos 2`
+- cascos de cavalo galopando na estrada de pedra: `npm run som -- gerar passo --superficie pedra --calcado casco --peso 500 --ritmo galope --ciclos 3`
+- cavalo trotando na terra: `npm run som -- gerar passo --superficie terra --calcado casco --peso 500 --ritmo trote --ciclos 3`
+- salto alto no piso de pedra: `npm run som -- gerar passo --superficie pedra --calcado salto --peso 60 --ritmo andar --ciclos 2`
+- passos pesados no cascalho: `npm run som -- gerar passo --superficie cascalho --calcado bota --peso 100 --ritmo andar --ciclos 2`
+- pisada na neve: `npm run som -- gerar passo --superficie neve --calcado bota --ritmo um`
+- andando na água rasa: `npm run som -- gerar passo --superficie agua --calcado bota --ritmo andar --ciclos 2`
+- pés descalços no chão de madeira: `npm run som -- gerar passo --superficie madeira --calcado descalco --peso 60 --ritmo andar --ciclos 2`
+- passos numa grade de metal: `npm run som -- gerar passo --superficie metal --calcado bota --ritmo andar --ciclos 2`
+
+Pedidos que caem nesta família: passo, passos, pisada, pisando, andando, andar, caminhando, correndo, corrida, pegada, passos na grama, passos no cascalho, passos na neve, passos na madeira, passos de bota, salto alto, pés descalços, cascos, cascos de cavalo, cavalo galopando, galope, trote, cavalgada, chapinhar, pisando na água, footstep, footsteps, walking, running, steps, hooves, horse gallop, horse trot, galloping, stomp.
+
+Alvos do mapa de cobertura que a família realiza:
+
+| alvo | finalidade | parâmetros |
+| --- | --- | --- |
+| `passo-grama` (Passo na grama) | passo | `gerar passo --alvo passo-grama`, que equivale a `--superficie grama --calcado tenis --ritmo andar` |
+| `passo-pedra` (Passo na pedra) | passo | `gerar passo --alvo passo-pedra`, que equivale a `--superficie pedra --calcado bota --ritmo andar` |
+| `passo-madeira` (Passo na madeira) | passo | `gerar passo --alvo passo-madeira`, que equivale a `--superficie madeira --calcado bota --ritmo andar` |
+| `passo-metal` (Passo no metal) | passo | `gerar passo --alvo passo-metal`, que equivale a `--superficie metal --calcado bota --ritmo andar` |
+| `passo-cascalho` (Passo no cascalho) | passo | `gerar passo --alvo passo-cascalho`, que equivale a `--superficie cascalho --calcado bota --ritmo andar` |
+| `passo-agua` (Passo na água rasa) | passo | `gerar passo --alvo passo-agua`, que equivale a `--superficie agua --calcado bota --ritmo andar` |
