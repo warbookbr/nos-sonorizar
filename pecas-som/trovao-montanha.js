@@ -12,7 +12,7 @@ export const FORMATO = { v: 1, tipo: 'som' };
 
 /* dimensionais nomeados: mexer varia o som sem tocar na estrutura dos passos. Os
    números saem via String(double) — reimportar reabre o MESMO bit (não arredonda). */
-export const PARAMS = { distancia: 6000, comprimento: 7000, altura: 2000, janela: 4.261, duracao: 15.325, corteGrao: 8000, larguraRolar: 2.514, larguraFino: 25, corteRolar: 2652, corteRolarFim: 1061, atrasoRolar: 0.7, entradaRolar: 0.198, fade: 0.4, nivelRolar: 1, nivelRonco: 0.565, roncoQueda: 2.5, roncoOnda: 0.55, roncoCorte: 220, corteCauda: 899, inicioCauda: 1.696, subidaCauda: 1.2, quedaCauda: 10.979, duracaoCauda: 12.179, nivelCauda: 0.212, ritmoCauda: 8.234, corteCaudaFim: 405, corteGrave: 45, nivel: 0.475, posicao: 0, abertura: 0.75, envio: 0.45 };
+export const PARAMS = { distancia: 6000, comprimento: 7000, altura: 2000, janela: 4.261, duracao: 15.325, corteGrao: 8000, larguraRolar: 2.514, larguraFino: 25, corteRolar: 2652, corteRolarFim: 1061, atrasoRolar: 0.7, entradaRolar: 0.198, fade: 0.4, nivelRolar: 1, nivelRonco: 0.565, roncoQueda: 2.5, roncoOnda: 0.55, roncoCorte: 600, corteCauda: 899, inicioCauda: 1.696, subidaCauda: 1.2, quedaCauda: 10.979, duracaoCauda: 12.179, nivelCauda: 0.212, ritmoCauda: 8.234, corteCaudaFim: 405, corteGrave: 45, nivel: 0.475, posicao: 0, abertura: 0.75, envio: 0.45 };
 
 /* semente do RNG determinístico (o ruído sai dela): reabrir com a mesma semente
    reproduz o mesmo som — sem ela, reabrir mudaria o chiado. */

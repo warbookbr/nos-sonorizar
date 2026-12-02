@@ -55,6 +55,8 @@ export const MEDIDAS = {
   'resumoEventos.porSegundo': { unidade: '/s', texto: 'eventos por segundo audível', de: (P) => P.resumoEventos.porSegundo },
   'espaco.reflexaoPico': { unidade: '', texto: 'reflexão isolada (pico da autocorrelação branqueada de 2 a 40 ms)', de: (P) => P.espaco.reflexaoPico },
   'espaco.cauda.t60S': { unidade: 's', texto: 'T60 da cauda depois do último evento forte', de: (P) => P.espaco.cauda?.t60S },
+  'entreFaixas.medioSoltoDb': { unidade: 'dB', texto: 'médio solto do grave (desvio, em blocos de 100 ms, da diferença médio menos grave em torno do escurecimento)', de: (P) => P.entreFaixas?.medioSoltoDb },
+  'entreFaixas.comodulacaoMedio': { unidade: '', texto: 'faixas finas do médio pulando juntas (correlação das bandas auditivas de 300 Hz a 2 kHz, de 2 a 40 Hz)', de: (P) => P.entreFaixas?.comodulacaoMedio },
   'faixas[4000].curtose': { unidade: '', texto: 'curtose da faixa de 4 kHz (3 é ruído liso; acima, estalos)', de: (P) => faixa(P, 4000)?.curtose },
   'tom.planicidadeMediana': { unidade: '', texto: 'planicidade do espectro de 100 Hz a 10 kHz (perto de 0 é colorido; perto de 1, plano)', de: (P) => P.tom.planicidadeMediana },
 };

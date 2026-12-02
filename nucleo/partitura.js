@@ -134,6 +134,19 @@ function filtrarOitava(x, sr, fc) {
   return idaEVolta(x, ks);
 }
 const passaBaixa = (x, sr, f) => idaEVolta(x, [biquad('pb', f, Math.SQRT1_2, sr)]);
+/* passa-faixa de ganho 1 no centro (RBJ); dois em cascata, com Q = fc·0,644/largura, dão a largura pedida a -3 dB */
+function passaFaixa(f, q, sr) {
+  const w = 2 * Math.PI * f / sr, al = Math.sin(w) / (2 * q), a0 = 1 + al;
+  return [al / a0, 0, -al / a0, -2 * Math.cos(w) / a0, (1 - al) / a0];
+}
+/* ida e volta com a borda estendida em ímpar (2·x0 menos o espelho), como o filtfilt: um sinal que não começa em
+   zero (um nível em dB) não vira um degrau na entrada do filtro */
+function idaEVoltaImpar(x, ks, pad) {
+  const n = x.length, p = Math.min(pad, n - 1), e = new Float64Array(n + 2 * p);
+  for (let i = 0; i < p; i++) { e[i] = 2 * x[0] - x[p - i]; e[n + p + i] = 2 * x[n - 1] - x[n - 2 - i]; }
+  e.set(x, p);
+  return idaEVolta(e, ks).subarray(p, p + n);
+}
 
 /* potência suavizada (passa-baixa em min(fc/4, 60 Hz)) e amostrada a cada `passo` amostras */
 function envoltoria(y, sr, fc, passo) {
@@ -306,6 +319,69 @@ function curtoseMediana(y, sr, ativo, passo) {
     if (m2 > 0) ks.push(m4 / (m2 * m2));
   }
   return mediana(ks);
+}
+
+/* ---------- o médio contra o grave, e o médio por dentro (2026-12-02) ----------
+   Nasceram da leitura do trovão de quinta versão, que a pessoa ouviu como "plástico grosso sendo chacoalhado
+   fortemente". Duas medidas, conferidas nas gravações de trovão e de lona e sacola do dicionário:
+
+   medioSoltoDb: o quanto o médio (500 Hz a 2 kHz) sobe e desce por conta própria, sem o grave (63 a 250 Hz) junto.
+   É o desvio-padrão, em dB, da diferença médio menos grave em blocos de 100 ms a menos de 20 dB do bloco mais
+   forte, em torno da reta que melhor a acompanha (a reta é o escurecimento, que fica de fora). Num trovão as
+   chegadas trazem o grave e o médio juntos, e as que chegam no mesmo instante andaram o mesmo caminho e
+   perderam o mesmo agudo no ar: a diferença anda devagar e reta (as treze gravações ficam de 1,3 a 3,5 dB). Um
+   som em que o médio entra e sai sobre um grave que não o acompanha soa como duas coisas, um ruído de médio se
+   mexendo na frente de um ronco.
+
+   comodulacaoMedio: se as faixas finas do médio (bandas auditivas de largura ERB, de 300 Hz a 2 kHz) sobem e
+   descem juntas na escala de 25 a 500 ms. É a média da correlação entre as envoltórias em dB, filtradas de 2 a 40
+   Hz, de cada banda com a que fica duas bandas acima, nos quadros a menos de 20 dB do pico. Um estalo de folha
+   dobrando é um pulso de banda larga, que faz todas as faixas pularem juntas (plástico amassado, de 0,6 a 0,9);
+   o ronco de muitas chegadas sobrepostas faz cada faixa ondular por conta própria (trovões, de 0,1 a 0,6). */
+function medioSolto(grave, medio, larga) {
+  const B = Math.round(0.1 * TAXA_ENVOLTORIA), n = Math.floor(larga.length / B);
+  const g = [], m = [], tot = [];
+  for (let i = 0; i < n; i++) {
+    let sg = 0, sm = 0, st = 0;
+    for (let k = i * B; k < (i + 1) * B; k++) { sg += grave[k]; sm += medio[k]; st += larga[k]; }
+    g.push(sg); m.push(sm); tot.push(st);
+  }
+  const mx = Math.max(...tot), t = [], d = [];
+  for (let i = 0; i < n; i++) if (db10(tot[i] / mx) > LIMIARES.persistenciaDb && g[i] > 0 && m[i] > 0) { t.push(i * 0.1); d.push(db10(m[i]) - db10(g[i])); }
+  if (d.length < 8) return null;
+  const reg = regressao(t, d); if (!reg) return null;
+  let s = 0; for (let i = 0; i < d.length; i++) s += (d[i] - (reg.a * t[i] + reg.b)) ** 2;
+  return r(Math.sqrt(s / d.length), 2);
+}
+/* centros de bandas auditivas igualmente espaçadas na escala ERB (Glasberg e Moore) */
+export const erbHz = (f) => 24.7 * (1 + 0.00437 * f);
+function centrosErb(lo, hi, n) {
+  const e = (f) => 21.4 * Math.log10(1 + 0.00437 * f), ie = (E) => (10 ** (E / 21.4) - 1) / 0.00437;
+  return Array.from({ length: n }, (_, i) => ie(e(lo) + (e(hi) - e(lo)) * i / (n - 1)));
+}
+export const BANDAS_COMODULACAO = centrosErb(60, 8000, 48).filter((f) => f >= 300 && f <= 2000);
+function comodulacaoMedio(x, sr, passo, te, L, a0, a1) {
+  const bandas = BANDAS_COMODULACAO.filter((fc) => fc + erbHz(fc) / 2 < 0.45 * sr);
+  if (bandas.length < 4) return null;
+  /* só o trecho audível entra no filtro (o silêncio de fora daria um degrau que todas as faixas dividem), com o
+     piso a 60 dB do pico de cada faixa, e os quadros a 0,1 s das pontas ficam de fora (o filtro ainda sente a borda); pede 0,4 s de quadros */
+  const borda = Math.round(0.1 * te), at = [];
+  for (let k = a0 + borda; k <= a1 - borda; k++) if (L[k] > LIMIARES.persistenciaDb) at.push(k - a0);
+  if (at.length < 0.4 * te) return null;
+  const banda = [biquad('pa', 2, Math.SQRT1_2, te), biquad('pb', 40, Math.SQRT1_2, te)];
+  const env = bandas.map((fc) => {
+    const bw = erbHz(fc);
+    const k = passaFaixa(fc, fc * 0.644 / bw, sr), y = idaEVolta(x, [k, k]);
+    const p = new Float64Array(y.length); for (let i = 0; i < y.length; i++) p[i] = y[i] * y[i];
+    const s = passaBaixa(p, sr, Math.min(60, bw));
+    let mx = 0; for (let k = a0; k <= a1; k++) mx = Math.max(mx, s[k * passo] ?? 0);
+    const lg = new Float64Array(a1 - a0 + 1); for (let k = a0; k <= a1; k++) lg[k - a0] = db10(Math.max(s[k * passo] ?? 0, mx * 1e-6));
+    const f = idaEVoltaImpar(lg, banda, Math.round(te));
+    return Float64Array.from(at, (k) => f[k]);
+  });
+  const cs = [];
+  for (let i = 0; i + 2 < env.length; i++) { const c = correlacao(env[i], env[i + 2]); if (c != null) cs.push(c); }
+  return cs.length ? r(cs.reduce((a, b) => a + b, 0) / cs.length, 2) : null;
 }
 
 /* ---------- ressonâncias de um evento ---------- */
@@ -510,6 +586,8 @@ export function transcrever(entrada, sr, opcoes = {}) {
     entreFaixas.vizinhasMiuda = r(media(vm), 2);
     if (fortes.length >= 4) entreFaixas.graveAgudoMiuda = r(correlacao(miudo[fortes[0]], miudo[fortes[fortes.length - 1]]), 2);
   }
+  entreFaixas.medioSoltoDb = medioSolto(grupo.grave, grupo.medio, larga);
+  entreFaixas.comodulacaoMedio = comodulacaoMedio(x, sr, passo, te, L, a0, a1);
 
   /* ---------- eventos ---------- */
   const lag = Math.round(0.03 * te);
@@ -811,6 +889,7 @@ function nivelFaixas(P) {
   for (const [nome, v] of Object.entries(P.grupos)) o.push(v ? `    ${nome.padEnd(6)} ${pad(n_(v.fracao * 100, 0), 3)}%  pico ${n_(v.picoS)} s  ativo ${n_(v.ativo20S)} s  cai20 ${n_(v.cai20S)} s  ret ${v.retomadas}` : `    ${nome.padEnd(6)} sem som`);
   const ef = P.entreFaixas;
   o.push(`  faixas vizinhas andam juntas: lento ${n_(ef.vizinhasLenta)}, miúdo ${n_(ef.vizinhasMiuda)}; grave com agudo no miúdo ${n_(ef.graveAgudoMiuda)}`);
+  o.push(`  médio solto do grave (desvio da diferença médio menos grave em blocos de 100 ms, sem o escurecimento): ${n_(ef.medioSoltoDb, 2)} dB; faixas finas do médio pulando juntas (2 a 40 Hz): ${n_(ef.comodulacaoMedio)}`);
   o.push(`  grave antes do pico: ${n_(g.graveAntes500MsDb, 1)} dB a 0,5 s e ${n_(g.graveAntes250MsDb, 1)} dB a 0,25 s; centro ${n_(g.centroNoPicoHz, 0)} Hz no pico e ${n_(g.centroNoFimHz, 0)} Hz no fim (escurecimento ${n_(g.escurecimentoDbS, 2)} dB/s); piso ${n_(g.pisoDb, 1)} dB`);
   const gm = g.modulacao;
   if (gm) o.push(`  modulação do nível largo: ${n_(gm.profundidade['0,5-2'])}/${n_(gm.profundidade['2-8'])}/${n_(gm.profundidade['8-32'])}/${n_(gm.profundidade['32-90'])}${gm.picoFracao > 0.3 ? `, ritmo ${n_(gm.picoHz, 1)} Hz (${n_(gm.picoFracao * 100, 0)}% da modulação de 4 a 90 Hz)` : ', sem ritmo dominante'}`);

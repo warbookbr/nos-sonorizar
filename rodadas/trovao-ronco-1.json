@@ -5004,5 +5004,9 @@
     "canonSha": "0f9e7a24ee828899426af672f162f19cc30b11ead8efbf9dae76147a30a88c11"
    }
   }
- ]
+ ],
+ "encerrada": {
+  "data": "2026-12-02",
+  "motivo": "rodada de um protótipo antigo do ronco; o ronco entrou no gerador na quinta versão e mudou de novo em 2026-12-02"
+ }
 }

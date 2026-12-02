@@ -1,6 +1,6 @@
 # Trovão
 
-O trovão é a família mais trabalhada do repositório e a única montada pela física em vez de camadas desenhadas. Existe o gerador `trovao` (`nucleo/geradores/trovao.js`), que realiza o alvo `trovao` do mapa, e as receitas geradas `trovao` (tempestade rolando ao ar livre, a 3 km), `trovao-perto`, `trovao-medio`, `trovao-longe`, `trovao-montanha` (atrás de uma montanha) e `trovao-esquerda` (posicionado à esquerda). Comece sempre por ele: `npm run som -- familias trovao` mostra os parâmetros e os exemplos de pedido. A versão atual é a quinta (seção própria abaixo), com três camadas: o rolar, o ronco e a cauda de ar livre; as seções das versões anteriores ficam como história.
+O trovão é a família mais trabalhada do repositório e a única montada pela física em vez de camadas desenhadas. Existe o gerador `trovao` (`nucleo/geradores/trovao.js`), que realiza o alvo `trovao` do mapa, e as receitas geradas `trovao` (tempestade rolando ao ar livre, a 3 km), `trovao-perto`, `trovao-medio`, `trovao-longe`, `trovao-montanha` (atrás de uma montanha) e `trovao-esquerda` (posicionado à esquerda). Comece sempre por ele: `npm run som -- familias trovao` mostra os parâmetros e os exemplos de pedido. A versão atual é a quinta (seção própria abaixo), com a correção do ronco de 2026-12-02, e tem três camadas: o rolar, o ronco e a cauda de ar livre; as seções das versões anteriores ficam como história.
 
 ## Camadas e por que existem
 
@@ -47,6 +47,25 @@ A leitura de cada trovão novo contra o verbete, com as notas dos vizinhos (a no
 O crítico de escuta novo, cego, leu `trovao` nos seis sem saber o pedido, e disse "sim" a cinco e "em parte" ao trovão à esquerda, porque só o estrondo vai para a esquerda e o ronco e a cauda, que são largos, puxam o fim para o centro. Ele também apontou, para a escuta decidir, que o ronco já começa a uns 15 dB do pico no primeiro instante (o começo precisa soar em menos de 5 ms, pela regra técnica de resposta ao jogo), que o perto soa mais de meia distância que de perto (o estalo vem de dentro do ronco e tem pouco agudo) e que alguns podem lembrar "caminhão passando longe".
 
 O que ficou em aberto: a textura do médio continua lisa (curtose de 3,0 a 3,1 de 300 Hz a 1 kHz, contra o mínimo de 3,2 da regra de textura, que as gravações distantes também não alcançam), e é o aviso de "lona" que segue valendo nos seis, menos no perto; o rolar do perto salta 18,5 dB do corpo, meio dB acima da regra do "baque seco" (o reprovado saltava 19,4); o trovão longe sobe devagar (3,8 s, acima dos 1,97 s do perfil); e o trovão à esquerda não fica à esquerda até o fim. A pessoa ainda não ouviu a quinta versão.
+
+## Correção de 2026-12-02: o médio solto do grave
+
+A pessoa ouviu a quinta versão na biblioteca e disse: "tem algo de errado com o rolar deles, parece plástico grosso sendo chacoalhado fortemente; não sei explicar o que falta e o que tem de mais". A leitura da sessão era um tremor rápido e irregular de volume no médio (de 4 a 20 vezes por segundo) e estalinhos de dobra. A medida não confirmou isso. O som inteiro e cada camada foram comparados, por faixa e por janela, com o estrondo das treze gravações de trovão do dicionário e com as 28 de lona e sacola (`.cache/`), em bandas auditivas de largura ERB: o tremor de 4 a 20 Hz no médio do rolar fica de 2,3 a 2,9 dB, e o dos trovões de 2,1 a 3,6; as faixas do médio pulando juntas, no corpo do rolar, ficam de 0,12 a 0,38, e as dos trovões de 0,04 a 0,54; a curtose do agudo segue de 3,4 a 3,9, dentro dos trovões; e a lona chacoalhada (paraquedas e lona plástica) tem as mesmas estatísticas de textura de um trovão no corpo. As faixas só pulam juntas no começo do rolar sozinho, que nasce do silêncio.
+
+O que separou os seis trovões das gravações foi outra coisa: o médio andava sozinho. Nos trovões gravados o médio (500 Hz a 2 kHz) sobe e desce com o grave (63 a 250 Hz), porque os dois vêm das mesmas chegadas, e as que chegam no mesmo instante andaram o mesmo caminho e perderam o mesmo agudo no ar; a diferença médio menos grave anda devagar e reta, a uns 3 a 8 dB, com desvio de 1,5 a 3,6 dB em torno da reta. Na quinta versão o ronco era ruído só de grave (até 220 Hz): o som começava com 0,7 s de grave puro, o médio a 30 dB abaixo, depois o médio do rolar entrava de uma vez, saía antes do fim, e o desvio ia a 4,2 a 6,2 dB. É um ruído de médio se mexendo na frente de um ronco que não o acompanha, que é o que a pessoa descreveu como plástico sendo chacoalhado; o que faltava era o ronco ter o médio que as chegadas trazem, e o que sobrava era o médio do rolar aparecendo e sumindo sozinho. A medida virou `entreFaixas.medioSoltoDb` no transcritor (`docs/compor/partitura.md`), a condição `medio-junto` do verbete do trovão (física até 4 dB; conferida de 1,51 a 3,04 dB nas sete de treino) e a `medio-solto` da lona e sacola (acessória: nas gravações a lona vai de 1,4 a 6,5 dB e separa pouco do trovão). As faixas do médio pulando juntas também entraram no transcritor (`comodulacaoMedio`), como descrição, e ficaram fora das condições porque não separam.
+
+A correção, no gerador e não nas receitas: o corte do ronco (`MODELO.roncoCorte`) foi de 220 para 600 Hz, com o segundo passa-baixa em 840 Hz, e o ronco passou a trazer o médio uns 7 dB abaixo do grave, como as gravações. O rolar e a cauda aprovada não mudaram. Nas receitas, só o `roncoCorte` dos PARAMS mudou. Antes e depois:
+
+| som | médio solto antes | depois | trovão antes | depois | lona antes | depois | escurece antes | depois |
+|---|---|---|---|---|---|---|---|---|
+| `trovao` | 6,20 dB | 2,07 dB | 0,93, falha medio-junto | 1,00, 9 de 9 | 0,47 | 0,43 | 2,1 dB/s | 0,5 dB/s |
+| `trovao-perto` | 5,76 dB | 2,62 dB | 0,94 | 1,00 | 0,52 | 0,52 | | |
+| `trovao-medio` | 4,67 dB | 2,01 dB | 0,95 | 1,00 | 0,49 | 0,45 | | |
+| `trovao-longe` | 5,61 dB | 2,94 dB | 0,94 | 1,00 | 0,45 | 0,43 | | |
+| `trovao-montanha` | 4,20 dB | 1,55 dB | 0,96 | 1,00 | 0,46 | 0,38 | | |
+| `trovao-esquerda` | 6,11 dB | 2,32 dB | 0,93 | 1,00 | 0,50 | 0,50 | | |
+
+Os seis passam nas nove condições do verbete, nas faixas físicas e conferidas, e não param cedo (cai 20 dB de vez em 4,8 s no `trovao`). Ficaram os avisos de textura lisa do médio que já valiam (curtose de 300 Hz a 1 kHz de 2,9 a 3,0, contra o mínimo de 3,2 calibrado nas gravações próximas; os trovões distantes gravados medem de 2,9 a 3,2 no transcritor), e a curtose de 1 a 4 kHz passou a ficar logo abaixo do mesmo mínimo (3,09 a 3,20), porque o ruído do ronco agora chega ao médio; e o "baque seco" do rolar do perto (18,5 dB, meio dB acima da regra), que já existia.
 
 ## Regras da escuta por camada
 

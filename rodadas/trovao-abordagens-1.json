@@ -3979,5 +3979,9 @@
     "canonSha": "07889eb065c8d3d166ecb62343d92707638e6c73d832fcdc141e192547a00ab5"
    }
   }
- ]
+ ],
+ "encerrada": {
+  "data": "2026-12-02",
+  "motivo": "rodada entre abordagens de protótipos antigos (docs/pesquisa/2026-12-01-trovao-sem-gravacao/); o trovão foi refeito na quinta versão"
+ }
 }

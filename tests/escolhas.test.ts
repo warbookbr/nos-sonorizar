@@ -5,7 +5,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
-import { aplicarMudancas, relativo, valorDoAlvo, validarRodada, receitaDaVersao, converterEscolha, validarEscolhas, vencedoras, baseVencedora, saidaDaCamada } from '../nucleo/escolhas.js';
+import { aplicarMudancas, relativo, valorDoAlvo, validarRodada, receitaDaVersao, converterEscolha, validarEscolhas, vencedoras, baseVencedora, saidaDaCamada, rodadaAberta } from '../nucleo/escolhas.js';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { trechoAudivel, nomesDasCamadas } from '../nucleo/camadas.js';
 // @ts-expect-error — módulo .mjs das ferramentas (sem tipos)
@@ -77,6 +77,17 @@ describe('versões de uma rodada', () => {
     const ruim = { ...r, id: 'Ruim', data: 'ontem', extra: 1, pergunta: '', pares: [{ ...r.pares[0], b: { ...r.pares[0].a } }, { ...r.pares[1], id: 'p1' }] };
     const e = validarRodada(ruim, 'outro.json').join('\n');
     for (const m of [/extra/, /id deve/, /data/, /pergunta/, /mesma versão/, /repetido/]) expect(e).toMatch(m);
+  });
+
+  it('uma rodada encerrada valida, fica fora da biblioteca e pede data e motivo', () => {
+    const r = { ...rodadaTeste(), encerrada: { data: '2026-12-02', motivo: 'protótipo antigo' } };
+    expect(validarRodada(r)).toEqual([]);
+    expect(rodadaAberta(r)).toBe(false);
+    expect(rodadaAberta(rodadaTeste())).toBe(true);
+    expect(validarRodada({ ...r, encerrada: { data: 'ontem', motivo: '' } }).join('\n')).toMatch(/encerrada/);
+    const indice = JSON.parse(readFileSync(new URL('../biblioteca/indice.json', import.meta.url), 'utf8'));
+    expect(indice.rodadas.every((x: any) => rodadaAberta(x))).toBe(true);
+    expect(rodadaAberta(lerRodadas().rodadas['trovao-rolar-1'])).toBe(false);
   });
 
   it('as rodadas de rodadas/ validam, e cada versão tem o canonSha da sua receita', () => {

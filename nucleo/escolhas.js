@@ -6,7 +6,11 @@
      { FORMATO: { v: 1, tipo: 'rodada-escolha' }, id, data, som, camada | null, pergunta,
        base: { receita, canonSha, de? },
        pares: [{ id, rotulo, alvo, a: versao, b: versao }],
-       apos?: id da rodada anterior }
+       apos?: id da rodada anterior,
+       encerrada?: { data, motivo } }
+   Uma rodada `encerrada` (a de um protótipo que já não existe, ou a que já deu o que tinha de dar) fica no
+   repositório com as escolhas registradas, mas sai da biblioteca: a aba Escolher só mostra as rodadas abertas
+   (`rodadaAberta`), para a pessoa não ver como pendente o que ninguém vai usar. `motivo` diz por quê, em uma frase.
    `pergunta` é a frase que a pessoa lê, em linguagem comum. `rotulo` é para a sessão (o que varia naquele par,
    "densidade", "brilho") e a página não o mostra. Cada versão é a base com mudanças:
      versao = { mudancas: { alvo: valor }, canonSha, regras?: { ok, fora: [medida] } }
@@ -154,7 +158,7 @@ export function validarRodada(r, arquivo = null) {
   if (!ehObj(r)) return [`${onde}: não é objeto`];
   const erros = [], e = (m) => erros.push(`${onde}: ${m}`);
   if (r.FORMATO?.v !== 1 || r.FORMATO?.tipo !== 'rodada-escolha') e('FORMATO deve ser {v:1, tipo:"rodada-escolha"}');
-  for (const k of Object.keys(r)) if (!['FORMATO', 'id', 'data', 'som', 'camada', 'pergunta', 'base', 'pares', 'apos'].includes(k)) e(`campo "${k}" desconhecido`);
+  for (const k of Object.keys(r)) if (!['FORMATO', 'id', 'data', 'som', 'camada', 'pergunta', 'base', 'pares', 'apos', 'encerrada'].includes(k)) e(`campo "${k}" desconhecido`);
   if (!RE_ID.test(r.id ?? '')) e('id deve ser minúsculas, números e hífen');
   if (arquivo && r.id && arquivo !== `${r.id}.json`) e(`o arquivo deveria se chamar ${r.id}.json`);
   if (!ehData(r.data)) e('data deve ser AAAA-MM-DD');
@@ -162,6 +166,8 @@ export function validarRodada(r, arquivo = null) {
   if (r.camada != null && !ehEtiquetaCamada(r.camada)) e('camada deve ser o nome curto de uma camada ou null');
   if (typeof r.pergunta !== 'string' || !r.pergunta.trim() || r.pergunta.length > PERGUNTA_MAX) e(`pergunta deve ser texto de 1 a ${PERGUNTA_MAX} letras`);
   if (r.apos != null && !RE_ID.test(r.apos)) e('apos deve ser o id de uma rodada');
+  if (r.encerrada != null && (!ehObj(r.encerrada) || !ehData(r.encerrada.data) || typeof r.encerrada.motivo !== 'string' || !r.encerrada.motivo.trim() || r.encerrada.motivo.length > 300
+    || Object.keys(r.encerrada).some((k) => !['data', 'motivo'].includes(k)))) e('encerrada deve ser { data: AAAA-MM-DD, motivo: texto de até 300 letras }');
   if (!ehObj(r.base) || !ehObj(r.base.receita) || !Array.isArray(r.base.receita.PASSOS) || !RE_SHA.test(r.base.canonSha ?? '')) e('base deve ser { receita, canonSha }');
   else if (r.base.receita.meta?.nome !== r.som) e('a receita da base deve ser do som da rodada');
   if (!Array.isArray(r.pares) || !r.pares.length || r.pares.length > PARES_MAX) { e(`pares deve ser lista de 1 a ${PARES_MAX}`); return erros; }
@@ -180,6 +186,9 @@ export function validarRodada(r, arquivo = null) {
   });
   return erros;
 }
+
+/* a rodada ainda pede escolha da pessoa (a biblioteca só mostra estas) */
+export const rodadaAberta = (r) => !r?.encerrada;
 
 /* a receita de uma versão de um par, a partir da base da rodada */
 export function receitaDaVersao(rodada, par, lado) {

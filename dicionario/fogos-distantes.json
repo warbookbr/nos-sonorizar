@@ -262,6 +262,8 @@
      "resumoEventos.porSegundo": 3.54,
      "espaco.reflexaoPico": 0.07,
      "espaco.cauda.t60S": 1.04,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 7.6,
      "tom.planicidadeMediana": 0.01
     }
@@ -293,6 +295,8 @@
      "resumoEventos.porSegundo": 1.26,
      "espaco.reflexaoPico": 0.05,
      "espaco.cauda.t60S": 1.13,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 3.6,
      "tom.planicidadeMediana": 0.02
     }
@@ -324,6 +328,8 @@
      "resumoEventos.porSegundo": 2.13,
      "espaco.reflexaoPico": 0.08,
      "espaco.cauda.t60S": 0.98,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 5.7,
      "tom.planicidadeMediana": 0
     }
@@ -355,6 +361,8 @@
      "resumoEventos.porSegundo": 1.91,
      "espaco.reflexaoPico": 0.04,
      "espaco.cauda.t60S": 1.59,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 3.9,
      "tom.planicidadeMediana": 0.02
     }
@@ -386,6 +394,8 @@
      "resumoEventos.porSegundo": 2.35,
      "espaco.reflexaoPico": 0.11,
      "espaco.cauda.t60S": 1.37,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 5.9,
      "tom.planicidadeMediana": 0.03
     }
@@ -417,6 +427,8 @@
      "resumoEventos.porSegundo": 1,
      "espaco.reflexaoPico": 0.08,
      "espaco.cauda.t60S": 1.28,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 3.7,
      "tom.planicidadeMediana": 0.02
     }
@@ -448,6 +460,8 @@
      "resumoEventos.porSegundo": 2.22,
      "espaco.reflexaoPico": 0.06,
      "espaco.cauda.t60S": 1.15,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 3.8,
      "tom.planicidadeMediana": 0.01
     }
@@ -479,6 +493,8 @@
      "resumoEventos.porSegundo": 1.75,
      "espaco.reflexaoPico": 0.05,
      "espaco.cauda.t60S": 0.83,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 4.4,
      "tom.planicidadeMediana": 0.01
     }
@@ -510,6 +526,8 @@
      "resumoEventos.porSegundo": 0.88,
      "espaco.reflexaoPico": 0.09,
      "espaco.cauda.t60S": 1.28,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 4.5,
      "tom.planicidadeMediana": 0
     }
@@ -541,6 +559,8 @@
      "resumoEventos.porSegundo": 1.96,
      "espaco.reflexaoPico": 0.11,
      "espaco.cauda.t60S": 1.98,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 3.1,
      "tom.planicidadeMediana": 0
     }
@@ -572,6 +592,8 @@
      "resumoEventos.porSegundo": 1.94,
      "espaco.reflexaoPico": 0.05,
      "espaco.cauda.t60S": 1.48,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 6.4,
      "tom.planicidadeMediana": 0.01
     }
@@ -603,6 +625,8 @@
      "resumoEventos.porSegundo": 4.82,
      "espaco.reflexaoPico": 0.05,
      "espaco.cauda.t60S": 0.1,
+     "entreFaixas.medioSoltoDb": 2.82,
+     "entreFaixas.comodulacaoMedio": 0.39,
      "faixas[4000].curtose": 20,
      "tom.planicidadeMediana": 0.24
     }
@@ -634,6 +658,8 @@
      "resumoEventos.porSegundo": 1.72,
      "espaco.reflexaoPico": 0.03,
      "espaco.cauda.t60S": 3.61,
+     "entreFaixas.medioSoltoDb": 2.55,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 6.2,
      "tom.planicidadeMediana": 0.23
     }
@@ -665,6 +691,8 @@
      "resumoEventos.porSegundo": 3.56,
      "espaco.reflexaoPico": 0.03,
      "espaco.cauda.t60S": 2.83,
+     "entreFaixas.medioSoltoDb": 5.2,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 10.5,
      "tom.planicidadeMediana": 0.01
     }
@@ -696,6 +724,8 @@
      "resumoEventos.porSegundo": 3.5,
      "espaco.reflexaoPico": 0.05,
      "espaco.cauda.t60S": 1.79,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 3,
      "tom.planicidadeMediana": 0
     }
@@ -727,6 +757,8 @@
      "resumoEventos.porSegundo": 0.88,
      "espaco.reflexaoPico": 0.06,
      "espaco.cauda.t60S": 2.13,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 5,
      "tom.planicidadeMediana": 0.01
     }
@@ -758,6 +790,8 @@
      "resumoEventos.porSegundo": 2.1,
      "espaco.reflexaoPico": 0.06,
      "espaco.cauda.t60S": 0.98,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": 0.55,
      "faixas[4000].curtose": 4.3,
      "tom.planicidadeMediana": 0.04
     }
@@ -789,6 +823,8 @@
      "resumoEventos.porSegundo": 0.79,
      "espaco.reflexaoPico": 0.06,
      "espaco.cauda.t60S": 1.79,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 4.1,
      "tom.planicidadeMediana": 0.02
     }
@@ -820,6 +856,8 @@
      "resumoEventos.porSegundo": 1.19,
      "espaco.reflexaoPico": 0.07,
      "espaco.cauda.t60S": 1.24,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 3.9,
      "tom.planicidadeMediana": 0.12
     }
@@ -851,6 +889,8 @@
      "resumoEventos.porSegundo": 2.15,
      "espaco.reflexaoPico": 0.14,
      "espaco.cauda.t60S": 1.02,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 4.4,
      "tom.planicidadeMediana": 0.06
     }
@@ -882,6 +922,8 @@
      "resumoEventos.porSegundo": 1.39,
      "espaco.reflexaoPico": 0.07,
      "espaco.cauda.t60S": 1.04,
+     "entreFaixas.medioSoltoDb": null,
+     "entreFaixas.comodulacaoMedio": null,
      "faixas[4000].curtose": 3.8,
      "tom.planicidadeMediana": 0.11
     }

@@ -24,7 +24,8 @@
      pesquisa): as chegadas duram o que a geometria manda e vão escurecendo sozinhas, porque cada uma passa
      pela absorção do ar do seu caminho, e um passa-baixa que desce enquanto o som vai embora completa isso;
      as ondas em N são densas (trechos de um metro) e largas, para o agudo ser a soma lisa de muitas chegadas;
-   - o ronco por baixo (ronco.mjs da pesquisa) é ruído grave de 28 a 220 Hz que já soa quando o som começa,
+   - o ronco por baixo (ronco.mjs da pesquisa) é ruído grave de 28 a 600 Hz (220 Hz até a correção de 2026-12-02,
+     abaixo, em MODELO.roncoCorte) que já soa quando o som começa,
      sobe devagar até o estrondo principal, cai devagar depois dele e volta a inchar algumas vezes, cada vez
      mais fraco, com um vaivém lento ao acaso: o estrondo sai de dentro dele em vez de sair do silêncio;
    - a cauda de ar livre é a da quarta versão, que a pessoa aprovou no trovão atrás da montanha: chegadas de
@@ -65,9 +66,12 @@ export const MODELO = {
   /* o ronco por baixo: nível do leito no estrondo sobre o pico do rolar, quanto antes do estrondo ele começa a
      subir (s), quanto do topo ele já tem no começo do som, quantos segundos o leito leva para cair 20 dB depois do
      estrondo, as retomadas (quantas, em quantos segundos, quanto caem por segundo, em dB), o vaivém (Hz e
-     profundidade), o teto do grave (Hz) e a abertura no estéreo */
+     profundidade), o corte do ronco (Hz) e a abertura no estéreo. O corte era 220 Hz até 2026-12-02: um ronco só de
+     grave, sobre o qual o médio do rolar entrava e saía sozinho (o médio solto do grave media de 4,2 a 6,2 dB, e as
+     treze gravações de trovão, de 1,5 a 3,6), e a pessoa ouviu "plástico grosso sendo chacoalhado". Em 600 Hz o
+     ronco traz o médio que as chegadas trazem, uns 7 dB abaixo do grave, como nas gravações */
   roncoNivel: 0.18, roncoAntes: 1.5, roncoFundo: 0.45, roncoQueda: 2.5, roncoRetomadas: 6, roncoEspalha: 5, roncoQuedaDbS: 5, roncoVolta: 1.2, roncoContido: 0.85,
-  roncoOndaHz: 0.9, roncoOnda: 0.55, roncoCorte: 220, roncoAbertura: 0.4,
+  roncoOndaHz: 0.9, roncoOnda: 0.55, roncoCorte: 600, roncoAbertura: 0.4,
   /* a cauda de ar livre (a aprovada): corte longe e perto, RT60 longe e perto, nível, largura dos choques (ms),
      taxa (choques/s), quantas vezes a taxa cai durante a queda, absorção, e quanto ela escurece */
   caudaCorte: [970, 1000], caudaQueda: [9, 8], caudaNivel: 0.23, caudaLargura: 3, caudaTaxa: 2000, caudaRarear: 1, caudaCorteGrao: 3000, caudaPolos: 2, caudaEscurece: 0.45,

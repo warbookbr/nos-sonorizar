@@ -142,6 +142,26 @@
    }
   },
   {
+   "id": "medio-junto",
+   "medida": "entreFaixas.medioSoltoDb",
+   "fisica": {
+    "min": null,
+    "max": 4
+   },
+   "peso": "tipico",
+   "porque": "o grave e o médio vêm das mesmas chegadas, e as que chegam no mesmo instante andaram o mesmo caminho e perderam o mesmo agudo no ar: a diferença médio menos grave anda devagar e reta (o escurecimento), e o que sobra é a variação de forma entre centenas de ondas N somadas a cada 100 ms, que fica em poucos dB; um médio que entra e sai sem o grave junto é outra fonte na frente do ronco",
+   "fontes": [
+    "velocidade-do-som",
+    "iso-9613-1",
+    "few-1986"
+   ],
+   "conferida": {
+    "min": 1.51,
+    "max": 3.04,
+    "gravacoes": 7
+   }
+  },
+  {
    "id": "ar-livre",
    "medida": "espaco.reflexaoPico",
    "fisica": {
@@ -274,7 +294,8 @@
    "fonte": "lona-sacola",
    "palavras": [
     "lona de plástico grossa",
-    "mexendo em sacola"
+    "mexendo em sacola",
+    "plástico grosso sendo chacoalhado"
    ],
    "separa": [
     {
@@ -284,6 +305,10 @@
     {
      "condicao": "sem-agudo",
      "texto": "o estalo da folha tem agudo; o trovão longe não"
+    },
+    {
+     "condicao": "medio-junto",
+     "texto": "no trovão o médio sobe e desce com o grave (de 1,5 a 3,6 dB de desvio nas treze gravações); quando o médio entra e sai sozinho sobre um ronco só de grave, a pessoa ouve um plástico sendo chacoalhado na frente do ronco (a quinta versão media de 4,2 a 6,2 dB)"
     }
    ],
    "provaMinima": 1
@@ -363,7 +388,8 @@
   "O pico teórico de Few e Dessler (f perto de c/(2,6 R0), cerca de 250 Hz para R0 de 0,5 m) sai mais agudo que o medido; a regra usa o medido (Holmes et al., 40 a 80 Hz).",
   "O escurecimento (grave sobre médio subindo depois do pico) aparece em cinco de oito trovões do teste do projeto e falta em três; sozinho não separa nada, por isso não está na assinatura.",
   "O detector de ressonâncias do transcritor acha de 0 a 6 picos \"estáveis\" em trovões gravados (ruído de vento, gravador); a ausência de ressonância é física mas ainda não é medida confiável, e ficou fora da assinatura.",
-  "O grave já soa antes do estrondo principal nas gravações que têm som antes dele: meio segundo antes, de 6 a 33 dB abaixo do pico (mediana 15, cinco gravações), e no instante do golpe a uns 10 dB do próprio máximo; a pessoa pediu esse \"ronco por baixo\" ao ouvir protótipos que nasciam do silêncio como caixa caindo (docs/pesquisa/2026-12-01-trovao-sem-gravacao.md). Medido pelo medir-ronco.py da pesquisa, e não pelo transcritor; não virou regra."
+  "O grave já soa antes do estrondo principal nas gravações que têm som antes dele: meio segundo antes, de 6 a 33 dB abaixo do pico (mediana 15, cinco gravações), e no instante do golpe a uns 10 dB do próprio máximo; a pessoa pediu esse \"ronco por baixo\" ao ouvir protótipos que nasciam do silêncio como caixa caindo (docs/pesquisa/2026-12-01-trovao-sem-gravacao.md). Medido pelo medir-ronco.py da pesquisa, e não pelo transcritor; não virou regra.",
+  "As faixas finas do médio (bandas auditivas de 300 Hz a 2 kHz) pulando juntas, de 2 a 40 Hz (`entreFaixas.comodulacaoMedio`), foram medidas em 2026-12-02 contra a lona e sacola: 0,12 a 0,60 nos trovões e 0,33 a 0,68 nas lonas e plásticos, sobrepostas; o tremor rápido do médio (de 4 a 20 Hz) e a curtose do agudo também não separam o trovão da lona chacoalhada (paraquedas e lona plástica). Não viraram regra. O que separou o trovão de quinta versão, ouvido como \"plástico grosso sendo chacoalhado\", das gravações foi o médio solto do grave (condição medio-junto)."
  ],
  "conferencia": {
   "observacao": "Treino: as sete gravações boas do acervo gravacoes/trovao.json, ouvidas pela pessoa. Prova: quatro trovões de Kinoton e dois do OpenGameArt, nenhum usado para escrever as faixas; rain-thunder traz chuva junto.",
@@ -392,6 +418,8 @@
      "resumoEventos.porSegundo": 1.24,
      "espaco.reflexaoPico": 0.04,
      "espaco.cauda.t60S": 6.43,
+     "entreFaixas.medioSoltoDb": 2,
+     "entreFaixas.comodulacaoMedio": 0.6,
      "faixas[4000].curtose": 3.2,
      "tom.planicidadeMediana": 0
     }
@@ -420,6 +448,8 @@
      "resumoEventos.porSegundo": 1.62,
      "espaco.reflexaoPico": 0.04,
      "espaco.cauda.t60S": 4.22,
+     "entreFaixas.medioSoltoDb": 1.57,
+     "entreFaixas.comodulacaoMedio": 0.45,
      "faixas[4000].curtose": 3.9,
      "tom.planicidadeMediana": 0
     }
@@ -448,6 +478,8 @@
      "resumoEventos.porSegundo": 1.32,
      "espaco.reflexaoPico": 0.04,
      "espaco.cauda.t60S": 8.51,
+     "entreFaixas.medioSoltoDb": 2.86,
+     "entreFaixas.comodulacaoMedio": 0.51,
      "faixas[4000].curtose": 4,
      "tom.planicidadeMediana": 0
     }
@@ -476,6 +508,8 @@
      "resumoEventos.porSegundo": 0.94,
      "espaco.reflexaoPico": 0.11,
      "espaco.cauda.t60S": 5.23,
+     "entreFaixas.medioSoltoDb": 1.51,
+     "entreFaixas.comodulacaoMedio": 0.41,
      "faixas[4000].curtose": 4.1,
      "tom.planicidadeMediana": 0
     }
@@ -504,6 +538,8 @@
      "resumoEventos.porSegundo": 0.4,
      "espaco.reflexaoPico": 0.02,
      "espaco.cauda.t60S": 13.86,
+     "entreFaixas.medioSoltoDb": 1.67,
+     "entreFaixas.comodulacaoMedio": 0.42,
      "faixas[4000].curtose": 3.2,
      "tom.planicidadeMediana": 0
     }
@@ -532,6 +568,8 @@
      "resumoEventos.porSegundo": 0.53,
      "espaco.reflexaoPico": 0.02,
      "espaco.cauda.t60S": 14.45,
+     "entreFaixas.medioSoltoDb": 3.04,
+     "entreFaixas.comodulacaoMedio": 0.14,
      "faixas[4000].curtose": 3.1,
      "tom.planicidadeMediana": 0
     }
@@ -560,6 +598,8 @@
      "resumoEventos.porSegundo": 0.42,
      "espaco.reflexaoPico": 0.03,
      "espaco.cauda.t60S": 5.19,
+     "entreFaixas.medioSoltoDb": 2.4,
+     "entreFaixas.comodulacaoMedio": 0.2,
      "faixas[4000].curtose": 3.1,
      "tom.planicidadeMediana": 0
     }
@@ -588,6 +628,8 @@
      "resumoEventos.porSegundo": 0.17,
      "espaco.reflexaoPico": 0.03,
      "espaco.cauda.t60S": 35.84,
+     "entreFaixas.medioSoltoDb": 3.58,
+     "entreFaixas.comodulacaoMedio": 0.28,
      "faixas[4000].curtose": 3.1,
      "tom.planicidadeMediana": 0
     }
@@ -616,6 +658,8 @@
      "resumoEventos.porSegundo": 0.62,
      "espaco.reflexaoPico": 0.03,
      "espaco.cauda.t60S": 11.25,
+     "entreFaixas.medioSoltoDb": 3.46,
+     "entreFaixas.comodulacaoMedio": 0.35,
      "faixas[4000].curtose": 3.1,
      "tom.planicidadeMediana": 0
     }
@@ -644,6 +688,8 @@
      "resumoEventos.porSegundo": 0.57,
      "espaco.reflexaoPico": 0.03,
      "espaco.cauda.t60S": 23.15,
+     "entreFaixas.medioSoltoDb": 2.78,
+     "entreFaixas.comodulacaoMedio": 0.27,
      "faixas[4000].curtose": 3.2,
      "tom.planicidadeMediana": 0
     }
@@ -672,6 +718,8 @@
      "resumoEventos.porSegundo": 0.36,
      "espaco.reflexaoPico": 0.03,
      "espaco.cauda.t60S": 17.12,
+     "entreFaixas.medioSoltoDb": 1.96,
+     "entreFaixas.comodulacaoMedio": 0.12,
      "faixas[4000].curtose": 3.1,
      "tom.planicidadeMediana": 0
     }
@@ -702,6 +750,8 @@
      "resumoEventos.porSegundo": 0.89,
      "espaco.reflexaoPico": 0.04,
      "espaco.cauda.t60S": 14.44,
+     "entreFaixas.medioSoltoDb": 2.47,
+     "entreFaixas.comodulacaoMedio": 0.42,
      "faixas[4000].curtose": 3,
      "tom.planicidadeMediana": 0
     }
@@ -734,6 +784,8 @@
      "resumoEventos.porSegundo": 0.38,
      "espaco.reflexaoPico": 0.02,
      "espaco.cauda.t60S": null,
+     "entreFaixas.medioSoltoDb": 3.21,
+     "entreFaixas.comodulacaoMedio": 0.25,
      "faixas[4000].curtose": 3.1,
      "tom.planicidadeMediana": 0.1
     }

@@ -15,6 +15,7 @@ import { join } from 'node:path';
 import { REPO } from './lib/repo.mjs';
 import { lerAprovacoes, canonShaDe } from './lib/aprovacoes.mjs';
 import { lerRodadas } from './lib/rodada.mjs';
+import { rodadaAberta } from '../nucleo/escolhas.js';
 
 const ARQ = join(REPO, 'biblioteca/indice.json');
 const args = process.argv.slice(2);
@@ -27,8 +28,10 @@ const indice = {
   sons: receitas.map((f) => { const receita = JSON.parse(readFileSync(join(REPO, 'receitas', f), 'utf8')); return { arquivo: `receitas/${f}`, canonSha: canonShaDe(receita), receita }; }),
   /* os veredictos da pessoa (aprovacoes/), que a página cruza com o canonSha de cada som */
   aprovacoes: lerAprovacoes().registros,
-  /* as rodadas de "escolher entre dois", na ordem do id */
-  rodadas: Object.values(rodadas),
+  /* as rodadas de "escolher entre dois" ainda abertas, na ordem do id (as encerradas ficam em rodadas/ e nas
+     escolhas registradas, fora da página); `--com-encerradas` põe todas no pacote, só para a bancada testar a aba
+     quando não há rodada aberta */
+  rodadas: Object.values(rodadas).filter((r) => (args.includes('--pacote') && args.includes('--com-encerradas')) || rodadaAberta(r)),
   /* estado de cada capacidade (lacunas/), para o painel de cobertura */
   capacidades: Object.fromEntries(readdirSync(join(REPO, 'lacunas')).filter((f) => f.endsWith('.json')).sort().map((f) => {
     const l = JSON.parse(readFileSync(join(REPO, 'lacunas', f), 'utf8'));

@@ -14,6 +14,7 @@ import { carregarPlaywright, lancar } from '../lib/navegador.mjs';
 import { importar, camadasDoRepositorio } from '../vereditos.mjs';
 import { importarEscolhas } from '../escolhas.mjs';
 import { lerRodadas } from '../lib/rodada.mjs';
+import { rodadaAberta } from '../../nucleo/escolhas.js';
 import { validarAprovacoes } from '../../nucleo/aprovacoes.js';
 
 execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--pacote'], { stdio: 'ignore' });
@@ -356,9 +357,20 @@ async function bancadaVeredito(browser, erros) {
 const CAPTURA_ESCOLHA = '/tmp/claude-0/-home-user-nos-sonorizar/697bfdb6-5eb9-5427-8e3c-6d77289490b5/scratchpad/escolha.png';
 async function bancadaEscolha(browser, erros) {
   const { rodadas } = lerRodadas();
-  const r = Object.values(rodadas)[0];
-  /* o banco falso começa vazio: a aba conta os pares de todas as rodadas */
-  const pendentes = Object.values(rodadas).reduce((n, x) => n + x.pares.length, 0);
+  /* a página só leva as rodadas abertas; sem nenhuma aberta, a aba é testada num pacote com as encerradas
+     (`--com-encerradas`), refeito sem elas no fim */
+  const abertas = Object.values(rodadas).filter(rodadaAberta), deTeste = !abertas.length;
+  const lista = deTeste ? Object.values(rodadas) : abertas;
+  if (!lista.length) { ok(true, 'sem rodada nenhuma em rodadas/: a aba Escolher fica de fora'); return; }
+  if (deTeste) execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--pacote', '--com-encerradas'], { stdio: 'ignore' });
+  try { await testarEscolha(browser, erros, rodadas, lista); } finally {
+    if (deTeste) execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--pacote'], { stdio: 'ignore' });
+  }
+}
+async function testarEscolha(browser, erros, rodadas, lista) {
+  const r = lista[0];
+  /* o banco falso começa vazio: a aba conta os pares de todas as rodadas da página */
+  const pendentes = lista.reduce((n, x) => n + x.pares.length, 0);
   const falso = () => {
     const docs = new Map(), ouvintes = new Map();
     let n = 0;
@@ -581,6 +593,11 @@ try {
   }
   await page.setViewportSize({ width: 1280, height: 900 });
   await bancadaVeredito(browser, erros);
+  {
+    const abertas = Object.values(lerRodadas().rodadas).filter(rodadaAberta);
+    const visivel = await page.$eval('#aba-escolher', (b) => !b.hidden);
+    ok(visivel === abertas.length > 0, `a aba Escolher só aparece com rodada aberta (${abertas.length} abertas; as encerradas ficam fora da página)`);
+  }
   await bancadaEscolha(browser, erros);
 
   /* a lista e o detalhe não podem se sobrepor durante a rolagem, nas três larguras */
