@@ -21,7 +21,7 @@ import { chegadasDaNuvem, grafoDaReceita, sementeDaNuvem } from '../motor/somnuc
 // @ts-expect-error — módulo .mjs das ferramentas (sem tipos)
 import { diffGolden, textoDoDiff } from '../tools/lib/diffgolden.mjs';
 // @ts-expect-error — módulo .mjs das ferramentas (sem tipos)
-import { corpoDoAgente, argumentosDoClaude, mensagemDoCritico } from '../tools/critico.mjs';
+import { corpoDoAgente, argumentosDoClaude, mensagemCega, mensagemDoPedido, receitaNeutra, linhaDe, vereditoDe } from '../tools/critico.mjs';
 // @ts-expect-error — módulo .mjs das ferramentas (sem tipos)
 import { rotulosDasVersoes, lerVersoes, combinacoes } from '../tools/laboratorio.mjs';
 
@@ -228,11 +228,31 @@ describe('crítico de escuta', () => {
     const corpo = corpoDoAgente(readFileSync(raiz('.claude/agents/critico-de-escuta.md'), 'utf8'));
     expect(corpo.startsWith('Você é o crítico de escuta')).toBe(true);
     expect(corpo).not.toMatch(/^name:/m);
-    const args = argumentosDoClaude(mensagemDoCritico('trovão', '/x/som-a.png', '/x/som-a.txt'), corpo);
-    expect(args.slice(0, 2)).toEqual(['-p', 'Pedido: "trovão". Prancha de escuta: /x/som-a.png (e a descrição em /x/som-a.txt).']);
-    expect(args.slice(args.indexOf('--tools'))).toEqual(['--tools', 'Read,Glob']);
+    const cega = mensagemCega({ partitura: '/x/som-a-partitura.txt', leitura: '/x/som-a-leitura.txt', verbetes: '/x/verbetes.txt', png: '/x/som-a.png', txt: '/x/som-a.txt' });
+    const args = argumentosDoClaude(cega, corpo);
+    expect(args[0]).toBe('-p');
+    expect(args.slice(args.indexOf('--tools'), args.indexOf('--tools') + 2)).toEqual(['--tools', 'Read,Glob']);
     expect(args[args.indexOf('--allowedTools') + 1]).toBe('Read,Glob');
+    expect(args).not.toContain('--resume');
+    expect(argumentosDoClaude(mensagemDoPedido('trovão'), corpo, { retomar: 'abc' }).slice(-2)).toEqual(['--resume', 'abc']);
     expect(() => corpoDoAgente('sem cabeçalho')).toThrow(/cabeçalho/);
+  });
+  it('a primeira volta não leva o pedido, e a receita vai sem o que diz o que ela é', () => {
+    const cega = mensagemCega({ partitura: '/x/p.txt', leitura: '/x/l.txt', verbetes: '/x/v.txt' });
+    expect(cega).toMatch(/ainda não sabe o que foi pedido/);
+    expect(cega).not.toMatch(/trov|pedido era/i);
+    expect(mensagemDoPedido('trovão perto', 'rolar')).toMatch(/O pedido era: "trovão perto"\. .*"rolar"/);
+    const r = receitaNeutra(json('receitas/trovao.json'));
+    expect(r.meta).toEqual({ estilo: 'realista' });
+    expect(JSON.stringify(r.meta)).not.toMatch(/trov/);
+    expect(r.PASSOS).toEqual(json('receitas/trovao.json').PASSOS);
+  });
+  it('lê a fonte e o veredito das respostas, com ou sem negrito', () => {
+    expect(linhaDe('**Fonte:** `trovao`. Porque...\nmais', 'Fonte')).toBe('`trovao`. Porque...');
+    expect(vereditoDe('**Veredito:** em parte.\n')).toBe('em parte');
+    expect(vereditoDe('Veredito: não')).toBe('não');
+    expect(vereditoDe('Veredito: sim, porque')).toBe('sim');
+    expect(vereditoDe('sem linha')).toBe(null);
   });
 });
 
