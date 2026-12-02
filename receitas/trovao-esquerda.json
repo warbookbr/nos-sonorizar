@@ -6,7 +6,7 @@
   },
   "meta": {
     "nome": "trovao-esquerda",
-    "desc": "Trovão gerado a 1,5 km (a média distância, com um estrondo que cresce e rola), saindo de um ronco grave por baixo: canal de 7 km, intensidade 0,6, 15,98 s, terreno aberto, à esquerda (-0,6).",
+    "desc": "Trovão gerado a 1,5 km (a média distância, com um estrondo que cresce e rola), saindo de um ronco grave por baixo: canal de 7 km, intensidade 0,6, 17,23 s, terreno aberto, à esquerda (-0,6).",
     "alvo": "trovao",
     "finalidade": "trovao",
     "estilo": "realista",
@@ -33,12 +33,13 @@
     "comprimento": 7000,
     "altura": 2000,
     "janela": 4.457,
-    "duracao": 15.977,
+    "duracao": 17.225,
     "corteGrao": 8000,
     "larguraRolar": 2.208,
     "larguraFino": 25,
     "corteRolar": 2706,
     "corteRolarFim": 1082,
+    "corteAr": 1353,
     "atrasoRolar": 0.7,
     "entradaRolar": 0.121,
     "fade": 0.4,
@@ -59,7 +60,7 @@
     "nivel": 0.87,
     "posicao": -0.6,
     "abertura": 0.75,
-    "envio": 0.45
+    "envio": 0
   },
   "PASSOS": [
     [
@@ -191,6 +192,556 @@
       }
     ],
     [
+      "nuvem",
+      {
+        "id": "rolarArNuvem",
+        "modelo": "poisson",
+        "forma": "onda-n",
+        "largura": 4,
+        "taxa": 2000,
+        "variacao": 0.9,
+        "distancia": "distancia",
+        "corte": "corteGrao",
+        "polos": 2,
+        "duracao": 16.525,
+        "inicio": 0.7,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "rolarArGrave",
+        "de": "rolarArNuvem",
+        "tipo": "passa-baixa",
+        "freq": "corteAr",
+        "q": 0.5,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "rolarArEscurece",
+        "de": "rolarArGrave",
+        "freq0": "corteAr",
+        "freq1": "corteCaudaFim",
+        "tempo": 6.823,
+        "inicio": 0.7,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr0Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 0.7,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr0",
+        "de": "rolarAr0Env",
+        "valor": 0.014,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr1Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 0.9,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr1",
+        "de": "rolarAr1Env",
+        "valor": 0.048,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr2Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 1.1,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr2",
+        "de": "rolarAr2Env",
+        "valor": 0.038,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr3Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 1.3,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr3",
+        "de": "rolarAr3Env",
+        "valor": 0.09,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr4Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 1.5,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr4",
+        "de": "rolarAr4Env",
+        "valor": 0.133,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr5Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 1.7,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr5",
+        "de": "rolarAr5Env",
+        "valor": 0.186,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr6Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 1.9,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr6",
+        "de": "rolarAr6Env",
+        "valor": 0.133,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr7Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 2.1,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr7",
+        "de": "rolarAr7Env",
+        "valor": 0.186,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr8Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 2.3,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr8",
+        "de": "rolarAr8Env",
+        "valor": 0.101,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr9Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 2.5,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr9",
+        "de": "rolarAr9Env",
+        "valor": 0.006,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr10Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 2.7,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr10",
+        "de": "rolarAr10Env",
+        "valor": 0.007,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr11Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 2.9,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr11",
+        "de": "rolarAr11Env",
+        "valor": 0.006,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr12Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 3.1,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr12",
+        "de": "rolarAr12Env",
+        "valor": 0.057,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr13Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 3.3,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr13",
+        "de": "rolarAr13Env",
+        "valor": 0.015,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr14Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 3.5,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr14",
+        "de": "rolarAr14Env",
+        "valor": 0.005,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr15Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 3.7,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr15",
+        "de": "rolarAr15Env",
+        "valor": 0.004,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr16Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 3.9,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr16",
+        "de": "rolarAr16Env",
+        "valor": 0.007,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr17Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 4.1,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr17",
+        "de": "rolarAr17Env",
+        "valor": 0.016,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr18Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 4.3,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr18",
+        "de": "rolarAr18Env",
+        "valor": 0.083,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr19Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 4.5,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr19",
+        "de": "rolarAr19Env",
+        "valor": 0.064,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "rolarAr20Env",
+        "de": "rolarArGrave",
+        "ataque": 0.2,
+        "pico": 1,
+        "decaimento": 9.097,
+        "duracao": 9.297,
+        "inicio": 4.7,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarAr20",
+        "de": "rolarAr20Env",
+        "valor": 0.036,
+        "camada": "rolar"
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "rolarArSoma",
+        "de": [
+          "rolarAr0",
+          "rolarAr1",
+          "rolarAr2",
+          "rolarAr3",
+          "rolarAr4",
+          "rolarAr5",
+          "rolarAr6",
+          "rolarAr7",
+          "rolarAr8",
+          "rolarAr9",
+          "rolarAr10",
+          "rolarAr11",
+          "rolarAr12",
+          "rolarAr13",
+          "rolarAr14",
+          "rolarAr15",
+          "rolarAr16",
+          "rolarAr17",
+          "rolarAr18",
+          "rolarAr19",
+          "rolarAr20"
+        ],
+        "camada": "rolar"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "rolarArNivel",
+        "de": "rolarArSoma",
+        "valor": "nivelRolar",
+        "camada": "rolar"
+      }
+    ],
+    [
+      "largura",
+      {
+        "id": "rolarArLargo",
+        "de": "rolarArNivel",
+        "abertura": "abertura",
+        "camada": "rolar"
+      }
+    ],
+    [
       "ruido",
       {
         "id": "roncoRuido",
@@ -285,7 +836,7 @@
           "vezes": 1.842
         },
         "duracao": 5.168,
-        "inicio": 3.341,
+        "inicio": 3.28,
         "camada": "ronco"
       }
     ],
@@ -294,7 +845,7 @@
       {
         "id": "roncoVolta0",
         "de": "roncoVolta0Env",
-        "valor": 0.415,
+        "valor": 0.515,
         "camada": "ronco"
       }
     ],
@@ -310,7 +861,7 @@
           "vezes": 1.97
         },
         "duracao": 5.428,
-        "inicio": 4.416,
+        "inicio": 4.247,
         "camada": "ronco"
       }
     ],
@@ -319,7 +870,7 @@
       {
         "id": "roncoVolta1",
         "de": "roncoVolta1Env",
-        "valor": 0.262,
+        "valor": 0.41,
         "camada": "ronco"
       }
     ],
@@ -335,7 +886,7 @@
           "vezes": 1.706
         },
         "duracao": 4.984,
-        "inicio": 5.351,
+        "inicio": 5.088,
         "camada": "ronco"
       }
     ],
@@ -344,7 +895,7 @@
       {
         "id": "roncoVolta2",
         "de": "roncoVolta2Env",
-        "valor": 0.155,
+        "valor": 0.296,
         "camada": "ronco"
       }
     ],
@@ -360,7 +911,7 @@
           "vezes": 2.04
         },
         "duracao": 5.625,
-        "inicio": 6.061,
+        "inicio": 5.728,
         "camada": "ronco"
       }
     ],
@@ -369,7 +920,7 @@
       {
         "id": "roncoVolta3",
         "de": "roncoVolta3Env",
-        "valor": 0.109,
+        "valor": 0.242,
         "camada": "ronco"
       }
     ],
@@ -385,7 +936,7 @@
           "vezes": 1.797
         },
         "duracao": 5.237,
-        "inicio": 6.589,
+        "inicio": 6.202,
         "camada": "ronco"
       }
     ],
@@ -394,7 +945,7 @@
       {
         "id": "roncoVolta4",
         "de": "roncoVolta4Env",
-        "valor": 0.082,
+        "valor": 0.204,
         "camada": "ronco"
       }
     ],
@@ -410,7 +961,7 @@
           "vezes": 1.457
         },
         "duracao": 4.171,
-        "inicio": 7.588,
+        "inicio": 7.102,
         "camada": "ronco"
       }
     ],
@@ -419,7 +970,57 @@
       {
         "id": "roncoVolta5",
         "de": "roncoVolta5Env",
-        "valor": 0.047,
+        "valor": 0.146,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoVolta6Env",
+        "de": "roncoGrave",
+        "ataque": 0.575,
+        "pico": 1,
+        "decaimento": {
+          "de": "roncoQueda",
+          "vezes": 1.555
+        },
+        "duracao": 4.462,
+        "inicio": 7.93,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoVolta6",
+        "de": "roncoVolta6Env",
+        "valor": 0.089,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoVolta7Env",
+        "de": "roncoGrave",
+        "ataque": 0.446,
+        "pico": 1,
+        "decaimento": {
+          "de": "roncoQueda",
+          "vezes": 1.686
+        },
+        "duracao": 4.661,
+        "inicio": 8.937,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoVolta7",
+        "de": "roncoVolta7Env",
+        "valor": 0.052,
         "camada": "ronco"
       }
     ],
@@ -435,7 +1036,9 @@
           "roncoVolta2",
           "roncoVolta3",
           "roncoVolta4",
-          "roncoVolta5"
+          "roncoVolta5",
+          "roncoVolta6",
+          "roncoVolta7"
         ],
         "camada": "ronco"
       }
@@ -1260,6 +1863,7 @@
         "id": "mistura",
         "de": [
           "rolarPan",
+          "rolarArLargo",
           "roncoLargo",
           "caudaLarga"
         ]
@@ -1291,14 +1895,6 @@
         "tipo": "tanh",
         "drive": 1,
         "nivel": 1
-      }
-    ],
-    [
-      "espaco",
-      {
-        "de": "saida",
-        "sala": "ar-livre",
-        "envio": "envio"
       }
     ]
   ],

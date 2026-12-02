@@ -75,12 +75,12 @@ describe('gerador trovao: a receita', () => {
     for (const proibida of ['oscilador', 'ressonador', 'fm']) expect(ops).not.toContain(proibida);
     // o único lfo é o vaivém ao acaso do ronco, que não tem altura
     expect(r.PASSOS.filter(([op]: any) => op === 'lfo').map(([, a]: any) => [a.id, a.tipo])).toEqual([['roncoVaivem', 'acaso']]);
-    // as únicas varreduras são as do corte dos filtros do rolar e da cauda, que escurecem enquanto o som vai embora
-    expect(r.PASSOS.filter(([op]: any) => op === 'alturaEnv').map(([, a]: any) => a.de)).toEqual(['rolarGrave', 'caudaGrave']);
+    // as únicas varreduras são as do corte dos filtros do rolar, do ar do rolar e da cauda, que escurecem enquanto o som vai embora
+    expect(r.PASSOS.filter(([op]: any) => op === 'alturaEnv').map(([, a]: any) => a.de)).toEqual(['rolarGrave', 'rolarArGrave', 'caudaGrave']);
     const nuvens = r.PASSOS.filter(([op]: any) => op === 'nuvem').map(([, a]: any) => a);
     /* quinta versão (2026-12-02): o rolar é o canal inteiro em ondas em N, com grãos de ruído nas mesmas chegadas
        para o miúdo de banda larga; a cauda são chegadas de Poisson densas; o rasgo, o leito e o eco saíram */
-    expect(nuvens.map((n: any) => [n.id, n.modelo, n.forma])).toEqual([['rolar', 'raio', 'onda-n'], ['rolarFino', 'raio', 'grao'], ['cauda', 'poisson', 'onda-n']]);
+    expect(nuvens.map((n: any) => [n.id, n.modelo, n.forma])).toEqual([['rolar', 'raio', 'onda-n'], ['rolarFino', 'raio', 'grao'], ['rolarArNuvem', 'poisson', 'onda-n'], ['cauda', 'poisson', 'onda-n']]);
     expect(nuvens.find((n: any) => n.id === 'rolar').segmento).toBeLessThanOrEqual(1);
     // as duas nuvens do rolar seguem as mesmas chegadas
     for (const n of nuvens.filter((x: any) => x.modelo === 'raio')) expect(n.canal, n.id).toBe(1);
@@ -97,9 +97,9 @@ describe('gerador trovao: a receita', () => {
     expect(r.PASSOS.some(([, a]: any) => /^rolarInchado/.test(a.id ?? ''))).toBe(false);
   });
 
-  it('o terreno escolhe a sala do marcador espaco', () => {
-    const sala = (terreno: string) => gerar('trovao', { terreno }, 1).PASSOS.find(([op]: any) => op === 'espaco')[1].sala;
-    expect(sala('aberto')).toBe('ar-livre');
+  it('o descampado não tem sala; o vale e a montanha devolvem os ecos das encostas', () => {
+    const sala = (terreno: string) => gerar('trovao', { terreno }, 1).PASSOS.find(([op]: any) => op === 'espaco')?.[1].sala;
+    expect(sala('aberto')).toBeUndefined();
     expect(sala('vale')).toBe('vale');
     expect(sala('montanha')).toBe('montanha');
   });
@@ -162,12 +162,25 @@ describe('gerador trovao: a física', () => {
     expect(atras.corteRolar).toBeLessThan(aberto.corteRolar);
   });
 
+  it('o ar livre do rolar segue a energia do rolar, cai devagar e não é uma resposta fixa', () => {
+    const r = gerar('trovao', MEDIO, 1);
+    /* chegadas de Poisson (cada disparo do ar de um jeito), e não uma sala por convolução */
+    expect(r.PASSOS.find(([, a]: any) => a.id === 'rolarArNuvem')[1].modelo).toBe('poisson');
+    const envs = r.PASSOS.filter(([op, a]: any) => op === 'envelope' && /^rolarAr\d+Env$/.test(a.id)).map(([, a]: any) => a);
+    expect(envs.length).toBeGreaterThan(3);
+    /* cada reforço cai devagar: 80 dB em 4/3 do T60 do ar, de 6 a 8 s */
+    for (const e of envs) expect(e.decaimento).toBeGreaterThan(Math.min(7, e.duracao - e.ataque - 0.01));
+    /* começa com o rolar e vai ficando mais escuro que ele */
+    expect(Math.min(...envs.map((e: any) => e.inicio))).toBeCloseTo(r.PARAMS.atrasoRolar, 3);
+    expect(r.PARAMS.corteAr).toBeLessThan(r.PARAMS.corteRolar);
+  });
+
   it('a posição põe o rolar no estéreo e deixa o ronco e a cauda largos', () => {
     const r = gerar('trovao', { ...MEDIO, posicao: -0.7 }, 1);
     expect(r.PARAMS.posicao).toBe(-0.7);
     const pan = r.PASSOS.find(([op]: any) => op === 'pan')[1];
     expect(pan.de).toBe('rolarNivel');
-    expect(r.PASSOS.filter(([op]: any) => op === 'largura').map(([, a]: any) => a.de)).toEqual(['roncoNivel', 'caudaNivel']);
+    expect(r.PASSOS.filter(([op]: any) => op === 'largura').map(([, a]: any) => a.de)).toEqual(['rolarArNivel', 'roncoNivel', 'caudaNivel']);
     expect(() => gerar('trovao', { posicao: 2 })).toThrow(/posicao/);
   });
 });

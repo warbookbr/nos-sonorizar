@@ -5,14 +5,16 @@
  },
  "nota": "sha256 do JSON da partitura de cada som de tools/lib/gabarito-partitura.mjs; regravar com node tools/partitura.mjs --gerar",
  "partituras": {
-  "impacto-modal": "c769e930419bce2f94a565679bf65bdf64bd7343ee78c85c23da7eb03dbd2f6f",
-  "ruido-continuo": "486cfa073602c01d0f398a952466a3ba7126bc54f71217f231b2dd28609edf66",
-  "ruido-grave": "5df7ed9ca8947e0d6baef8b99559244ec37ae468b5c2ddac2d1ed7139de4400b",
-  "golpes": "fcbc47f3681c4ed053a3520e8ae1ff32c251984af77e8bed2bfb49560494b81e",
-  "golpes-sobre-ruido": "29bb1b6832d5042c6baae96b3613c6333e91723e60681de19fdd7242f5e3aedb",
-  "tom-modulado": "9cf09a0e022b34a7ab6a24a7330235dc2c17b2bbcd3daf016492bba94249199d",
-  "sala": "377059b7c7afb5c7e24c5cba72e181c83d390a5fdebc62adc8b178cc34b57ac7",
-  "ar-livre": "98f42a6042a6187130f610315543cb2d3e2214b29c4b335848f50ad8b1a76c85",
-  "estereo": "3a1eb77ee7e1940a647378ba355cbbf46868f5be2f765b99e8d78619f5dbe737"
+  "impacto-modal": "8a740742641cf942d9677d3c29ad8ba624e387c00e628dc19947ee8929045c39",
+  "ruido-continuo": "40691dc88e4b563e533d8fd3e039baae3aeb79d8b1db5da09df554811a0fdfb5",
+  "ruido-grave": "68df5435ade653cac872ba6c3799e0a057c1615b7c3d741f43e755ca2ed43a0e",
+  "golpes": "3351d86d764528a29c863e8e7da06b199d5242bab79114d8cc8776782154e2c1",
+  "golpes-sobre-ruido": "b9ac056eebf19ef77d19e5276f2da510516e66f895abe83b8f9b17acceffcc4a",
+  "tom-modulado": "d022df48dd01bc0d0500dd24e771d0d9577e6ed9285a214593c71f4ff737bb54",
+  "sala": "e0e18bff4a6ff86432b91cb31fee775da0cd691e87406c336ad5c715522d1f19",
+  "ar-livre": "516b3261539b0b99c57d06803dd79d9e94abada22b726761c77d02683b1ca6ca",
+  "estereo": "9a3751f3470cfd6552d08a8daf371dd197976b68505c9d6506b7903f01194271",
+  "vales": "610e5cef1eef73816eead169e4ba3df7ec7245273a02e06e943a8c1b012dd661",
+  "tom-no-ruido": "1d43529d7e1d821f67177605d7b24f317d2e40ad5ecae1c3a7656d1b1d34468c"
  }
 }

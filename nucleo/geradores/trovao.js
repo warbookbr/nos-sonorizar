@@ -34,6 +34,11 @@
      continuar a mesma;
    - saíram o rasgo, o leito e o eco, que a pessoa reprovou sozinhos (madeira batendo e solda; falhado;
      plástico e sacola), e o fundo de tempestade, que o ronco substitui.
+   Correção de 2026-12-02 (o espaço, os tons parados e os vales): o descampado deixou de ir para a sala `ar-livre`
+   do runtime, uma resposta fixa de 1,3 s com ecos de edifício, que a leitura dava como sala e que deixava tons
+   estreitos soando no rolar; o espaço do rolar passou a ser o ar livre dele (arDoRolar, abaixo), chegadas de
+   Poisson que seguem a energia do rolar, caem devagar e escurecem, e que enchem os vales entre os inchaços; e o
+   ronco ganhou retomadas mais lentas e mais longas. docs/compor/trovao.md tem a leitura de antes e de depois.
    A distância controla o volume, a absorção de cada chegada e o corte do rolar; a `obstrucao` (o trovão atrás
    de uma montanha) baixa o nível e deixa o som chegar um pouco mais macio; a `posicao` põe o som direto num
    ponto do estéreo, enquanto o ronco e a cauda ficam largos. Não há oscilador nem fonte tonal. As constantes
@@ -69,16 +74,27 @@ export const MODELO = {
      profundidade), o corte do ronco (Hz) e a abertura no estéreo. O corte era 220 Hz até 2026-12-02: um ronco só de
      grave, sobre o qual o médio do rolar entrava e saía sozinho (o médio solto do grave media de 4,2 a 6,2 dB, e as
      treze gravações de trovão, de 1,5 a 3,6), e a pessoa ouviu "plástico grosso sendo chacoalhado". Em 600 Hz o
-     ronco traz o médio que as chegadas trazem, uns 7 dB abaixo do grave, como nas gravações */
-  roncoNivel: 0.18, roncoAntes: 1.5, roncoFundo: 0.45, roncoQueda: 2.5, roncoRetomadas: 6, roncoEspalha: 5, roncoQuedaDbS: 5, roncoVolta: 1.2, roncoContido: 0.85,
+     ronco traz o médio que as chegadas trazem, uns 7 dB abaixo do grave, como nas gravações. As retomadas eram 6 em
+     5 s, caindo 5 dB por segundo, até 2026-12-02: com o ar livre do rolar enchendo os vales, elas sumiam debaixo dele
+     (o trovão e o da montanha ficavam com uma retomada depois do pico, e as gravações têm de 1 a 26); agora são 8
+     em 6 s, caindo 3,5 dB por segundo */
+  roncoNivel: 0.18, roncoAntes: 1.5, roncoFundo: 0.45, roncoQueda: 2.5, roncoRetomadas: 8, roncoEspalha: 6, roncoQuedaDbS: 3.5, roncoVolta: 1.2, roncoContido: 0.85,
   roncoOndaHz: 0.9, roncoOnda: 0.55, roncoCorte: 600, roncoAbertura: 0.4,
   /* a cauda de ar livre (a aprovada): corte longe e perto, RT60 longe e perto, nível, largura dos choques (ms),
      taxa (choques/s), quantas vezes a taxa cai durante a queda, absorção, e quanto ela escurece */
   caudaCorte: [970, 1000], caudaQueda: [9, 8], caudaNivel: 0.23, caudaLargura: 3, caudaTaxa: 2000, caudaRarear: 1, caudaCorteGrao: 3000, caudaPolos: 2, caudaEscurece: 0.45,
+  /* o ar livre do rolar: o espalhamento das chegadas pelo ar turbulento e pelo chão, que volta de todo lado, cada
+     vez de um jeito (chegadas de Poisson, não uma resposta fixa), mais escuro e mais longe. A energia do rolar em
+     blocos de `arPasso` s alimenta uma cauda que cai 60 dB em `arQueda` s (longe e perto), com `arNivel` da energia
+     do rolar devolvida pelo ar; ela vai do corte do rolar ao fim escuro da cauda e é larga. Até 2026-12-02 o
+     espaço era a sala `ar-livre` do runtime, por convolução: uma resposta fixa de 1,3 s com ecos de edifício, que
+     a leitura dava como sala (cauda reta de 1,32 s, igual nas faixas) e que deixava tons parados de 2 Hz de
+     largura, soando 1,1 a 1,2 s (as dobras finas e fixas do espectro de uma resposta fixa) */
+  arNivel: 0.2, arQueda: [8, 6], arCorte: 0.5, arPasso: 0.2, arLargura: 4, arTaxa: 2000, arPolos: 2,
   /* o passa-alta da mistura: as chegadas de mesma polaridade acumulam um sopro subsônico */
   corteGrave: 45,
   /* espaço do terreno e abertura do difuso */
-  envio: { aberto: 0.45, vale: 0.55, montanha: 0.55 }, abertura: 0.75,
+  envio: { aberto: 0, vale: 0.55, montanha: 0.55 }, abertura: 0.75,
   /* nível: perto alto, longe mais baixo, atrás da montanha mais baixo ainda (em dB) */
   quedaDistanciaDb: 6, quedaObstrucaoDb: 6, nivelSaida: 0.45,
 };
@@ -148,11 +164,28 @@ function modelo(p, semente) {
   const roncoFim = golpe + 0.5 + M.roncoEspalha * 1.5 + 2.2 * M.roncoQueda;
   const natural = Math.min(30, Math.max(atraso + janela + 1.2, atraso + meio + caudaSubida + caudaDecai, roncoFim));
   const total = p.duracao > 0 ? Math.min(p.duracao, natural + 4) : natural;
+  /* o ar livre do rolar: a energia do rolar por bloco alimenta uma cauda que cai 60 dB em arQueda s; a amplitude
+     dela (a raiz da energia) vira uma soma de envelopes de subida de um bloco e queda exponencial, com o ganho
+     de cada um tirado da curva (o que ela sobe além do que a cauda já trazia) */
+  const arQueda = mix(M.arQueda[0], M.arQueda[1], perto), arTau = arQueda / Math.log(1000);
+  const B = Math.round(M.arPasso * 8000), nb = Math.ceil(buf.length / B), dec = Math.exp(-2 * M.arPasso / arTau);
+  const arAmp = [];
+  for (let k = 0, acc = 0; k < nb; k++) {
+    let q = 0; for (let i = k * B; i < Math.min(buf.length, (k + 1) * B); i++) q += buf[i] * buf[i];
+    acc = acc * dec + q / B * M.arPasso;
+    arAmp.push(Math.sqrt(M.arNivel * acc * 2 / arTau));
+  }
+  /* o RMS das chegadas de Poisson do ar (a nuvem sai normalizada para pico 1), para os ganhos acima valerem na
+     escala do rolar */
+  const arBuf = nuvemAmostras({ modelo: 'poisson', forma: 'onda-n', largura: M.arLargura, taxa: M.arTaxa, variacao: 0.9, distancia: distM, corte: M.corteGrao, polos: M.arPolos, duracao: Math.min(30, Math.max(0.2, total - atraso)) }, sementeDe(semente, 'trovao|ar'), 8000);
+  let arQ = 0; for (const v of arBuf) arQ += v * v;
+  const arRms = Math.sqrt(arQ / arBuf.length);
+  const arGanhos = arAmp.map((a, k) => Math.max(0, a - (k ? arAmp[k - 1] * Math.exp(-M.arPasso / arTau) : 0)));
   const abafa = 1 - 0.1 * ob;
   const nivelDb = -M.quedaDistanciaDb * (1 - perto) - M.quedaObstrucaoDb * ob;
   const contido = Math.max(0, (perto - M.rolarContidoPerto) / (1 - M.rolarContidoPerto));
   return {
-    nuvem, total, perto, contido, golpe, rmsPico, atraso, janela: Math.min(janela, total),
+    nuvem, total, perto, contido, golpe, rmsPico, atraso, janela: Math.min(janela, total), arTau, arGanhos, arRms,
     rolarLargura: mix(M.rolarLargura[1], M.rolarLargura[0], perto) * (0.9 + 0.2 * p.intensidade),
     rolarCorte: Math.round(mix(M.rolarCorte[1], M.rolarCorte[0], perto) * abafa),
     rolarEntrada: mix(M.rolarEntrada[1], M.rolarEntrada[0], perto),
@@ -198,6 +231,34 @@ function ronco(tGolpe, semente, total) {
     ['lfo', { id: 'roncoVaivem', alvo: { no: 'roncoOnda', param: 'ganho' }, tipo: 'acaso', freq: M.roncoOndaHz, profundidade: 'roncoOnda', oitavas: 2, detalhe: 0.5 }],
     ['ganho', { id: 'roncoNivel', de: 'roncoOnda', valor: 'nivelRonco' }]);
   return PASSOS;
+}
+
+/* o ar livre do rolar (MODELO.arNivel): chegadas de Poisson densas, no espectro do rolar, sob a soma de envelopes
+   que segue a energia do rolar com a queda do ar, do corte do rolar até o fim escuro da cauda, e larga */
+function arDoRolar(m, PARAMS, semente) {
+  const M = MODELO;
+  const passos = [], ids = [];
+  const maior = Math.max(...m.arGanhos, 1e-9);
+  const ini = PARAMS.atrasoRolar, dur = r3(Math.max(0.2, m.total - ini));
+  m.arGanhos.forEach((g, k) => {
+    if (g < 0.01 * maior) return;
+    const t0 = r3(ini + k * M.arPasso);
+    if (t0 >= m.total - 0.05 || t0 > 10) return;
+    /* o envelope sobe em um bloco e cai 80 dB em `decaimento` (rampa exponencial do runtime): 4/3 do T60 do ar */
+    const queda = r3(m.arTau * Math.log(1000) * 4 / 3);
+    passos.push(['envelope', { id: `rolarAr${k}Env`, de: 'rolarArGrave', ataque: M.arPasso, pico: 1, decaimento: r3(Math.min(queda, m.total - t0 - M.arPasso)), duracao: r3(Math.min(M.arPasso + queda, m.total - t0)), inicio: t0 }],
+      ['ganho', { id: `rolarAr${k}`, de: `rolarAr${k}Env`, valor: r3(g / m.arRms) }]);
+    ids.push(`rolarAr${k}`);
+  });
+  return [
+    ['nuvem', { id: 'rolarArNuvem', modelo: 'poisson', forma: 'onda-n', largura: M.arLargura, taxa: M.arTaxa, variacao: 0.9, distancia: 'distancia', corte: 'corteGrao', polos: M.arPolos, duracao: dur, inicio: ini }],
+    ['filtro', { id: 'rolarArGrave', de: 'rolarArNuvem', tipo: 'passa-baixa', freq: 'corteAr', q: 0.5 }],
+    ['alturaEnv', { id: 'rolarArEscurece', de: 'rolarArGrave', freq0: 'corteAr', freq1: 'corteCaudaFim', tempo: r3(Math.min(dur, m.arTau * Math.log(1000))), inicio: ini }],
+    ...passos,
+    ['soma', { id: 'rolarArSoma', de: ids }],
+    ['ganho', { id: 'rolarArNivel', de: 'rolarArSoma', valor: 'nivelRolar' }],
+    ['largura', { id: 'rolarArLargo', de: 'rolarArNivel', abertura: 'abertura' }],
+  ];
 }
 
 /* os inchaços da cauda: janelas sobrepostas de 0,5 a 1,5 s cujo nível anda em passeio de até `passoDb` por
@@ -255,7 +316,7 @@ const trovao = {
     const dur = r3(m.total);
     const PARAMS = {
       distancia: m.nuvem.distancia, comprimento: m.nuvem.comprimento, altura: m.nuvem.altura, janela: r3(Math.max(0.2, Math.min(m.janela, m.total - m.atraso))), duracao: dur,
-      corteGrao: M.corteGrao, larguraRolar: r3(m.rolarLargura), larguraFino: r3(M.finoForma === 'grao' ? M.finoGraoMs : m.rolarLargura * M.finoLargura), corteRolar: m.rolarCorte, corteRolarFim: Math.round(m.rolarCorte * M.rolarEscurece),
+      corteGrao: M.corteGrao, larguraRolar: r3(m.rolarLargura), larguraFino: r3(M.finoForma === 'grao' ? M.finoGraoMs : m.rolarLargura * M.finoLargura), corteRolar: m.rolarCorte, corteRolarFim: Math.round(m.rolarCorte * M.rolarEscurece), corteAr: Math.round(m.rolarCorte * M.arCorte),
       atrasoRolar: r3(m.atraso), entradaRolar: r3(m.rolarEntrada), fade: r3(m.fade), nivelRolar: r3(1 - M.rolarContidoCede * m.contido),
       nivelRonco: r3(M.roncoNivel * m.rmsPico * (1 - M.roncoContido * m.contido) / 0.1), roncoQueda: M.roncoQueda, roncoOnda: M.roncoOnda, roncoCorte: M.roncoCorte,
       corteCauda: m.caudaCorte, inicioCauda: r3(m.caudaInicio), subidaCauda: r3(m.caudaSubida), quedaCauda: r3(Math.min(m.caudaDecai, dur - m.caudaInicio - m.caudaSubida)), duracaoCauda: r3(Math.min(dur - m.caudaInicio, m.caudaSubida + m.caudaDecai)), nivelCauda: r3(m.caudaNivel), ritmoCauda: r3(m.caudaRitmo), corteCaudaFim: Math.round(m.caudaCorte * M.caudaEscurece),
@@ -280,6 +341,8 @@ const trovao = {
       ['ganho', { id: 'rolarNivel', de: m.perto > M.rolarContidoPerto ? 'rolarContido' : 'rolarEntra', valor: 'nivelRolar' }],
       /* o som direto vem de um ponto do céu */
       ['pan', { id: 'rolarPan', de: 'rolarNivel', posicao: 'posicao' }],
+      /* o ar livre do rolar: o mesmo rolar espalhado pelo ar, de todo lado, longo e escurecendo */
+      ...arDoRolar(m, PARAMS, s),
       /* o ronco por baixo, largo mas não descorrelacionado (as gravações têm de 0,83 a 0,96 entre os canais no grave) */
       ...ronco(m.golpe, s, m.total),
       ['largura', { id: 'roncoLargo', de: 'roncoNivel', abertura: M.roncoAbertura }],
@@ -292,14 +355,16 @@ const trovao = {
       ['envelope', { id: 'caudaEnv', de: 'caudaInchada', ataque: 'subidaCauda', pico: 1, decaimento: 'quedaCauda', duracao: 'duracaoCauda', inicio: 'inicioCauda' }],
       ['ganho', { id: 'caudaNivel', de: 'caudaEnv', valor: 'nivelCauda' }],
       ['largura', { id: 'caudaLarga', de: 'caudaNivel', abertura: 'abertura' }],
-      ['soma', { id: 'mistura', de: ['rolarPan', 'roncoLargo', 'caudaLarga'] }],
+      ['soma', { id: 'mistura', de: ['rolarPan', 'rolarArLargo', 'roncoLargo', 'caudaLarga'] }],
       ['filtro', { id: 'limpo', de: 'mistura', tipo: 'passa-alta', freq: 'corteGrave', q: 0.7 }],
       /* com duração alvo, o som se apaga suavemente até esse instante */
       ...(p.duracao > 0 ? [['envelope', { id: 'limpoFim', de: 'limpo', ataque: 0.001, pico: 1, decaimento: r3(Math.min(2, dur * 0.3)), duracao: 'duracao' }]] : []),
       ['ganho', { id: 'nivelado', de: p.duracao > 0 ? 'limpoFim' : 'limpo', valor: 'nivel' }],
       /* teto suave de mixagem: o pico de um estrondo coerente nunca passa de 0 dBFS */
       ['saturacao', { id: 'saida', de: 'nivelado', tipo: 'tanh', drive: 1, nivel: 1 }],
-      ['espaco', { de: 'saida', sala: SALA[p.terreno], envio: 'envio' }],
+      /* o descampado não tem sala: o ar livre é a cauda do rolar e a cauda de ar livre; o vale e a montanha
+         devolvem os ecos discretos das encostas */
+      ...(PARAMS.envio > 0 ? [['espaco', { de: 'saida', sala: SALA[p.terreno], envio: 'envio' }]] : []),
     ];
     const onde = p.distancia < 1 ? 'perto, o estrondo subindo em dezenas de ms' : p.distancia < 3 ? 'a média distância, com um estrondo que cresce e rola' : 'longe, só o estrondo grave e abafado que rola';
     const extras = [p.obstrucao > 0 ? `atrás de um obstáculo (${curto(p.obstrucao)})` : '', p.posicao !== 0 ? `${p.posicao < 0 ? 'à esquerda' : 'à direita'} (${curto(p.posicao)})` : ''].filter(Boolean);

@@ -62,6 +62,11 @@ export const LIMIARES = {
   reflexaoForte: 0.15,       // pico da autocorrelação branqueada de 2 a 40 ms
   reflexaoFraca: 0.1,
   reflexaoAlisarHz: 100,     // meia largura do alisamento que branqueia o espectro antes da autocorrelação
+  salaT60MaxS: 3,            // cauda reta e igual nas faixas só é de sala até este T60 (uma sala fecha a cauda pelo volume; acima é nave, caverna ou céu)
+  tomNoRuidoLarguraHz: 3,    // ressonância estável desta largura ou menos fica soando 0,73 s ou mais: um tom parado dentro do ruído
+  valeBlocoS: 0.1,           // a envoltória dos vales entre retomadas é a média em blocos deste tamanho
+  valeHistereseDb: 3,        // um vale é uma descida e uma volta de pelo menos isto
+  valeTrechoMinS: 1,         // e só se mede num trecho a menos de 20 dB do pico de pelo menos isto
 };
 
 /* ---------- utilidades ---------- */
@@ -265,6 +270,31 @@ function retomadas(ed, ipk) {
   return n;
 }
 const emDb = (e, ref) => Array.from(e, (v) => db10(v / ref));
+/* vales entre retomadas: na envoltória larga média em blocos de `valeBlocoS`, do primeiro ao último quadro a menos
+   de 20 dB do pico, os mínimos entre dois máximos (com histerese de `valeHistereseDb`), e a profundidade de cada um
+   abaixo do mais baixo dos dois máximos vizinhos. Um ronco de muitas chegadas sobrepostas e da cauda do ar cai pouco
+   entre um inchaço e o seguinte; um gesto que para e recomeça cai até perto do silêncio */
+function vales(larga, te) {
+  const h = Math.max(1, Math.round(LIMIARES.valeBlocoS * te / 2));
+  const m = mediaMovel(larga, h);
+  let mx = 0; for (const v of m) if (v > mx) mx = v;
+  if (!(mx > 0)) return { n: null, porS: null, medianaDb: null, maximoDb: null };
+  const L = emDb(m, mx);
+  let i0 = 0; while (i0 < L.length && L[i0] <= LIMIARES.persistenciaDb) i0++;
+  let i1 = L.length - 1; while (i1 > i0 && L[i1] <= LIMIARES.persistenciaDb) i1--;
+  const durS = (i1 - i0) / te;
+  if (durS < LIMIARES.valeTrechoMinS) return { n: null, porS: null, medianaDb: null, maximoDb: null };
+  const ext = []; let subindo = true, ref = L[i0], iref = i0;
+  for (let k = i0; k <= i1; k++) {
+    const v = L[k];
+    if (subindo) { if (v > ref) { ref = v; iref = k; } else if (ref - v >= LIMIARES.valeHistereseDb) { ext.push(['topo', ref]); subindo = false; ref = v; iref = k; } }
+    else if (v < ref) { ref = v; iref = k; } else if (v - ref >= LIMIARES.valeHistereseDb) { ext.push(['vale', ref]); subindo = true; ref = v; iref = k; }
+  }
+  if (subindo) ext.push(['topo', ref]);
+  const d = [];
+  for (let j = 1; j + 1 < ext.length; j++) if (ext[j][0] === 'vale') d.push(Math.min(ext[j - 1][1], ext[j + 1][1]) - ext[j][1]);
+  return { n: d.length, porS: r(d.length / durS, 2), medianaDb: r(d.length ? mediana(d) : 0, 1), maximoDb: r(d.length ? Math.max(...d) : 0, 1) };
+}
 
 /* modulação da envoltória (potência) no trecho [k0, k1]: profundidade (desvio sobre média da amplitude)
    por oitava de modulação, o pico de 4 a 90 Hz e a fração da modulação concentrada a ±1 Hz dele */
@@ -519,6 +549,7 @@ export function transcrever(entrada, sr, opcoes = {}) {
   let ipkS = 0; for (let k = 0; k < nF; k++) if (Ls[k] > Ls[ipkS]) ipkS = k;
   const geral = { ...persistencia(Ls, ipkS, te), retomadas: retomadas(Ls, ipkS) };
   for (const k of ['ativo20S', 'cai20S', 't10S', 't20S']) geral[k] = r(geral[k], 2);
+  { const v = vales(larga, te); geral.vales = v.n; geral.valesPorS = v.porS; geral.valeMedianoDb = v.medianaDb; geral.valeMaximoDb = v.maximoDb; }
   const antes = (s) => { const i = ipk - Math.round(s * te); return i >= a0 ? r(db10(grupo.grave[i] / maxL), 1) : null; };
   geral.graveAntes500MsDb = antes(0.5);
   geral.graveAntes250MsDb = antes(0.25);
@@ -752,6 +783,9 @@ export function transcrever(entrada, sr, opcoes = {}) {
     salienciaMediana: quadros.length ? r(mediana(quadros.map((q) => q.sal)), 2) : null,
     planicidadeMediana: quadros.length ? r(mediana(quadros.map((q) => q.planicidade)), 2) : null,
   };
+  /* tons parados no ruído: as ressonâncias estáveis estreitas (largura até tomNoRuidoLarguraHz, ou seja, que ficam
+     soando 0,73 s ou mais) num som que não é tonal; num som tonal (sino, apito) a nota longa é o próprio som */
+  tom.tonsNoRuido = tom.fracaoTonal != null && tom.fracaoTonal >= 0.5 ? null : ressonanciasDoSom.filter((m) => m.larguraHz != null && m.larguraHz <= LIMIARES.tomNoRuidoLarguraHz).length;
   /* linhas tonais persistentes no espectro de longo prazo (zumbido, motor, tom) */
   {
     const F = sr >= 32000 ? 8192 : 4096, i0 = a0 * passo, i1 = Math.min(x.length, (a1 + 1) * passo);
@@ -826,12 +860,14 @@ export function transcrever(entrada, sr, opcoes = {}) {
     } else espaco.diretoReverberanteDb = null;
     const t60s = Object.values(porFaixa).filter((v) => v != null);
     const plana = t60s.length >= 2 && Math.max(...t60s) / Math.min(...t60s) <= 2.5;
-    const caudaDeSala = !!(c && c.t60S >= 0.1 && c.t60S <= 5 && c.ajuste >= 0.95 && plana && (espaco.diretoReverberanteDb ?? 0) <= 10);
+    const caudaDeSala = !!(c && c.t60S >= 0.1 && c.t60S <= LIMIARES.salaT60MaxS && c.ajuste >= 0.95 && plana && (espaco.diretoReverberanteDb ?? 0) <= 10);
     const forte = espaco.reflexaoPico != null && espaco.reflexaoPico >= LIMIARES.reflexaoForte;
     if (tom.fracaoTonal != null && tom.fracaoTonal >= 0.5) { espaco.lugar = 'indefinido'; espaco.motivo = 'som tonal: a periodicidade se confunde com reflexão e a cauda com a nota'; }
     else if (forte || caudaDeSala) { espaco.lugar = 'sala'; espaco.motivo = forte ? 'reflexão isolada forte' : 'cauda exponencial, larga e igual nas faixas'; }
     else if (espaco.reflexaoPico != null && espaco.reflexaoPico < LIMIARES.reflexaoFraca) { espaco.lugar = 'ar-livre'; espaco.motivo = c ? 'sem reflexão isolada, e a cauda não é de sala (não é reta ou muda com a faixa)' : 'sem reflexão isolada nem cauda'; }
     else { espaco.lugar = 'indefinido'; espaco.motivo = 'reflexão fraca sem cauda de sala'; }
+    /* o lugar em número, para as condições do dicionário: 1 ar livre, 0 sala, nulo quando indefinido */
+    espaco.arLivre = espaco.lugar === 'ar-livre' ? 1 : espaco.lugar === 'sala' ? 0 : null;
   }
 
   /* ---------- estéreo ---------- */
@@ -870,9 +906,9 @@ function linhaUm(P) {
   const tomTxt = t.fracaoTonal != null && t.fracaoTonal >= 0.5 ? `tom (${n_(t.fracaoTonal * 100, 0)}% tonal, f0 ${n_(t.f0MedianaHz, 0)} Hz)` : t.fracaoTonal != null && t.fracaoTonal >= 0.15 ? `misto (${n_(t.fracaoTonal * 100, 0)}% tonal)` : 'ruído';
   const est = P.estereo ? `estéreo correlação ${n_(P.estereo.correlacao)}, balanço ${n_(P.estereo.balancoDb, 1)} dB` : 'mono';
   return `${c.nome ?? 'som'}: ${n_(c.audivel[1] - c.audivel[0])} s audíveis; ${re.golpes} golpes, ${re.chegadas} chegadas, ${re.inchacos} inchaços; corpo em ${dom.hz} Hz (${n_(dom.fracao * 100, 0)}%), grave ${n_(fg.grave * 100, 0)}% / médio ${n_(fg.medio * 100, 0)}% / agudo ${n_(fg.agudo * 100, 0)}%; `
-    + `fica ${n_(g.ativo20S)} s a menos de 20 dB do pico e cai de vez em ${n_(g.cai20S)} s; ${g.retomadas} retomadas; `
+    + `fica ${n_(g.ativo20S)} s a menos de 20 dB do pico e cai de vez em ${n_(g.cai20S)} s; ${g.retomadas} retomadas; ${g.valeMedianoDb == null ? '' : `vales de ${n_(g.valeMedianoDb, 1)} dB (${n_(g.valesPorS)} por s); `}`
     + `${g.escurecimentoDbS == null ? 'escurecimento n/d' : g.escurecimentoDbS > 0.3 ? `escurece ${n_(g.escurecimentoDbS, 1)} dB/s` : g.escurecimentoDbS < -0.3 ? `clareia ${n_(-g.escurecimentoDbS, 1)} dB/s` : 'não escurece'}; ${tomTxt}; `
-    + `${P.ressonancias.length ? `${P.ressonancias.length} ressonâncias estáveis (${P.ressonancias.map((m) => `${m.hz} Hz`).join(', ')})` : 'nenhuma ressonância estável'}; ${LUGAR[P.espaco.lugar]} (reflexão ${n_(P.espaco.reflexaoPico)} a ${n_(P.espaco.reflexaoMs, 1)} ms${P.espaco.cauda ? `, cauda T60 ${n_(P.espaco.cauda.t60S)} s` : ''}); ${est}`;
+    + `${P.ressonancias.length ? `${P.ressonancias.length} ressonâncias estáveis (${P.ressonancias.map((m) => `${m.hz} Hz`).join(', ')})` : 'nenhuma ressonância estável'}${t.tonsNoRuido ? `, ${t.tonsNoRuido} ${t.tonsNoRuido > 1 ? 'tons parados' : 'tom parado'} no ruído` : ''}; ${LUGAR[P.espaco.lugar]} (reflexão ${n_(P.espaco.reflexaoPico)} a ${n_(P.espaco.reflexaoMs, 1)} ms${P.espaco.cauda ? `, cauda T60 ${n_(P.espaco.cauda.t60S)} s` : ''}); ${est}`;
 }
 
 function nivelFaixas(P) {
@@ -890,13 +926,14 @@ function nivelFaixas(P) {
   const ef = P.entreFaixas;
   o.push(`  faixas vizinhas andam juntas: lento ${n_(ef.vizinhasLenta)}, miúdo ${n_(ef.vizinhasMiuda)}; grave com agudo no miúdo ${n_(ef.graveAgudoMiuda)}`);
   o.push(`  médio solto do grave (desvio da diferença médio menos grave em blocos de 100 ms, sem o escurecimento): ${n_(ef.medioSoltoDb, 2)} dB; faixas finas do médio pulando juntas (2 a 40 Hz): ${n_(ef.comodulacaoMedio)}`);
+  o.push(g.valeMedianoDb == null ? '  vales entre retomadas: n/d (trecho a menos de 20 dB do pico mais curto que 1 s)' : `  vales entre retomadas (blocos de 100 ms, a menos de 20 dB do pico): ${g.vales}, ${n_(g.valesPorS)} por segundo; profundidade mediana ${n_(g.valeMedianoDb, 1)} dB, a maior ${n_(g.valeMaximoDb, 1)} dB`);
   o.push(`  grave antes do pico: ${n_(g.graveAntes500MsDb, 1)} dB a 0,5 s e ${n_(g.graveAntes250MsDb, 1)} dB a 0,25 s; centro ${n_(g.centroNoPicoHz, 0)} Hz no pico e ${n_(g.centroNoFimHz, 0)} Hz no fim (escurecimento ${n_(g.escurecimentoDbS, 2)} dB/s); piso ${n_(g.pisoDb, 1)} dB`);
   const gm = g.modulacao;
   if (gm) o.push(`  modulação do nível largo: ${n_(gm.profundidade['0,5-2'])}/${n_(gm.profundidade['2-8'])}/${n_(gm.profundidade['8-32'])}/${n_(gm.profundidade['32-90'])}${gm.picoFracao > 0.3 ? `, ritmo ${n_(gm.picoHz, 1)} Hz (${n_(gm.picoFracao * 100, 0)}% da modulação de 4 a 90 Hz)` : ', sem ritmo dominante'}`);
   const t = P.tom;
   o.push(`  tom e ruído: ${n_(t.fracaoTonal * 100, 0)}% dos quadros tonais, ${n_(t.fracaoRuido * 100, 0)}% ruído; saliência mediana ${n_(t.salienciaMediana)}; planicidade ${n_(t.planicidadeMediana)}${t.f0MedianaHz ? `; f0 ${n_(t.f0MedianaHz, 1)} Hz` : ''}`);
   o.push(t.linhasPersistentes.length ? '  linhas tonais persistentes: ' + t.linhasPersistentes.map((l) => `${n_(l.hz, 0)} Hz (+${n_(l.salienciaDb, 0)} dB)`).join('; ') : '  nenhuma linha tonal persistente (procurada a 10 dB sobre a vizinhança)');
-  o.push(P.ressonancias.length ? '  ressonâncias do som (frequência; queda T60; largura; em quantos eventos): ' + P.ressonancias.map((m) => `${m.hz} Hz ${n_(m.t60S, 3)} s ${n_(m.larguraHz, 1)} Hz (${m.eventos})`).join('; ') : `  nenhuma ressonância estável (procurada nos eventos a menos de 30 dB do pico, ${LIMIARES.ressonanciaSalienciaDb} dB sobre o fundo, queda reta de ${LIMIARES.ressonanciaQuedaDb} dB ou mais)`);
+  o.push(P.ressonancias.length ? '  ressonâncias do som (frequência; queda T60; largura; em quantos eventos): ' + P.ressonancias.map((m) => `${m.hz} Hz ${n_(m.t60S, 3)} s ${n_(m.larguraHz, 1)} Hz (${m.eventos})`).join('; ') + `; tons parados no ruído (até ${LIMIARES.tomNoRuidoLarguraHz} Hz de largura): ${t.tonsNoRuido ?? 'n/d, som tonal'}` : `  nenhuma ressonância estável (procurada nos eventos a menos de 30 dB do pico, ${LIMIARES.ressonanciaSalienciaDb} dB sobre o fundo, queda reta de ${LIMIARES.ressonanciaQuedaDb} dB ou mais)`);
   o.push(...nivelEspaco(P));
   return o;
 }

@@ -18,7 +18,11 @@
      sala                um estalo com reflexões a 6 e 11 ms e cauda difusa de T60 0,5 s: sala, reflexão a
                          6 ms, cauda de 0,5 s
      ar-livre            o mesmo estalo sem nada: ar livre, sem cauda
-     estereo             um estalo com o canal direito 6 dB abaixo e 0,5 ms atrasado */
+     estereo             um estalo com o canal direito 6 dB abaixo e 0,5 ms atrasado
+     vales               ruído em patamares de 0, -12, 0, -12, 0, -6 e 0 dB, de 0,5 s cada: três vales, de 12,
+                         12 e 6 dB (mediana 12, o maior 12), nenhum tom parado
+     tom-no-ruido        uma rajada de ruído que cai em 0,3 s até um chão 20 dB abaixo, com um seno de 700 Hz que cai em 1,2 s junto (um
+                         corpo que fica soando): um tom parado no ruído, de 1,8 Hz de largura */
 import { rng } from '../../motor/somnucleo.js';
 
 export const SR = 44100;
@@ -191,6 +195,44 @@ export const GABARITOS = [
     },
   },
 ];
+
+/* os dois gabaritos de 2026-12-02 (tons parados e vales), acrescentados à lista */
+GABARITOS.push(
+  {
+    nome: 'vales',
+    gerar() {
+      const niveis = [0, -12, 0, -12, 0, -6, 0], seg = n(0.5), a = ruido(0.5 * niveis.length + 0.4, 61);
+      /* patamares com rampas de 100 ms entre eles, e meio segundo de entrada e saída */
+      const g = (i) => { const k = Math.min(niveis.length - 1, Math.max(0, Math.floor((i - n(0.2)) / seg))), u = ((i - n(0.2)) % seg) / seg; const db = u > 0.8 && k + 1 < niveis.length ? niveis[k] + (niveis[k + 1] - niveis[k]) * (u - 0.8) / 0.2 : niveis[k]; return 10 ** (db / 20); };
+      for (let i = 0; i < a.length; i++) a[i] *= g(i);
+      return { canais: f32(rampaDb(a, 0.2)), sr: SR };
+    },
+    conferir(P) {
+      const f = [], g = P.geral;
+      if (g.vales !== 3) f.push(`${g.vales} vales, esperava 3`);
+      if (!perto(g.valeMedianoDb, 12, 1.5)) f.push(`vale mediano ${g.valeMedianoDb} dB, esperava 12`);
+      if (!perto(g.valeMaximoDb, 12, 1.5)) f.push(`vale maior ${g.valeMaximoDb} dB, esperava 12`);
+      if (P.tom.tonsNoRuido !== 0) f.push(`${P.tom.tonsNoRuido} tons parados num ruído sem tom`);
+      return f;
+    },
+  },
+  {
+    nome: 'tom-no-ruido',
+    gerar() {
+      const a = new Float64Array(n(2)), r = rng(71), t0 = n(0.2);
+      for (let i = t0; i < a.length; i++) { const t = (i - t0) / SR; a[i] = 0.3 * gauss(r) * (Math.exp(-6.908 * t / 0.3) + 0.1) + 0.05 * Math.exp(-6.908 * t / 1.2) * Math.sin(2 * Math.PI * 700 * t); }
+      return { canais: f32(a), sr: SR };
+    },
+    conferir(P) {
+      const f = [];
+      if (P.tom.tonsNoRuido !== 1) f.push(`${P.tom.tonsNoRuido} tons parados no ruído, esperava 1`);
+      const m = P.ressonancias.find((x) => perto(x.hz, 700, 3));
+      if (!m) f.push(`nenhuma ressonância em 700 Hz (${P.ressonancias.map((x) => x.hz).join(', ')})`);
+      else if (!perto(m.larguraHz, 1.8, 0.6)) f.push(`largura ${m.larguraHz} Hz, esperava 1,8`);
+      return f;
+    },
+  },
+);
 
 /* o mesmo som com ganho `db`: a partitura tem de dizer o mesmo, a menos do nível absoluto */
 export function comGanho({ canais, sr }, db) {

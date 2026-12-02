@@ -45,6 +45,8 @@ export const MEDIDAS = {
   'geral.ativo20S': { unidade: 's', texto: 'tempo a menos de 20 dB do pico', de: (P) => P.geral.ativo20S },
   'geral.cai20S': { unidade: 's', texto: 'tempo do pico até cair 20 dB de vez', de: (P) => P.geral.cai20S },
   'geral.retomadas': { unidade: '', texto: 'retomadas (voltas a crescer 6 dB depois do pico)', de: (P) => P.geral.retomadas },
+  'geral.valeMedianoDb': { unidade: 'dB', texto: 'profundidade típica dos vales entre retomadas (mediana, em blocos de 100 ms, no trecho a menos de 20 dB do pico)', de: (P) => P.geral.valeMedianoDb },
+  'geral.valesPorS': { unidade: '/s', texto: 'vales entre retomadas por segundo, no trecho a menos de 20 dB do pico', de: (P) => P.geral.valesPorS },
   'geral.escurecimentoDbS': { unidade: 'dB/s', texto: 'escurecimento (grave sobre médio, por segundo, depois do pico)', de: (P) => P.geral.escurecimentoDbS },
   'geral.fracaoGrupo.grave': { unidade: '', texto: 'fração da energia no grave (63 a 250 Hz)', de: (P) => P.geral.fracaoGrupo.grave },
   'geral.fracaoGrupo.agudo': { unidade: '', texto: 'fração da energia no agudo (4 e 8 kHz)', de: (P) => P.geral.fracaoGrupo.agudo },
@@ -54,10 +56,12 @@ export const MEDIDAS = {
   'principal.cai20Ms': { unidade: 'ms', texto: 'queda de 20 dB do evento mais forte (até o evento seguinte)', de: (P) => principal(P)?.cai20Ms },
   'resumoEventos.porSegundo': { unidade: '/s', texto: 'eventos por segundo audível', de: (P) => P.resumoEventos.porSegundo },
   'espaco.reflexaoPico': { unidade: '', texto: 'reflexão isolada (pico da autocorrelação branqueada de 2 a 40 ms)', de: (P) => P.espaco.reflexaoPico },
+  'espaco.arLivre': { unidade: '', texto: 'lugar: 1 ar livre, 0 sala (reflexão isolada forte, ou cauda reta e igual nas faixas de até 3 s)', de: (P) => P.espaco.arLivre },
   'espaco.cauda.t60S': { unidade: 's', texto: 'T60 da cauda depois do último evento forte', de: (P) => P.espaco.cauda?.t60S },
   'entreFaixas.medioSoltoDb': { unidade: 'dB', texto: 'médio solto do grave (desvio, em blocos de 100 ms, da diferença médio menos grave em torno do escurecimento)', de: (P) => P.entreFaixas?.medioSoltoDb },
   'entreFaixas.comodulacaoMedio': { unidade: '', texto: 'faixas finas do médio pulando juntas (correlação das bandas auditivas de 300 Hz a 2 kHz, de 2 a 40 Hz)', de: (P) => P.entreFaixas?.comodulacaoMedio },
   'faixas[4000].curtose': { unidade: '', texto: 'curtose da faixa de 4 kHz (3 é ruído liso; acima, estalos)', de: (P) => faixa(P, 4000)?.curtose },
+  'tom.tonsNoRuido': { unidade: '', texto: 'tons parados no ruído (ressonâncias estáveis de até 3 Hz de largura, que ficam soando 0,73 s ou mais)', de: (P) => P.tom.tonsNoRuido },
   'tom.planicidadeMediana': { unidade: '', texto: 'planicidade do espectro de 100 Hz a 10 kHz (perto de 0 é colorido; perto de 1, plano)', de: (P) => P.tom.planicidadeMediana },
 };
 

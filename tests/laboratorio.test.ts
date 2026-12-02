@@ -104,7 +104,8 @@ describe('ramo do grafo até um nó', () => {
     expect(g.envios).toEqual([]);
   });
   it('mantém o envio para a sala quando o nó dele está no ramo', () => {
-    const q = ramoAte(r, 'saida');
+    /* o trovão no descampado não vai mais para sala (2026-12-02); a explosão vai */
+    const q = ramoAte(json('receitas/explosao.json'), 'saida');
     expect(q.PASSOS.some(([op]: any) => op === 'espaco')).toBe(true);
     expect(grafoDaReceita(q).envios.length).toBe(1);
   });
