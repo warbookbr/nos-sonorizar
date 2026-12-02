@@ -1,0 +1,891 @@
+{
+ "FORMATO": {
+  "v": 1,
+  "tipo": "verbete"
+ },
+ "fonte": "fogos-distantes",
+ "nomes": [
+  "fogos de artifício distantes",
+  "foguete estourando longe",
+  "rojão longe"
+ ],
+ "audioset": {
+  "nome": "Fireworks",
+  "id": "/m/0g6b5",
+  "caminho": "Sounds of things > Explosion > Fireworks"
+ },
+ "gaver": {
+  "material": "gás",
+  "acao": "explodir (estouro de uma carga pequena no ar)",
+  "dimensoes": [
+   "distância",
+   "tamanho da carga",
+   "relevo e prédios em volta"
+  ]
+ },
+ "fisica": "Um rojão estoura uma carga pequena no ar: uma fonte de metros, não de quilômetros, que solta uma onda de choque só. De perto é um estalo seco de banda larga; a centenas de metros o ar já tirou boa parte do agudo, e o que chega é um baque escuro que sai do silêncio, seguido dos ecos dos prédios e encostas em volta, atrasados de 2d/c. Sem chão perto da fonte e de quem ouve, não há reflexão de poucos milissegundos. Como a fonte é pequena, o estouro é um evento só: não há chegadas espalhadas por segundos como no trovão; o que se repete é o eco do mesmo golpe.",
+ "estado": "rascunho",
+ "assinatura": [
+  {
+   "id": "estouro",
+   "medida": "principal.faixasDoSilencio",
+   "fisica": {
+    "min": 4,
+    "max": null
+   },
+   "peso": "essencial",
+   "porque": "a onda de choque é um pulso curto, de espectro largo: as faixas saem do silêncio juntas",
+   "fontes": [
+    "fourier-impulso"
+   ]
+  },
+  {
+   "id": "sai-do-silencio",
+   "medida": "principal.saltoDb",
+   "fisica": {
+    "min": 20,
+    "max": null
+   },
+   "peso": "essencial",
+   "porque": "antes do estouro não há som da fonte",
+   "fontes": [
+    "fourier-impulso"
+   ]
+  },
+  {
+   "id": "pico-no-estouro",
+   "medida": "ateOPicoS",
+   "fisica": {
+    "min": null,
+    "max": 0.15
+   },
+   "peso": "tipico",
+   "porque": "o pico é o próprio estouro; o eco chega depois e mais fraco",
+   "fontes": [
+    "velocidade-do-som"
+   ]
+  },
+  {
+   "id": "sem-agudo-longe",
+   "medida": "geral.fracaoGrupo.agudo",
+   "fisica": {
+    "min": null,
+    "max": 0.1
+   },
+   "peso": "essencial",
+   "porque": "a centenas de metros o ar tira de 10 a 40 dB de 4 e 8 kHz (23 e 78 dB/km a 20 °C e 70%)",
+   "fontes": [
+    "iso-9613-1"
+   ]
+  },
+  {
+   "id": "eco-de-ar-livre",
+   "medida": "espaco.cauda.t60S",
+   "fisica": {
+    "min": 0.5,
+    "max": null
+   },
+   "peso": "tipico",
+   "porque": "longe, o estouro chega junto com ecos de prédios e encostas atrasados de 2d/c (dezenas a centenas de ms), que alongam a cauda",
+   "fontes": [
+    "velocidade-do-som",
+    "traer-mcdermott-2016"
+   ]
+  },
+  {
+   "id": "sem-chao-perto",
+   "medida": "espaco.reflexaoPico",
+   "fisica": {
+    "min": null,
+    "max": 0.15
+   },
+   "peso": "tipico",
+   "porque": "fonte no alto e ouvinte longe: não há reflexão isolada de poucos milissegundos",
+   "fontes": [
+    "velocidade-do-som",
+    "traer-mcdermott-2016"
+   ]
+  },
+  {
+   "id": "um-estouro",
+   "medida": "geral.cai20S",
+   "fisica": {
+    "min": null,
+    "max": 3
+   },
+   "peso": "acessorio",
+   "porque": "a fonte é de metros, não de quilômetros: não há chegadas espalhadas por segundos",
+   "fontes": [
+    "velocidade-do-som"
+   ]
+  }
+ ],
+ "variacoes": [
+  {
+   "eixo": "distancia",
+   "texto": "perto: estalo seco com muito agudo e salto enorme; longe: baque escuro com eco; muito longe, atrás de prédios: só o grave e o eco.",
+   "desloca": [
+    {
+     "medida": "geral.fracaoGrupo.agudo",
+     "sentido": "desce"
+    },
+    {
+     "medida": "espaco.cauda.t60S",
+     "sentido": "sobe"
+    }
+   ]
+  },
+  {
+   "eixo": "tamanho",
+   "texto": "carga maior dá mais grave e cauda de eco mais longa; bombinha é curta e aguda.",
+   "desloca": [
+    {
+     "medida": "geral.centroNoPicoHz",
+     "sentido": "desce"
+    }
+   ]
+  },
+  {
+   "eixo": "lugar",
+   "texto": "cidade dá ecos múltiplos e próximos; campo aberto quase só o estouro.",
+   "desloca": [
+    {
+     "medida": "geral.retomadas",
+     "sentido": "sobe"
+    }
+   ]
+  }
+ ],
+ "vizinhos": [
+  {
+   "fonte": "trovao",
+   "palavras": [
+    "trovão"
+   ],
+   "separa": [
+    {
+     "condicao": "um-estouro",
+     "texto": "o estouro é um evento; o trovão chega por segundos"
+    },
+    {
+     "condicao": "pico-no-estouro",
+     "texto": "o estouro tem o pico no começo; o trovão longe pode crescer por um segundo"
+    }
+   ]
+  },
+  {
+   "fonte": "caixa-caindo",
+   "palavras": [
+    "caixa caindo",
+    "baque"
+   ],
+   "separa": [
+    {
+     "condicao": "sem-chao-perto",
+     "texto": "a caixa cai perto do chão; o rojão estoura no ar"
+    },
+    {
+     "condicao": "eco-de-ar-livre",
+     "texto": "o estouro longe tem eco tardio; a caixa tem a cauda curta de uma sala"
+    }
+   ]
+  }
+ ],
+ "sintese": "Um pulso curto de ruído (onda N) com filtro passa-baixa pela distância, e ecos discretos atrasados (2d/c) e mais escuros; Farnell faz explosões com ruído e envelopes (memória). No núcleo: `ruido` com `envelope` de ataque de poucos ms, `filtro` passa-baixa e `espaco` de ar livre com ecos.",
+ "fontes": [
+  {
+   "id": "fourier-impulso",
+   "ref": "Um pulso de duração T tem espectro largo até perto de 1/T: um contato ou estalo de 0,1 a 1 ms é plano até 1 a 10 kHz.",
+   "certeza": "fórmula padrão"
+  },
+  {
+   "id": "velocidade-do-som",
+   "ref": "Propagação: c perto de 343 m/s; a chegada atrasa (diferença de percurso)/c, um eco atrasa 2d/c, e um tubo ou caixa de comprimento L ressoa em c/2L.",
+   "certeza": "fórmula padrão"
+  },
+  {
+   "id": "iso-9613-1",
+   "ref": "ISO 9613-1:1993, absorção do som pelo ar. A 20 °C e 70% de umidade: 4 kHz perde 23 dB/km e 8 kHz 78 dB/km (tabela da seção 14 de docs/pesquisa/2026-12-01-acervos-fisica-por-fonte.md).",
+   "url": "https://www.iso.org/standard/17426.html",
+   "certeza": "conferido por cálculo"
+  },
+  {
+   "id": "traer-mcdermott-2016",
+   "ref": "Traer, J., McDermott, J. H. (2016). Statistics of natural reverberation enable perceptual separation of sound and space. PNAS 113(48), E7856-E7865. A reverberação é cauda comum a todos os eventos, exponencial e sem estrutura de eventos.",
+   "url": "https://doi.org/10.1073/pnas.1612524113",
+   "certeza": "conferido"
+  },
+  {
+   "id": "farnell-2010",
+   "ref": "Farnell, A. (2010). Designing Sound. MIT Press. Trovão, fogo e explosões na parte Practicals.",
+   "certeza": "memória"
+  },
+  {
+   "id": "audioset",
+   "ref": "Ontologia do AudioSet (ontology.json, github.com/audioset/ontology): só nomes, ids e hierarquia, lidos em 2026-12-02.",
+   "url": "https://github.com/audioset/ontology",
+   "certeza": "conferido"
+  }
+ ],
+ "notas": [
+  "Faixas pendentes de conferência: não há gravação de fogos distantes com distância declarada no cache. A API da Freesound respondeu 403 nesta sessão e as 21 gravações do pacote \"25 CC0 bang / firework SFX\" (rubberduck, OpenGameArt) são de fogos sem distância declarada; entraram como observadas e não fazem faixa.",
+  "O que as 21 observadas mostram: quase todas saem do silêncio em todas as faixas e têm o pico no estouro, como diz a física; o agudo vai de 0 a 54% da energia, o que indica que a maioria foi gravada perto, e não longe. Por isso não servem para conferir o verbete do estouro distante.",
+  "A pessoa ouviu \"foguete estourando longe\" num trovão reprovado: o verbete existe para essa confusão, e a conferência espera gravações de fogos a centenas de metros."
+ ],
+ "conferencia": {
+  "observacao": "Rascunho: 21 gravações de fogos de distância não declarada, medidas como observadas; faltam gravações de fogos distantes para as faixas conferidas.",
+  "gravacoes": [
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_01",
+    "nome": "bang_01.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_01.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.847,
+     "ateOPicoS": 0.075,
+     "geral.ativo20S": 0.49,
+     "geral.cai20S": 0.42,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -8.16,
+     "geral.fracaoGrupo.grave": 0.444,
+     "geral.fracaoGrupo.agudo": 0.062,
+     "geral.centroNoPicoHz": 412,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": null,
+     "resumoEventos.porSegundo": 3.54,
+     "espaco.reflexaoPico": 0.07,
+     "espaco.cauda.t60S": 1.04,
+     "faixas[4000].curtose": 7.6,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_02",
+    "nome": "bang_02.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_02.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.792,
+     "ateOPicoS": 0.03,
+     "geral.ativo20S": 0.43,
+     "geral.cai20S": 0.38,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 0.85,
+     "geral.fracaoGrupo.grave": 0.333,
+     "geral.fracaoGrupo.agudo": 0.079,
+     "geral.centroNoPicoHz": 783,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 95.9,
+     "principal.cai20Ms": 296,
+     "resumoEventos.porSegundo": 1.26,
+     "espaco.reflexaoPico": 0.05,
+     "espaco.cauda.t60S": 1.13,
+     "faixas[4000].curtose": 3.6,
+     "tom.planicidadeMediana": 0.02
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_03",
+    "nome": "bang_03.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_03.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.937,
+     "ateOPicoS": 0.151,
+     "geral.ativo20S": 0.39,
+     "geral.cai20S": 0.33,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 5.51,
+     "geral.fracaoGrupo.grave": 0.865,
+     "geral.fracaoGrupo.agudo": 0,
+     "geral.centroNoPicoHz": 257,
+     "principal.faixasDoSilencio": 5,
+     "principal.saltoDb": 87.9,
+     "principal.cai20Ms": 205,
+     "resumoEventos.porSegundo": 2.13,
+     "espaco.reflexaoPico": 0.08,
+     "espaco.cauda.t60S": 0.98,
+     "faixas[4000].curtose": 5.7,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_04",
+    "nome": "bang_04.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_04.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 1.048,
+     "ateOPicoS": 0.05,
+     "geral.ativo20S": 0.5,
+     "geral.cai20S": 0.39,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -2.74,
+     "geral.fracaoGrupo.grave": 0.38,
+     "geral.fracaoGrupo.agudo": 0.049,
+     "geral.centroNoPicoHz": 522,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 15,
+     "resumoEventos.porSegundo": 1.91,
+     "espaco.reflexaoPico": 0.04,
+     "espaco.cauda.t60S": 1.59,
+     "faixas[4000].curtose": 3.9,
+     "tom.planicidadeMediana": 0.02
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_05",
+    "nome": "bang_05.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_05.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.852,
+     "ateOPicoS": 0.03,
+     "geral.ativo20S": 0.31,
+     "geral.cai20S": 0.26,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -3.85,
+     "geral.fracaoGrupo.grave": 0.232,
+     "geral.fracaoGrupo.agudo": 0.105,
+     "geral.centroNoPicoHz": 655,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 15,
+     "resumoEventos.porSegundo": 2.35,
+     "espaco.reflexaoPico": 0.11,
+     "espaco.cauda.t60S": 1.37,
+     "faixas[4000].curtose": 5.9,
+     "tom.planicidadeMediana": 0.03
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_06",
+    "nome": "bang_06.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_06.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.998,
+     "ateOPicoS": 0.07,
+     "geral.ativo20S": 0.46,
+     "geral.cai20S": 0.4,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 0.65,
+     "geral.fracaoGrupo.grave": 0.318,
+     "geral.fracaoGrupo.agudo": 0.158,
+     "geral.centroNoPicoHz": 642,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 326,
+     "resumoEventos.porSegundo": 1,
+     "espaco.reflexaoPico": 0.08,
+     "espaco.cauda.t60S": 1.28,
+     "faixas[4000].curtose": 3.7,
+     "tom.planicidadeMediana": 0.02
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_07",
+    "nome": "bang_07.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_07.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.902,
+     "ateOPicoS": 0.07,
+     "geral.ativo20S": 0.41,
+     "geral.cai20S": 0.36,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -1.64,
+     "geral.fracaoGrupo.grave": 0.396,
+     "geral.fracaoGrupo.agudo": 0.034,
+     "geral.centroNoPicoHz": 418,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 246,
+     "resumoEventos.porSegundo": 2.22,
+     "espaco.reflexaoPico": 0.06,
+     "espaco.cauda.t60S": 1.15,
+     "faixas[4000].curtose": 3.8,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_08",
+    "nome": "bang_08.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_08.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.572,
+     "ateOPicoS": 0.126,
+     "geral.ativo20S": 0.26,
+     "geral.cai20S": 0.19,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": 11.12,
+     "geral.fracaoGrupo.grave": 0.304,
+     "geral.fracaoGrupo.agudo": 0.028,
+     "geral.centroNoPicoHz": 444,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 110,
+     "resumoEventos.porSegundo": 1.75,
+     "espaco.reflexaoPico": 0.05,
+     "espaco.cauda.t60S": 0.83,
+     "faixas[4000].curtose": 4.4,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_09",
+    "nome": "bang_09.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_09.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 1.143,
+     "ateOPicoS": 0.08,
+     "geral.ativo20S": 0.45,
+     "geral.cai20S": 0.38,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 0.99,
+     "geral.fracaoGrupo.grave": 0.563,
+     "geral.fracaoGrupo.agudo": 0.063,
+     "geral.centroNoPicoHz": 368,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 271,
+     "resumoEventos.porSegundo": 0.88,
+     "espaco.reflexaoPico": 0.09,
+     "espaco.cauda.t60S": 1.28,
+     "faixas[4000].curtose": 4.5,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/bang_10",
+    "nome": "bang_10.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "bang_10.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 1.023,
+     "ateOPicoS": 0.091,
+     "geral.ativo20S": 0.26,
+     "geral.cai20S": 0.19,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 1.37,
+     "geral.fracaoGrupo.grave": 0.413,
+     "geral.fracaoGrupo.agudo": 0.006,
+     "geral.centroNoPicoHz": 429,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 15,
+     "resumoEventos.porSegundo": 1.96,
+     "espaco.reflexaoPico": 0.11,
+     "espaco.cauda.t60S": 1.98,
+     "faixas[4000].curtose": 3.1,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/fw_01",
+    "nome": "fw_01.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "fw_01.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 1.033,
+     "ateOPicoS": 0.076,
+     "geral.ativo20S": 0.42,
+     "geral.cai20S": 0.32,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 0.7,
+     "geral.fracaoGrupo.grave": 0.358,
+     "geral.fracaoGrupo.agudo": 0.053,
+     "geral.centroNoPicoHz": 571,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 15,
+     "resumoEventos.porSegundo": 1.94,
+     "espaco.reflexaoPico": 0.05,
+     "espaco.cauda.t60S": 1.48,
+     "faixas[4000].curtose": 6.4,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/fw_02",
+    "nome": "fw_02.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "fw_02.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 1.038,
+     "ateOPicoS": 0.341,
+     "geral.ativo20S": 0.85,
+     "geral.cai20S": 0.66,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": 5.46,
+     "geral.fracaoGrupo.grave": 0.009,
+     "geral.fracaoGrupo.agudo": 0.543,
+     "geral.centroNoPicoHz": 3136,
+     "principal.faixasDoSilencio": 7,
+     "principal.saltoDb": 34.5,
+     "principal.cai20Ms": 256,
+     "resumoEventos.porSegundo": 4.82,
+     "espaco.reflexaoPico": 0.05,
+     "espaco.cauda.t60S": 0.1,
+     "faixas[4000].curtose": 20,
+     "tom.planicidadeMediana": 0.24
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/fw_03",
+    "nome": "fw_03.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "fw_03.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 1.163,
+     "ateOPicoS": 0.05,
+     "geral.ativo20S": 1.01,
+     "geral.cai20S": 0.96,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": -13.28,
+     "geral.fracaoGrupo.grave": 0.356,
+     "geral.fracaoGrupo.agudo": 0.091,
+     "geral.centroNoPicoHz": 434,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 15,
+     "resumoEventos.porSegundo": 1.72,
+     "espaco.reflexaoPico": 0.03,
+     "espaco.cauda.t60S": 3.61,
+     "faixas[4000].curtose": 6.2,
+     "tom.planicidadeMediana": 0.23
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/fw_04",
+    "nome": "fw_04.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "fw_04.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 2.25,
+     "ateOPicoS": 0.331,
+     "geral.ativo20S": 1.52,
+     "geral.cai20S": 1.4,
+     "geral.retomadas": 3,
+     "geral.escurecimentoDbS": 5.79,
+     "geral.fracaoGrupo.grave": 0.214,
+     "geral.fracaoGrupo.agudo": 0.081,
+     "geral.centroNoPicoHz": 477,
+     "principal.faixasDoSilencio": 7,
+     "principal.saltoDb": 26.5,
+     "principal.cai20Ms": 10,
+     "resumoEventos.porSegundo": 3.56,
+     "espaco.reflexaoPico": 0.03,
+     "espaco.cauda.t60S": 2.83,
+     "faixas[4000].curtose": 10.5,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/fw_05",
+    "nome": "fw_05.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "fw_05.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 1.143,
+     "ateOPicoS": 0.03,
+     "geral.ativo20S": 0.46,
+     "geral.cai20S": 0.55,
+     "geral.retomadas": 2,
+     "geral.escurecimentoDbS": 9.79,
+     "geral.fracaoGrupo.grave": 0.227,
+     "geral.fracaoGrupo.agudo": 0.068,
+     "geral.centroNoPicoHz": 761,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 10,
+     "resumoEventos.porSegundo": 3.5,
+     "espaco.reflexaoPico": 0.05,
+     "espaco.cauda.t60S": 1.79,
+     "faixas[4000].curtose": 3,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/fw_06",
+    "nome": "fw_06.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "fw_06.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 1.138,
+     "ateOPicoS": 0.055,
+     "geral.ativo20S": 0.36,
+     "geral.cai20S": 0.31,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -2.6,
+     "geral.fracaoGrupo.grave": 0.469,
+     "geral.fracaoGrupo.agudo": 0.008,
+     "geral.centroNoPicoHz": 358,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 150,
+     "resumoEventos.porSegundo": 0.88,
+     "espaco.reflexaoPico": 0.06,
+     "espaco.cauda.t60S": 2.13,
+     "faixas[4000].curtose": 5,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/cannon_01",
+    "nome": "cannon_01.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "cannon_01.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.952,
+     "ateOPicoS": 0.106,
+     "geral.ativo20S": 0.54,
+     "geral.cai20S": 0.48,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -2.06,
+     "geral.fracaoGrupo.grave": 0.531,
+     "geral.fracaoGrupo.agudo": 0.117,
+     "geral.centroNoPicoHz": 227,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 80.2,
+     "principal.cai20Ms": 391,
+     "resumoEventos.porSegundo": 2.1,
+     "espaco.reflexaoPico": 0.06,
+     "espaco.cauda.t60S": 0.98,
+     "faixas[4000].curtose": 4.3,
+     "tom.planicidadeMediana": 0.04
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/cannon_02",
+    "nome": "cannon_02.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "cannon_02.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 1.273,
+     "ateOPicoS": 0.075,
+     "geral.ativo20S": 0.34,
+     "geral.cai20S": 0.29,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -0.24,
+     "geral.fracaoGrupo.grave": 0.554,
+     "geral.fracaoGrupo.agudo": 0.029,
+     "geral.centroNoPicoHz": 355,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 210,
+     "resumoEventos.porSegundo": 0.79,
+     "espaco.reflexaoPico": 0.06,
+     "espaco.cauda.t60S": 1.79,
+     "faixas[4000].curtose": 4.1,
+     "tom.planicidadeMediana": 0.02
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/cannon_03",
+    "nome": "cannon_03.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "cannon_03.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.842,
+     "ateOPicoS": 0.065,
+     "geral.ativo20S": 0.41,
+     "geral.cai20S": 0.34,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -6.54,
+     "geral.fracaoGrupo.grave": 0.221,
+     "geral.fracaoGrupo.agudo": 0.296,
+     "geral.centroNoPicoHz": 1198,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 231,
+     "resumoEventos.porSegundo": 1.19,
+     "espaco.reflexaoPico": 0.07,
+     "espaco.cauda.t60S": 1.24,
+     "faixas[4000].curtose": 3.9,
+     "tom.planicidadeMediana": 0.12
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/cannon_04",
+    "nome": "cannon_04.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "cannon_04.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.932,
+     "ateOPicoS": 0.11,
+     "geral.ativo20S": 0.46,
+     "geral.cai20S": 0.41,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -2.28,
+     "geral.fracaoGrupo.grave": 0.439,
+     "geral.fracaoGrupo.agudo": 0.163,
+     "geral.centroNoPicoHz": 271,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": null,
+     "resumoEventos.porSegundo": 2.15,
+     "espaco.reflexaoPico": 0.14,
+     "espaco.cauda.t60S": 1.02,
+     "faixas[4000].curtose": 4.4,
+     "tom.planicidadeMediana": 0.06
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "25-CC0-bang-sfx/cannon_05",
+    "nome": "cannon_05.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip",
+    "dentro": "cannon_05.ogg",
+    "papel": "observada",
+    "distancia": "não declarada",
+    "medidas": {
+     "audivelS": 0.722,
+     "ateOPicoS": 0.05,
+     "geral.ativo20S": 0.35,
+     "geral.cai20S": 0.3,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -8.25,
+     "geral.fracaoGrupo.grave": 0.099,
+     "geral.fracaoGrupo.agudo": 0.193,
+     "geral.centroNoPicoHz": 1215,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 210,
+     "resumoEventos.porSegundo": 1.39,
+     "espaco.reflexaoPico": 0.07,
+     "espaco.cauda.t60S": 1.04,
+     "faixas[4000].curtose": 3.8,
+     "tom.planicidadeMediana": 0.11
+    }
+   }
+  ]
+ }
+}

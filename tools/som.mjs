@@ -32,6 +32,10 @@
                                             todos os veredictos de um som
      transcrever <som|arquivo|id> [--nivel linha|faixas|tempo|eventos|tudo] [--camada C] [--json] [--seco] [--trecho a:b]
                                             a partitura do som (nucleo/partitura.js; docs/compor/partitura.md)
+     verbete [fonte]                        o verbete do dicionário de fontes (dicionario/), ou a lista
+     ler <som|arquivo|id> [--camada C] [--seco] [--trecho a:b] [--fonte F] [--faixa auto|fisica|conferida]
+                                            lê a partitura contra os verbetes: qual fonte é e, condição por
+                                            condição, o que bate e o que não bate (docs/compor/dicionario.md)
 
    Os comandos que renderizam usam o Chromium das bancadas. Um servidor MCP pode vir depois, por
    cima destes mesmos comandos. Outros comandos do laboratório: `npm run prancha`, `npm run critico` e
@@ -58,6 +62,7 @@ import { medir, varrer, nuvem } from './laboratorio.mjs';
 import { ajustar as ajustarParametros } from './lib/ajustar.mjs';
 import { rodada } from './lib/rodada.mjs';
 import { comandoTranscrever } from './lib/transcrever.mjs';
+import { comandoVerbete, comandoLer } from './lib/dicionario.mjs';
 
 const [cmd, ...args] = process.argv.slice(2);
 const opcoes = (lista) => {
@@ -226,6 +231,8 @@ const comandos = {
   rodada,
   nuvem,
   transcrever: comandoTranscrever,
+  verbete: comandoVerbete,
+  ler: comandoLer,
 
   async ajustar(lista) {
     const r = await ajustarParametros(lista);

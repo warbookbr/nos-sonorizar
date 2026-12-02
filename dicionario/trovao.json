@@ -1,0 +1,752 @@
+{
+ "FORMATO": {
+  "v": 1,
+  "tipo": "verbete"
+ },
+ "fonte": "trovao",
+ "nomes": [
+  "trovão",
+  "trovoada",
+  "ribombo"
+ ],
+ "audioset": {
+  "nome": "Thunder",
+  "id": "/m/0ngt1",
+  "caminho": "Natural sounds > Thunderstorm > Thunder"
+ },
+ "gaver": {
+  "material": "gás",
+  "acao": "explodir (onda de choque ao longo de um canal de quilômetros)",
+  "dimensoes": [
+   "distância",
+   "comprimento e orientação do canal",
+   "relevo"
+  ]
+ },
+ "fisica": "O raio aquece um canal de quilômetros em microssegundos; cada trecho do canal solta uma onda de choque que vira onda N e se propaga. Como o canal é tortuoso e longo, os trechos estão a distâncias diferentes do ouvinte e chegam espalhados por segundos: o estalo do trecho mais perto, depois o ribombo dos mais longe, com reforços quando um trecho reto fica perpendicular à linha de visada. O ar come o agudo com a distância, então cada chegada é mais escura que a anterior e o grave fica por último. Não há objeto vibrando: o espectro é contínuo, sem ressonância estreita, e o ruído é a soma de muitas chegadas.",
+ "estado": "provado",
+ "assinatura": [
+  {
+   "id": "dura-segundos",
+   "medida": "audivelS",
+   "fisica": {
+    "min": 2,
+    "max": null
+   },
+   "peso": "essencial",
+   "porque": "o canal tem quilômetros, e as chegadas de trechos a distâncias diferentes se espalham por (diferença de percurso)/c, de um a vários segundos",
+   "fontes": [
+    "velocidade-do-som",
+    "few-1986",
+    "ribner-roy-1982"
+   ],
+   "conferida": {
+    "min": 4.926,
+    "max": 22.672,
+    "gravacoes": 7
+   }
+  },
+  {
+   "id": "cai-devagar",
+   "medida": "geral.cai20S",
+   "fisica": {
+    "min": 1.5,
+    "max": null
+   },
+   "peso": "essencial",
+   "porque": "não há um instante em que a fonte para: os trechos mais distantes do canal continuam chegando, mais fracos e mais escuros, segundos depois do estrondo",
+   "fontes": [
+    "velocidade-do-som",
+    "few-1986"
+   ],
+   "conferida": {
+    "min": 2.41,
+    "max": 16.5,
+    "gravacoes": 7
+   }
+  },
+  {
+   "id": "retoma",
+   "medida": "geral.retomadas",
+   "fisica": {
+    "min": 2,
+    "max": null
+   },
+   "peso": "tipico",
+   "porque": "o canal tortuoso tem trechos retos de dezenas de metros; cada trecho quase perpendicular à linha de visada chega como um reforço depois do pico",
+   "fontes": [
+    "ribner-roy-1982",
+    "few-1986"
+   ],
+   "conferida": {
+    "min": 1,
+    "max": 26,
+    "gravacoes": 7
+   }
+  },
+  {
+   "id": "sem-agudo",
+   "medida": "geral.fracaoGrupo.agudo",
+   "fisica": {
+    "min": null,
+    "max": 0.1
+   },
+   "peso": "essencial",
+   "porque": "o ar come o agudo: a 20 °C e 70% de umidade, 4 kHz perde 23 dB por km e 8 kHz perde 78; a quilômetros sobra grave e médio",
+   "fontes": [
+    "iso-9613-1",
+    "few-1986"
+   ],
+   "conferida": {
+    "min": 0,
+    "max": 0.004,
+    "gravacoes": 7
+   }
+  },
+  {
+   "id": "corpo-grave",
+   "medida": "geral.centroNoPicoHz",
+   "fisica": {
+    "min": null,
+    "max": 600
+   },
+   "peso": "tipico",
+   "porque": "o pico de energia medido do trovão fica entre 40 e 80 Hz; o centro das faixas de oitava, que pesa também o médio do estalo, fica abaixo de algumas centenas de Hz",
+   "fontes": [
+    "holmes-1971",
+    "few-1986"
+   ],
+   "conferida": {
+    "min": 152,
+    "max": 399,
+    "gravacoes": 7
+   }
+  },
+  {
+   "id": "ruido-liso",
+   "medida": "faixas[4000].curtose",
+   "fisica": {
+    "min": null,
+    "max": 5
+   },
+   "peso": "tipico",
+   "porque": "o que chega é a soma de muitas ondas N de trechos diferentes do canal, que tende a ruído gaussiano (curtose 3); não há estalos isolados como os de uma folha amassada",
+   "fontes": [
+    "limite-central",
+    "ribner-roy-1982"
+   ],
+   "conferida": {
+    "min": 3.1,
+    "max": 4.1,
+    "gravacoes": 7
+   }
+  },
+  {
+   "id": "ar-livre",
+   "medida": "espaco.reflexaoPico",
+   "fisica": {
+    "min": null,
+    "max": 0.15
+   },
+   "peso": "tipico",
+   "porque": "a fonte está a quilômetros, longe de chão e paredes próximos do som: não há reflexão isolada de poucos milissegundos (um chão a 1,5 m daria uma perto de 9 ms)",
+   "fontes": [
+    "velocidade-do-som",
+    "traer-mcdermott-2016"
+   ],
+   "conferida": {
+    "min": 0.02,
+    "max": 0.11,
+    "gravacoes": 7
+   }
+  },
+  {
+   "id": "cauda-longa",
+   "medida": "espaco.cauda.t60S",
+   "fisica": {
+    "min": 2,
+    "max": null
+   },
+   "peso": "tipico",
+   "porque": "a cauda do trovão é feita de chegadas, não de sala; a queda depois do último reforço leva segundos, e não o décimo de segundo de um quarto",
+   "fontes": [
+    "velocidade-do-som",
+    "few-1986",
+    "traer-mcdermott-2016"
+   ],
+   "conferida": {
+    "min": 4.22,
+    "max": 14.45,
+    "gravacoes": 7
+   }
+  }
+ ],
+ "variacoes": [
+  {
+   "eixo": "distancia",
+   "texto": "perto (menos de algumas centenas de metros): estalo seco de banda larga, subida de poucos ms e salto grande, cauda de ribombo mais curta; longe (quilômetros): sem estalo, rampa de dezenas de ms, menos médio e mais escurecimento enquanto vai embora.",
+   "desloca": [
+    {
+     "medida": "geral.fracaoGrupo.agudo",
+     "sentido": "desce"
+    },
+    {
+     "medida": "geral.centroNoPicoHz",
+     "sentido": "desce"
+    },
+    {
+     "medida": "audivelS",
+     "sentido": "sobe"
+    }
+   ]
+  },
+  {
+   "eixo": "tamanho",
+   "texto": "raio curto e próximo dura de um a três segundos; canal longo visto de lado, de dez a trinta (número de memória, nas notas).",
+   "desloca": [
+    {
+     "medida": "audivelS",
+     "sentido": "sobe"
+    },
+    {
+     "medida": "geral.retomadas",
+     "sentido": "sobe"
+    }
+   ]
+  },
+  {
+   "eixo": "lugar",
+   "texto": "entre montanhas ou prédios somam-se ecos tardios (atraso 2d/c, de décimos a segundos) que viram retomadas a mais; com chuva, o agudo ganha um chiado contínuo que não é do trovão.",
+   "desloca": [
+    {
+     "medida": "geral.retomadas",
+     "sentido": "sobe"
+    }
+   ]
+  }
+ ],
+ "vizinhos": [
+  {
+   "fonte": "caixa-caindo",
+   "palavras": [
+    "caixa de papelão caindo",
+    "objeto caindo no chão"
+   ],
+   "separa": [
+    {
+     "condicao": "dura-segundos",
+     "texto": "a caixa soa menos de um segundo; o trovão, segundos"
+    },
+    {
+     "condicao": "cai-devagar",
+     "texto": "a caixa cai 20 dB em décimos de segundo e não volta; o trovão leva segundos"
+    },
+    {
+     "condicao": "cauda-longa",
+     "texto": "a caixa tem a cauda da sala ou nenhuma; o trovão tem cauda de chegadas"
+    }
+   ],
+   "provaMinima": 1
+  },
+  {
+   "fonte": "arrastar",
+   "palavras": [
+    "caixa rolando ou empurrada",
+    "algo grande arrastado"
+   ],
+   "separa": [
+    {
+     "condicao": "cai-devagar",
+     "texto": "o objeto empurrado para de vez quando o movimento acaba; o trovão continua chegando"
+    },
+    {
+     "condicao": "retoma",
+     "texto": "o empurrão é um gesto só, sem reforços depois do pico"
+    },
+    {
+     "condicao": "cauda-longa",
+     "texto": "o arrasto não deixa cauda de segundos"
+    }
+   ],
+   "provaMinima": 1
+  },
+  {
+   "fonte": "lona-sacola",
+   "palavras": [
+    "lona de plástico grossa",
+    "mexendo em sacola"
+   ],
+   "separa": [
+    {
+     "condicao": "ruido-liso",
+     "texto": "a lona estala (curtose alta no agudo); o trovão é ruído liso"
+    },
+    {
+     "condicao": "sem-agudo",
+     "texto": "o estalo da folha tem agudo; o trovão longe não"
+    }
+   ],
+   "provaMinima": 1
+  },
+  {
+   "fonte": "fogos-distantes",
+   "palavras": [
+    "foguete estourando longe"
+   ],
+   "separa": [
+    {
+     "condicao": "dura-segundos",
+     "texto": "o estouro é um evento só, com eco; o trovão espalha chegadas por segundos"
+    },
+    {
+     "condicao": "retoma",
+     "texto": "o eco de um estouro repete o mesmo golpe; o trovão tem reforços diferentes, cada vez mais escuros"
+    }
+   ]
+  }
+ ],
+ "sintese": "Um processo de chegadas de onda N ao longo de um canal (Ribner e Roy), cada uma atrasada pela distância do seu trecho e filtrada pela absorção do ar daquela distância, e não um estalo seguido de ruído com envelope (Farnell sintetiza o trovão com ruído filtrado e envelopes, o que dá a forma mas perde as chegadas). No núcleo: `nuvem` (chegadas com densidade que cai no tempo), `filtro` por chegada para o escurecimento e `espaco` de ar livre; o gerador `trovao` em nucleo/geradores/trovao.js.",
+ "fontes": [
+  {
+   "id": "few-1986",
+   "ref": "Few, A. A. (1986). Acoustic radiations from lightning. Em The Earth's Electrical Environment, National Academy Press, capítulos 28 a 38 do livro aberto.",
+   "url": "https://books.nap.edu/read/898/chapter/28",
+   "certeza": "conferido"
+  },
+  {
+   "id": "holmes-1971",
+   "ref": "Holmes, C. R., Brook, M., Krehbiel, P., McCrory, R. (1971). On the power spectrum and mechanism of thunder. J. Geophys. Res. 76(9), 2106-2115. Picos de raios nuvem-solo entre 40 e 80 Hz.",
+   "url": "https://doi.org/10.1029/JC076i009p02106",
+   "certeza": "conferido"
+  },
+  {
+   "id": "ribner-roy-1982",
+   "ref": "Ribner, H. S., Roy, D. (1982). Acoustics of thunder: a quasilinear model for tortuous lightning. J. Acoust. Soc. Am. 72(6), 1911-1925. Canal tortuoso que emite ondas N em todos os pontos.",
+   "certeza": "conferido"
+  },
+  {
+   "id": "iso-9613-1",
+   "ref": "ISO 9613-1:1993, absorção do som pelo ar. A 20 °C e 70% de umidade: 4 kHz perde 23 dB/km e 8 kHz 78 dB/km (tabela da seção 14 de docs/pesquisa/2026-12-01-acervos-fisica-por-fonte.md).",
+   "url": "https://www.iso.org/standard/17426.html",
+   "certeza": "conferido por cálculo"
+  },
+  {
+   "id": "traer-mcdermott-2016",
+   "ref": "Traer, J., McDermott, J. H. (2016). Statistics of natural reverberation enable perceptual separation of sound and space. PNAS 113(48), E7856-E7865. A reverberação é cauda comum a todos os eventos, exponencial e sem estrutura de eventos.",
+   "url": "https://doi.org/10.1073/pnas.1612524113",
+   "certeza": "conferido"
+  },
+  {
+   "id": "velocidade-do-som",
+   "ref": "Propagação: c perto de 343 m/s; a chegada atrasa (diferença de percurso)/c, um eco atrasa 2d/c, e um tubo ou caixa de comprimento L ressoa em c/2L.",
+   "certeza": "fórmula padrão"
+  },
+  {
+   "id": "limite-central",
+   "ref": "Teorema do limite central: a soma de muitas chegadas independentes tende a ruído gaussiano, cuja curtose é 3.",
+   "certeza": "fórmula padrão"
+  },
+  {
+   "id": "farnell-2010",
+   "ref": "Farnell, A. (2010). Designing Sound. MIT Press. Trovão, fogo e explosões na parte Practicals.",
+   "certeza": "memória"
+  },
+  {
+   "id": "audioset",
+   "ref": "Ontologia do AudioSet (ontology.json, github.com/audioset/ontology): só nomes, ids e hierarquia, lidos em 2026-12-02.",
+   "url": "https://github.com/audioset/ontology",
+   "certeza": "conferido"
+  }
+ ],
+ "notas": [
+  "Duração de 1 a 3 s para raio curto e próximo e de 20 a 30 s para canal longo e distante: número de memória do acervo, não virou regra; a faixa conferida vem das gravações.",
+  "O pico teórico de Few e Dessler (f perto de c/(2,6 R0), cerca de 250 Hz para R0 de 0,5 m) sai mais agudo que o medido; a regra usa o medido (Holmes et al., 40 a 80 Hz).",
+  "O escurecimento (grave sobre médio subindo depois do pico) aparece em cinco de oito trovões do teste do projeto e falta em três; sozinho não separa nada, por isso não está na assinatura.",
+  "O detector de ressonâncias do transcritor acha de 0 a 6 picos \"estáveis\" em trovões gravados (ruído de vento, gravador); a ausência de ressonância é física mas ainda não é medida confiável, e ficou fora da assinatura."
+ ],
+ "conferencia": {
+  "observacao": "Treino: as sete gravações boas do acervo gravacoes/trovao.json, ouvidas pela pessoa. Prova: quatro trovões de Kinoton e dois do OpenGameArt, nenhum usado para escrever as faixas; rain-thunder traz chuva junto.",
+  "gravacoes": [
+   {
+    "origem": "freesound",
+    "id": 151190,
+    "nome": "balfron thunder C.wav",
+    "autor": "hokstnator",
+    "licenca": "CC-BY",
+    "url": "https://freesound.org/s/151190/",
+    "papel": "treino",
+    "medidas": {
+     "audivelS": 7.252,
+     "ateOPicoS": 0.837,
+     "geral.ativo20S": 2.69,
+     "geral.cai20S": 3.58,
+     "geral.retomadas": 7,
+     "geral.escurecimentoDbS": 1.02,
+     "geral.fracaoGrupo.grave": 0.514,
+     "geral.fracaoGrupo.agudo": 0.001,
+     "geral.centroNoPicoHz": 399,
+     "principal.faixasDoSilencio": 7,
+     "principal.saltoDb": 22.1,
+     "principal.cai20Ms": null,
+     "resumoEventos.porSegundo": 1.24,
+     "espaco.reflexaoPico": 0.04,
+     "espaco.cauda.t60S": 6.43,
+     "faixas[4000].curtose": 3.2,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 151194,
+    "nome": "balfron thunder G.wav",
+    "autor": "hokstnator",
+    "licenca": "CC-BY",
+    "url": "https://freesound.org/s/151194/",
+    "papel": "treino",
+    "medidas": {
+     "audivelS": 4.926,
+     "ateOPicoS": 0.501,
+     "geral.ativo20S": 2.04,
+     "geral.cai20S": 2.41,
+     "geral.retomadas": 4,
+     "geral.escurecimentoDbS": -0.37,
+     "geral.fracaoGrupo.grave": 0.721,
+     "geral.fracaoGrupo.agudo": 0.001,
+     "geral.centroNoPicoHz": 290,
+     "principal.faixasDoSilencio": 2,
+     "principal.saltoDb": 11.9,
+     "principal.cai20Ms": 361,
+     "resumoEventos.porSegundo": 1.62,
+     "espaco.reflexaoPico": 0.04,
+     "espaco.cauda.t60S": 4.22,
+     "faixas[4000].curtose": 3.9,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 151197,
+    "nome": "balfron thunder J.wav",
+    "autor": "hokstnator",
+    "licenca": "CC-BY",
+    "url": "https://freesound.org/s/151197/",
+    "papel": "treino",
+    "medidas": {
+     "audivelS": 6.039,
+     "ateOPicoS": 1.89,
+     "geral.ativo20S": 3.16,
+     "geral.cai20S": 3.49,
+     "geral.retomadas": 9,
+     "geral.escurecimentoDbS": 0.65,
+     "geral.fracaoGrupo.grave": 0.647,
+     "geral.fracaoGrupo.agudo": 0,
+     "geral.centroNoPicoHz": 363,
+     "principal.faixasDoSilencio": 6,
+     "principal.saltoDb": 20.3,
+     "principal.cai20Ms": null,
+     "resumoEventos.porSegundo": 1.32,
+     "espaco.reflexaoPico": 0.04,
+     "espaco.cauda.t60S": 8.51,
+     "faixas[4000].curtose": 4,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 151201,
+    "nome": "balfron thunder M.wav",
+    "autor": "hokstnator",
+    "licenca": "CC-BY",
+    "url": "https://freesound.org/s/151201/",
+    "papel": "treino",
+    "medidas": {
+     "audivelS": 5.292,
+     "ateOPicoS": 0.266,
+     "geral.ativo20S": 3.93,
+     "geral.cai20S": 3.76,
+     "geral.retomadas": 8,
+     "geral.escurecimentoDbS": 0.97,
+     "geral.fracaoGrupo.grave": 0.757,
+     "geral.fracaoGrupo.agudo": 0,
+     "geral.centroNoPicoHz": 322,
+     "principal.faixasDoSilencio": 7,
+     "principal.saltoDb": 29.2,
+     "principal.cai20Ms": 55,
+     "resumoEventos.porSegundo": 0.94,
+     "espaco.reflexaoPico": 0.11,
+     "espaco.cauda.t60S": 5.23,
+     "faixas[4000].curtose": 4.1,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 160770,
+    "nome": "Thunder.wav",
+    "autor": "inchadney",
+    "licenca": "CC-BY",
+    "url": "https://freesound.org/s/160770/",
+    "papel": "treino",
+    "medidas": {
+     "audivelS": 22.672,
+     "ateOPicoS": 4.646,
+     "geral.ativo20S": 6.09,
+     "geral.cai20S": 4.19,
+     "geral.retomadas": 9,
+     "geral.escurecimentoDbS": 0.13,
+     "geral.fracaoGrupo.grave": 0.91,
+     "geral.fracaoGrupo.agudo": 0,
+     "geral.centroNoPicoHz": 152,
+     "principal.faixasDoSilencio": 2,
+     "principal.saltoDb": 19.9,
+     "principal.cai20Ms": 1864,
+     "resumoEventos.porSegundo": 0.4,
+     "espaco.reflexaoPico": 0.02,
+     "espaco.cauda.t60S": 13.86,
+     "faixas[4000].curtose": 3.2,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 348076,
+    "nome": "Thunder.wav",
+    "autor": "Stumber",
+    "licenca": "CC0",
+    "url": "https://freesound.org/s/348076/",
+    "papel": "treino",
+    "medidas": {
+     "audivelS": 11.326,
+     "ateOPicoS": 1.369,
+     "geral.ativo20S": 5.21,
+     "geral.cai20S": 4.24,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": 1.24,
+     "geral.fracaoGrupo.grave": 0.837,
+     "geral.fracaoGrupo.agudo": 0.004,
+     "geral.centroNoPicoHz": 168,
+     "principal.faixasDoSilencio": 6,
+     "principal.saltoDb": 52,
+     "principal.cai20Ms": null,
+     "resumoEventos.porSegundo": 0.53,
+     "espaco.reflexaoPico": 0.02,
+     "espaco.cauda.t60S": 14.45,
+     "faixas[4000].curtose": 3.1,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 653664,
+    "nome": "STE-050-quiet rumble thunder.wav",
+    "autor": "tams_kp",
+    "licenca": "CC0",
+    "url": "https://freesound.org/s/653664/",
+    "papel": "treino",
+    "medidas": {
+     "audivelS": 21.529,
+     "ateOPicoS": 0.777,
+     "geral.ativo20S": 7.43,
+     "geral.cai20S": 16.5,
+     "geral.retomadas": 26,
+     "geral.escurecimentoDbS": 0.18,
+     "geral.fracaoGrupo.grave": 0.927,
+     "geral.fracaoGrupo.agudo": 0,
+     "geral.centroNoPicoHz": 163,
+     "principal.faixasDoSilencio": 0,
+     "principal.saltoDb": 12.2,
+     "principal.cai20Ms": 476,
+     "resumoEventos.porSegundo": 0.42,
+     "espaco.reflexaoPico": 0.03,
+     "espaco.cauda.t60S": 5.19,
+     "faixas[4000].curtose": 3.1,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 397952,
+    "nome": "Thunder Clap And Rumble #1",
+    "autor": "Kinoton",
+    "licenca": "CC0",
+    "url": "https://freesound.org/s/397952/",
+    "papel": "prova",
+    "medidas": {
+     "audivelS": 17.429,
+     "ateOPicoS": 0.496,
+     "geral.ativo20S": 5.48,
+     "geral.cai20S": 8.67,
+     "geral.retomadas": 19,
+     "geral.escurecimentoDbS": 2.02,
+     "geral.fracaoGrupo.grave": 0.67,
+     "geral.fracaoGrupo.agudo": 0.004,
+     "geral.centroNoPicoHz": 256,
+     "principal.faixasDoSilencio": 5,
+     "principal.saltoDb": 25.3,
+     "principal.cai20Ms": 1428,
+     "resumoEventos.porSegundo": 0.17,
+     "espaco.reflexaoPico": 0.03,
+     "espaco.cauda.t60S": 35.84,
+     "faixas[4000].curtose": 3.1,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 760212,
+    "nome": "Thunder Clap And Rumble #5",
+    "autor": "Kinoton",
+    "licenca": "CC0",
+    "url": "https://freesound.org/s/760212/",
+    "papel": "prova",
+    "medidas": {
+     "audivelS": 11.321,
+     "ateOPicoS": 1.559,
+     "geral.ativo20S": 6.53,
+     "geral.cai20S": 5.68,
+     "geral.retomadas": 6,
+     "geral.escurecimentoDbS": 1.71,
+     "geral.fracaoGrupo.grave": 0.78,
+     "geral.fracaoGrupo.agudo": 0.019,
+     "geral.centroNoPicoHz": 262,
+     "principal.faixasDoSilencio": 1,
+     "principal.saltoDb": 7.3,
+     "principal.cai20Ms": null,
+     "resumoEventos.porSegundo": 0.62,
+     "espaco.reflexaoPico": 0.03,
+     "espaco.cauda.t60S": 11.25,
+     "faixas[4000].curtose": 3.1,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 760213,
+    "nome": "Thunder Clap And Rumble #6",
+    "autor": "Kinoton",
+    "licenca": "CC0",
+    "url": "https://freesound.org/s/760213/",
+    "papel": "prova",
+    "medidas": {
+     "audivelS": 12.273,
+     "ateOPicoS": 1.007,
+     "geral.ativo20S": 3.78,
+     "geral.cai20S": 3.84,
+     "geral.retomadas": 4,
+     "geral.escurecimentoDbS": 1.5,
+     "geral.fracaoGrupo.grave": 0.847,
+     "geral.fracaoGrupo.agudo": 0.012,
+     "geral.centroNoPicoHz": 157,
+     "principal.faixasDoSilencio": 4,
+     "principal.saltoDb": 18.5,
+     "principal.cai20Ms": 1689,
+     "resumoEventos.porSegundo": 0.57,
+     "espaco.reflexaoPico": 0.03,
+     "espaco.cauda.t60S": 23.15,
+     "faixas[4000].curtose": 3.2,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 760215,
+    "nome": "Thunder Clap And Rumble #8",
+    "autor": "Kinoton",
+    "licenca": "CC0",
+    "url": "https://freesound.org/s/760215/",
+    "papel": "prova",
+    "medidas": {
+     "audivelS": 13.826,
+     "ateOPicoS": 0.672,
+     "geral.ativo20S": 8.16,
+     "geral.cai20S": 8.89,
+     "geral.retomadas": 10,
+     "geral.escurecimentoDbS": -0.06,
+     "geral.fracaoGrupo.grave": 0.932,
+     "geral.fracaoGrupo.agudo": 0,
+     "geral.centroNoPicoHz": 174,
+     "principal.faixasDoSilencio": 2,
+     "principal.saltoDb": 24.4,
+     "principal.cai20Ms": null,
+     "resumoEventos.porSegundo": 0.36,
+     "espaco.reflexaoPico": 0.03,
+     "espaco.cauda.t60S": 17.12,
+     "faixas[4000].curtose": 3.1,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_100_v2/sfx100v2_thunder_01",
+    "nome": "sfx100v2_thunder_01.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/100-cc0-sfx-2",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+    "dentro": "sfx100v2_thunder_01.ogg",
+    "papel": "prova",
+    "medidas": {
+     "audivelS": 4.485,
+     "ateOPicoS": 0.998,
+     "geral.ativo20S": 1.51,
+     "geral.cai20S": 2.92,
+     "geral.retomadas": 8,
+     "geral.escurecimentoDbS": 0.78,
+     "geral.fracaoGrupo.grave": 0.899,
+     "geral.fracaoGrupo.agudo": 0,
+     "geral.centroNoPicoHz": 177,
+     "principal.faixasDoSilencio": 4,
+     "principal.saltoDb": 30.5,
+     "principal.cai20Ms": 1458,
+     "resumoEventos.porSegundo": 0.89,
+     "espaco.reflexaoPico": 0.04,
+     "espaco.cauda.t60S": 14.44,
+     "faixas[4000].curtose": 3,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "rain-thunder",
+    "nome": "Rain + Long Thunder",
+    "autor": "wuxiascrub",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/rain-long-thunder",
+    "baixar": "https://opengameart.org/sites/default/files/rain-thunder.ogg",
+    "papel": "prova",
+    "contem": [
+     "chuva"
+    ],
+    "medidas": {
+     "audivelS": 44.421,
+     "ateOPicoS": 25.749,
+     "geral.ativo20S": 19.8,
+     "geral.cai20S": 21.75,
+     "geral.retomadas": 39,
+     "geral.escurecimentoDbS": 0.34,
+     "geral.fracaoGrupo.grave": 0.926,
+     "geral.fracaoGrupo.agudo": 0.009,
+     "geral.centroNoPicoHz": 122,
+     "principal.faixasDoSilencio": 4,
+     "principal.saltoDb": 16.9,
+     "principal.cai20Ms": null,
+     "resumoEventos.porSegundo": 0.38,
+     "espaco.reflexaoPico": 0.02,
+     "espaco.cauda.t60S": null,
+     "faixas[4000].curtose": 3.1,
+     "tom.planicidadeMediana": 0.1
+    }
+   }
+  ],
+  "acertoProva": {
+   "n": 6,
+   "acertos": 6,
+   "contra": {
+    "arrastar": 6,
+    "caixa-caindo": 6,
+    "lona-sacola": 6
+   },
+   "erros": []
+  }
+ }
+}

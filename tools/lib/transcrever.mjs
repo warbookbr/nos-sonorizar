@@ -87,6 +87,37 @@ async function decodificar(arquivo) {
   }, { b64: readFileSync(arquivo).toString('base64'), taxa: TAXA_DECODIFICAR })).map(deB64));
 }
 
+/* lê vários arquivos de áudio numa página só (o dicionário transcreve dezenas de gravações): o WAV é lido
+   aqui, o resto é decodificado no Chromium a 44,1 kHz. Devolve, na ordem, { canais, sr } ou { erro } */
+export async function lerArquivosDeAudio(caminhos) {
+  const saidas = caminhos.map((c) => {
+    if (!/\.wav$/i.test(c)) return null;
+    try { return lerAudioWav(readFileSync(c)); } catch { return null; }
+  });
+  const faltam = caminhos.map((c, i) => (saidas[i] ? -1 : i)).filter((i) => i >= 0);
+  if (!faltam.length) return saidas;
+  await comPagina(async (page) => {
+    for (const i of faltam) {
+      const r = await page.evaluate(async ({ b64, taxa }) => {
+        try {
+          const bin = atob(b64), u8 = new Uint8Array(bin.length);
+          for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
+          const buf = await new OfflineAudioContext(1, 1, taxa).decodeAudioData(u8.buffer);
+          const out = [];
+          for (let c = 0; c < Math.min(2, buf.numberOfChannels); c++) {
+            const bytes = new Uint8Array(buf.getChannelData(c).slice().buffer); let s = '';
+            for (let k = 0; k < bytes.length; k += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(k, k + 0x8000));
+            out.push(btoa(s));
+          }
+          return { canais: out };
+        } catch (e) { return { erro: String(e) }; }
+      }, { b64: readFileSync(caminhos[i]).toString('base64'), taxa: TAXA_DECODIFICAR });
+      saidas[i] = r.erro ? { erro: r.erro } : { canais: r.canais.map(deB64), sr: TAXA_DECODIFICAR };
+    }
+  });
+  return saidas;
+}
+
 /* o que a entrada é: { tipo: 'audio', caminho } ou { tipo: 'receita', receita, nome } */
 export async function resolverEntrada(arg) {
   const caminho = resolve(arg);

@@ -17,7 +17,7 @@ Este guia diz como montar um som ou uma família nova a partir do vocabulário d
 | [magia.md](magia.md) | magia, energia e raio de ficção |
 | [criaturas-e-voz.md](criaturas-e-voz.md) | rosnado, rugido, grunhido de esforço, voz por formantes |
 
-Para ler um som (o do repositório, uma camada sozinha ou uma gravação), use a partitura: `npm run som -- transcrever <som>`, com o formato e o modo de ler em [partitura.md](partitura.md). Leia-a antes de corrigir um som e ao compará-lo com uma referência.
+Para ler um som (o do repositório, uma camada sozinha ou uma gravação), use a partitura: `npm run som -- transcrever <som>`, com o formato e o modo de ler em [partitura.md](partitura.md). Leia-a antes de corrigir um som e ao compará-lo com uma referência. Para saber de que fonte a partitura se parece, e por quê, leia-a contra o dicionário de fontes: `npm run som -- ler <som> [--camada C]`, com o verbete e o modo de ler em [dicionario.md](dicionario.md).
 
 ## O vocabulário
 

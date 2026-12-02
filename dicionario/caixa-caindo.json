@@ -1,0 +1,929 @@
+{
+ "FORMATO": {
+  "v": 1,
+  "tipo": "verbete"
+ },
+ "fonte": "caixa-caindo",
+ "nomes": [
+  "caixa caindo",
+  "caixa de papelão caindo",
+  "caixa de madeira caindo",
+  "objeto caindo no chão",
+  "baque"
+ ],
+ "audioset": {
+  "nome": "Thump, thud",
+  "id": "/m/07qnq_y",
+  "caminho": "Source-ambiguous sounds > Generic impact sounds > Thump, thud"
+ },
+ "gaver": {
+  "material": "sólido",
+  "acao": "impacto (queda, às vezes com quique)",
+  "dimensoes": [
+   "material",
+   "tamanho",
+   "altura da queda",
+   "superfície de apoio",
+   "conteúdo"
+  ]
+ },
+ "fisica": "Na queda, a caixa bate no chão num contato de décimos a poucos milissegundos. Esse pulso curto excita os modos dos painéis e o ar de dentro, que soam como senóides amortecidas e se apagam porque o material dissipa a energia: papelão em dezenas de milissegundos, sem chegar a formar nota; madeira um pouco mais, com ressonâncias estreitas que o transcritor acha. Toda a energia entra de uma vez, então o som sai do silêncio em todas as faixas, tem o pico no contato e acaba em menos de um segundo, às vezes com um ou dois quiques. A caixa está perto do ouvinte, num chão, numa sala ou na rua.",
+ "estado": "conferido",
+ "assinatura": [
+  {
+   "id": "golpe-de-banda-larga",
+   "medida": "principal.faixasDoSilencio",
+   "fisica": {
+    "min": 5,
+    "max": null
+   },
+   "peso": "essencial",
+   "porque": "o contato dura de décimos a poucos milissegundos, e um pulso tão curto tem espectro largo: todas as faixas saem do silêncio juntas",
+   "fontes": [
+    "fourier-impulso",
+    "modos-amortecidos"
+   ],
+   "conferida": {
+    "min": 7,
+    "max": 8,
+    "gravacoes": 10
+   }
+  },
+  {
+   "id": "sai-do-silencio",
+   "medida": "principal.saltoDb",
+   "fisica": {
+    "min": 20,
+    "max": null
+   },
+   "peso": "essencial",
+   "porque": "antes do contato o objeto não soa: o golpe começa do fundo do lugar, dezenas de dB abaixo",
+   "fontes": [
+    "modos-amortecidos",
+    "gaver-1993"
+   ],
+   "conferida": {
+    "min": 28.4,
+    "max": 100,
+    "gravacoes": 10
+   }
+  },
+  {
+   "id": "amortece-rapido",
+   "medida": "principal.cai20Ms",
+   "fisica": {
+    "min": null,
+    "max": 500
+   },
+   "peso": "essencial",
+   "porque": "cada modo é uma senóide amortecida, e papelão e madeira dissipam a energia em dezenas a centenas de milissegundos; um objeto desses não sustenta som por meio segundo",
+   "fontes": [
+    "modos-amortecidos",
+    "klatzky-2000"
+   ],
+   "conferida": {
+    "min": 30,
+    "max": 215,
+    "gravacoes": 10
+   }
+  },
+  {
+   "id": "gesto-curto",
+   "medida": "geral.ativo20S",
+   "fisica": {
+    "min": null,
+    "max": 0.8
+   },
+   "peso": "essencial",
+   "porque": "a energia é entregue de uma vez e o objeto a dissipa; não há fonte que continue soando",
+   "fontes": [
+    "modos-amortecidos"
+   ],
+   "conferida": {
+    "min": 0.1,
+    "max": 0.34,
+    "gravacoes": 10
+   }
+  },
+  {
+   "id": "pico-no-golpe",
+   "medida": "ateOPicoS",
+   "fisica": {
+    "min": null,
+    "max": 0.3
+   },
+   "peso": "tipico",
+   "porque": "o pico vem no contato, e não depois de uma rampa; só um quique mais forte que a primeira batida o atrasa",
+   "fontes": [
+    "modos-amortecidos",
+    "gaver-1993"
+   ],
+   "conferida": {
+    "min": 0.03,
+    "max": 0.216,
+    "gravacoes": 10
+   }
+  },
+  {
+   "id": "corpo-medio",
+   "medida": "geral.centroNoPicoHz",
+   "fisica": {
+    "min": null,
+    "max": 3000
+   },
+   "peso": "tipico",
+   "porque": "um objeto de dezenas de centímetros tem modos de painel e de cavidade de centenas de Hz a poucos kHz (uma cavidade de 40 cm ressoa perto de c/2L = 430 Hz); o estalo fino de uma folha fica acima disso",
+   "fontes": [
+    "velocidade-do-som",
+    "modos-amortecidos"
+   ],
+   "conferida": {
+    "min": 211,
+    "max": 2106,
+    "gravacoes": 10
+   }
+  },
+  {
+   "id": "chao-perto",
+   "medida": "espaco.reflexaoPico",
+   "fisica": {
+    "min": 0.05,
+    "max": null
+   },
+   "peso": "acessorio",
+   "porque": "a caixa cai no chão perto de quem ouve, e o chão e as paredes refletem em poucos milissegundos; em som de menos de meio segundo o transcritor mede essa reflexão com ruído (docs/compor/partitura.md)",
+   "fontes": [
+    "velocidade-do-som"
+   ],
+   "conferida": {
+    "min": 0.06,
+    "max": 0.13,
+    "gravacoes": 10
+   }
+  }
+ ],
+ "variacoes": [
+  {
+   "eixo": "material",
+   "texto": "papelão: corpo surdo, sem ressonância estável, queda de 20 dB em poucas dezenas de ms; madeira: ressonâncias estreitas de centenas de Hz a poucos kHz que o transcritor acha (o madeira-caindo do projeto mostra cinco), queda um pouco mais longa; metal (fora deste verbete) soa segundos.",
+   "desloca": [
+    {
+     "medida": "principal.cai20Ms",
+     "sentido": "sobe"
+    }
+   ]
+  },
+  {
+   "eixo": "tamanho",
+   "texto": "caixa maior baixa os modos (f proporcional a 1/L para a mesma forma e material) e desce o centro no pico.",
+   "desloca": [
+    {
+     "medida": "geral.centroNoPicoHz",
+     "sentido": "desce"
+    }
+   ]
+  },
+  {
+   "eixo": "forca",
+   "texto": "queda mais alta dá contato mais curto, mais agudo e mais quiques; não muda a altura dos modos.",
+   "desloca": [
+    {
+     "medida": "resumoEventos.porSegundo",
+     "sentido": "sobe"
+    }
+   ]
+  },
+  {
+   "eixo": "lugar",
+   "texto": "numa sala, a reflexão do chão e a cauda curta da sala; na rua, quase só o golpe.",
+   "desloca": [
+    {
+     "medida": "espaco.reflexaoPico",
+     "sentido": "sobe"
+    }
+   ]
+  }
+ ],
+ "vizinhos": [
+  {
+   "fonte": "trovao",
+   "palavras": [
+    "trovão"
+   ],
+   "separa": [
+    {
+     "condicao": "gesto-curto",
+     "texto": "a caixa fica décimos de segundo perto do pico; o trovão, segundos"
+    },
+    {
+     "condicao": "golpe-de-banda-larga",
+     "texto": "o golpe da caixa sai do silêncio em todas as faixas; o trovão longe chega sem agudo e sobre o próprio ronco"
+    }
+   ],
+   "provaMinima": 1
+  },
+  {
+   "fonte": "arrastar",
+   "palavras": [
+    "caixa rolando ou empurrada",
+    "arrastar"
+   ],
+   "separa": [
+    {
+     "condicao": "pico-no-golpe",
+     "texto": "a caixa que cai tem o pico no contato; a empurrada cresce até o pico enquanto pega velocidade"
+    },
+    {
+     "condicao": "sai-do-silencio",
+     "texto": "o golpe da queda salta dezenas de dB; o arrasto começa do próprio ruído"
+    },
+    {
+     "condicao": "gesto-curto",
+     "texto": "a queda acaba em menos de um segundo; o arrasto dura o gesto"
+    }
+   ],
+   "provaMinima": 1
+  },
+  {
+   "fonte": "lona-sacola",
+   "palavras": [
+    "sacola",
+    "plástico"
+   ],
+   "separa": [
+    {
+     "condicao": "corpo-medio",
+     "texto": "a caixa tem o corpo em centenas de Hz; o estalo do plástico fica em kHz"
+    },
+    {
+     "condicao": "gesto-curto",
+     "texto": "a caixa é um golpe; amassar plástico é uma fila de estalos"
+    }
+   ]
+  },
+  {
+   "fonte": "fogos-distantes",
+   "palavras": [
+    "foguete estourando longe",
+    "bombinha"
+   ],
+   "separa": [
+    {
+     "condicao": "chao-perto",
+     "texto": "a caixa cai perto, com o chão refletindo; o estouro longe chega sem chão perto e com eco tardio"
+    },
+    {
+     "condicao": "corpo-medio",
+     "texto": "pouco separa num golpe só: o que muda é o espaço (eco de ar livre) e o agudo que a distância come"
+    }
+   ]
+  }
+ ],
+ "sintese": "Impacto modal (Cook, van den Doel e Pai): um pulso de contato curto excitando de três a cinco modos amortecidos, com um corpo surdo para o papelão; quiques como golpes cada vez mais próximos. No núcleo: `ruido` curto com `envelope` de ataque de poucos ms para o contato, `ressonador` com os modos (frequência e queda), e `espaco` de sala; o gerador de `impacto` em nucleo/geradores/impacto.js e o som madeira-caindo.",
+ "fontes": [
+  {
+   "id": "modos-amortecidos",
+   "ref": "Impacto modal: cada modo é uma senóide amortecida A·exp(-t/τ)·sen(2πft), com largura 1/(πτ); a energia é entregue no contato e dissipada pelo objeto (Cook 2002, Real Sound Synthesis for Interactive Applications).",
+   "certeza": "fórmula padrão"
+  },
+  {
+   "id": "fourier-impulso",
+   "ref": "Um pulso de duração T tem espectro largo até perto de 1/T: um contato ou estalo de 0,1 a 1 ms é plano até 1 a 10 kHz.",
+   "certeza": "fórmula padrão"
+  },
+  {
+   "id": "velocidade-do-som",
+   "ref": "Propagação: c perto de 343 m/s; a chegada atrasa (diferença de percurso)/c, um eco atrasa 2d/c, e um tubo ou caixa de comprimento L ressoa em c/2L.",
+   "certeza": "fórmula padrão"
+  },
+  {
+   "id": "klatzky-2000",
+   "ref": "Klatzky, R. L., Pai, D. K., Krotkov, E. P. (2000). Perception of material from contact sounds. Presence 9(4), 399-410. O decaimento é pista forte do material.",
+   "url": "https://www.cs.ubc.ca/labs/lci/papers/docs2000/pai-KlaPai00.pdf",
+   "certeza": "conferido"
+  },
+  {
+   "id": "giordano-mcadams-2006",
+   "ref": "Giordano, B. L., McAdams, S. (2006). Material identification of real impact sounds. J. Acoust. Soc. Am. 119(2), 1171-1181. O amortecimento separa só as classes largas (metal e vidro contra madeira e acrílico).",
+   "url": "https://doi.org/10.1121/1.2149839",
+   "certeza": "conferido"
+  },
+  {
+   "id": "gaver-1993",
+   "ref": "Gaver, W. W. (1993). What in the world do we hear? Ecological Psychology 5(1), 1-29. Sólidos: impacto, raspar, rolar, deformar; ação antes de material.",
+   "url": "https://doi.org/10.1207/s15326969eco0501_1",
+   "certeza": "conferido"
+  },
+  {
+   "id": "audioset",
+   "ref": "Ontologia do AudioSet (ontology.json, github.com/audioset/ontology): só nomes, ids e hierarquia, lidos em 2026-12-02.",
+   "url": "https://github.com/audioset/ontology",
+   "certeza": "conferido"
+  }
+ ],
+ "notas": [
+  "Decaimento de 10 a 60 ms no papelão e de 100 a 500 ms nos modos baixos da madeira: números de memória do acervo, sem medida achada; a faixa conferida da queda vem das gravações.",
+  "A ressonância estreita como chave entre caixa e trovão, que os livros repetem, não aparece no papelão (o detector não achou modo estável nas gravações de caixa de papelão do teste do projeto); ela vale para madeira, plástico duro e metal e entrou como variação de material, não como condição.",
+  "As gravações de madeira são impactos e quedas de madeira de pacotes de efeitos (rubberduck, CC0), não caixas de madeira declaradas: servem de aproximação até haver quedas de caixa de madeira gravadas.",
+  "Quique com intervalos em razão geométrica de 0,5 a 0,8: estimativa do acervo, fora da assinatura."
+ ],
+ "conferencia": {
+  "observacao": "Papelão: sete gravações da Freesound (364740, \"open-cardboard-box-compartment\", ficou de fora pelo nome: é abrir uma caixa, não cair). Madeira: doze impactos e quedas de madeira do OpenGameArt, como aproximação. Metade de cada material no treino e metade na prova.",
+  "gravacoes": [
+   {
+    "origem": "freesound",
+    "id": 43595,
+    "nome": "box falls (2).wav",
+    "autor": "FreqMan",
+    "licenca": "CC-BY",
+    "url": "https://freesound.org/s/43595/",
+    "papel": "treino",
+    "material": "papelão",
+    "medidas": {
+     "audivelS": 0.887,
+     "ateOPicoS": 0.101,
+     "geral.ativo20S": 0.34,
+     "geral.cai20S": 0.29,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 5.51,
+     "geral.fracaoGrupo.grave": 0.701,
+     "geral.fracaoGrupo.agudo": 0.009,
+     "geral.centroNoPicoHz": 332,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 57.4,
+     "principal.cai20Ms": 215,
+     "resumoEventos.porSegundo": 1.13,
+     "espaco.reflexaoPico": 0.08,
+     "espaco.cauda.t60S": 0.88,
+     "faixas[4000].curtose": 4,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 43596,
+    "nome": "box falls.wav",
+    "autor": "FreqMan",
+    "licenca": "CC-BY",
+    "url": "https://freesound.org/s/43596/",
+    "papel": "treino",
+    "material": "papelão",
+    "medidas": {
+     "audivelS": 0.897,
+     "ateOPicoS": 0.101,
+     "geral.ativo20S": 0.34,
+     "geral.cai20S": 0.29,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 4.3,
+     "geral.fracaoGrupo.grave": 0.702,
+     "geral.fracaoGrupo.agudo": 0.01,
+     "geral.centroNoPicoHz": 335,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 56.8,
+     "principal.cai20Ms": 215,
+     "resumoEventos.porSegundo": 2.23,
+     "espaco.reflexaoPico": 0.08,
+     "espaco.cauda.t60S": 0.89,
+     "faixas[4000].curtose": 3.9,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 500283,
+    "nome": "Box Falling Down",
+    "autor": "danlucaz",
+    "licenca": "CC0",
+    "url": "https://freesound.org/s/500283/",
+    "papel": "treino",
+    "material": "papelão",
+    "medidas": {
+     "audivelS": 0.551,
+     "ateOPicoS": 0.135,
+     "geral.ativo20S": 0.28,
+     "geral.cai20S": 0.21,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 7.36,
+     "geral.fracaoGrupo.grave": 0.686,
+     "geral.fracaoGrupo.agudo": 0.026,
+     "geral.centroNoPicoHz": 211,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 195,
+     "resumoEventos.porSegundo": 3.63,
+     "espaco.reflexaoPico": 0.08,
+     "espaco.cauda.t60S": 0.51,
+     "faixas[4000].curtose": 6,
+     "tom.planicidadeMediana": 0.02
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 772165,
+    "nome": "cardboard box on street 002",
+    "autor": "klankbeeld",
+    "licenca": "CC-BY",
+    "url": "https://freesound.org/s/772165/",
+    "papel": "treino",
+    "material": "papelão",
+    "medidas": {
+     "audivelS": 0.386,
+     "ateOPicoS": 0.05,
+     "geral.ativo20S": 0.18,
+     "geral.cai20S": 0.27,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": 32.52,
+     "geral.fracaoGrupo.grave": 0.175,
+     "geral.fracaoGrupo.agudo": 0.002,
+     "geral.centroNoPicoHz": 508,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 60,
+     "resumoEventos.porSegundo": 5.18,
+     "espaco.reflexaoPico": 0.08,
+     "espaco.cauda.t60S": 0.17,
+     "faixas[4000].curtose": 11.2,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 346169,
+    "nome": "Cardboard Box Drop.wav",
+    "autor": "VSokorelos",
+    "licenca": "CC0",
+    "url": "https://freesound.org/s/346169/",
+    "papel": "prova",
+    "material": "papelão",
+    "medidas": {
+     "audivelS": 2.1,
+     "ateOPicoS": 0.301,
+     "geral.ativo20S": 0.2,
+     "geral.cai20S": 0.15,
+     "geral.retomadas": 3,
+     "geral.escurecimentoDbS": 19.03,
+     "geral.fracaoGrupo.grave": 0.185,
+     "geral.fracaoGrupo.agudo": 0.104,
+     "geral.centroNoPicoHz": 669,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 75,
+     "resumoEventos.porSegundo": 1.9,
+     "espaco.reflexaoPico": 0.11,
+     "espaco.cauda.t60S": 9.71,
+     "faixas[4000].curtose": 10.9,
+     "tom.planicidadeMediana": 0.03
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 678535,
+    "nome": "Box_Shatter.wav",
+    "autor": "PkBiggums",
+    "licenca": "CC0",
+    "url": "https://freesound.org/s/678535/",
+    "papel": "prova",
+    "material": "papelão",
+    "medidas": {
+     "audivelS": 0.582,
+     "ateOPicoS": 0.176,
+     "geral.ativo20S": 0.4,
+     "geral.cai20S": 0.29,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": 7.21,
+     "geral.fracaoGrupo.grave": 0.489,
+     "geral.fracaoGrupo.agudo": 0.059,
+     "geral.centroNoPicoHz": 303,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 36,
+     "principal.cai20Ms": 60,
+     "resumoEventos.porSegundo": 6.88,
+     "espaco.reflexaoPico": 0.07,
+     "espaco.cauda.t60S": 0.35,
+     "faixas[4000].curtose": 9.3,
+     "tom.planicidadeMediana": 0.11
+    }
+   },
+   {
+    "origem": "freesound",
+    "id": 772166,
+    "nome": "cardboard box on street 003",
+    "autor": "klankbeeld",
+    "licenca": "CC-BY",
+    "url": "https://freesound.org/s/772166/",
+    "papel": "prova",
+    "material": "papelão",
+    "medidas": {
+     "audivelS": 0.547,
+     "ateOPicoS": 0.131,
+     "geral.ativo20S": 0.3,
+     "geral.cai20S": 0.29,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": 5.58,
+     "geral.fracaoGrupo.grave": 0.319,
+     "geral.fracaoGrupo.agudo": 0.004,
+     "geral.centroNoPicoHz": 424,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 48.6,
+     "principal.cai20Ms": 45,
+     "resumoEventos.porSegundo": 3.66,
+     "espaco.reflexaoPico": 0.07,
+     "espaco.cauda.t60S": 0.31,
+     "faixas[4000].curtose": 10.8,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_breaking_and_falling/bfh1_wood_falling_01",
+    "nome": "bfh1_wood_falling_01.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip",
+    "dentro": "bfh1_wood_falling_01.ogg",
+    "papel": "treino",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.607,
+     "ateOPicoS": 0.216,
+     "geral.ativo20S": 0.34,
+     "geral.cai20S": 0.14,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": -48.01,
+     "geral.fracaoGrupo.grave": 0.05,
+     "geral.fracaoGrupo.agudo": 0.352,
+     "geral.centroNoPicoHz": 2026,
+     "principal.faixasDoSilencio": 7,
+     "principal.saltoDb": 28.4,
+     "principal.cai20Ms": 90,
+     "resumoEventos.porSegundo": 6.6,
+     "espaco.reflexaoPico": 0.06,
+     "espaco.cauda.t60S": 1.36,
+     "faixas[4000].curtose": 15,
+     "tom.planicidadeMediana": 0.25
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_breaking_and_falling/bfh1_wood_falling_02",
+    "nome": "bfh1_wood_falling_02.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip",
+    "dentro": "bfh1_wood_falling_02.ogg",
+    "papel": "prova",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.361,
+     "ateOPicoS": 0.065,
+     "geral.ativo20S": 0.23,
+     "geral.cai20S": 0.18,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": null,
+     "geral.fracaoGrupo.grave": 0.005,
+     "geral.fracaoGrupo.agudo": 0.417,
+     "geral.centroNoPicoHz": 2230,
+     "principal.faixasDoSilencio": 7,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 60,
+     "resumoEventos.porSegundo": 5.54,
+     "espaco.reflexaoPico": 0.09,
+     "espaco.cauda.t60S": 0.28,
+     "faixas[4000].curtose": 25.4,
+     "tom.planicidadeMediana": 0.24
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_breaking_and_falling/bfh1_wood_hit_01",
+    "nome": "bfh1_wood_hit_01.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip",
+    "dentro": "bfh1_wood_hit_01.ogg",
+    "papel": "treino",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.171,
+     "ateOPicoS": 0.055,
+     "geral.ativo20S": 0.1,
+     "geral.cai20S": 0.05,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": null,
+     "geral.fracaoGrupo.grave": 0.779,
+     "geral.fracaoGrupo.agudo": 0.007,
+     "geral.centroNoPicoHz": 291,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 45,
+     "resumoEventos.porSegundo": 5.87,
+     "espaco.reflexaoPico": 0.13,
+     "espaco.cauda.t60S": 0.14,
+     "faixas[4000].curtose": null,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_breaking_and_falling/bfh1_wood_hit_02",
+    "nome": "bfh1_wood_hit_02.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip",
+    "dentro": "bfh1_wood_hit_02.ogg",
+    "papel": "prova",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.326,
+     "ateOPicoS": 0.17,
+     "geral.ativo20S": 0.21,
+     "geral.cai20S": 0.09,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": null,
+     "geral.fracaoGrupo.grave": 0.936,
+     "geral.fracaoGrupo.agudo": 0.006,
+     "geral.centroNoPicoHz": 191,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 70,
+     "resumoEventos.porSegundo": 9.21,
+     "espaco.reflexaoPico": 0.07,
+     "espaco.cauda.t60S": 0.21,
+     "faixas[4000].curtose": 10.9,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_breaking_and_falling/bfh1_wood_hit_03",
+    "nome": "bfh1_wood_hit_03.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip",
+    "dentro": "bfh1_wood_hit_03.ogg",
+    "papel": "treino",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.356,
+     "ateOPicoS": 0.105,
+     "geral.ativo20S": 0.16,
+     "geral.cai20S": 0.11,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": null,
+     "geral.fracaoGrupo.grave": 0.754,
+     "geral.fracaoGrupo.agudo": 0.043,
+     "geral.centroNoPicoHz": 294,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 80,
+     "resumoEventos.porSegundo": 2.81,
+     "espaco.reflexaoPico": 0.1,
+     "espaco.cauda.t60S": 0.39,
+     "faixas[4000].curtose": 9.3,
+     "tom.planicidadeMediana": 0.02
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "100-CC0-SFX_0/wooden_01",
+    "nome": "wooden_01.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/100-cc0-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip",
+    "dentro": "wooden_01.ogg",
+    "papel": "prova",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.366,
+     "ateOPicoS": 0.03,
+     "geral.ativo20S": 0.22,
+     "geral.cai20S": 0.17,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": null,
+     "geral.fracaoGrupo.grave": 0.434,
+     "geral.fracaoGrupo.agudo": 0.001,
+     "geral.centroNoPicoHz": 373,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 110,
+     "resumoEventos.porSegundo": 5.47,
+     "espaco.reflexaoPico": 0.07,
+     "espaco.cauda.t60S": 0.36,
+     "faixas[4000].curtose": 14.4,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "100-CC0-SFX_0/wooden_02",
+    "nome": "wooden_02.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/100-cc0-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip",
+    "dentro": "wooden_02.ogg",
+    "papel": "treino",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.371,
+     "ateOPicoS": 0.03,
+     "geral.ativo20S": 0.22,
+     "geral.cai20S": 0.17,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 43.43,
+     "geral.fracaoGrupo.grave": 0.004,
+     "geral.fracaoGrupo.agudo": 0.04,
+     "geral.centroNoPicoHz": 1515,
+     "principal.faixasDoSilencio": 7,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 170,
+     "resumoEventos.porSegundo": 2.7,
+     "espaco.reflexaoPico": 0.08,
+     "espaco.cauda.t60S": 0.41,
+     "faixas[4000].curtose": 7.8,
+     "tom.planicidadeMediana": 0.01
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "100-CC0-SFX_0/wooden_03",
+    "nome": "wooden_03.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/100-cc0-sfx",
+    "baixar": "https://opengameart.org/sites/default/files/100-CC0-SFX_0.zip",
+    "dentro": "wooden_03.ogg",
+    "papel": "prova",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.376,
+     "ateOPicoS": 0.045,
+     "geral.ativo20S": 0.18,
+     "geral.cai20S": 0.13,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": null,
+     "geral.fracaoGrupo.grave": 0.055,
+     "geral.fracaoGrupo.agudo": 0.018,
+     "geral.centroNoPicoHz": 1120,
+     "principal.faixasDoSilencio": 7,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 100,
+     "resumoEventos.porSegundo": 2.66,
+     "espaco.reflexaoPico": 0.1,
+     "espaco.cauda.t60S": 0.41,
+     "faixas[4000].curtose": 6.8,
+     "tom.planicidadeMediana": 0
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_100_v2/sfx100v2_wood_01",
+    "nome": "sfx100v2_wood_01.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/100-cc0-sfx-2",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+    "dentro": "sfx100v2_wood_01.ogg",
+    "papel": "treino",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.481,
+     "ateOPicoS": 0.05,
+     "geral.ativo20S": 0.15,
+     "geral.cai20S": 0.09,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": 6.22,
+     "geral.fracaoGrupo.grave": 0.011,
+     "geral.fracaoGrupo.agudo": 0.148,
+     "geral.centroNoPicoHz": 1570,
+     "principal.faixasDoSilencio": 7,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 80,
+     "resumoEventos.porSegundo": 2.08,
+     "espaco.reflexaoPico": 0.09,
+     "espaco.cauda.t60S": 1.02,
+     "faixas[4000].curtose": 8.9,
+     "tom.planicidadeMediana": 0.2
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_100_v2/sfx100v2_wood_02",
+    "nome": "sfx100v2_wood_02.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/100-cc0-sfx-2",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+    "dentro": "sfx100v2_wood_02.ogg",
+    "papel": "prova",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.446,
+     "ateOPicoS": 0.055,
+     "geral.ativo20S": 0.16,
+     "geral.cai20S": 0.12,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": null,
+     "geral.fracaoGrupo.grave": 0.223,
+     "geral.fracaoGrupo.agudo": 0.121,
+     "geral.centroNoPicoHz": 796,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 50,
+     "resumoEventos.porSegundo": 8.97,
+     "espaco.reflexaoPico": 0.1,
+     "espaco.cauda.t60S": 1,
+     "faixas[4000].curtose": 13.5,
+     "tom.planicidadeMediana": 0.13
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_100_v2/sfx100v2_wood_03",
+    "nome": "sfx100v2_wood_03.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/100-cc0-sfx-2",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+    "dentro": "sfx100v2_wood_03.ogg",
+    "papel": "treino",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.547,
+     "ateOPicoS": 0.146,
+     "geral.ativo20S": 0.24,
+     "geral.cai20S": 0.27,
+     "geral.retomadas": 1,
+     "geral.escurecimentoDbS": 64.66,
+     "geral.fracaoGrupo.grave": 0.111,
+     "geral.fracaoGrupo.agudo": 0.343,
+     "geral.centroNoPicoHz": 2106,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 67.5,
+     "principal.cai20Ms": 30,
+     "resumoEventos.porSegundo": 7.32,
+     "espaco.reflexaoPico": 0.1,
+     "espaco.cauda.t60S": 0.42,
+     "faixas[4000].curtose": 13.8,
+     "tom.planicidadeMediana": 0.07
+    }
+   },
+   {
+    "origem": "opengameart",
+    "id": "sfx_100_v2/sfx100v2_wood_04",
+    "nome": "sfx100v2_wood_04.ogg",
+    "autor": "rubberduck",
+    "licenca": "CC0",
+    "pagina": "https://opengameart.org/content/100-cc0-sfx-2",
+    "baixar": "https://opengameart.org/sites/default/files/sfx_100_v2.zip",
+    "dentro": "sfx100v2_wood_04.ogg",
+    "papel": "prova",
+    "material": "madeira",
+    "medidas": {
+     "audivelS": 0.156,
+     "ateOPicoS": 0.03,
+     "geral.ativo20S": 0.1,
+     "geral.cai20S": 0.05,
+     "geral.retomadas": 0,
+     "geral.escurecimentoDbS": null,
+     "geral.fracaoGrupo.grave": 0.15,
+     "geral.fracaoGrupo.agudo": 0.516,
+     "geral.centroNoPicoHz": 2319,
+     "principal.faixasDoSilencio": 8,
+     "principal.saltoDb": 100,
+     "principal.cai20Ms": 35,
+     "resumoEventos.porSegundo": 6.44,
+     "espaco.reflexaoPico": 0.13,
+     "espaco.cauda.t60S": 0.16,
+     "faixas[4000].curtose": 31.5,
+     "tom.planicidadeMediana": 0.02
+    }
+   }
+  ],
+  "acertoProva": {
+   "n": 9,
+   "acertos": 7,
+   "contra": {
+    "arrastar": 9,
+    "lona-sacola": 7,
+    "trovao": 9
+   },
+   "erros": [
+    {
+     "id": "sfx_breaking_and_falling/bfh1_wood_falling_02",
+     "lida": "lona-sacola"
+    },
+    {
+     "id": "sfx_100_v2/sfx100v2_wood_02",
+     "lida": "empate: caixa-caindo, lona-sacola"
+    }
+   ]
+  }
+ }
+}
