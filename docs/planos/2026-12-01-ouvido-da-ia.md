@@ -5,7 +5,7 @@ areas: autoria, bancadas
 engine: nao
 sessao: session_01Gz8kbTupd7dXemAQzyFS2s
 assumido: 2026-12-01
-avanco: 2026-12-01
+avanco: 2026-12-02
 ---
 
 # Ouvido da IA
