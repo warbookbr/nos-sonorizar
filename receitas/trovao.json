@@ -6,7 +6,7 @@
   },
   "meta": {
     "nome": "trovao",
-    "desc": "Trovão gerado a 3 km (longe, só o estrondo grave e abafado que rola): canal de 8 km, intensidade 0,9, 14,28 s, terreno aberto.",
+    "desc": "Trovão gerado a 3 km (longe, só o estrondo grave e abafado que rola), saindo de um ronco grave por baixo: canal de 8 km, intensidade 0,9, 15,88 s, terreno aberto.",
     "alvo": "trovao",
     "finalidade": "trovao",
     "estilo": "realista",
@@ -32,37 +32,31 @@
     "distancia": 3000,
     "comprimento": 8000,
     "altura": 2000,
-    "janela": 3.466,
-    "duracao": 14.281,
+    "janela": 3.812,
+    "duracao": 15.875,
     "corteGrao": 8000,
-    "larguraRolar": 4.06,
-    "larguraFino": 1.624,
-    "corteRolar": 3868,
-    "entradaRolar": 0.864,
-    "duracaoRolar": 3.466,
+    "larguraRolar": 2.414,
+    "larguraFino": 25,
+    "corteRolar": 2794,
+    "corteRolarFim": 1118,
+    "atrasoRolar": 0.7,
+    "entradaRolar": 0.159,
+    "fade": 0.4,
     "nivelRolar": 1,
-    "corteLeito": 665,
-    "nivelLeito": 0,
+    "nivelRonco": 0.596,
+    "roncoQueda": 2.5,
+    "roncoOnda": 0.55,
+    "roncoCorte": 220,
     "corteCauda": 982,
-    "inicioCauda": 2.111,
+    "inicioCauda": 2.811,
     "subidaCauda": 0.956,
     "quedaCauda": 11.215,
-    "duracaoCauda": 12.17,
+    "duracaoCauda": 12.171,
     "nivelCauda": 0.23,
     "ritmoCauda": 8.411,
-    "nivelFundo": 0.017,
-    "fundoAte": 0.864,
-    "fundoSai": 0.432,
     "corteCaudaFim": 442,
-    "atrasoEco": 1.312,
-    "duracaoEco": 3.466,
-    "larguraEco": 4,
-    "corteEco": 1741,
-    "fadeEco": 1.56,
-    "nivelEco": 0.15,
     "corteGrave": 45,
-    "fade": 1.56,
-    "nivel": 0.945,
+    "nivel": 0.864,
     "posicao": 0,
     "abertura": 0.75,
     "envio": 0.45
@@ -72,25 +66,26 @@
       "nuvem",
       {
         "id": "rolar",
+        "inicio": "atrasoRolar",
         "modelo": "raio",
         "distancia": "distancia",
         "comprimento": "comprimento",
         "altura": "altura",
         "tortuosidade": 0.85,
         "ramos": 19,
-        "segmento": 0.75,
+        "segmento": 1,
         "velocidade": 343,
         "sombra": 40000,
-        "quedaCanal": 3000,
-        "polos": 1,
+        "quedaCanal": 0,
+        "polos": 2,
         "quedaCorte": 0.6,
-        "variacao": 0.8,
-        "turbulencia": 3.333,
+        "variacao": 0.9,
+        "turbulencia": 4,
         "duracao": "janela",
+        "corte": "corteGrao",
         "canal": 1,
         "forma": "onda-n",
         "largura": "larguraRolar",
-        "corte": "corteGrao",
         "camada": "rolar"
       }
     ],
@@ -98,25 +93,26 @@
       "nuvem",
       {
         "id": "rolarFino",
+        "inicio": "atrasoRolar",
         "modelo": "raio",
         "distancia": "distancia",
         "comprimento": "comprimento",
         "altura": "altura",
         "tortuosidade": 0.85,
         "ramos": 19,
-        "segmento": 0.75,
+        "segmento": 1,
         "velocidade": 343,
         "sombra": 40000,
-        "quedaCanal": 3000,
+        "quedaCanal": 0,
         "polos": 1,
         "quedaCorte": 0.6,
-        "variacao": 0.8,
-        "turbulencia": 3.333,
+        "variacao": 0.9,
+        "turbulencia": 4,
         "duracao": "janela",
-        "canal": 2,
-        "forma": "onda-n",
-        "largura": "larguraFino",
         "corte": "corteGrao",
+        "canal": 1,
+        "forma": "grao",
+        "largura": "larguraFino",
         "camada": "rolar"
       }
     ],
@@ -125,7 +121,7 @@
       {
         "id": "rolarFinoNivel",
         "de": "rolarFino",
-        "valor": 0.8,
+        "valor": 0.3,
         "camada": "rolar"
       }
     ],
@@ -152,264 +148,14 @@
       }
     ],
     [
-      "envelope",
+      "alturaEnv",
       {
-        "id": "rolarInchado0Env",
+        "id": "rolarEscurece",
         "de": "rolarGrave",
-        "ataque": 0.41,
-        "pico": 1,
-        "decaimento": 0.41,
-        "duracao": 0.911,
-        "inicio": 0,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado0",
-        "de": "rolarInchado0Env",
-        "valor": 0.129,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado1Env",
-        "de": "rolarGrave",
-        "ataque": 0.625,
-        "pico": 1,
-        "decaimento": 0.625,
-        "duracao": 1.39,
-        "inicio": 0.41,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado1",
-        "de": "rolarInchado1Env",
-        "valor": 0.298,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado2Env",
-        "de": "rolarGrave",
-        "ataque": 0.355,
-        "pico": 1,
-        "decaimento": 0.355,
-        "duracao": 0.789,
-        "inicio": 1.036,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado2",
-        "de": "rolarInchado2Env",
-        "valor": 0.9,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado3Env",
-        "de": "rolarGrave",
-        "ataque": 0.449,
-        "pico": 1,
-        "decaimento": 0.449,
-        "duracao": 0.998,
-        "inicio": 1.391,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado3",
-        "de": "rolarInchado3Env",
-        "valor": 1.117,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado4Env",
-        "de": "rolarGrave",
-        "ataque": 0.276,
-        "pico": 1,
-        "decaimento": 0.276,
-        "duracao": 0.614,
-        "inicio": 1.839,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado4",
-        "de": "rolarInchado4Env",
-        "valor": 1.738,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado5Env",
-        "de": "rolarGrave",
-        "ataque": 0.569,
-        "pico": 1,
-        "decaimento": 0.569,
-        "duracao": 1.264,
-        "inicio": 2.116,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado5",
-        "de": "rolarInchado5Env",
-        "valor": 1.645,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado6Env",
-        "de": "rolarGrave",
-        "ataque": 0.352,
-        "pico": 1,
-        "decaimento": 0.352,
-        "duracao": 0.782,
-        "inicio": 2.685,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado6",
-        "de": "rolarInchado6Env",
-        "valor": 1.193,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado7Env",
-        "de": "rolarGrave",
-        "ataque": 0.193,
-        "pico": 1,
-        "decaimento": 0.193,
-        "duracao": 0.43,
-        "inicio": 3.036,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado7",
-        "de": "rolarInchado7Env",
-        "valor": 0.625,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado8Env",
-        "de": "rolarGrave",
-        "ataque": 0.106,
-        "pico": 1,
-        "decaimento": 0.106,
-        "duracao": 0.236,
-        "inicio": 3.23,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado8",
-        "de": "rolarInchado8Env",
-        "valor": 0.286,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado9Env",
-        "de": "rolarGrave",
-        "ataque": 0.059,
-        "pico": 1,
-        "decaimento": 0.059,
-        "duracao": 0.13,
-        "inicio": 3.336,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado9",
-        "de": "rolarInchado9Env",
-        "valor": 0.125,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarInchado10Env",
-        "de": "rolarGrave",
-        "ataque": 0.032,
-        "pico": 1,
-        "decaimento": 0.032,
-        "duracao": 0.072,
-        "inicio": 3.395,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "rolarInchado10",
-        "de": "rolarInchado10Env",
-        "valor": 0.212,
-        "camada": "rolar"
-      }
-    ],
-    [
-      "soma",
-      {
-        "id": "rolarInchado",
-        "de": [
-          "rolarInchado0",
-          "rolarInchado1",
-          "rolarInchado2",
-          "rolarInchado3",
-          "rolarInchado4",
-          "rolarInchado5",
-          "rolarInchado6",
-          "rolarInchado7",
-          "rolarInchado8",
-          "rolarInchado9",
-          "rolarInchado10"
-        ],
+        "freq0": "corteRolar",
+        "freq1": "corteRolarFim",
+        "tempo": "janela",
+        "inicio": "atrasoRolar",
         "camada": "rolar"
       }
     ],
@@ -417,23 +163,12 @@
       "envelope",
       {
         "id": "rolarEntra",
-        "de": "rolarInchado",
+        "de": "rolarGrave",
         "ataque": "entradaRolar",
         "pico": 1,
         "decaimento": "fade",
-        "duracao": "duracaoRolar",
-        "camada": "rolar"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "rolarCresce",
-        "de": "rolarEntra",
-        "ataque": "entradaRolar",
-        "pico": 1,
-        "decaimento": "fade",
-        "duracao": "duracaoRolar",
+        "duracao": "janela",
+        "inicio": "atrasoRolar",
         "camada": "rolar"
       }
     ],
@@ -441,26 +176,311 @@
       "ganho",
       {
         "id": "rolarNivel",
-        "de": "rolarCresce",
+        "de": "rolarEntra",
         "valor": "nivelRolar",
         "camada": "rolar"
       }
     ],
     [
-      "soma",
+      "pan",
       {
-        "id": "direto",
-        "de": [
-          "rolarNivel"
-        ]
+        "id": "rolarPan",
+        "de": "rolarNivel",
+        "posicao": "posicao",
+        "camada": "rolar"
       }
     ],
     [
-      "pan",
+      "ruido",
       {
-        "id": "diretoPan",
-        "de": "direto",
-        "posicao": "posicao"
+        "id": "roncoRuido",
+        "cor": "rosa",
+        "k": 0.01,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "roncoBaixa",
+        "de": "roncoRuido",
+        "tipo": "passa-baixa",
+        "freq": "roncoCorte",
+        "q": -3,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "roncoBaixa2",
+        "de": "roncoBaixa",
+        "tipo": "passa-baixa",
+        "freq": {
+          "de": "roncoCorte",
+          "vezes": 1.4
+        },
+        "q": -3,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "roncoGrave",
+        "de": "roncoBaixa2",
+        "tipo": "passa-alta",
+        "freq": 28,
+        "q": -3,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoLeito",
+        "de": "roncoGrave",
+        "ataque": 1.45,
+        "pico": 1,
+        "decaimento": {
+          "de": "roncoQueda",
+          "vezes": 4
+        },
+        "duracao": 11.45,
+        "inicio": 0.875,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoAntesEnv",
+        "de": "roncoGrave",
+        "ataque": 0.05,
+        "pico": 1,
+        "decaimento": 1.5,
+        "duracao": 3.375,
+        "inicio": 0,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoAntes",
+        "de": "roncoAntesEnv",
+        "valor": 0.45,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoVolta0Env",
+        "de": "roncoGrave",
+        "ataque": 0.469,
+        "pico": 1,
+        "decaimento": {
+          "de": "roncoQueda",
+          "vezes": 1.455
+        },
+        "duracao": 4.107,
+        "inicio": 3.475,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoVolta0",
+        "de": "roncoVolta0Env",
+        "valor": 0.454,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoVolta1Env",
+        "de": "roncoGrave",
+        "ataque": 0.6,
+        "pico": 1,
+        "decaimento": {
+          "de": "roncoQueda",
+          "vezes": 1.79
+        },
+        "duracao": 5.075,
+        "inicio": 4.127,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoVolta1",
+        "de": "roncoVolta1Env",
+        "valor": 0.358,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoVolta2Env",
+        "de": "roncoGrave",
+        "ataque": 0.701,
+        "pico": 1,
+        "decaimento": {
+          "de": "roncoQueda",
+          "vezes": 1.886
+        },
+        "duracao": 5.416,
+        "inicio": 5.017,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoVolta2",
+        "de": "roncoVolta2Env",
+        "valor": 0.241,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoVolta3Env",
+        "de": "roncoGrave",
+        "ataque": 0.451,
+        "pico": 1,
+        "decaimento": {
+          "de": "roncoQueda",
+          "vezes": 1.719
+        },
+        "duracao": 4.748,
+        "inicio": 5.586,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoVolta3",
+        "de": "roncoVolta3Env",
+        "valor": 0.171,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoVolta4Env",
+        "de": "roncoGrave",
+        "ataque": 0.708,
+        "pico": 1,
+        "decaimento": {
+          "de": "roncoQueda",
+          "vezes": 1.704
+        },
+        "duracao": 4.968,
+        "inicio": 6.354,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoVolta4",
+        "de": "roncoVolta4Env",
+        "valor": 0.094,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "roncoVolta5Env",
+        "de": "roncoGrave",
+        "ataque": 0.593,
+        "pico": 1,
+        "decaimento": {
+          "de": "roncoQueda",
+          "vezes": 1.622
+        },
+        "duracao": 4.648,
+        "inicio": 7.469,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoVolta5",
+        "de": "roncoVolta5Env",
+        "valor": 0.056,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "roncoSoma",
+        "de": [
+          "roncoLeito",
+          "roncoAntes",
+          "roncoVolta0",
+          "roncoVolta1",
+          "roncoVolta2",
+          "roncoVolta3",
+          "roncoVolta4",
+          "roncoVolta5"
+        ],
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoOnda",
+        "de": "roncoSoma",
+        "valor": 1,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "lfo",
+      {
+        "id": "roncoVaivem",
+        "alvo": {
+          "no": "roncoOnda",
+          "param": "ganho"
+        },
+        "tipo": "acaso",
+        "freq": 0.9,
+        "profundidade": "roncoOnda",
+        "oitavas": 2,
+        "detalhe": 0.5,
+        "camada": "ronco"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "roncoNivel",
+        "de": "roncoOnda",
+        "valor": "nivelRonco",
+        "camada": "ronco"
+      }
+    ],
+    [
+      "largura",
+      {
+        "id": "roncoLargo",
+        "de": "roncoNivel",
+        "abertura": 0.4,
+        "camada": "ronco"
       }
     ],
     [
@@ -470,12 +490,12 @@
         "modelo": "poisson",
         "forma": "onda-n",
         "largura": 3,
-        "taxa": 700,
+        "taxa": 2000,
         "decaimentoTaxa": "ritmoCauda",
         "variacao": 0.9,
         "distancia": "distancia",
         "corte": 3000,
-        "polos": 1,
+        "polos": 2,
         "duracao": "duracaoCauda",
         "inicio": "inicioCauda",
         "camada": "cauda de ar livre"
@@ -513,7 +533,7 @@
         "pico": 1,
         "decaimento": 0.494,
         "duracao": 1.099,
-        "inicio": 2.111,
+        "inicio": 2.811,
         "camada": "cauda de ar livre"
       }
     ],
@@ -535,7 +555,7 @@
         "pico": 1,
         "decaimento": 0.452,
         "duracao": 1.005,
-        "inicio": 2.605,
+        "inicio": 3.305,
         "camada": "cauda de ar livre"
       }
     ],
@@ -557,7 +577,7 @@
         "pico": 1,
         "decaimento": 0.607,
         "duracao": 1.348,
-        "inicio": 3.058,
+        "inicio": 3.758,
         "camada": "cauda de ar livre"
       }
     ],
@@ -579,7 +599,7 @@
         "pico": 1,
         "decaimento": 0.525,
         "duracao": 1.166,
-        "inicio": 3.664,
+        "inicio": 4.364,
         "camada": "cauda de ar livre"
       }
     ],
@@ -601,7 +621,7 @@
         "pico": 1,
         "decaimento": 0.62,
         "duracao": 1.378,
-        "inicio": 4.189,
+        "inicio": 4.889,
         "camada": "cauda de ar livre"
       }
     ],
@@ -623,7 +643,7 @@
         "pico": 1,
         "decaimento": 0.247,
         "duracao": 0.548,
-        "inicio": 4.81,
+        "inicio": 5.51,
         "camada": "cauda de ar livre"
       }
     ],
@@ -645,7 +665,7 @@
         "pico": 1,
         "decaimento": 0.253,
         "duracao": 0.561,
-        "inicio": 5.056,
+        "inicio": 5.756,
         "camada": "cauda de ar livre"
       }
     ],
@@ -667,7 +687,7 @@
         "pico": 1,
         "decaimento": 0.24,
         "duracao": 0.533,
-        "inicio": 5.309,
+        "inicio": 6.009,
         "camada": "cauda de ar livre"
       }
     ],
@@ -689,7 +709,7 @@
         "pico": 1,
         "decaimento": 0.352,
         "duracao": 0.783,
-        "inicio": 5.549,
+        "inicio": 6.249,
         "camada": "cauda de ar livre"
       }
     ],
@@ -711,7 +731,7 @@
         "pico": 1,
         "decaimento": 0.612,
         "duracao": 1.36,
-        "inicio": 5.901,
+        "inicio": 6.601,
         "camada": "cauda de ar livre"
       }
     ],
@@ -733,7 +753,7 @@
         "pico": 1,
         "decaimento": 0.302,
         "duracao": 0.672,
-        "inicio": 6.513,
+        "inicio": 7.213,
         "camada": "cauda de ar livre"
       }
     ],
@@ -755,7 +775,7 @@
         "pico": 1,
         "decaimento": 0.357,
         "duracao": 0.792,
-        "inicio": 6.816,
+        "inicio": 7.516,
         "camada": "cauda de ar livre"
       }
     ],
@@ -777,7 +797,7 @@
         "pico": 1,
         "decaimento": 0.26,
         "duracao": 0.578,
-        "inicio": 7.172,
+        "inicio": 7.872,
         "camada": "cauda de ar livre"
       }
     ],
@@ -799,7 +819,7 @@
         "pico": 1,
         "decaimento": 0.564,
         "duracao": 1.253,
-        "inicio": 7.432,
+        "inicio": 8.132,
         "camada": "cauda de ar livre"
       }
     ],
@@ -821,7 +841,7 @@
         "pico": 1,
         "decaimento": 0.396,
         "duracao": 0.88,
-        "inicio": 7.996,
+        "inicio": 8.696,
         "camada": "cauda de ar livre"
       }
     ],
@@ -843,7 +863,7 @@
         "pico": 1,
         "decaimento": 0.323,
         "duracao": 0.717,
-        "inicio": 8.392,
+        "inicio": 9.092,
         "camada": "cauda de ar livre"
       }
     ],
@@ -865,7 +885,7 @@
         "pico": 1,
         "decaimento": 0.24,
         "duracao": 0.533,
-        "inicio": 8.714,
+        "inicio": 9.414,
         "camada": "cauda de ar livre"
       }
     ],
@@ -887,7 +907,7 @@
         "pico": 1,
         "decaimento": 0.36,
         "duracao": 0.8,
-        "inicio": 8.954,
+        "inicio": 9.654,
         "camada": "cauda de ar livre"
       }
     ],
@@ -909,7 +929,7 @@
         "pico": 1,
         "decaimento": 0.397,
         "duracao": 0.882,
-        "inicio": 9.314,
+        "inicio": 10.014,
         "camada": "cauda de ar livre"
       }
     ],
@@ -931,7 +951,7 @@
         "pico": 1,
         "decaimento": 0.454,
         "duracao": 1.01,
-        "inicio": 9.711,
+        "inicio": 10.411,
         "camada": "cauda de ar livre"
       }
     ],
@@ -953,7 +973,7 @@
         "pico": 1,
         "decaimento": 0.484,
         "duracao": 1.077,
-        "inicio": 10.165,
+        "inicio": 10.865,
         "camada": "cauda de ar livre"
       }
     ],
@@ -975,7 +995,7 @@
         "pico": 1,
         "decaimento": 0.633,
         "duracao": 1.407,
-        "inicio": 10.65,
+        "inicio": 11.35,
         "camada": "cauda de ar livre"
       }
     ],
@@ -997,7 +1017,7 @@
         "pico": 1,
         "decaimento": 0.542,
         "duracao": 1.205,
-        "inicio": 11.283,
+        "inicio": 11.983,
         "camada": "cauda de ar livre"
       }
     ],
@@ -1019,7 +1039,7 @@
         "pico": 1,
         "decaimento": 0.509,
         "duracao": 1.13,
-        "inicio": 11.825,
+        "inicio": 12.525,
         "camada": "cauda de ar livre"
       }
     ],
@@ -1041,7 +1061,7 @@
         "pico": 1,
         "decaimento": 0.641,
         "duracao": 1.425,
-        "inicio": 12.334,
+        "inicio": 13.034,
         "camada": "cauda de ar livre"
       }
     ],
@@ -1063,7 +1083,7 @@
         "pico": 1,
         "decaimento": 0.582,
         "duracao": 1.294,
-        "inicio": 12.975,
+        "inicio": 13.675,
         "camada": "cauda de ar livre"
       }
     ],
@@ -1085,7 +1105,7 @@
         "pico": 1,
         "decaimento": 0.27,
         "duracao": 0.599,
-        "inicio": 13.557,
+        "inicio": 14.257,
         "camada": "cauda de ar livre"
       }
     ],
@@ -1103,11 +1123,11 @@
       {
         "id": "caudaInchada27Env",
         "de": "caudaGrave",
-        "ataque": 0.204,
+        "ataque": 0.205,
         "pico": 1,
-        "decaimento": 0.204,
-        "duracao": 0.454,
-        "inicio": 13.827,
+        "decaimento": 0.205,
+        "duracao": 0.455,
+        "inicio": 14.527,
         "camada": "cauda de ar livre"
       }
     ],
@@ -1125,11 +1145,11 @@
       {
         "id": "caudaInchada28Env",
         "de": "caudaGrave",
-        "ataque": 0.112,
+        "ataque": 0.113,
         "pico": 1,
-        "decaimento": 0.112,
+        "decaimento": 0.113,
         "duracao": 0.25,
-        "inicio": 14.031,
+        "inicio": 14.732,
         "camada": "cauda de ar livre"
       }
     ],
@@ -1150,8 +1170,8 @@
         "ataque": 0.062,
         "pico": 1,
         "decaimento": 0.062,
-        "duracao": 0.137,
-        "inicio": 14.144,
+        "duracao": 0.138,
+        "inicio": 14.844,
         "camada": "cauda de ar livre"
       }
     ],
@@ -1173,7 +1193,7 @@
         "pico": 1,
         "decaimento": 0.034,
         "duracao": 0.076,
-        "inicio": 14.205,
+        "inicio": 14.906,
         "camada": "cauda de ar livre"
       }
     ],
@@ -1249,375 +1269,12 @@
       }
     ],
     [
-      "ruido",
-      {
-        "id": "fundo",
-        "cor": "rosa",
-        "k": 0.02,
-        "camada": "fundo de tempestade"
-      }
-    ],
-    [
-      "filtro",
-      {
-        "id": "fundoGrave",
-        "de": "fundo",
-        "tipo": "passa-baixa",
-        "freq": "corteCauda",
-        "q": 0.5,
-        "camada": "fundo de tempestade"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "fundoEnv",
-        "de": "fundoGrave",
-        "ataque": 0.008,
-        "pico": 1,
-        "decaimento": "fundoSai",
-        "duracao": "fundoAte",
-        "camada": "fundo de tempestade"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "fundoNivel",
-        "de": "fundoEnv",
-        "valor": "nivelFundo",
-        "camada": "fundo de tempestade"
-      }
-    ],
-    [
-      "nuvem",
-      {
-        "id": "eco",
-        "modelo": "poisson",
-        "forma": "onda-n",
-        "largura": "larguraEco",
-        "taxa": 1400,
-        "variacao": 0.9,
-        "distancia": "distancia",
-        "corte": 3000,
-        "polos": 1,
-        "duracao": "duracaoEco",
-        "inicio": "atrasoEco",
-        "camada": "eco"
-      }
-    ],
-    [
-      "filtro",
-      {
-        "id": "ecoGrave",
-        "de": "eco",
-        "tipo": "passa-baixa",
-        "freq": "corteEco",
-        "q": 0.6,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado0Env",
-        "de": "ecoGrave",
-        "ataque": 0.354,
-        "pico": 1,
-        "decaimento": 0.354,
-        "duracao": 0.786,
-        "inicio": 1.312,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado0",
-        "de": "ecoInchado0Env",
-        "valor": 0.421,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado1Env",
-        "de": "ecoGrave",
-        "ataque": 0.368,
-        "pico": 1,
-        "decaimento": 0.368,
-        "duracao": 0.819,
-        "inicio": 1.666,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado1",
-        "de": "ecoInchado1Env",
-        "valor": 0.587,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado2Env",
-        "de": "ecoGrave",
-        "ataque": 0.503,
-        "pico": 1,
-        "decaimento": 0.503,
-        "duracao": 1.117,
-        "inicio": 2.034,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado2",
-        "de": "ecoInchado2Env",
-        "valor": 0.457,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado3Env",
-        "de": "ecoGrave",
-        "ataque": 0.388,
-        "pico": 1,
-        "decaimento": 0.388,
-        "duracao": 0.863,
-        "inicio": 2.537,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado3",
-        "de": "ecoInchado3Env",
-        "valor": 0.737,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado4Env",
-        "de": "ecoGrave",
-        "ataque": 0.43,
-        "pico": 1,
-        "decaimento": 0.43,
-        "duracao": 0.956,
-        "inicio": 2.925,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado4",
-        "de": "ecoInchado4Env",
-        "valor": 1.142,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado5Env",
-        "de": "ecoGrave",
-        "ataque": 0.613,
-        "pico": 1,
-        "decaimento": 0.613,
-        "duracao": 1.363,
-        "inicio": 3.356,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado5",
-        "de": "ecoInchado5Env",
-        "valor": 1.651,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado6Env",
-        "de": "ecoGrave",
-        "ataque": 0.364,
-        "pico": 1,
-        "decaimento": 0.364,
-        "duracao": 0.809,
-        "inicio": 3.969,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado6",
-        "de": "ecoInchado6Env",
-        "valor": 0.819,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado7Env",
-        "de": "ecoGrave",
-        "ataque": 0.2,
-        "pico": 1,
-        "decaimento": 0.2,
-        "duracao": 0.445,
-        "inicio": 4.333,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado7",
-        "de": "ecoInchado7Env",
-        "valor": 0.825,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado8Env",
-        "de": "ecoGrave",
-        "ataque": 0.11,
-        "pico": 1,
-        "decaimento": 0.11,
-        "duracao": 0.245,
-        "inicio": 4.533,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado8",
-        "de": "ecoInchado8Env",
-        "valor": 0.745,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado9Env",
-        "de": "ecoGrave",
-        "ataque": 0.061,
-        "pico": 1,
-        "decaimento": 0.061,
-        "duracao": 0.135,
-        "inicio": 4.643,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado9",
-        "de": "ecoInchado9Env",
-        "valor": 0.36,
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoInchado10Env",
-        "de": "ecoGrave",
-        "ataque": 0.033,
-        "pico": 1,
-        "decaimento": 0.033,
-        "duracao": 0.074,
-        "inicio": 4.704,
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoInchado10",
-        "de": "ecoInchado10Env",
-        "valor": 0.377,
-        "camada": "eco"
-      }
-    ],
-    [
-      "soma",
-      {
-        "id": "ecoInchado",
-        "de": [
-          "ecoInchado0",
-          "ecoInchado1",
-          "ecoInchado2",
-          "ecoInchado3",
-          "ecoInchado4",
-          "ecoInchado5",
-          "ecoInchado6",
-          "ecoInchado7",
-          "ecoInchado8",
-          "ecoInchado9",
-          "ecoInchado10"
-        ],
-        "camada": "eco"
-      }
-    ],
-    [
-      "envelope",
-      {
-        "id": "ecoEntra",
-        "de": "ecoInchado",
-        "ataque": "entradaRolar",
-        "pico": 1,
-        "decaimento": "fadeEco",
-        "duracao": "duracaoEco",
-        "inicio": "atrasoEco",
-        "camada": "eco"
-      }
-    ],
-    [
-      "ganho",
-      {
-        "id": "ecoNivel",
-        "de": "ecoEntra",
-        "valor": "nivelEco",
-        "camada": "eco"
-      }
-    ],
-    [
-      "soma",
-      {
-        "id": "difuso",
-        "de": [
-          "ecoNivel",
-          "caudaNivel",
-          "fundoNivel"
-        ]
-      }
-    ],
-    [
       "largura",
       {
-        "id": "difusoLargo",
-        "de": "difuso",
-        "abertura": "abertura"
+        "id": "caudaLarga",
+        "de": "caudaNivel",
+        "abertura": "abertura",
+        "camada": "cauda de ar livre"
       }
     ],
     [
@@ -1625,8 +1282,9 @@
       {
         "id": "mistura",
         "de": [
-          "diretoPan",
-          "difusoLargo"
+          "rolarPan",
+          "roncoLargo",
+          "caudaLarga"
         ]
       }
     ],

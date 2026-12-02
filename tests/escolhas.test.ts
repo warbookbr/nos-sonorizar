@@ -53,11 +53,11 @@ describe('versões de uma rodada', () => {
   });
 
   it('a oscilação lenta entra como lfo ao acaso no ganho da saída da camada, e com profundidade 0 o resto não muda', () => {
-    expect(saidaDaCamada(trovao, 'rolar')).toBe('direto');
+    expect(saidaDaCamada(trovao, 'rolar')).toBe('rolarNivel');
     const r = aplicarMudancas(trovao, { 'oscilacao.profundidade': 0.5 }, { camada: 'rolar' });
-    const lfo = r.PASSOS.find(([op]: any) => op === 'lfo');
-    expect(lfo[1]).toMatchObject({ id: 'oscilacao', tipo: 'acaso', alvo: { no: 'direto', param: 'ganho' }, profundidade: 0.5 });
-    expect(r.PASSOS.filter(([op]: any) => op !== 'lfo')).toEqual(trovao.PASSOS);
+    const lfo = r.PASSOS.find(([op, a]: any) => op === 'lfo' && a.id === 'oscilacao');
+    expect(lfo[1]).toMatchObject({ id: 'oscilacao', tipo: 'acaso', alvo: { no: 'rolarNivel', param: 'ganho' }, profundidade: 0.5 });
+    expect(r.PASSOS.filter(([op, a]: any) => !(op === 'lfo' && a.id === 'oscilacao'))).toEqual(trovao.PASSOS);
     expect(nomesDasCamadas(r)).toEqual(nomesDasCamadas(trovao));
     expect(() => aplicarMudancas(trovao, { 'oscilacao.profundidade': 0.5 })).toThrow(/camada/);
   });

@@ -94,12 +94,12 @@ describe('trecho e parâmetros', () => {
 describe('ramo do grafo até um nó', () => {
   const r = json('receitas/trovao-perto.json');
   it('guarda só o que alimenta o nó e põe a saída nele', () => {
-    const q = ramoAte(r, 'rasgoNivel');
+    const q = ramoAte(r, 'roncoGrave');
     const ids = q.PASSOS.filter(([op]: any) => op !== 'saida').map(([, a]: any) => a.id);
-    expect(ids).toEqual(['rasgo', 'rasgoClaro', 'rasgoEntra', 'rasgoForte', 'rasgoNivel']);
-    expect(q.PASSOS[q.PASSOS.length - 1]).toEqual(['saida', { de: 'rasgoNivel' }]);
+    expect(ids).toEqual(['roncoRuido', 'roncoBaixa', 'roncoBaixa2', 'roncoGrave']);
+    expect(q.PASSOS[q.PASSOS.length - 1]).toEqual(['saida', { de: 'roncoGrave' }]);
     const g = grafoDaReceita(q);
-    expect(g.saida).toBe('rasgoNivel');
+    expect(g.saida).toBe('roncoGrave');
     expect(g.orfaos).toEqual([]);
     expect(g.envios).toEqual([]);
   });
@@ -109,7 +109,7 @@ describe('ramo do grafo até um nó', () => {
     expect(grafoDaReceita(q).envios.length).toBe(1);
   });
   it('recusa nó que não existe, com a lista dos que existem', () => {
-    expect(() => ramoAte(r, 'nao-existe')).toThrow(/não existe.*rasgo/);
+    expect(() => ramoAte(r, 'nao-existe')).toThrow(/não existe.*ronco/);
   });
 });
 

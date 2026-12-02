@@ -362,7 +362,8 @@
   "Duração de 1 a 3 s para raio curto e próximo e de 20 a 30 s para canal longo e distante: número de memória do acervo, não virou regra; a faixa conferida vem das gravações.",
   "O pico teórico de Few e Dessler (f perto de c/(2,6 R0), cerca de 250 Hz para R0 de 0,5 m) sai mais agudo que o medido; a regra usa o medido (Holmes et al., 40 a 80 Hz).",
   "O escurecimento (grave sobre médio subindo depois do pico) aparece em cinco de oito trovões do teste do projeto e falta em três; sozinho não separa nada, por isso não está na assinatura.",
-  "O detector de ressonâncias do transcritor acha de 0 a 6 picos \"estáveis\" em trovões gravados (ruído de vento, gravador); a ausência de ressonância é física mas ainda não é medida confiável, e ficou fora da assinatura."
+  "O detector de ressonâncias do transcritor acha de 0 a 6 picos \"estáveis\" em trovões gravados (ruído de vento, gravador); a ausência de ressonância é física mas ainda não é medida confiável, e ficou fora da assinatura.",
+  "O grave já soa antes do estrondo principal nas gravações que têm som antes dele: meio segundo antes, de 6 a 33 dB abaixo do pico (mediana 15, cinco gravações), e no instante do golpe a uns 10 dB do próprio máximo; a pessoa pediu esse \"ronco por baixo\" ao ouvir protótipos que nasciam do silêncio como caixa caindo (docs/pesquisa/2026-12-01-trovao-sem-gravacao.md). Medido pelo medir-ronco.py da pesquisa, e não pelo transcritor; não virou regra."
  ],
  "conferencia": {
   "observacao": "Treino: as sete gravações boas do acervo gravacoes/trovao.json, ouvidas pela pessoa. Prova: quatro trovões de Kinoton e dois do OpenGameArt, nenhum usado para escrever as faixas; rain-thunder traz chuva junto.",

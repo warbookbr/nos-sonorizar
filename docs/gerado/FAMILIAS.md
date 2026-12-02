@@ -46,17 +46,17 @@ Alvos do mapa de cobertura que a família realiza:
 
 ## trovao
 
-Trovão. Trovão físico: as chegadas de um canal de raio tortuoso viram um estrondo contínuo que rola e reverbera ao ar livre, com um rasgo claro que se funde nele quando cai perto, só o estrondo abafado quando cai longe, a montanha no caminho e a posição no estéreo.
+Trovão. Trovão físico: as chegadas de um canal de raio tortuoso inteiro, que rolam por segundos e escurecem enquanto vão embora, saindo de dentro de um ronco grave que já soa antes do estrondo e continua depois, com a reverberação do ar livre; perto o estrondo sobe em dezenas de ms, longe sobe devagar e mais grave, e há a montanha no caminho e a posição no estéreo.
 
 | parâmetro | tipo | unidade | padrão | faixa | descrição |
 | --- | --- | --- | --- | --- | --- |
-| `distancia` | num | km | `2` | 0.3 a 15 | Distância horizontal do ponto de queda até quem ouve; perto (1 km ou menos) há um rasgo claro que se funde no estrondo, longe só o estrondo grave e abafado, mais baixo. |
-| `intensidade` | num |  | `0.8` | 0.2 a 1 | Força do raio, de 0,2 a 1: acrescenta ramos ao canal, alarga os grãos e sobe o nível. |
+| `distancia` | num | km | `2` | 0.3 a 15 | Distância horizontal do ponto de queda até quem ouve; perto o estrondo sobe em dezenas de ms e é mais claro e mais alto, longe sobe devagar, mais grave e mais baixo. |
+| `intensidade` | num |  | `0.8` | 0.2 a 1 | Força do raio, de 0,2 a 1: acrescenta ramos ao canal, alarga as ondas de choque e sobe o nível. |
 | `comprimento` | num | km | `6` | 1 a 20 | Comprimento do canal do raio, somando o trecho que sobe do chão e o que corre dentro da nuvem; canal mais longo rola por mais tempo. |
 | `duracao` | num | s | `0` | 0 a 30 | Duração alvo: o som se apaga suavemente até esse instante; 0 deixa a geometria e a reverberação decidirem. |
 | `terreno` | enum: `'aberto'`, `'vale'`, `'montanha'` |  | `'aberto'` | sem faixa | Onde se ouve: aberto (descampado), vale (vários ecos discretos até 1,7 s) ou montanha (poucos ecos fortes e tardios, até 2 s). |
-| `obstrucao` | num |  | `0` | 0 a 1 | Quanto do som é barrado no caminho, de 0 (campo aberto) a 1 (atrás de uma montanha): baixa o nível, tira o rasgo e deixa só os inchaços do rolar chegarem, um pouco mais largos. |
-| `posicao` | num |  | `0` | -1 a 1 | Posição estéreo do som direto, de -1 (esquerda) a 1 (direita); o eco e a reverberação continuam largos. |
+| `obstrucao` | num |  | `0` | 0 a 1 | Quanto do som é barrado no caminho, de 0 (campo aberto) a 1 (atrás de uma montanha): baixa o nível e deixa as chegadas um pouco mais macias. |
+| `posicao` | num |  | `0` | -1 a 1 | Posição estéreo do som direto, de -1 (esquerda) a 1 (direita); o ronco e a reverberação continuam largos. |
 
 Exemplos de pedido e os parâmetros que os atendem:
 
@@ -71,7 +71,7 @@ Exemplos de pedido e os parâmetros que os atendem:
 
 Pedidos que caem nesta família: trovão, trovao, trovoada, trovões, ronco de trovão, estrondo de trovão, raio caindo, raio caindo perto, trovão distante, trovão rolando, trovão atrás da montanha, thunder, thunderclap, thunder crack, rolling thunder, distant thunder, thunderstorm rumble, lightning strike.
 
-Camadas que a família etiqueta, para ouvir e julgar cada uma na biblioteca: rasgo, rolar, leito, eco, cauda de ar livre, fundo de tempestade.
+Camadas que a família etiqueta, para ouvir e julgar cada uma na biblioteca: rolar, ronco, cauda de ar livre.
 
 Alvos do mapa de cobertura que a família realiza:
 
