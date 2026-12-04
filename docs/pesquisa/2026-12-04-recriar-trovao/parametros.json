@@ -1,0 +1,33 @@
+{
+ "p": {
+  "dist": 1.4846,
+  "altura": 2.5575,
+  "horiz": 4.1478,
+  "azim": -0.6849,
+  "passo": 3.0,
+  "torto": 0.2593,
+  "ramos": 0.0,
+  "ramoKm": 0.9866,
+  "ramoGanho": 0.1823,
+  "nuvemGanho": 0.4462,
+  "estereo": 2.0,
+  "golpes": 1,
+  "golpeMs": 150.0,
+  "golpeGanho": 0.7,
+  "nMs": 0.7897,
+  "inclina": 1.9917,
+  "absorcao": 0.1372,
+  "alonga": 0.2518,
+  "nVar": 0.5766,
+  "espalha": 0.1681,
+  "espalhaT60": 6.6257,
+  "espalhaEscurece": 1.0465,
+  "turb": 2.2877
+ },
+ "sementes": [
+  33,
+  41,
+  15
+ ],
+ "semente": 15
+}
