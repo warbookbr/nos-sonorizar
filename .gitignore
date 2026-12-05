@@ -15,3 +15,4 @@ dist/
 
 # gravações de referência baixadas (tools/gravacoes.mjs): áudio de terceiros, nunca versionado
 .cache/gravacoes/
+__pycache__/
