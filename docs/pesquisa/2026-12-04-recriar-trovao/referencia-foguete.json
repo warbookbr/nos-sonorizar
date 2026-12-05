@@ -1,0 +1,126 @@
+{
+ "gravacoes": {
+  "151190": {
+   "assimDeriv": 0.014553054814988742,
+   "assimDerivAgudo": -0.08157211910551161,
+   "vales": 2.4256728533537597,
+   "variacaoLenta": 3.2991490021265304,
+   "estalosComeco": 3,
+   "eventos": 0.10677618069815195
+  },
+  "151194": {
+   "assimDeriv": -0.4343783121253049,
+   "assimDerivAgudo": -1.887469354337414,
+   "vales": 2.0245026257507135,
+   "variacaoLenta": 2.8941378390093626,
+   "estalosComeco": 1,
+   "eventos": 0.1238390092879257
+  },
+  "151197": {
+   "assimDeriv": 0.025895614388632308,
+   "assimDerivAgudo": 0.35777810139441224,
+   "vales": 5.621755847069682,
+   "variacaoLenta": 6.741747237089444,
+   "estalosComeco": 4,
+   "eventos": 0.08839779005524862
+  },
+  "151201": {
+   "assimDeriv": 3.063747424929833,
+   "assimDerivAgudo": -2.16624938840239,
+   "vales": 2.379529431688338,
+   "variacaoLenta": 4.221629433391847,
+   "estalosComeco": 1,
+   "eventos": 0.06605922551252848
+  },
+  "160770": {
+   "assimDeriv": -0.4310981808355023,
+   "assimDerivAgudo": -0.10716776147422206,
+   "vales": 2.270053673864096,
+   "variacaoLenta": 7.030151242911557,
+   "estalosComeco": 2,
+   "eventos": 0.10300820419325434
+  },
+  "348076": {
+   "assimDeriv": -0.09122769446624227,
+   "assimDerivAgudo": 0.0765657800420061,
+   "vales": 1.9281875004482885,
+   "variacaoLenta": 3.06283983597546,
+   "estalosComeco": 1,
+   "eventos": 0.00880503144654088
+  },
+  "653664": {
+   "assimDeriv": 0.031627457203978866,
+   "assimDerivAgudo": 0.01121223942593189,
+   "vales": 2.337732708475306,
+   "variacaoLenta": 5.485175267060417,
+   "estalosComeco": 1,
+   "eventos": 0.08183079056865465
+  },
+  "397952": {
+   "assimDeriv": -0.46837033330344946,
+   "assimDerivAgudo": 0.03057303994288019,
+   "vales": 3.6479198074838735,
+   "variacaoLenta": 4.4534682987723215,
+   "estalosComeco": 1,
+   "eventos": 0.06885245901639345
+  },
+  "760212": {
+   "assimDeriv": 0.6530036952042967,
+   "assimDerivAgudo": 0.17192422642572466,
+   "vales": 2.603645921589358,
+   "variacaoLenta": 7.767654062209054,
+   "estalosComeco": 1,
+   "eventos": 0.05509964830011723
+  },
+  "760213": {
+   "assimDeriv": 0.017199542427568944,
+   "assimDerivAgudo": 0.19077812887220377,
+   "vales": 2.113997335989996,
+   "variacaoLenta": 6.998895865886165,
+   "estalosComeco": 1,
+   "eventos": 0.06509695290858726
+  },
+  "760215": {
+   "assimDeriv": 0.08064482464255114,
+   "assimDerivAgudo": -0.02805181099907776,
+   "vales": 2.811635452223494,
+   "variacaoLenta": 3.4600120311136453,
+   "estalosComeco": 1,
+   "eventos": 0.005825242718446602
+  }
+ },
+ "faixa": {
+  "assimDeriv": [
+   -0.46837033330344946,
+   0.6530036952042967
+  ],
+  "assimDerivAgudo": [
+   -1.887469354337414,
+   0.35777810139441224
+  ],
+  "vales": [
+   1.9281875004482885,
+   5.621755847069682
+  ],
+  "variacaoLenta": [
+   2.8941378390093626,
+   7.767654062209054
+  ],
+  "estalosComeco": [
+   1,
+   4
+  ],
+  "eventos": [
+   0.005825242718446602,
+   0.1238390092879257
+  ]
+ },
+ "alvo": {
+  "assimDeriv": 0.014553054814988742,
+  "assimDerivAgudo": -0.08157211910551161,
+  "vales": 2.4256728533537597,
+  "variacaoLenta": 3.2991490021265304,
+  "estalosComeco": 3,
+  "eventos": 0.10677618069815195
+ }
+}

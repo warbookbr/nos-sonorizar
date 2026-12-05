@@ -5,13 +5,17 @@ Uso: python3 -I otimizar.py <saida.json> [geracoes] [semente_canal...]"""
 import sys, os, json, numpy as np
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import modelo, avaliar as A
+import modelo, avaliar as A, foguete as F
+# FOGUETE=1 (2026-12-05): soma ao objetivo as medidas que separam trovão de foguete
+FOG = os.environ.get('FOGUETE') == '1'
+_REFF = json.load(open(F.REF)) if FOG else None
 
 LIM = dict(dist=(1.0, 8.0), altura=(1.5, 7.0), horiz=(0.0, 10.0), azim=(-3.1, 3.1), passo=(0.5, 60.0),
            torto=(0.1, 0.7), ramos=(0, 40), ramoKm=(0.1, 3.0), ramoGanho=(0.1, 1.2), nuvemGanho=(0.1, 1.5),
            nMs=(0.3, 6.0), nVar=(0.0, 1.2), alonga=(0.0, 0.5), absorcao=(0.02, 3.0), espalha=(0.0, 1.5),
            espalhaT60=(2.0, 12.0), espalhaEscurece=(0.0, 3.0), turb=(0.0, 3.0), estereo=(0.5, 200.0), inclina=(-6.0, 6.0),
-           golpes=(1, 5), golpeMs=(20.0, 600.0), golpeGanho=(0.2, 1.2))
+           golpes=(1, 5), golpeMs=(20.0, 600.0), golpeGanho=(0.2, 1.2),
+           subidaMs=(0.0, 0.05), nVarLongo=(0.0, 1.5), escalaVar=(20.0, 600.0))
 NOMES = list(LIM)
 FIXOS = {}  # parâmetros fora da busca (os demais ficam no valor de partida)
 def dec(u): return {**FIXOS, **{k: LIM[k][0]+(LIM[k][1]-LIM[k][0])*float(np.clip(u[i], 0, 1)) for i, k in enumerate(NOMES)}}
@@ -21,8 +25,10 @@ def custo(p, sementes):
     p = {**FIXOS, **p}
     cs = []
     for s in sementes:
-        r = A.avaliar(modelo.gerar(p, s))
-        cs.append(r['d']+0.1*r['dforma']+0.004*max(0, r['fora']-20)+0.1*r['dpart'])
+        x = modelo.gerar(p, s); r = A.avaliar(x)
+        c = r['d']+0.1*r['dforma']+0.004*max(0, r['fora']-20)+0.1*r['dpart']
+        if FOG: c += 0.25*F.penalidade(F.foguete(x), _REFF)[0]
+        cs.append(c)
     return float(np.mean(cs)), r
 
 def _job(a):

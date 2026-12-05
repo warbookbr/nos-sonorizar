@@ -7,6 +7,7 @@ frequência e a distância), o alongamento não linear da onda N com a distânci
 espalhamento pelo ar e pelo terreno (cauda de ar livre).
 Tudo determinístico pela semente (numpy default_rng). Nada vem do áudio de gravação."""
 import numpy as np
+from scipy.signal import lfilter
 SR = 44100; C = 343.0
 
 PADRAO = dict(
@@ -33,6 +34,10 @@ PADRAO = dict(
     golpes=1,         # descargas de retorno no mesmo canal (Uman: 3 a 5 é típico)
     golpeMs=150.0,    # ms, intervalo médio entre descargas (exponencial)
     golpeGanho=0.7,   # amplitude de cada descarga seguinte, sem os ramos
+    subidaMs=0.0,     # ms por km: tempo de subida das arestas da onda N, que a propagação
+                      # arredonda (absorção e não linearidade, Few); 0 = arestas retas (crepitar)
+    nVarLongo=0.0,    # variação lognormal lenta da energia ao longo do canal
+    escalaVar=150.0,  # m, comprimento de correlação dessa variação lenta
 )
 
 def _caminho(rng, p0, dirm, comp, passo, torto, dl=0.5):
@@ -103,6 +108,13 @@ def gerar(p, semente=1, dur=10.0):
     G = np.concatenate([np.full(len(q[0]), q[2]) for q in partes])
     T0 = np.concatenate([np.full(len(q[0]), q[3]) for q in partes])
     Es = eseg[S]
+    if p['nVarLongo'] > 0:  # energia por metro que muda devagar ao longo do canal (macro)
+        k = 0.5/max(p['escalaVar'], 1.0); lv = []
+        for q in partes:
+            z = rng.normal(0, 1, len(q[0])); a = np.exp(-k)  # passo de 0,5 m entre pontos
+            y = lfilter([np.sqrt(1-a*a)], [1, -a], z); y[0] = z[0]
+            lv.append(y)
+        Es = Es*np.exp(p['nVarLongo']*np.concatenate(lv)-p['nVarLongo']**2/2)
     jit = rng.normal(0, p['turb']/1000, len(P))
     for mic in mics:
         r = np.linalg.norm(P-mic, axis=1)
@@ -122,6 +134,9 @@ def gerar(p, semente=1, dur=10.0):
                 trem = np.zeros(nfft)
                 np.add.at(trem, (tt[sel]*SR).astype(int), g[sel]*np.sqrt(e[sel])/r[sel])
                 H = _onda_n(T, nfft)*np.exp(-np.log(10)/20*p['absorcao']*_absorcao_db_km(f)*rr/1000)
+                if p['subidaMs'] > 0:  # arestas arredondadas pela propagação
+                    sg_ = p['subidaMs']/1000*rr/1000
+                    H = H*np.exp(-0.5*(2*np.pi*f*sg_)**2)
                 X += np.fft.rfft(trem)*H
         x = np.fft.irfft(X, nfft)[:N]
         saida.append(x)

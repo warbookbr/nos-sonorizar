@@ -111,3 +111,44 @@ WAV_TROVAO=/caminho/wav python3 -I escuta.py parametros.json 15 /caminho/wav/ref
 ```
 
 O `escuta.py` grava os dois arquivos da escuta lado a lado: mesmo formato (44,1 kHz, estéreo, 16 bits), 9 s a partir do início audível e a mesma energia média no trecho ativo.
+
+## Segunda volta (2026-12-05): sem jeito de foguete
+
+A pessoa ouviu a recriação (com o agudo já baixado por `inclina` -2, a versão C) como "um foguete decolando": algo de trovão, mas o eco e o preenchimento do ar parecem foguete, com uma baixa qualidade constante, como áudio de internet ruim, ainda que corra sem cortes. Pela física, isso aponta para as duas marcas do ruído de jato e de foguete: o crepitar (arestas de choque que deixam a derivada da pressão com cauda positiva; Ffowcs Williams, Simson e Virchis 1975; Gee e colegas) e o rugido estacionário, de espectro largo e sem eventos. O trovão, ao contrário, é uma soma de chegadas distintas que se apagam, e a propagação por quilômetros arredonda as arestas das ondas N.
+
+### Medidas novas (`foguete.py`)
+
+Medidas no trecho ativo; faixas das onze gravações em `referencia-foguete.json` (a assimetria da derivada sem a 151201, a única perto, onde o crepitar é real):
+
+| medida | o que pega | gravações | 151190 | B | C |
+|---|---|---|---|---|---|
+| `assimDeriv` | crepitar | -0,47 a 0,65 | 0,01 | 3,07 | 0,74 |
+| `variacaoLenta` (dB) | rugido estacionário: desvio da energia por grupo, em 0,25 s, em torno da queda | 2,89 a 7,77 | 3,30 | 2,23 | 2,32 |
+| `estalosComeco` | estalos separados nos primeiros 2 s (envoltória de 50 ms, 10 dB de proeminência) | 1 a 4 | 3 | 1 | 1 |
+| `eventos` | fração do tempo com chegadas 6 dB acima do fundo móvel | 0,01 a 0,12 | 0,11 | 0,04 | 0,06 |
+| `vales` (dB) | profundidade dos vales da envoltória de 100 ms | 1,9 a 5,6 | 2,4 | 2,7 | 3,3 |
+
+A B e a C caem fora em `assimDeriv` e em `variacaoLenta`: são lidas como foguete. Os seis trovões atuais do projeto não são estacionários (`variacaoLenta` de 5,2 a 8,9), mas falham na outra metade da marca de jato: nenhum tem estalo separado no começo (0, contra 1 a 4), cinco ficam sem chegadas destacadas do fundo (`eventos` 0,00 a 0,01, no piso das gravações ou abaixo) e quatro têm vales mais rasos que qualquer gravação; o trovão médio crepita (`assimDeriv` 1,01).
+
+### Mudanças no modelo
+
+- **`subidaMs`**: tempo de subida das arestas da onda N, proporcional à distância (filtro gaussiano por classe de distância), para a propagação arredondar o choque.
+- **`nVarLongo` e `escalaVar`**: variação lenta e lognormal da energia por metro ao longo do canal (correlação de dezenas a centenas de metros). Na física de Few, a energia não é uniforme ao longo do canal; trechos mais fortes, vistos de frente, viram estalos e retomadas separados. Esta era a capacidade que faltava para os estalos do começo.
+- O objetivo do `otimizar.py` ganhou, com `FOGUETE=1`, a penalidade das medidas novas (fora da faixa das gravações e distância ao valor da 151190). A busca partiu da C, com as sementes 15 e 33 e 30 gerações, e depois `sementes_foguete.py` varreu as sementes de 1 a 80: 9 passam ao mesmo tempo em A, B e nas medidas de foguete. Ficou a semente 26 (`parametros-g.json`), a de melhor forma no tempo.
+
+O ajuste escolheu `passo` 10,5 m (era 3), `nVarLongo` 0,86 com `escalaVar` 86 m e `inclina` -4,5. O `subidaMs` ficou quase em zero (0,003): o crepitar some pela variação lenta e pelos trechos mais longos, que espalham menos pulsos iguais, e não precisou de arredondamento extra.
+
+### Resultado (semente 26)
+
+| | d da 151190 | fora (225) | forma no tempo (dB) | assimDeriv | variacaoLenta | estalos no começo | vales do transcritor (dB) | golpes do transcritor |
+|---|---|---|---|---|---|---|---|---|
+| gravação 151190 | 0 | 0 | 0 | 0,01 | 3,30 | 3 | 5,0 | 4 |
+| C | 0,882 | 18 | 6,9 | 0,74 | 2,32 | 1 | 3,9 | 1 |
+| G (semente 26) | 0,970 | 35 | 5,7 | -0,02 | 3,59 | 4 | 8,0 | 2 |
+| faixa das gravações | ≥ 0,977 | 37 (limite) | 8,9 a 19,1 | -0,47 a 0,65 | 2,89 a 7,77 | 1 a 4 | 4,1 a 8,3 | |
+
+O critério passa: A (0,970 < 0,977, com folga pequena), B (35 ≤ 37), as medidas de foguete dentro das gravações, vales do transcritor dentro da faixa e quatro estalos separados na medida nova. O transcritor conta dois golpes e dois inchaços, contra quatro e quatro na gravação. A semente 30, com os mesmos parâmetros, fica mais perto em textura (d 0,891), nos vales (5,7) e nos golpes (3), mas com forma no tempo de 8,9 dB e cai de vez em 6,0 s, contra 3,6.
+
+Continua fora: o escurecimento (0,15 dB/s, contra 1,02), e a distância de textura subiu de 0,882 para 0,970, perto do limite. A forma do espectro foi o preço: o ajuste baixou o agudo (`inclina` -4,5) e a absorção (0,085), e o canal ficou a 1 km, no limite de baixo da busca.
+
+O arquivo de escuta da G é gerado por `escuta.py parametros-g.json 26`, fora do repositório.
