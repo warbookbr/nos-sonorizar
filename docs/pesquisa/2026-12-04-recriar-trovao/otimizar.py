@@ -23,8 +23,19 @@ LIM = dict(dist=(1.0, 8.0), altura=(1.5, 7.0), horiz=(0.0, 10.0), azim=(-3.1, 3.
            golpes=(1, 5), golpeMs=(20.0, 600.0), golpeGanho=(0.2, 1.2),
            subidaMs=(0.0, 0.05), nVarLongo=(0.0, 1.5), escalaVar=(20.0, 600.0))
 if os.environ.get('CHEIO') == '1': LIM['nLarg'] = (0.0, 1.5)
+# QUARTA=1 (2026-12-06, quarta volta): sombra acústica da refração, cauda que pode ser curta e
+# com corte próprio, e doze classes de distância para a absorção
+QUA = os.environ.get('QUARTA') == '1'
+if QUA:
+    LIM.update(sombraGraus=(0.0, 40.0), sombraDb=(0.0, 40.0), sombraAgudo=(0.0, 8.0),
+               espalhaCorte=(500.0, 6000.0), espalhaT60=(0.5, 12.0))
+# peso da forma grossa no tempo no objetivo (0,1 até a terceira volta)
+PFO = float(os.environ.get('PESO_FORMA', '0.1'))
+# peso do que sobra depois que o alvo se calou (quarta volta)
+PFI = float(os.environ.get('PESO_FIM', '0'))
 NOMES = list(LIM)
 FIXOS = {'coerente': 1} if os.environ.get('CHEIO') == '1' else {}  # parâmetros fora da busca
+if os.environ.get('QUARTA') == '1': FIXOS['classesR'] = 12
 def dec(u): return {**FIXOS, **{k: LIM[k][0]+(LIM[k][1]-LIM[k][0])*float(np.clip(u[i], 0, 1)) for i, k in enumerate(NOMES)}}
 def enc(p): return np.array([(p[k]-LIM[k][0])/(LIM[k][1]-LIM[k][0]) for k in NOMES])
 
@@ -33,7 +44,7 @@ def custo(p, sementes):
     cs = []
     for s in sementes:
         x = modelo.gerar(p, s); r = A.avaliar(x)
-        c = r['d']+0.1*r['dforma']+PF*max(0, r['fora']-LB)+0.1*r['dpart']
+        c = r['d']+PFO*r['dforma']+PFI*r['dfim']+PF*max(0, r['fora']-LB)+0.1*r['dpart']
         if FOG: c += 0.25*F.penalidade(F.foguete(x), _REFF)[0]
         if CHE: c += 0.25*CH.penalidade(CH.cheio(x), _REFC)[0]
         cs.append(c)
@@ -79,5 +90,5 @@ if __name__ == '__main__':
     busca = os.environ.get('BUSCA')
     if busca:  # só estes parâmetros variam
         NOMES = busca.split(','); FIXOS.update({k: v for k, v in inicio.items() if k not in NOMES})
-    melhor = cma(enc(inicio), 0.15, ger, sementes, log=saida)
+    melhor = cma(enc(inicio), float(os.environ.get('SIGMA', '0.15')), ger, sementes, log=saida)
     print(json.dumps(dec(melhor[1]), indent=1))

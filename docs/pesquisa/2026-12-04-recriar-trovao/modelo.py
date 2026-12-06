@@ -40,6 +40,16 @@ PADRAO = dict(
     escalaVar=150.0,  # m, comprimento de correlação dessa variação lenta
     nLarg=0.0,        # largura lognormal da duração da onda N por ponto (2026-12-06)
     coerente=0,       # 1: cauda com a coerência de campo difuso entre os microfones (2026-12-06)
+    # quarta volta (2026-12-06): trovão distante
+    sombraGraus=0.0,  # graus: abaixo deste ângulo de elevação, visto de quem ouve, o ponto do
+                      # canal fica na sombra acústica da refração (o ar esfria com a altura e
+                      # curva os raios para cima; Few 1969, Fleagle 1949); 0 = sem sombra
+    sombraDb=0.0,     # dB de atenuação no fundo da sombra (cresce até lá com o ângulo)
+    sombraAgudo=0.0,  # dB por oitava acima de 125 Hz, a mais, no fundo da sombra: o som que
+                      # chega lá por difração e espalhamento perde mais o agudo
+    espalhaCorte=4000.0,  # Hz, corte inicial da cauda de espalhamento (era fixo em 4000)
+    classesR=8,       # classes de distância para a absorção (mais classes, absorção mais fiel
+                      # ao caminho de cada chegada)
 )
 
 def _caminho(rng, p0, dirm, comp, passo, torto, dl=0.5):
@@ -124,7 +134,13 @@ def gerar(p, semente=1, dur=10.0):
         t = r/C+jit+T0
         t0 = t.min()-0.02; t = t-t0
         ok = t < dur-0.1
-        r, tt, g, e, lz = r[ok], t[ok], G[ok], Es[ok], larg[ok]
+        # sombra da refração: fração de 0 (fora) a 1 (fundo) pelo ângulo de elevação
+        if p['sombraGraus'] > 0 and (p['sombraDb'] > 0 or p['sombraAgudo'] > 0):
+            elev = np.degrees(np.arctan2(P[:, 2]-mic[2], np.linalg.norm(P[:, :2]-mic[:2], axis=1)))
+            som = np.clip((p['sombraGraus']-elev)/p['sombraGraus'], 0, 1)
+        else:
+            som = np.zeros(len(P))
+        r, tt, g, e, lz, sm = r[ok], t[ok], G[ok]*10**(-p['sombraDb']*som[ok]/20), Es[ok], larg[ok], som[ok]
         # classes de distância e de duração da onda N: cada uma com sua onda N e sua absorção.
         # Até 2026-12-05 a duração vinha só da energia, em três classes; com nLarg > 0
         # (2026-12-06) cada ponto tem a sua (energia por metro e raio de relaxação variam ao
@@ -132,10 +148,10 @@ def gerar(p, semente=1, dur=10.0):
         X = np.zeros(len(f), complex)
         Tp = p['nMs']/1000*e**0.5*(r/1000)**p['alonga']*np.exp(p['nLarg']*lz)
         nk = 6 if p['nLarg'] > 0 else 3
-        rb = np.quantile(r, np.linspace(0, 1, 9))
+        nr = int(round(p['classesR'])); rb = np.quantile(r, np.linspace(0, 1, nr+1))
         cla = e if p['nLarg'] == 0 else Tp
         eb = np.quantile(cla, np.linspace(0, 1, nk+1))
-        for i in range(8):
+        for i in range(nr):
             for j in range(nk):
                 sel = (r >= rb[i]) & (r <= rb[i+1]) & (cla >= eb[j]) & (cla <= eb[j+1])
                 if not sel.any(): continue
@@ -144,6 +160,9 @@ def gerar(p, semente=1, dur=10.0):
                 trem = np.zeros(nfft)
                 np.add.at(trem, (tt[sel]*SR).astype(int), g[sel]*np.sqrt(e[sel])/r[sel])
                 H = _onda_n(T, nfft)*np.exp(-np.log(10)/20*p['absorcao']*_absorcao_db_km(f)*rr/1000)
+                if p['sombraAgudo'] > 0:  # agudo perdido na sombra, pela sombra média da classe
+                    ms = float(np.average(sm[sel], weights=g[sel]*np.sqrt(e[sel])/r[sel]+1e-30))
+                    H = H*10**(-p['sombraAgudo']*ms*np.log2(np.maximum(f, 125)/125)/20)
                 if p['subidaMs'] > 0:  # arestas arredondadas pela propagação
                     sg_ = p['subidaMs']/1000*rr/1000
                     H = H*np.exp(-0.5*(2*np.pi*f*sg_)**2)
@@ -170,7 +189,7 @@ def gerar(p, semente=1, dur=10.0):
             # escurecimento: passa-baixas que desce com o tempo, aproximado por três trechos
             Hc = np.zeros(len(f), complex)
             for k, (a, b) in enumerate([(0, L//6), (L//6, L//2), (L//2, L)]):
-                fc = 4000/2**(p['espalhaEscurece']*(k+0.5)/3*1.2*p['espalhaT60']/6)
+                fc = p['espalhaCorte']/2**(p['espalhaEscurece']*(k+0.5)/3*1.2*p['espalhaT60']/6)
                 hh = np.zeros(L); hh[a:b] = h[a:b]
                 Hc += np.fft.rfft(hh, nfft)/(1+(f/fc)**2)
             return Hc/np.sqrt(np.sum(h**2)+1e-12)

@@ -39,5 +39,9 @@ def avaliar(x):
     # diferença da forma grossa, só onde o alvo está a menos de 45 dB do máximo
     msk = fa > -45
     dforma = float(np.sqrt(np.mean((np.maximum(fg, -60)[msk]-fa[msk])**2)))
+    # dfim (2026-12-06, quarta volta): o que sobra onde o alvo já se calou (abaixo de -45 dB),
+    # em dB acima do alvo limitado a -60; dforma não olhava ali, e a recriação se arrastava
+    fim = ~msk
+    dfim = float(np.sqrt(np.mean(np.maximum(0, np.maximum(fg, -60)[fim]-np.maximum(fa[fim], -60))**2))) if fim.any() else 0.0
     piores = sorted(zip(np.abs(z), KS, v, ALVO, fora), reverse=True)[:12]
-    return dict(dpart=dpart, part=pr.tolist(), partAlvo=_PA.tolist(), d=d, fora=int(fora.sum()), dforma=dforma, foraNomes=[k for k, f in zip(KS, fora) if f], piores=piores)
+    return dict(dpart=dpart, part=pr.tolist(), partAlvo=_PA.tolist(), d=d, fora=int(fora.sum()), dforma=dforma, dfim=dfim, foraNomes=[k for k, f in zip(KS, fora) if f], piores=piores)

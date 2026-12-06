@@ -221,3 +221,43 @@ python3 -I cheio.py --referencia $WAV_TROVAO 151197
 CHEIO=1 FOGUETE=1 PESO_FORA=0.02 python3 -I otimizar.py parametros-h.json 40 19 44
 python3 -I sementes_cheio.py parametros-h.json 1 81
 ```
+
+## Quarta volta (2026-12-06): subida lenta, fim que se apaga e agudo das mesmas chegadas
+
+O critério da terceira volta ficou como estava (A abaixo de 0,977, B no máximo 20 medidas fora, foguete e corpo e estéreo dentro das gravações). O modelo ganhou, com valores padrão que reproduzem a H:
+
+- **Sombra acústica da refração** (`sombraGraus`, `sombraDb`, `sombraAgudo`). O ar esfria com a altura e curva os raios para cima (Few 1969; Fleagle 1949): o ponto do canal visto abaixo de um ângulo de elevação crítico fica na sombra e chega por difração e espalhamento, mais fraco e com menos agudo. Num trovão distante, o pé do canal, que é o mais perto e o primeiro a chegar, cai na sombra; a parte alta, que chega depois, é a forte. Isso dá a subida lenta e o máximo tardio.
+- **Fim que se apaga.** A cauda de espalhamento pode ser curta (T60 a partir de 0,5 s) e tem corte próprio (`espalhaCorte`, era fixo em 4 kHz), e o objetivo ganhou `dfim` em `avaliar.py`: o que sobra, em dB, onde o alvo já se calou. A forma grossa (`dforma`) só olhava onde o alvo estava a menos de 45 dB do máximo, e por isso a H se arrastava sem pagar por isso. Com o canal horizontal mais curto (3 km), o som se apaga de vez.
+- **Agudo das mesmas chegadas.** A absorção passou a ser aplicada em doze classes de distância (`classesR`, eram oito), e o agudo perdido na sombra vem pela sombra média de cada classe, de modo que o escurecimento sai das próprias chegadas tardias, que vêm de mais longe e mais na sombra. A cauda de espalhamento, que é um processo separado, começa abaixo de 2,7 kHz.
+
+`otimizar.py` ganhou `QUARTA=1` (os limites novos e as doze classes), `PESO_FORMA`, `PESO_FIM` e `SIGMA`. Foram três corridas: a busca larga (forma pesando 0,3, sementes 19 e 44) achou a geometria do trovão distante, mas manteve um canal horizontal de 5,7 km que se arrastava; com o fim no objetivo e o canal horizontal em 3 km, uma busca local nos vinte parâmetros de timbre (geometria fixa, sementes 57 e 19) melhorou pouco. A varredura das sementes de 1 a 80 ficou com a 19 (`parametros-i.json`).
+
+### Resultado: o critério não passou
+
+| | d da 151197 | fora (225) | forma no tempo (dB) | sobra depois do fim (dB) | queda de 3 a 6 s (dB/s) | escurece (dB/s) | encaixotado | peso grave | correlação no grave |
+|---|---|---|---|---|---|---|---|---|---|
+| 151197 | 0 | 0 | 0 | 0 | 8,0 | 1,08 | 0,59 | 0,27 | 0,95 |
+| H (semente 54) | 0,889 | 35 | 8,6 | 18,7 | 0,7 | 0,21 | 0,66 | 0,21 | 0,88 |
+| I (semente 19) | 1,036 | 32 | 5,5 | 4,1 | 8,1 | 0,55 | 0,68 | 0,25 | 0,92 |
+| limite | < 0,977 | ≤ 20 | | | | | gravações | gravações | gravações |
+
+A forma no tempo ficou certa: a I sobe devagar, tem o máximo entre 1,5 e 3 s, cai 8 dB por segundo entre 3 e 6 s como a gravação e se apaga. Passa nas medidas de foguete e nas de corpo e estéreo. As correlações entre bandas fora caíram de 11 para 3, o que mostra o agudo andando com o resto. Mas a distância de textura subiu de 0,889 para 1,036 e ficam 32 medidas fora: 21 delas são curtose e assimetria da envoltória de 4,4 a 7,2 kHz (o agudo da I chega em pontas) e 7 da forma do espectro.
+
+Há um limite do próprio alvo nisso. A 151197 quase não tem energia acima de 4 kHz (fração abaixo de 0,0001 de 20 Hz a 22 kHz), porque é distante e porque é prévia em mp3; as medidas de textura de 4 a 10 kHz descrevem o piso do codec e da gravação, não o trovão. Um fundo ambiente somado à I não aproximou essas medidas. Com absorção física (1,0), o agudo some e a textura piora muito (d 1,35, 66 fora); o ajuste prefere absorção de 0,27, abaixo da física.
+
+O juiz (`docs/pesquisa/2026-12-06-juiz/`, com as onze gravações e as duas recriações passadas pelo mesmo mp3) separa a I (acerto 1,00, acima do limiar de 0,925 do controle real contra real) e não separa a H (0,92). Nas duas, o que mais denuncia é o espectro: menos som perto de 6, 8 e 10 kHz, mais concentrado no meio (encaixotado, 0,68 contra 0,59) e mais claro. A falta de agudo alto é a mesma que ele aponta nos seis trovões atuais; pode ser em parte chuva e vento nas gravações.
+
+**O que ainda falta:** o agudo da I chega em pontas, das chegadas próximas com arestas quase retas, e o meio ainda pesa mais que na gravação. A sombra agudo e a absorção puxam o agudo para baixo, mas a textura pede um agudo de 4 a 10 kHz liso e contínuo, que num trovão a 3 km só viria de espalhamento ou de fundo. Ou o alvo muda para uma gravação mais perto e com agudo real, ou o critério passa a medir a textura só até 4 kHz numa gravação sem agudo, o que é mudança de critério e cabe à sessão principal decidir.
+
+O arquivo de escuta não foi gerado.
+
+### Como repetir
+
+```
+export WAV_TROVAO=<pasta de preparar.sh>
+QUARTA=1 CHEIO=1 FOGUETE=1 PESO_FORA=0.02 PESO_FORMA=0.3 python3 -I otimizar.py parametros-i.json 45 19 44
+QUARTA=1 CHEIO=1 FOGUETE=1 PESO_FORA=0.02 PESO_FORMA=0.3 PESO_FIM=0.1 SIGMA=0.08 \
+  BUSCA=nMs,nVar,nLarg,subidaMs,turb,inclina,espalha,espalhaT60,espalhaEscurece,espalhaCorte,sombraAgudo,sombraDb,nVarLongo,escalaVar,ramoGanho,nuvemGanho,absorcao,alonga,torto,passo \
+  python3 -I otimizar.py parametros-i.json 40 57 19
+python3 -I sementes_cheio.py parametros-i.json 1 81
+```

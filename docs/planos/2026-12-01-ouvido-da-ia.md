@@ -33,6 +33,8 @@ Depois de ouvir as recriações do trovão como foguete, fino e "de dentro de um
 3. Modelos por fonte a partir do que a literatura testou com ouvintes: trovão primeiro (o protótipo da recriação), depois passos, água, vento e impactos.
 4. Grade de versões na biblioteca, no formato da galeria sequencial, com a gravação ao lado e eixos escolhidos pela IA pelas medidas; o modo de escolher entre dois vira a confirmação às cegas no fim. Vem depois de o modelo novo do trovão entrar no projeto.
 
+Quarta volta da recriação (2026-12-06): o modelo ganhou a sombra acústica da refração (subida lenta e máximo tardio do trovão distante), a cauda curta com corte próprio e a medida do que sobra depois do fim, e doze classes de distância para a absorção; a recriação I acertou a forma no tempo (5,5 dB contra 8,6 da H; queda de 8,1 dB/s contra 8,0) e as correlações entre bandas, mas a textura piorou (d 1,036, 32 fora, quase todas no agudo de 4 a 7 kHz, onde a 151197 quase não tem energia) e o juiz a separa. O critério não passou e não houve escuta (`docs/pesquisa/2026-12-04-recriar-trovao.md`, quarta volta).
+
 ## Pendências herdadas
 
 Do plano de capacidades: a curadoria das referências de passos e moedas da Freesound (a pessoa as ouviu como cópias de Minecraft e de Mario), e a atualização da cópia do runtime no engine até a revisão 21 com a pasta `amostras/`.
