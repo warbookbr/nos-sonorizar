@@ -5,7 +5,7 @@ areas: autoria, bancadas
 engine: nao
 sessao: session_01Gz8kbTupd7dXemAQzyFS2s
 assumido: 2026-12-01
-avanco: 2026-12-05
+avanco: 2026-12-06
 ---
 
 # Ouvido da IA
@@ -23,6 +23,15 @@ A IA que cria e julga os sons não ouve e, até aqui, julgou por resumos. A pess
 5. Nível fino (bandas auditivas, estatísticas de textura) e distância entre partituras; as regras de textura e de camadas passam a apontar para verbetes. Adiantada em parte em 2026-12-04, para o trovão: depois de a pessoa ouvir o rolar como muito diferente das gravações, 225 estatísticas de textura (bandas ERB, momentos da envoltória, correlações entre bandas, modulação, espectro) acharam os seis trovões fora das onze gravações em 23 medidas, e a pessoa decidiu que o primeiro alvo é recriar a gravação 151190 antes de variar. O protótipo, fora do runtime, está em `docs/pesquisa/2026-12-04-recriar-trovao.md`: critério fixado antes (distância de textura padronizada menor que a da gravação mais parecida, 0,977, e no máximo 37 medidas fora do envelope), modelo físico de soma de ondas N num canal tortuoso, e a recriação passou (0,888 e 24; os trovões atuais, 1,17 a 1,69 e 40 a 77). Ficam fora o escurecimento, os estalos separados do começo e partes do espectro. A pessoa ouviu a recriação como melhor que os trovões atuais, mas "bitizada"; com o agudo baixado (versão C), ainda como "foguete decolando", de baixa qualidade constante. Em 2026-12-05 entraram as medidas de foguete (`foguete.py`: crepitar pela assimetria da derivada, rugido estacionário pela variação lenta da energia por grupo, estalos separados no começo, chegadas destacadas do fundo, vales), que leem a B e a C como foguete e acham nos seis trovões atuais a falta de estalos e de chegadas destacadas; e, no modelo, a variação lenta da energia ao longo do canal e o arredondamento das arestas com a distância. A versão G (semente 26) passa no critério e nas medidas novas (0,970, 35 fora). Falta a escuta da G e, depois, a integração no gerador e no runtime.
 6. Os outros grupos do dicionário: impactos (casco, bolinha de gude, bota, martelo de plástico), passos e "bitizado", motor, helicóptero e borrifador, água e fermentação, rugido e chiado, ambientes.
 7. Apoios: classificador pequeno como alarme, otimizador contra a partitura de referência, partitura visível na biblioteca. O otimizador foi adiantado em 2026-12-04 como protótipo em Python (CMA-ES contra textura, forma grossa no tempo e três números da partitura), na pesquisa da recriação do trovão.
+
+## Direção aprovada em 2026-12-06
+
+Depois de ouvir as recriações do trovão como foguete, fino e "de dentro de um túnel", a pessoa pediu métodos melhores, de fora do projeto, para criar som e para se comunicar sem depender de descrição. Os estudos estão em `docs/pesquisa/2026-12-06-metodos-criar-som.md` e `docs/pesquisa/2026-12-06-metodos-comunicar-som.md`. A pessoa aprovou esta ordem, que detalha as etapas 4, 5 e 7:
+
+1. Juiz de distinguibilidade: classificador treinado do zero no projeto, offline, que tenta separar o som gerado das gravações reais; se separa, o som não vai à pessoa, e ele aponta o que denunciou. Retreinado a cada rodada, usado como portão e diagnóstico e não como perda; validado antes contra os vereditos de `aprovacoes/`.
+2. Medidas para o que a textura não vê (encaixotado, fino, ataque de foguete, estéreo que se anula no mono), no objetivo do otimizador, mais a distância ampla de textura.
+3. Modelos por fonte a partir do que a literatura testou com ouvintes: trovão primeiro (o protótipo da recriação), depois passos, água, vento e impactos.
+4. Grade de versões na biblioteca, no formato da galeria sequencial, com a gravação ao lado e eixos escolhidos pela IA pelas medidas; o modo de escolher entre dois vira a confirmação às cegas no fim. Vem depois de o modelo novo do trovão entrar no projeto.
 
 ## Pendências herdadas
 
