@@ -152,3 +152,72 @@ O critério passa: A (0,970 < 0,977, com folga pequena), B (35 ≤ 37), as medid
 Continua fora: o escurecimento (0,15 dB/s, contra 1,02), e a distância de textura subiu de 0,882 para 0,970, perto do limite. A forma do espectro foi o preço: o ajuste baixou o agudo (`inclina` -4,5) e a absorção (0,085), e o canal ficou a 1 km, no limite de baixo da busca.
 
 O arquivo de escuta da G é gerado por `escuta.py parametros-g.json 26`, fora do repositório.
+
+## Terceira volta (2026-12-06): alvo na 151197, corpo e estéreo
+
+A pessoa ouviu a G como mais fina, sem peso, e com uma baixa qualidade "como ouvir de dentro de um túnel ou corredor" (escolheu esta entre três leituras). Ela também apontou que a 151190 tem buzina, passarinho e chuva depois dos 3 s. A medida mostrou que a 151190 é ela mesma fina e encaixotada: 73% da energia de 20 Hz a 4 kHz fica entre 200 e 800 Hz, contra 12% a 59% nas outras dez. A pessoa escolheu a 151197 como a gravação mais limpa e avisou que é um trovão mais distante. O alvo passou a ser ela, pela variável `ALVO_TROVAO` (padrão 151197). As referências da 151190 ficaram em `referencia-151190.json` e `referencia-foguete-151190.json`.
+
+### Critério para a 151197, fixado antes de otimizar (`criterio.py`, `referencia-151197.json`)
+
+- **A.** d(recriação, 151197) < 0,977. É a distância da 151197 até a gravação mais parecida com ela, que é a 151190 (mesmo autor e, ao que parece, a mesma tempestade e o mesmo equipamento).
+- **B.** No máximo 20 medidas de textura fora do envelope das onze gravações. É o que a 151190, a vizinha, tem fora do envelope das outras dez. Para a 151190 o limite era a mediana, 37.
+- **Foguete.** As medidas de `foguete.py` dentro da faixa das gravações (`referencia-foguete-151197.json`).
+- **Corpo e estéreo.** As medidas de `cheio.py` dentro da faixa das gravações (`referencia-cheio-151197.json`).
+
+### Medidas novas (`cheio.py`)
+
+| medida | o que é | gravações | 151197 | C | G |
+|---|---|---|---|---|---|
+| `encaixotado` | fração de 200 a 800 Hz em 20 Hz a 4 kHz (som de caixa, de corredor) | 0,12 a 0,73 | 0,59 | 0,73 | 0,78 |
+| `pesoGrave` | fração de 50 a 200 Hz | 0,11 a 0,80 | 0,27 | 0,23 | 0,18 |
+| `corr.30` | correlação entre os canais de 30 a 120 Hz | 0,62 a 0,97 | 0,95 | 0,96 | -0,22 |
+| `perdaMono.30` | queda ao somar em mono de 30 a 120 Hz (dB) | -0,96 a -0,08 | -0,22 | -0,10 | -4,08 |
+| `corr.1000` | correlação de 1 a 4 kHz | -0,26 a 0,93 | 0,91 | 0,82 | 0,04 |
+
+**A causa do estéreo da G.** O otimizador da segunda volta podia pôr os microfones a até 200 m um do outro, e pôs a 96 m. Com isso, cada ponto do canal chega aos dois microfones com até 280 ms de diferença, os canais ficam independentes e o grave fica em oposição. A G com os microfones a 2 m volta a 0,88 de correlação no grave e a -0,26 dB de perda em mono. A cauda sorteada à parte por canal pesava pouco: sem ela a G continua descorrelacionada. Mesmo assim, a cauda passou a seguir a coerência de campo difuso entre os dois microfones (`coerente`, sin(kd)/kd). Com `CHEIO=1`, o otimizador mantém os microfones entre 0,1 e 4 m e a cauda coerente.
+
+**A causa do encaixotado.** Todas as ondas N de uma classe tinham a mesma duração (três classes de energia por distância). O espectro virava uma corcova estreita que andava com `nMs`: em 0,39 ms caía entre 200 e 800 Hz (0,75); em 2 ms ia todo para o grave (0,02). No canal real, a energia por metro e o raio de relaxação variam de ponto a ponto (Few). O parâmetro novo `nLarg` dá a cada ponto a sua duração, com espalhamento lognormal, e as classes passam a seis por distância. Com `nLarg` 0,6, o encaixotado cai de 0,75 para 0,57 e o peso grave sobe de 0,21 para 0,38.
+
+### Os seis trovões atuais nas medidas novas
+
+O encaixotado deles fica de 0,30 a 0,49, e o peso grave de 0,43 a 0,63: estão dentro das gravações e não são encaixotados. O túnel que a pessoa ouviu na G vinha do modelo da recriação, não do gerador do projeto. Dois trovões saem da faixa no estéreo:
+- o médio no grave: correlação 0,55 e perda em mono de -1,18 dB;
+- o longe no agudo: correlação 0,96, alta demais.
+Os outros quatro passam em tudo.
+
+### Resultado: o critério não passou
+
+Foram três voltas do CMA-ES, com `CHEIO=1 FOGUETE=1`. A terceira teve peso 0,02 por medida fora (`PESO_FORA`) e as sementes 19 e 44. Depois, a varredura de sementes de 1 a 80 (`sementes_cheio.py`) não achou nenhuma que passe em tudo. A melhor foi a 54 (`parametros-h.json`):
+
+| | d da 151197 | fora (225) | forma no tempo (dB) | encaixotado | peso grave | correlação no grave | queda de 3 a 6 s (dB/s) | escurece (dB/s) |
+|---|---|---|---|---|---|---|---|---|
+| 151197 | 0 | 0 | 0 | 0,59 | 0,27 | 0,95 | 8,0 | 1,08 |
+| G contra a 151197 | 1,222 | 37 | 11,0 | 0,78 | 0,18 | -0,22 | | |
+| recriação H (semente 54) | 0,889 | 35 | 8,6 | 0,66 | 0,21 | 0,88 | 0,7 | 0,21 |
+| limite | < 0,977 | ≤ 20 | | gravações | gravações | gravações | | |
+
+Passam A, as medidas de foguete e as de corpo e estéreo. Falha B: há 35 medidas de textura fora, contra o limite de 20. São elas:
+- correlações entre bandas: 11, as do agudo de 2 a 10 kHz e do médio grave andando juntas menos que nas gravações;
+- forma do espectro de 500 Hz a 1 kHz e acima de 4 kHz: 9;
+- curtose e assimetria do agudo acima de 4 kHz: 10;
+- variação do médio grave: 4.
+
+A partitura também não bate no tempo. A 151197 sobe devagar, tem o máximo entre 1,5 e 3 s e cai de vez antes de 4 s, caindo 8 dB por segundo. A recriação começa no máximo e se arrasta, caindo 0,7 dB por segundo, e quase não escurece. O agudo da recriação também fica mais descorrelacionado entre os canais (0,18, contra 0,91), embora ainda dentro da faixa das gravações.
+
+**O que parece faltar ao modelo:**
+- um canal cujo trecho mais próximo, e mais forte, chegue depois do começo, para fazer a subida lenta e o máximo tardio de um trovão distante;
+- um fim que se apague de vez, sem a cauda longa que o ajuste mantém para preencher a textura;
+- o agudo acima de 4 kHz andando junto com o resto, como na gravação, que é mais coerente e menos pontuda nessa faixa.
+
+O arquivo de escuta não foi gerado, porque o critério não passou.
+
+### Como repetir
+
+```
+export WAV_TROVAO=<pasta de preparar.sh>   # ALVO_TROVAO=151197 é o padrão
+python3 -I criterio.py $WAV_TROVAO
+python3 -I foguete.py --referencia $WAV_TROVAO
+python3 -I cheio.py --referencia $WAV_TROVAO 151197
+CHEIO=1 FOGUETE=1 PESO_FORA=0.02 python3 -I otimizar.py parametros-h.json 40 19 44
+python3 -I sementes_cheio.py parametros-h.json 1 81
+```

@@ -38,6 +38,8 @@ PADRAO = dict(
                       # arredonda (absorção e não linearidade, Few); 0 = arestas retas (crepitar)
     nVarLongo=0.0,    # variação lognormal lenta da energia ao longo do canal
     escalaVar=150.0,  # m, comprimento de correlação dessa variação lenta
+    nLarg=0.0,        # largura lognormal da duração da onda N por ponto (2026-12-06)
+    coerente=0,       # 1: cauda com a coerência de campo difuso entre os microfones (2026-12-06)
 )
 
 def _caminho(rng, p0, dirm, comp, passo, torto, dl=0.5):
@@ -116,21 +118,29 @@ def gerar(p, semente=1, dur=10.0):
             lv.append(y)
         Es = Es*np.exp(p['nVarLongo']*np.concatenate(lv)-p['nVarLongo']**2/2)
     jit = rng.normal(0, p['turb']/1000, len(P))
+    larg = rng.normal(0, 1, len(P)) if p['nLarg'] > 0 else np.zeros(len(P))
     for mic in mics:
         r = np.linalg.norm(P-mic, axis=1)
         t = r/C+jit+T0
         t0 = t.min()-0.02; t = t-t0
         ok = t < dur-0.1
-        r, tt, g, e = r[ok], t[ok], G[ok], Es[ok]
-        # classes de distância e de energia: cada uma com sua onda N e sua absorção
+        r, tt, g, e, lz = r[ok], t[ok], G[ok], Es[ok], larg[ok]
+        # classes de distância e de duração da onda N: cada uma com sua onda N e sua absorção.
+        # Até 2026-12-05 a duração vinha só da energia, em três classes; com nLarg > 0
+        # (2026-12-06) cada ponto tem a sua (energia por metro e raio de relaxação variam ao
+        # longo do canal, Few), e as classes passam a seis, o que alarga o espectro.
         X = np.zeros(len(f), complex)
-        rb = np.quantile(r, np.linspace(0, 1, 9)); eb = np.quantile(e, [0, 0.33, 0.66, 1.0])
+        Tp = p['nMs']/1000*e**0.5*(r/1000)**p['alonga']*np.exp(p['nLarg']*lz)
+        nk = 6 if p['nLarg'] > 0 else 3
+        rb = np.quantile(r, np.linspace(0, 1, 9))
+        cla = e if p['nLarg'] == 0 else Tp
+        eb = np.quantile(cla, np.linspace(0, 1, nk+1))
         for i in range(8):
-            for j in range(3):
-                sel = (r >= rb[i]) & (r <= rb[i+1]) & (e >= eb[j]) & (e <= eb[j+1])
+            for j in range(nk):
+                sel = (r >= rb[i]) & (r <= rb[i+1]) & (cla >= eb[j]) & (cla <= eb[j+1])
                 if not sel.any(): continue
                 rr = r[sel].mean(); ee = e[sel].mean()
-                T = p['nMs']/1000*ee**0.5*(rr/1000)**p['alonga']
+                T = p['nMs']/1000*ee**0.5*(rr/1000)**p['alonga'] if p['nLarg'] == 0 else float(np.exp(np.mean(np.log(Tp[sel]))))
                 trem = np.zeros(nfft)
                 np.add.at(trem, (tt[sel]*SR).astype(int), g[sel]*np.sqrt(e[sel])/r[sel])
                 H = _onda_n(T, nfft)*np.exp(-np.log(10)/20*p['absorcao']*_absorcao_db_km(f)*rr/1000)
@@ -146,24 +156,32 @@ def gerar(p, semente=1, dur=10.0):
     tilt = 10**(p['inclina']/20*np.log2(np.maximum(f, 250)/250))
     x = np.fft.irfft(X*tilt[:, None], nfft, axis=0)[:N]  # o trem e a onda N cabem: dur+1 s
     # espalhamento pelo ar e terreno: cauda sintética de pulsos esparsos que ficam densos,
-    # decaindo com T60 e escurecendo; um sorteio por canal (descorrelaciona o estéreo)
+    # decaindo com T60 e escurecendo. Até 2026-12-05 era um sorteio independente por canal,
+    # o que descorrelacionava o grave entre os microfones; desde 2026-12-06 (coerente=1) a
+    # cauda dos dois canais segue a coerência de campo difuso entre dois pontos a d metros,
+    # sin(kd)/(kd): parte comum mais parte própria, com o grave quase igual nos dois.
     if p['espalha'] > 0:
         L = int(min(dur, 1.2*p['espalhaT60'])*SR); tk = np.arange(L)/SR
         nfft = 1 << int(np.ceil(np.log2(N+L)))  # sem dar a volta na convolução
         f = np.fft.rfftfreq(nfft, 1/SR)
-        out = []
-        for c in range(2):
+        def resposta():
             h = rng.normal(0, 1, L)*(rng.random(L) < np.clip(0.002+tk*0.5, 0, 1))
             h *= 10**(-3*tk/p['espalhaT60'])
-            Hh = np.fft.rfft(h, nfft)
             # escurecimento: passa-baixas que desce com o tempo, aproximado por três trechos
             Hc = np.zeros(len(f), complex)
             for k, (a, b) in enumerate([(0, L//6), (L//6, L//2), (L//2, L)]):
                 fc = 4000/2**(p['espalhaEscurece']*(k+0.5)/3*1.2*p['espalhaT60']/6)
                 hh = np.zeros(L); hh[a:b] = h[a:b]
                 Hc += np.fft.rfft(hh, nfft)/(1+(f/fc)**2)
-            Hc /= np.sqrt(np.sum(h**2)+1e-12)
-            y = np.fft.irfft(np.fft.rfft(x[:, c], nfft)*Hc, nfft)[:N]
+            return Hc/np.sqrt(np.sum(h**2)+1e-12)
+        if p['coerente']:
+            coh = np.sinc(2*f*p['estereo']/C)  # sin(kd)/(kd), k = 2 pi f / c
+            Hm = resposta(); Hs = [coh*Hm+np.sqrt(np.maximum(0, 1-coh**2))*resposta() for _ in range(2)]
+        else:
+            Hs = [resposta() for _ in range(2)]
+        out = []
+        for c in range(2):
+            y = np.fft.irfft(np.fft.rfft(x[:, c], nfft)*Hs[c], nfft)[:N]
             out.append(x[:, c]+p['espalha']*y*np.std(x[:, c])/(np.std(y)+1e-12))
         x = np.array(out).T
     return x/np.abs(x).max()*0.5

@@ -68,19 +68,20 @@ def foguete(canais):
     return out
 
 IDS = [151190, 151194, 151197, 151201, 160770, 348076, 653664, 397952, 760212, 760213, 760215]
-REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'referencia-foguete.json')
+ID = os.environ.get('ALVO_TROVAO', '151197')
+REF = os.path.join(os.path.dirname(os.path.abspath(__file__)), f'referencia-foguete-{ID}.json')
 
-def referencia(pasta):
-    """medidas das onze gravações, faixa (mín..máx) e alvo (151190); a assimetria da
+def referencia(pasta, alvo=None):
+    """medidas das onze gravações, faixa (mín..máx) e alvo (ALVO_TROVAO); a assimetria da
     derivada usa a faixa sem a 151201, a única perto (0,5 km), porque perto o crepitar é real"""
     import json
     R = {str(i): foguete(M.ler(f'{pasta}/ref_{i}.wav')) for i in IDS}
-    ks = list(R['151190'])
+    alvo = str(alvo or ID); ks = list(R[alvo])
     fx = {}
     for k in ks:
         v = [R[i][k] for i in R if not (k.startswith('assimDeriv') and i == '151201')]
         fx[k] = [min(v), max(v)]
-    out = {'gravacoes': R, 'faixa': fx, 'alvo': R['151190']}
+    out = {'gravacoes': R, 'faixa': fx, 'alvo': R[alvo], 'idAlvo': alvo}
     json.dump(out, open(REF, 'w'), indent=1); return out
 
 def penalidade(f, ref):

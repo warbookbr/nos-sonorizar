@@ -1,23 +1,30 @@
-"""Ajuste dos parâmetros do modelo físico contra as medidas da 151190, por CMA-ES simples
+"""Ajuste dos parâmetros do modelo físico contra as medidas da gravação alvo (ALVO_TROVAO: 151190, depois 151197), por CMA-ES simples
 (determinístico: sementes fixas). Objetivo: distância de textura padronizada + forma
 grossa no tempo + medidas fora do envelope das gravações.
 Uso: python3 -I otimizar.py <saida.json> [geracoes] [semente_canal...]"""
 import sys, os, json, numpy as np
 from multiprocessing import Pool
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import modelo, avaliar as A, foguete as F
+import modelo, avaliar as A, foguete as F, cheio as CH
 # FOGUETE=1 (2026-12-05): soma ao objetivo as medidas que separam trovão de foguete
 FOG = os.environ.get('FOGUETE') == '1'
 _REFF = json.load(open(F.REF)) if FOG else None
+# CHEIO=1 (2026-12-06): soma as medidas de corpo e de estéreo (cheio.py), com os microfones
+# a distância física (0,1 a 4 m) e a cauda coerente entre os canais
+CHE = os.environ.get('CHEIO') == '1'
+_REFC = json.load(open(CH.ref_caminho(A.ID))) if CHE else None
+# peso e limite das medidas de textura fora do envelope (2026-12-06: PESO_FORA, limite B do alvo)
+PF = float(os.environ.get('PESO_FORA', '0.004')); LB = A.REF['B_limite'] if CHE else 20
 
 LIM = dict(dist=(1.0, 8.0), altura=(1.5, 7.0), horiz=(0.0, 10.0), azim=(-3.1, 3.1), passo=(0.5, 60.0),
            torto=(0.1, 0.7), ramos=(0, 40), ramoKm=(0.1, 3.0), ramoGanho=(0.1, 1.2), nuvemGanho=(0.1, 1.5),
            nMs=(0.3, 6.0), nVar=(0.0, 1.2), alonga=(0.0, 0.5), absorcao=(0.02, 3.0), espalha=(0.0, 1.5),
-           espalhaT60=(2.0, 12.0), espalhaEscurece=(0.0, 3.0), turb=(0.0, 3.0), estereo=(0.5, 200.0), inclina=(-6.0, 6.0),
+           espalhaT60=(2.0, 12.0), espalhaEscurece=(0.0, 3.0), turb=(0.0, 3.0), estereo=(0.5, 200.0) if os.environ.get('CHEIO') != '1' else (0.1, 4.0), inclina=(-6.0, 6.0),
            golpes=(1, 5), golpeMs=(20.0, 600.0), golpeGanho=(0.2, 1.2),
            subidaMs=(0.0, 0.05), nVarLongo=(0.0, 1.5), escalaVar=(20.0, 600.0))
+if os.environ.get('CHEIO') == '1': LIM['nLarg'] = (0.0, 1.5)
 NOMES = list(LIM)
-FIXOS = {}  # parâmetros fora da busca (os demais ficam no valor de partida)
+FIXOS = {'coerente': 1} if os.environ.get('CHEIO') == '1' else {}  # parâmetros fora da busca
 def dec(u): return {**FIXOS, **{k: LIM[k][0]+(LIM[k][1]-LIM[k][0])*float(np.clip(u[i], 0, 1)) for i, k in enumerate(NOMES)}}
 def enc(p): return np.array([(p[k]-LIM[k][0])/(LIM[k][1]-LIM[k][0]) for k in NOMES])
 
@@ -26,8 +33,9 @@ def custo(p, sementes):
     cs = []
     for s in sementes:
         x = modelo.gerar(p, s); r = A.avaliar(x)
-        c = r['d']+0.1*r['dforma']+0.004*max(0, r['fora']-20)+0.1*r['dpart']
+        c = r['d']+0.1*r['dforma']+PF*max(0, r['fora']-LB)+0.1*r['dpart']
         if FOG: c += 0.25*F.penalidade(F.foguete(x), _REFF)[0]
+        if CHE: c += 0.25*CH.penalidade(CH.cheio(x), _REFC)[0]
         cs.append(c)
     return float(np.mean(cs)), r
 

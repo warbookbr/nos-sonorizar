@@ -17,7 +17,7 @@ def energia(x):
 r, _ = corta(r); g, _ = corta(g)
 r = r*energia(g)/energia(r)
 pico = max(np.abs(r).max(), np.abs(g).max()); k = 0.89/pico
-for nome, x in (('recriacao', r), ('gravacao-151190', g)):
+for nome, x in (('recriacao', r), ('gravacao-'+os.path.basename(sys.argv[3]).replace('ref_', '').replace('.wav', ''), g)):
     y = x*k
     n = int(0.02*M.SR); y[-n:] *= np.linspace(1, 0, n)[:, None]
     wf.write(os.path.join(out, nome+'.wav'), M.SR, (y*32767).astype(np.int16))

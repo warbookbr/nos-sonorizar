@@ -2,14 +2,16 @@ import sys, os, json, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import medidas as M
 PASTA = os.environ.get('WAV_TROVAO', 'wav')  # saída de preparar.sh
-REF = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'referencia.json')))
+# alvo da recriação: ALVO_TROVAO (151190 até 2026-12-05; 151197 desde 2026-12-06)
+ID = os.environ.get('ALVO_TROVAO', '151197')
+REF = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f'referencia-{ID}.json')))
 KS = REF['medidas']; SD = np.array(REF['sd']); MN = np.array(REF['min']); MX = np.array(REF['max'])
-ALVO = np.array(REF['gravacoes']['151190'])
+ALVO = np.array(REF['gravacoes'][ID])
 _FG = None
 def forma_alvo(pasta=None):
     pasta = pasta or PASTA
     global _FG
-    if _FG is None: _FG = M.forma_grossa(M.ler(f'{pasta}/ref_151190.wav'))
+    if _FG is None: _FG = M.forma_grossa(M.ler(f'{pasta}/ref_{ID}.wav'))
     return _FG
 
 def partitura_rapida(x):
@@ -26,7 +28,7 @@ def partitura_rapida(x):
 _PA = None
 def avaliar(x):
     global _PA
-    if _PA is None: _PA = partitura_rapida(M.ler(os.path.join(PASTA, 'ref_151190.wav')))
+    if _PA is None: _PA = partitura_rapida(M.ler(os.path.join(PASTA, f'ref_{ID}.wav')))
     pr = partitura_rapida(x)
     dpart = float(abs(pr[0]-_PA[0])/0.05+abs(pr[1]-_PA[1])/0.5+abs(pr[2]-_PA[2])/2.0)
     t = M.textura(x); v = np.array([t[k] for k in KS])
