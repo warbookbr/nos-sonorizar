@@ -38,6 +38,7 @@
     "biblioteca:pacote": "node tools/biblioteca.mjs --pacote",
     "vereditos:importar": "node tools/vereditos.mjs",
     "escolhas:importar": "node tools/escolhas.mjs",
+    "ajustes:importar": "node tools/ajustes.mjs",
     "som": "node tools/som.mjs",
     "dicionario": "node tools/dicionario.mjs",
     "prancha": "node tools/prancha.mjs",

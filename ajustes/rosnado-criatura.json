@@ -1,0 +1,67 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "ajuste"
+  },
+  "som": "rosnado-criatura",
+  "rotulo": "Rosnado de criatura",
+  "data": "2026-12-06",
+  "semente": 11,
+  "eixos": [
+    {
+      "id": "irregular",
+      "alvos": [
+        "voz1Fonte.caos",
+        "voz2Fonte.caos",
+        "voz3Fonte.caos",
+        "voz1Fonte.jitter",
+        "voz2Fonte.jitter",
+        "voz3Fonte.jitter",
+        "voz1Fonte.shimmer",
+        "voz2Fonte.shimmer",
+        "voz3Fonte.shimmer"
+      ],
+      "modo": "fator",
+      "min": 0.4,
+      "max": 1.6,
+      "escala": "log",
+      "nota": "irregularidade da garganta: a pessoa ouviu o rosnado como muito robótico"
+    },
+    {
+      "id": "tamanho",
+      "alvos": [
+        "voz1Escala",
+        "voz2Escala",
+        "voz3Escala"
+      ],
+      "modo": "fator",
+      "min": 0.85,
+      "max": 1.2,
+      "escala": "log",
+      "nota": "escala dos formantes: bicho maior ou menor"
+    },
+    {
+      "id": "ar",
+      "alvos": [
+        "arNivel"
+      ],
+      "modo": "fator",
+      "min": 0.2,
+      "max": 3,
+      "escala": "log",
+      "nota": "o ar soprado junto: a pessoa ouviu muito chiado junto do rosnado"
+    },
+    {
+      "id": "aspereza",
+      "alvos": [
+        "rasgo.drive",
+        "pulsar.profundidade"
+      ],
+      "modo": "fator",
+      "min": 0.4,
+      "max": 2,
+      "escala": "log",
+      "nota": "saturação e o pulsar ao acaso"
+    }
+  ]
+}

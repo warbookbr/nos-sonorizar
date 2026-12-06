@@ -36324,6 +36324,189 @@
     }
   },
   "rodadas": [],
+  "ajustes": [
+    {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "ajuste"
+      },
+      "som": "rosnado-criatura",
+      "rotulo": "Rosnado de criatura",
+      "data": "2026-12-06",
+      "semente": 11,
+      "eixos": [
+        {
+          "id": "irregular",
+          "alvos": [
+            "voz1Fonte.caos",
+            "voz2Fonte.caos",
+            "voz3Fonte.caos",
+            "voz1Fonte.jitter",
+            "voz2Fonte.jitter",
+            "voz3Fonte.jitter",
+            "voz1Fonte.shimmer",
+            "voz2Fonte.shimmer",
+            "voz3Fonte.shimmer"
+          ],
+          "modo": "fator",
+          "min": 0.4,
+          "max": 1.6,
+          "escala": "log",
+          "nota": "irregularidade da garganta: a pessoa ouviu o rosnado como muito robótico"
+        },
+        {
+          "id": "tamanho",
+          "alvos": [
+            "voz1Escala",
+            "voz2Escala",
+            "voz3Escala"
+          ],
+          "modo": "fator",
+          "min": 0.85,
+          "max": 1.2,
+          "escala": "log",
+          "nota": "escala dos formantes: bicho maior ou menor"
+        },
+        {
+          "id": "ar",
+          "alvos": [
+            "arNivel"
+          ],
+          "modo": "fator",
+          "min": 0.2,
+          "max": 3,
+          "escala": "log",
+          "nota": "o ar soprado junto: a pessoa ouviu muito chiado junto do rosnado"
+        },
+        {
+          "id": "aspereza",
+          "alvos": [
+            "rasgo.drive",
+            "pulsar.profundidade"
+          ],
+          "modo": "fator",
+          "min": 0.4,
+          "max": 2,
+          "escala": "log",
+          "nota": "saturação e o pulsar ao acaso"
+        }
+      ]
+    },
+    {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "ajuste"
+      },
+      "som": "rugido-grande",
+      "rotulo": "Rugido grande",
+      "data": "2026-12-06",
+      "semente": 23,
+      "eixos": [
+        {
+          "id": "ar",
+          "alvos": [
+            "arNivel"
+          ],
+          "modo": "fator",
+          "min": 0.15,
+          "max": 2,
+          "escala": "log",
+          "nota": "o ar soprado: a pessoa ouviu vento junto do rugido"
+        },
+        {
+          "id": "sopro",
+          "alvos": [
+            "vozFonte.sopro"
+          ],
+          "modo": "fator",
+          "min": 0.3,
+          "max": 1.6,
+          "escala": "log",
+          "nota": "o sopro dentro da própria voz"
+        },
+        {
+          "id": "aspereza",
+          "alvos": [
+            "rasgo.drive",
+            "vozFonte.caos"
+          ],
+          "modo": "fator",
+          "min": 0.4,
+          "max": 1.8,
+          "escala": "log",
+          "nota": "saturação e irregularidade da garganta"
+        },
+        {
+          "id": "tamanho",
+          "alvos": [
+            "vozEscala"
+          ],
+          "modo": "fator",
+          "min": 0.8,
+          "max": 1.25,
+          "escala": "log",
+          "nota": "escala dos formantes"
+        }
+      ]
+    },
+    {
+      "FORMATO": {
+        "v": 1,
+        "tipo": "ajuste"
+      },
+      "som": "trovao-medio",
+      "rotulo": "Trovão médio",
+      "data": "2026-12-06",
+      "semente": 37,
+      "eixos": [
+        {
+          "id": "largura",
+          "alvos": [
+            "abertura"
+          ],
+          "modo": "valor",
+          "min": 0.1,
+          "max": 1,
+          "escala": "lin",
+          "nota": "abertura do ar do rolar entre os canais: a medida achou o grave se anulando ao juntar esquerda e direita"
+        },
+        {
+          "id": "ronco",
+          "alvos": [
+            "nivelRonco"
+          ],
+          "modo": "fator",
+          "min": 0.5,
+          "max": 2,
+          "escala": "log",
+          "nota": "o ronco grave por baixo"
+        },
+        {
+          "id": "brilho",
+          "alvos": [
+            "corteRolar",
+            "corteRolarFim"
+          ],
+          "modo": "fator",
+          "min": 0.5,
+          "max": 1.8,
+          "escala": "log",
+          "nota": "o corte do rolar, mais abafado ou mais aberto"
+        },
+        {
+          "id": "cauda",
+          "alvos": [
+            "nivelCauda"
+          ],
+          "modo": "fator",
+          "min": 0.4,
+          "max": 2.5,
+          "escala": "log",
+          "nota": "a cauda de ar livre"
+        }
+      ]
+    }
+  ],
   "capacidades": {
     "dinamica": {
       "rotulo": "compressão e limitador",

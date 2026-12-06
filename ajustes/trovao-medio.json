@@ -1,0 +1,57 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "ajuste"
+  },
+  "som": "trovao-medio",
+  "rotulo": "Trovão médio",
+  "data": "2026-12-06",
+  "semente": 37,
+  "eixos": [
+    {
+      "id": "largura",
+      "alvos": [
+        "abertura"
+      ],
+      "modo": "valor",
+      "min": 0.1,
+      "max": 1,
+      "escala": "lin",
+      "nota": "abertura do ar do rolar entre os canais: a medida achou o grave se anulando ao juntar esquerda e direita"
+    },
+    {
+      "id": "ronco",
+      "alvos": [
+        "nivelRonco"
+      ],
+      "modo": "fator",
+      "min": 0.5,
+      "max": 2,
+      "escala": "log",
+      "nota": "o ronco grave por baixo"
+    },
+    {
+      "id": "brilho",
+      "alvos": [
+        "corteRolar",
+        "corteRolarFim"
+      ],
+      "modo": "fator",
+      "min": 0.5,
+      "max": 1.8,
+      "escala": "log",
+      "nota": "o corte do rolar, mais abafado ou mais aberto"
+    },
+    {
+      "id": "cauda",
+      "alvos": [
+        "nivelCauda"
+      ],
+      "modo": "fator",
+      "min": 0.4,
+      "max": 2.5,
+      "escala": "log",
+      "nota": "a cauda de ar livre"
+    }
+  ]
+}

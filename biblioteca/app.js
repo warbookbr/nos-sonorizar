@@ -27,7 +27,8 @@
    Capacidades com que o artefato deve ser publicado:
      { db: { rules: [ { path: "vereditos", read: "view", write: "interact" } ] }, user: {} }
    (todos os que abrem o artefato leem os vereditos; quem tem permissão de contribuir ou mais grava; `user: {}`
-   dá o id de quem votou, que é só o id, nunca o nome). */
+   dá o id de quem votou, que é só o id, nunca o nome). As abas Escolher e Ajustar acrescentam as regras
+   { path: "escolhas", read: "view", write: "interact" } e { path: "ajustes", read: "view", write: "interact" }. */
 import { renderarOffline } from '../motor/somweb.js';
 import { grafoDaReceita, ESPACOS, atrasoInicialDoGrafo } from '../motor/somnucleo.js';
 import { analisar } from '../nucleo/descritores.js';
@@ -40,6 +41,7 @@ import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
 import { ETIQUETAS, rotuloEtiqueta, medidasDoVeredito, regrasDaPessoa } from '../nucleo/etiquetas.js';
 import { camadasDaReceita, receitaDaCamada, trechoAudivel } from '../nucleo/camadas.js';
 import { receitaDaVersao } from '../nucleo/escolhas.js';
+import { proximaGrade, receitaDoPonto, refazerHistorico, textoDoPonto, N_GRADE, MEIO } from '../nucleo/galeria.js';
 
 /* 0 = o render recomendado pelo estilo do som (nucleo/perfis/estilos.js) */
 const TAXAS = [0, 44100, 22050, 11025, 8000];
@@ -1014,6 +1016,13 @@ async function iniciarBanco() {
   try { BANCO.collection('escolhas').onSnapshot(receberEscolhas, () => { /* segue sem as anteriores */ }); } catch { /* sem a coleção */ }
   marcarAbaEscolher();
   if (estado.vista === 'escolher') desenharEscolher();
+  /* os ajustes da aba Ajustar (coleção `ajustes`): quando chegam e a pessoa ainda não escolheu nada nesta abertura,
+     a aba retoma a sessão em aberto daquele som */
+  const receberAjustes = (snap) => {
+    for (const d of snap.docs ?? []) { const dados = d.data?.(); if (dados) AJUSTES_DB.set(d.id, dados); }
+    if (ajs.ajuste && !ajs.sessao && !ajs.historico.length && !ajs.fim) abrirAjuste(ajs.ajuste);
+  };
+  try { BANCO.collection('ajustes').onSnapshot(receberAjustes, () => { /* segue sem as anteriores */ }); } catch { /* sem a coleção */ }
   document.body.dataset.banco = '1';
   const som = SONS.find((s) => s.arquivo === estado.selecionado);
   if (som) desenharDetalhe(som);
@@ -1117,6 +1126,7 @@ function teclado(e) {
     else if (e.key === 'Escape') pararEscolha(true);
     return;
   }
+  if (estado.vista === 'ajustar') { if (e.key === 'Escape') pararAjuste(); return; }
   if (estado.vista !== 'sons') return;
   const vis = navegaveis(), i = vis.findIndex((s) => s.arquivo === estado.selecionado), som = vis[i];
   if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
@@ -1332,20 +1342,195 @@ function desenharEscolher() {
     el('p', { class: 'esc-situacao', role: 'status' }, situacao)));
 }
 
+/* ---------------- ajustar por grade ----------------
+   A aba Ajustar (nucleo/galeria.js): a pessoa escolhe um som e ouve uma grade de nove versões dele; clica em
+   "esta" na que está mais perto do que quer, e a próxima grade se concentra em volta dela, com passos menores, no
+   plano que o otimizador por preferência escolhe. A do meio é sempre a escolhida até agora. Não há palavra para
+   escolher: a pessoa só ouve e clica. As nove tocam no mesmo volume (a mais alta baixa até o RMS da mais baixa) e só
+   o trecho em que alguma tem som, para o volume e o silêncio não decidirem a escolha. Com banco, cada clique grava
+   UM documento na coleção `ajustes`:
+     { som, canonSha, sessao: ISO do começo, tipo: 'escolha' | 'voltar' | 'final', rodada, pontos: [9 textos] | null,
+       escolhida: índice | null, data: ISO, usuario }
+   e a página retoma a última sessão em aberto daquele som; `npm run ajustes:importar` (tools/ajustes.mjs) refaz as
+   sessões e grava a proposta de receita. Sem banco (arquivo local, GitHub Pages) dá para ajustar, mas nada fica
+   gravado. Capacidade a declarar no artefato, além das de `vereditos` e `escolhas`:
+     { path: "ajustes", read: "view", write: "interact" } */
+let AJUSTES = [];
+const AJUSTES_DB = new Map(); // id do documento -> dados
+const ajs = { som: null, ajuste: null, receita: null, canonSha: null, sessao: null, historico: [], grade: null, versoes: null, preparando: 0, ouvidas: new Set(), pb: null, raf: 0, msg: '', gravando: false, fim: false, cache: new Map() };
+const nomeAjuste = (a) => { const n = a.rotulo ?? a.som.replace(/-/g, ' '); return n.charAt(0).toUpperCase() + n.slice(1); };
+
+/* uma versão da grade, renderizada como a biblioteca toca o som: com a sala, no render do estilo */
+async function renderAjuste(ponto) {
+  const k = `${ajs.som}|${textoDoPonto(ponto)}`;
+  if (ajs.cache.has(k)) return ajs.cache.get(k);
+  const receita = receitaDoPonto(ajs.ajuste, ajs.receita, ponto);
+  const g = grafoDaReceita(receita), estilo = receita.meta?.estilo ?? null;
+  const sr = PERFIS[estilo]?.render?.taxa || 44100, bits = PERFIS[estilo]?.render?.bits || 32;
+  const cru = await renderarOffline(receita, { sampleRate: sr, ...(g.envios.length ? { espaco: true } : {}), ...(g.canais === 2 ? { estereo: true } : {}) });
+  const canais = (Array.isArray(cru) ? cru : [cru]).map((c) => quantizar(c, bits));
+  const v = { canais, sr, trecho: trechoAudivel(canais, sr), buf: null };
+  ajs.cache.set(k, v);
+  return v;
+}
+/* prepara a grade atual: as nove versões, o trecho comum e o ganho que deixa todas no mesmo volume */
+async function prepararGrade() {
+  const grade = ajs.grade;
+  ajs.versoes = null; ajs.preparando = 0; desenharAjustar();
+  const vs = [];
+  for (const p of grade.pontos) { vs.push(await renderAjuste(p)); if (ajs.grade !== grade) return; ajs.preparando = vs.length; desenharAjustar(); }
+  const ts = vs.map((v) => v.trecho).filter(Boolean);
+  const dur = Math.max(...vs.map((v) => v.canais[0].length / v.sr));
+  const a = ts.length ? Math.min(...ts.map((t) => t.a)) : 0, b = ts.length ? Math.max(...ts.map((t) => t.b)) : dur;
+  const rms = vs.map((v) => rmsTrecho(v, a, b)), alvo = Math.min(...rms.filter((r) => r > 0));
+  ajs.versoes = { grade, vs, a, b, rms, ganho: rms.map((r) => (r > 0 ? alvo / r : 1)) };
+  desenharAjustar();
+}
+const posAjuste = () => Math.min(ajs.pb.b, ajs.pb.ini + Math.max(0, ctxAudio.currentTime - ajs.pb.t0));
+function pararAjuste() {
+  const pb = ajs.pb;
+  if (!pb) return;
+  cancelAnimationFrame(ajs.raf);
+  ajs.pb = null; pb.src.onended = null;
+  try { pb.src.stop(); } catch { /* já parou */ }
+  desenharAjustar();
+}
+function tocarAjuste(i) {
+  const V = ajs.versoes;
+  if (!V) return;
+  if (ajs.pb?.i === i) { pararAjuste(); return; }
+  if (ajs.pb) { ajs.pb.src.onended = null; try { ajs.pb.src.stop(); } catch { /* já parou */ } }
+  pararSequencia(); pararEd(true);
+  ctxAudio ??= new AudioContext();
+  if (ctxAudio.state === 'suspended') ctxAudio.resume();
+  const v = V.vs[i];
+  if (!v.buf || v.buf.sampleRate !== v.sr) v.buf = bufferDe(ctxAudio, v.canais.length === 1 ? v.canais[0] : v.canais, v.sr);
+  const src = ctxAudio.createBufferSource(), g = ctxAudio.createGain();
+  src.buffer = v.buf; g.gain.value = V.ganho[i];
+  src.connect(g).connect(ctxAudio.destination);
+  const t0 = ctxAudio.currentTime + 0.01;
+  src.start(t0, V.a, V.b - V.a);
+  ajs.pb = { i, src, ganho: g, ini: V.a, t0, a: V.a, b: V.b };
+  ajs.ouvidas.add(i);
+  src.onended = () => { if (ajs.pb?.src === src) pararAjuste(); };
+  desenharAjustar();
+}
+/* os documentos desta pessoa para o som e a receita atuais, em ordem de data */
+function docsDoAjuste() {
+  return [...AJUSTES_DB.entries()].map(([id, d]) => ({ ...d, id }))
+    .filter((d) => d.som === ajs.som && d.canonSha === ajs.canonSha && (!USUARIO || !d.usuario || d.usuario === USUARIO))
+    .sort((a, b) => (String(a.data) < String(b.data) ? -1 : String(a.data) > String(b.data) ? 1 : 0));
+}
+/* abre um som: retoma a última sessão dele que não terminou em "Está bom assim", ou começa uma nova */
+function abrirAjuste(a) {
+  pararAjuste();
+  const som = SONS.find((s) => s.receita.meta?.nome === a.som);
+  ajs.som = a.som; ajs.ajuste = a; ajs.receita = som.receita; ajs.canonSha = som.canonSha;
+  ajs.msg = ''; ajs.fim = false; ajs.ouvidas = new Set();
+  const docs = docsDoAjuste();
+  const ultima = docs.length ? docs[docs.length - 1].sessao : null;
+  const daUltima = docs.filter((d) => d.sessao === ultima);
+  if (ultima && !daUltima.some((d) => d.tipo === 'final')) {
+    const r = refazerHistorico(a, ajs.receita, daUltima);
+    ajs.sessao = ultima; ajs.historico = r.historico;
+  } else { ajs.sessao = null; ajs.historico = []; }
+  novaGrade();
+}
+function novaGrade() {
+  ajs.grade = proximaGrade(ajs.ajuste, ajs.receita, ajs.historico);
+  ajs.ouvidas = new Set();
+  prepararGrade();
+}
+async function gravarAjuste(tipo, escolhida = null) {
+  ajs.sessao ??= new Date().toISOString();
+  const doc = { som: ajs.som, canonSha: ajs.canonSha, sessao: ajs.sessao, tipo, rodada: ajs.historico.length, pontos: tipo === 'escolha' ? ajs.grade.pontos.map(textoDoPonto) : null,
+    escolhida, data: new Date().toISOString(), usuario: USUARIO };
+  if (!BANCO) return true;
+  ajs.gravando = true; ajs.msg = ''; desenharAjustar();
+  try {
+    const ref = await BANCO.collection('ajustes').add(doc);
+    AJUSTES_DB.set(ref.id, doc);
+    ajs.gravando = false;
+    return true;
+  } catch (err) {
+    ajs.gravando = false; ajs.msg = `Não gravou (${err?.code ?? 'erro'}). Tente de novo.`; desenharAjustar();
+    return false;
+  }
+}
+async function escolherAjuste(i) {
+  if (!ajs.versoes || ajs.gravando || !ajs.ouvidas.has(i)) return;
+  if (!(await gravarAjuste('escolha', i))) return;
+  pararAjuste();
+  ajs.historico.push({ pontos: ajs.grade.pontos, escolhida: i });
+  novaGrade();
+}
+async function voltarAjuste() {
+  if (!ajs.historico.length || ajs.gravando) return;
+  if (!(await gravarAjuste('voltar'))) return;
+  pararAjuste();
+  ajs.historico.pop();
+  novaGrade();
+}
+async function terminarAjuste() {
+  if (ajs.gravando) return;
+  if (!(await gravarAjuste('final'))) return;
+  pararAjuste();
+  ajs.fim = true; desenharAjustar();
+}
+function recomecarAjuste() { ajs.sessao = null; ajs.historico = []; ajs.fim = false; novaGrade(); }
+
+function desenharAjustar() {
+  const sec = $('#ajustar');
+  if (!sec || estado.vista !== 'ajustar') return;
+  const sons = el('div', { class: 'aj-sons', role: 'group', 'aria-label': 'Som' }, AJUSTES.map((a) => el('button', { type: 'button', class: 'chip', 'data-som': a.som, 'aria-pressed': String(a.som === ajs.som),
+    onclick: () => { if (a.som !== ajs.som) abrirAjuste(a); } }, nomeAjuste(a))));
+  if (!ajs.ajuste) { sec.replaceChildren(el('div', { class: 'aj-cartao painel' }, sons, el('p', { class: 'aj-dica' }, 'Escolha um som.'))); return; }
+  if (ajs.fim) {
+    sec.replaceChildren(el('div', { class: 'aj-cartao painel', 'data-som': ajs.som, 'data-fim': '1' }, sons,
+      el('h2', { class: 'esc-pergunta' }, 'Pronto, obrigado!'),
+      el('p', { class: 'aj-dica' }, `Você ajustou em ${ajs.historico.length} ${ajs.historico.length === 1 ? 'rodada' : 'rodadas'}. A versão que você escolheu vira a proposta para este som.`),
+      el('button', { type: 'button', class: 'botao', id: 'aj-recomecar', onclick: recomecarAjuste }, 'Começar de novo')));
+    return;
+  }
+  const V = ajs.versoes?.grade === ajs.grade ? ajs.versoes : null;
+  const celulas = ajs.grade.pontos.map((_, i) => {
+    const tocar = el('button', { type: 'button', class: 'aj-ouvir', 'data-i': String(i), disabled: !V, 'data-ouvida': String(ajs.ouvidas.has(i)), 'data-tocando': String(ajs.pb?.i === i),
+      'aria-label': `ouvir a versão ${i + 1}${i === MEIO ? ', a escolhida até agora' : ''}`, onclick: () => tocarAjuste(i) });
+    tocar.innerHTML = ajs.pb?.i === i ? ICONE.pausa : ICONE.play;
+    tocar.append(el('span', {}, String(i + 1)));
+    return el('div', { class: 'aj-celula', 'data-meio': i === MEIO ? '1' : '', 'data-escolhida': '' }, tocar,
+      el('button', { type: 'button', class: 'botao aj-esta', 'data-esta': String(i), disabled: !V || !ajs.ouvidas.has(i) || ajs.gravando, onclick: () => escolherAjuste(i) }, i === MEIO ? 'esta (a atual)' : 'esta'));
+  });
+  const situacao = ajs.msg || (ajs.gravando ? 'Gravando…' : !V ? `Preparando as versões… ${ajs.preparando} de ${N_GRADE}` : !BANCO ? 'Nesta cópia da biblioteca dá para ajustar, mas o que você escolhe só fica gravado na versão publicada.' : '');
+  sec.replaceChildren(el('div', { class: 'aj-cartao painel', 'data-som': ajs.som, 'data-rodada': String(ajs.historico.length), 'data-pronto': V ? '1' : '' },
+    sons,
+    el('h2', { class: 'esc-pergunta' }, `${nomeAjuste(ajs.ajuste)} · rodada ${ajs.historico.length + 1}`),
+    el('p', { class: 'aj-dica' }, 'Toque nas versões para ouvir e clique em "esta" na que está mais perto do que você quer. A do meio é a escolhida até agora. Todas tocam no mesmo volume.'),
+    el('div', { class: 'aj-grade', role: 'group', 'aria-label': 'Versões' }, celulas),
+    el('div', { class: 'aj-acoes' },
+      el('button', { type: 'button', class: 'botao', id: 'aj-voltar', disabled: !ajs.historico.length || ajs.gravando, onclick: voltarAjuste }, 'Voltar à anterior'),
+      el('button', { type: 'button', class: 'botao primario', id: 'aj-bom', disabled: ajs.gravando, onclick: terminarAjuste }, 'Está bom assim')),
+    el('p', { class: 'aj-situacao', role: 'status' }, situacao)));
+}
+
 /* ---------------- cobertura ---------------- */
 let CAPACIDADES = {};
 let APROVACOES = {};
 function mostrarVista(v) {
   if (estado.vista === 'escolher' && v !== 'escolher' && esc.pb) pararEscolha(true);
-  if (v === 'escolher') pararTudo();
+  if (estado.vista === 'ajustar' && v !== 'ajustar') pararAjuste();
+  if (v === 'escolher' || v === 'ajustar') pararTudo();
   estado.vista = v;
   $('#app').hidden = v !== 'sons';
   $('#cobertura').hidden = v !== 'cobertura';
   $('#escolher').hidden = v !== 'escolher';
+  $('#ajustar').hidden = v !== 'ajustar';
   $('#aba-sons').setAttribute('aria-selected', String(v === 'sons'));
   $('#aba-cobertura').setAttribute('aria-selected', String(v === 'cobertura'));
   $('#aba-escolher').setAttribute('aria-selected', String(v === 'escolher'));
+  $('#aba-ajustar').setAttribute('aria-selected', String(v === 'ajustar'));
   if (v === 'cobertura') desenharCobertura();
+  if (v === 'ajustar') { if (!ajs.ajuste && AJUSTES.length) abrirAjuste(AJUSTES[0]); else desenharAjustar(); }
   if (v === 'escolher') { if (!esc.rodada && RODADAS.length) abrirRodada(RODADAS.find((r) => BANCO && pendentesDe(r)) ?? RODADAS[0]); else { desenharEscolher(); prepararPar(); } }
 }
 function desenharCobertura() {
@@ -1386,6 +1571,8 @@ function montar(indice) {
   APROVACOES = indice.aprovacoes ?? {};
   RODADAS = indice.rodadas ?? [];
   $('#aba-escolher').hidden = !RODADAS.length;
+  AJUSTES = indice.ajustes ?? [];
+  $('#aba-ajustar').hidden = !AJUSTES.length;
   SONS = indice.sons.map((s) => { const g = grafoDaReceita(s.receita); return { ...s, semente: s.receita.semente ?? 0, res: null, envios: g.envios, estereo: g.canais === 2, laco: !!g.laco, variacao: !!g.variacao, controles: g.controles ?? null, valores: {}, silencioFisicoMs: atrasoInicialDoGrafo(g) * 1000, camadas: camadasDaReceita(s.receita), cacheCamadas: null }; });
   SONS.forEach(linhaDe);
   const sel = (id, opcoes, chave, rotulo) => {
@@ -1399,6 +1586,7 @@ function montar(indice) {
   $('#aba-sons').addEventListener('click', () => mostrarVista('sons'));
   $('#aba-cobertura').addEventListener('click', () => mostrarVista('cobertura'));
   $('#aba-escolher').addEventListener('click', () => mostrarVista('escolher'));
+  $('#aba-ajustar').addEventListener('click', () => mostrarVista('ajustar'));
   $('#btn-filtros').addEventListener('click', () => { estado.filtrosAbertos = !estado.filtrosAbertos; desenharFiltros(); });
   $('#limpar-filtros').addEventListener('click', () => { estado.finalidade = estado.estilo = estado.qualidade = null; desenharTudo(); });
   $('#preescuta').addEventListener('change', (e) => { estado.preescuta = e.target.checked; e.target.blur(); });
@@ -1415,6 +1603,18 @@ function montar(indice) {
    da escuta escolhida; `difSoma` é o maior desvio entre a soma dos solos e o som inteiro, e `difSem` o da
    escuta "sem" contra o som inteiro menos o solo, ambos sobre o pico do som inteiro. */
 globalThis.__BIBLIOTECA_TESTE__ = {
+  /* a aba Ajustar: o som, a rodada, os nove pontos, o que toca e se o buffer tocado é amostra a amostra o render da
+     versão, com o ganho que iguala o volume */
+  ajuste() {
+    if (!ajs.grade) return null;
+    const V = ajs.versoes?.grade === ajs.grade ? ajs.versoes : null, pb = ajs.pb;
+    let igual = null;
+    if (V && pb) { const t = pb.src.buffer.getChannelData(0), v = V.vs[pb.i].canais[0]; igual = t.length === v.length; if (igual) for (let i = 0; i < t.length; i++) if (t[i] !== v[i]) { igual = false; break; } }
+    const rmsComGanho = V ? V.rms.map((r, i) => r * V.ganho[i]) : null;
+    return { som: ajs.som, rodada: ajs.historico.length, pontos: ajs.grade.pontos.map(textoDoPonto), pronto: !!V, tocando: pb ? pb.i : null, de: pb ? { a: pb.a, b: pb.b } : null,
+      trecho: V ? { a: V.a, b: V.b } : null, dur: V ? V.vs[0].canais[0].length / V.vs[0].sr : null, tocadoIgualVersao: igual,
+      volumeIgual: rmsComGanho ? (Math.max(...rmsComGanho) - Math.min(...rmsComGanho)) / Math.max(1e-12, Math.max(...rmsComGanho)) : null, sessao: ajs.sessao, fim: ajs.fim };
+  },
   /* a aba Escolher: o par e a versão que tocam, o trecho, os ganhos que igualam o volume, e se o buffer tocado é
      amostra a amostra o render da versão escolhida */
   escolha() {

@@ -15,6 +15,8 @@ import { importar, camadasDoRepositorio } from '../vereditos.mjs';
 import { importarEscolhas } from '../escolhas.mjs';
 import { lerRodadas } from '../lib/rodada.mjs';
 import { rodadaAberta } from '../../nucleo/escolhas.js';
+import { lerAjustes, importarAjustes } from '../ajustes.mjs';
+import { proximaGrade, textoDoPonto } from '../../nucleo/galeria.js';
 import { validarAprovacoes } from '../../nucleo/aprovacoes.js';
 
 execFileSync('node', [join(REPO, 'tools/biblioteca.mjs'), '--pacote'], { stdio: 'ignore' });
@@ -456,6 +458,86 @@ async function testarEscolha(browser, erros, rodadas, lista) {
   await local.close();
 }
 
+/* "ajustar por grade" (aba Ajustar): a aba aparece quando há ajuste em ajustes/; o primeiro som abre numa grade de
+   nove versões, sem termo técnico; cada versão toca exatamente o render dela, só o trecho com som e no mesmo volume
+   das outras; "esta" só se liga depois de ouvir a versão; escolher grava o documento certo na coleção `ajustes`,
+   que o importador refaz sem erro, e a próxima grade se concentra na escolhida e é a mesma que o núcleo dá para o
+   mesmo histórico (determinística); "Voltar à anterior" devolve a grade de antes e "Está bom assim" encerra. No
+   celular a grade cabe na tela. */
+async function bancadaAjuste(browser, erros) {
+  const { ajustes } = lerAjustes();
+  const lista = Object.values(ajustes);
+  if (!lista.length) { ok(true, 'sem ajuste em ajustes/: a aba Ajustar fica de fora'); return; }
+  const aj = lista[0], receita = JSON.parse(readFileSync(join(REPO, 'receitas', `${aj.som}.json`), 'utf8'));
+  const falso = () => {
+    const docs = new Map(), ouvintes = new Map();
+    let n = 0;
+    const snap = (c) => ({ docs: [...docs].filter(([, x]) => x.c === c).map(([id, x]) => ({ id, exists: true, data: () => x.d })) });
+    const colecao = (c) => ({ add: async (d) => { const id = `${c}${String(++n).padStart(3, '0')}`; docs.set(id, { c, d: structuredClone(d) }); (ouvintes.get(c) ?? []).forEach((f) => f(snap(c))); return { id }; },
+      onSnapshot: (f) => { ouvintes.set(c, [...(ouvintes.get(c) ?? []), f]); setTimeout(() => f(snap(c)), 0); return () => {}; }, get: async () => snap(c) });
+    window.__ajustes = () => [...docs].filter(([, x]) => x.c === 'ajustes').map(([id, x]) => ({ id, doc: x.d }));
+    window.claude = { use: async (nome) => (nome === 'db' ? { collection: (c) => colecao(c) } : nome === 'user' ? { id: async () => 'u_teste' } : null) };
+  };
+  const p = await browser.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: 1 });
+  p.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+  p.on('pageerror', (e) => erros.push(String(e)));
+  await p.addInitScript(() => { window.__SO_ESTES__ = []; });
+  await p.addInitScript(falso);
+  await p.goto(pathToFileURL(join(REPO, 'dist/biblioteca-artefato.html')).href);
+  await p.waitForSelector('body[data-pronto="1"]', { timeout: 20000 });
+  await p.waitForSelector('body[data-banco="1"]', { timeout: 5000 });
+  ok(await p.$eval('#aba-ajustar', (b) => !b.hidden), `a aba Ajustar aparece com ${lista.length} som(ns) para ajustar`);
+  await p.click('#aba-ajustar');
+  await p.waitForSelector(`.aj-cartao[data-som="${aj.som}"][data-pronto="1"]`, { timeout: 60000 });
+  const medida = () => p.evaluate(() => globalThis.__BIBLIOTECA_TESTE__.ajuste());
+  const g0 = await medida();
+  const esperado0 = proximaGrade(aj, receita, []).pontos.map(textoDoPonto);
+  ok(g0.rodada === 0 && JSON.stringify(g0.pontos) === JSON.stringify(esperado0), `o ${aj.som} abre na primeira grade, a mesma que o núcleo dá (${g0.pontos.length} versões)`);
+  const cartao = await p.evaluate(() => { const c = document.querySelector('.aj-cartao'); return { texto: c.textContent, celulas: c.querySelectorAll('.aj-celula').length, esta: [...c.querySelectorAll('[data-esta]')].map((b) => b.disabled), app: getComputedStyle(document.getElementById('app')).display }; });
+  const tecnicos = /\b(Hz|dB|kHz|drive|jitter|shimmer|caos|formante|escala|PARAMS|canonSha|par[âa]metro|eixo)\b/i;
+  ok(cartao.celulas === 9 && cartao.app === 'none' && !tecnicos.test(cartao.texto) && lista.every((a) => a.eixos.every((e) => !cartao.texto.includes(e.nota))), 'nove versões no lugar da lista, sem termo técnico nem o que cada eixo muda');
+  ok(cartao.esta.every(Boolean), '"esta" fica desligado antes de ouvir');
+  await p.click('.aj-ouvir[data-i="2"]');
+  await p.waitForTimeout(300);
+  const t = await medida();
+  ok(t.tocando === 2 && t.tocadoIgualVersao && Math.abs(t.de.a - t.trecho.a) < 1e-9 && Math.abs(t.de.b - t.trecho.b) < 1e-9, `tocar a versão 3 toca exatamente o render dela, só o trecho com som (${t.trecho.a.toFixed(2)} a ${t.trecho.b.toFixed(2)} s de ${t.dur.toFixed(2)} s)`);
+  ok(t.volumeIgual < 1e-6, 'as nove tocam no mesmo volume no trecho');
+  ok(await p.$eval('[data-esta="2"]', (b) => !b.disabled) && await p.$eval('[data-esta="5"]', (b) => b.disabled), 'depois de ouvir, só a versão ouvida pode ser escolhida');
+  await p.screenshot({ path: join(OUT, 'ajustar.png') });
+  await p.click('[data-esta="2"]');
+  await p.waitForSelector('.aj-cartao[data-rodada="1"]', { timeout: 10000 });
+  const d1 = await p.evaluate(() => window.__ajustes());
+  const doc = d1[0]?.doc;
+  ok(d1.length === 1 && doc.tipo === 'escolha' && doc.som === aj.som && doc.rodada === 0 && doc.escolhida === 2 && doc.usuario === 'u_teste' && doc.pontos.length === 9 && doc.pontos.every((x) => typeof x === 'string') && /^\d{4}-\d{2}-\d{2}T/.test(doc.sessao), 'escolher grava o documento certo na coleção ajustes');
+  await p.waitForSelector('.aj-cartao[data-pronto="1"]', { timeout: 60000 });
+  const g1 = await medida();
+  const hist = [{ pontos: proximaGrade(aj, receita, []).pontos, escolhida: 2 }];
+  const esperado1 = proximaGrade(aj, receita, hist).pontos.map(textoDoPonto);
+  ok(JSON.stringify(g1.pontos) !== JSON.stringify(g0.pontos) && g1.pontos[4] === g0.pontos[2] && JSON.stringify(g1.pontos) === JSON.stringify(esperado1), 'a próxima grade muda, tem a escolhida no meio e é a mesma que o núcleo dá para o mesmo histórico');
+  const imp = importarAjustes(d1, ajustes, { [aj.som]: receita });
+  ok(imp.erros.length === 0 && imp.sessoes[0]?.historico.length === 1, 'o importador refaz a sessão gravada pela página sem recusar nada');
+  const adulterado = structuredClone(d1); adulterado[0].doc.pontos[0] = '0.5,0.5,0.5,0.5';
+  ok(importarAjustes(adulterado, ajustes, { [aj.som]: receita }).erros.length === 1, 'e recusa uma grade que o ajuste não dá');
+  await p.click('#aj-voltar');
+  await p.waitForSelector('.aj-cartao[data-rodada="0"][data-pronto="1"]', { timeout: 60000 });
+  ok(JSON.stringify((await medida()).pontos) === JSON.stringify(g0.pontos), '"Voltar à anterior" devolve a primeira grade');
+  await p.click('#aj-bom');
+  await p.waitForSelector('.aj-cartao[data-fim="1"]', { timeout: 5000 });
+  const d2 = await p.evaluate(() => window.__ajustes().map((x) => x.doc.tipo));
+  ok(d2.join(',') === 'escolha,voltar,final', `"Está bom assim" encerra e grava (${d2.join(', ')})`);
+  await p.click('#aj-recomecar');
+  await p.waitForSelector('.aj-cartao[data-pronto="1"]', { timeout: 60000 });
+  await p.setViewportSize({ width: 390, height: 844 });
+  await p.waitForTimeout(100);
+  const cel = await p.evaluate(() => {
+    const bs = [...document.querySelectorAll('.aj-ouvir, .aj-esta, #aj-voltar, #aj-bom')].map((b) => b.getBoundingClientRect());
+    return { larg: [document.documentElement.scrollWidth, innerWidth], alvos: Math.min(...bs.map((r) => r.height)), dentro: bs.every((r) => r.left >= 0 && r.right <= innerWidth) };
+  });
+  ok(cel.larg[0] <= cel.larg[1] && cel.dentro && cel.alvos >= 40, `no celular a grade cabe na tela, sem rolar para o lado, com botões de ${cel.alvos.toFixed(0)} px de altura ou mais`);
+  await p.screenshot({ path: join(OUT, 'ajustar-celular.png'), fullPage: true });
+  await p.close();
+}
+
 const ok = (c, m) => { console.log(`  ${c ? 'ok  ' : 'FALHA'} ${m}`); if (!c) falhas++; };
 const pw = await carregarPlaywright('biblioteca');
 const browser = await lancar(pw, { args: ['--autoplay-policy=no-user-gesture-required'] });
@@ -599,6 +681,7 @@ try {
     ok(visivel === abertas.length > 0, `a aba Escolher só aparece com rodada aberta (${abertas.length} abertas; as encerradas ficam fora da página)`);
   }
   await bancadaEscolha(browser, erros);
+  await bancadaAjuste(browser, erros);
 
   /* a lista e o detalhe não podem se sobrepor durante a rolagem, nas três larguras */
   for (const [w, h] of [[1400, 700], [1000, 700], [400, 860]]) {
