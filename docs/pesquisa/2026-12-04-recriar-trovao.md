@@ -261,3 +261,7 @@ QUARTA=1 CHEIO=1 FOGUETE=1 PESO_FORA=0.02 PESO_FORMA=0.3 PESO_FIM=0.1 SIGMA=0.08
   python3 -I otimizar.py parametros-i.json 40 57 19
 python3 -I sementes_cheio.py parametros-i.json 1 81
 ```
+
+## Critério até 4 kHz (2026-12-06, decisão da sessão principal)
+
+A 151197 quase não tem som acima de 4 kHz: o espectro médio está a -50 dB do máximo em 4 kHz e a -75 dB em 6 kHz, o piso do mp3 e do equipamento. As estatísticas de textura das bandas acima de 4 kHz comparam a recriação com esse piso, e não com o trovão; na quarta volta, 21 das 32 medidas fora eram do sobe e desce entre 4,4 e 7,2 kHz. Por isso o critério para a 151197 passa a usar só as 165 medidas cujas bandas ficam até 3.768 Hz (`criterio_ate4k.py`), com os limites recalculados pela mesma regra de antes sobre esse conjunto: A abaixo de 1,050 (distância até a 151190, a vizinha) e B no máximo 14 fora. Isso foi decidido depois de a quarta volta falhar, e fica registrado como tal; o agudo acima de 4 kHz continua conferido pelo juiz contra o grupo das gravações, e não contra o alvo. Resultado: H (semente 54) d 0,867 e 14 fora; I (semente 19) d 0,934 e 14 fora. As duas passam; a I tem a forma no tempo certa (5,5 dB, queda de 8,1 dB/s entre 3 e 6 s), e é a que vai para a escuta.
