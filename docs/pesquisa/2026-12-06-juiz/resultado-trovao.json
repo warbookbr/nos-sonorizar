@@ -1,0 +1,2298 @@
+{
+ "controle": {
+  "trovao": {
+   "151190": 0.899,
+   "151194": 0.596,
+   "151197": 0.697,
+   "151201": 0.577,
+   "160770": 0.894,
+   "348076": 0.925,
+   "397952": 0.819,
+   "653664": 0.957,
+   "760212": 0.732,
+   "760213": 0.726,
+   "760215": 0.807
+  }
+ },
+ "casos": [
+  {
+   "nome": "trovao-esquerda-c1ee8e3a",
+   "som": "trovao-esquerda",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)"
+   ],
+   "acerto": 0.917,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 6,
+   "grupos": {
+    "corpo": 0.89,
+    "crepitar": 0.371,
+    "espectro": 0.978,
+    "estereo": 0.873,
+    "rede": 0.833,
+    "tempo": 0.84,
+    "textura": 0.806
+   },
+   "ordem": [
+    "espectro",
+    "corpo",
+    "estereo",
+    "tempo",
+    "rede",
+    "textura",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -1.5,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "espectro.erb6",
+     "desvios": 1.5,
+     "frase": "mais som perto de 485 Hz"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.5,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "corpo.encaixotado",
+     "desvios": 0.9,
+     "frase": "mais concentrado no meio, encaixotado"
+    },
+    {
+     "atributo": "corpo.agudo",
+     "desvios": -0.7,
+     "frase": "menos agudo"
+    },
+    {
+     "atributo": "corpo.centro",
+     "desvios": 0.6,
+     "frase": "mais claro"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-esquerda-ea37413a",
+   "som": "trovao-esquerda",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "do 0s até o 1,039 por ali, parece ter uma caixa de papelão caindo. Esse barulho aparece depois ali dentro do espaço de tempo de 1.558s a 1.634. \nDe resto (não sei o nome do barulho, mas a trovoada em si esta se aproximando de boa, mas parece meio rouca."
+   ],
+   "acerto": 0.795,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 5,
+   "grupos": {
+    "corpo": 0.664,
+    "crepitar": 0.895,
+    "espectro": 0.756,
+    "estereo": 0.845,
+    "rede": 0.551,
+    "tempo": 0.557,
+    "textura": 0.562
+   },
+   "ordem": [
+    "crepitar",
+    "estereo",
+    "espectro",
+    "corpo",
+    "textura",
+    "tempo",
+    "rede"
+   ],
+   "afastados": [
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 1.9,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.0,
+     "frase": "menos crepitante no agudo"
+    },
+    {
+     "atributo": "estereo.perdaMono30",
+     "desvios": -3.1,
+     "frase": "perde som num alto-falante de celular, que junta os dois lados (a partir de 30 Hz)"
+    },
+    {
+     "atributo": "estereo.corr30",
+     "desvios": -2.7,
+     "frase": "esquerda e direita mais diferentes, chegando a se anular (a partir de 30 Hz)"
+    },
+    {
+     "atributo": "estereo.perdaMono120",
+     "desvios": -1.5,
+     "frase": "perde som num alto-falante de celular, que junta os dois lados (a partir de 120 Hz)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-esquerda-0ab86925-rolar",
+   "som": "trovao-esquerda",
+   "fonte": "trovao",
+   "camada": "rolar",
+   "veredito": "reprovado",
+   "notas": [
+    "Ainda parece uma caixa caindo no chão."
+   ],
+   "acerto": 0.5,
+   "p": 0.097,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 1,
+   "grupos": {
+    "corpo": 0.319,
+    "crepitar": 0.484,
+    "espectro": 0.495,
+    "estereo": 0.396,
+    "rede": 0.5,
+    "tempo": 0.473,
+    "textura": 0.484
+   },
+   "ordem": [
+    "rede",
+    "espectro",
+    "crepitar",
+    "textura",
+    "tempo",
+    "estereo",
+    "corpo"
+   ],
+   "afastados": [
+    {
+     "atributo": "rede.g2_31",
+     "desvios": 9.1,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g18_28",
+     "desvios": 7.0,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g8_31",
+     "desvios": 6.6,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 3.4,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.5,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.ondulacao400",
+     "desvios": 1.4,
+     "frase": "timbre com picos e buracos finos fixos (acima de 400 Hz)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-longe-29654de3",
+   "som": "trovao-longe",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "Mesmo problema que os demais trovões, parece foquete estourando longe."
+   ],
+   "acerto": 1.0,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 10,
+   "grupos": {
+    "corpo": 0.934,
+    "crepitar": 0.756,
+    "espectro": 1.0,
+    "estereo": 0.78,
+    "rede": 0.845,
+    "tempo": 0.773,
+    "textura": 0.934
+   },
+   "ordem": [
+    "espectro",
+    "corpo",
+    "textura",
+    "rede",
+    "estereo",
+    "tempo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.terco6350",
+     "desvios": -3.4,
+     "frase": "menos som perto de 6350 Hz"
+    },
+    {
+     "atributo": "espectro.terco8000",
+     "desvios": -3.3,
+     "frase": "menos som perto de 8000 Hz"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -3.2,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "corpo.agudo",
+     "desvios": -1.6,
+     "frase": "menos agudo"
+    },
+    {
+     "atributo": "corpo.subGrave",
+     "desvios": 0.6,
+     "frase": "mais grave profundo"
+    },
+    {
+     "atributo": "corpo.encaixotado",
+     "desvios": 0.6,
+     "frase": "mais concentrado no meio, encaixotado"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-longe-332cb272",
+   "som": "trovao-longe",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)"
+   ],
+   "acerto": 0.939,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 10,
+   "grupos": {
+    "corpo": 0.841,
+    "crepitar": 0.39,
+    "espectro": 0.973,
+    "estereo": 0.647,
+    "rede": 0.912,
+    "tempo": 0.74,
+    "textura": 0.917
+   },
+   "ordem": [
+    "espectro",
+    "textura",
+    "rede",
+    "corpo",
+    "tempo",
+    "estereo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -1.9,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.9,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -1.8,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "textura.mod18_16",
+     "desvios": -2.2,
+     "frase": "perto de 4446 Hz, menos pulsação de 16 a 32 vezes por segundo"
+    },
+    {
+     "atributo": "textura.mod18_8",
+     "desvios": -1.9,
+     "frase": "perto de 4446 Hz, menos pulsação de 8 a 16 vezes por segundo"
+    },
+    {
+     "atributo": "textura.mod15_16",
+     "desvios": -1.9,
+     "frase": "perto de 2693 Hz, menos pulsação de 16 a 32 vezes por segundo"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-longe-cc4202ce",
+   "som": "trovao-longe",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "rolar e cauda de ar livre parece que, quando um termina e o outro começa, um é a repetição do outro em outra frequencia.  Al´me disso o rolar acaba muito limpo, e não parecem ter um som de alta qualidade ainda."
+   ],
+   "acerto": 0.906,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 6,
+   "grupos": {
+    "corpo": 0.857,
+    "crepitar": 0.889,
+    "espectro": 0.762,
+    "estereo": 0.774,
+    "rede": 0.878,
+    "tempo": 0.696,
+    "textura": 0.723
+   },
+   "ordem": [
+    "crepitar",
+    "rede",
+    "corpo",
+    "estereo",
+    "espectro",
+    "textura",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 0.9,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.1,
+     "frase": "mais crepitante no agudo"
+    },
+    {
+     "atributo": "rede.n18",
+     "desvios": -2.1,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.n6",
+     "desvios": -1.5,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g18_20",
+     "desvios": -1.5,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-medio-5e3a2a1a",
+   "som": "trovao-medio",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "Mesmo problema que os demais trovões"
+   ],
+   "acerto": 0.923,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 7,
+   "grupos": {
+    "corpo": 0.907,
+    "crepitar": 0.621,
+    "espectro": 1.0,
+    "estereo": 0.83,
+    "rede": 0.923,
+    "tempo": 0.753,
+    "textura": 0.824
+   },
+   "ordem": [
+    "espectro",
+    "rede",
+    "corpo",
+    "estereo",
+    "textura",
+    "tempo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 3.0,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -2.8,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "espectro.erb21",
+     "desvios": -2.8,
+     "frase": "menos som perto de 7249 Hz"
+    },
+    {
+     "atributo": "rede.g3_20",
+     "desvios": 9.8,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g6_28",
+     "desvios": 6.0,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g4_10",
+     "desvios": 3.9,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-medio-58291e18",
+   "som": "trovao-medio",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)"
+   ],
+   "acerto": 0.929,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 7,
+   "grupos": {
+    "corpo": 0.78,
+    "crepitar": 0.33,
+    "espectro": 0.978,
+    "estereo": 0.813,
+    "rede": 0.912,
+    "tempo": 0.857,
+    "textura": 0.901
+   },
+   "ordem": [
+    "espectro",
+    "rede",
+    "textura",
+    "tempo",
+    "estereo",
+    "corpo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.4,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb6",
+     "desvios": 1.4,
+     "frase": "mais som perto de 485 Hz"
+    },
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 1.4,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "rede.g1_29",
+     "desvios": 2.2,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.n18",
+     "desvios": -1.7,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.n23",
+     "desvios": -1.5,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-montanha-0e3301f3",
+   "som": "trovao-montanha",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)"
+   ],
+   "acerto": 0.917,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 6,
+   "grupos": {
+    "corpo": 0.929,
+    "crepitar": 0.479,
+    "espectro": 0.962,
+    "estereo": 0.911,
+    "rede": 0.917,
+    "tempo": 0.696,
+    "textura": 0.645
+   },
+   "ordem": [
+    "espectro",
+    "corpo",
+    "rede",
+    "estereo",
+    "tempo",
+    "textura",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.8,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -1.8,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -1.7,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "corpo.agudo",
+     "desvios": -1.1,
+     "frase": "menos agudo"
+    },
+    {
+     "atributo": "corpo.encaixotado",
+     "desvios": 0.8,
+     "frase": "mais concentrado no meio, encaixotado"
+    },
+    {
+     "atributo": "corpo.centro",
+     "desvios": 0.4,
+     "frase": "mais claro"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-montanha-5e52c132-rolar",
+   "som": "trovao-montanha",
+   "fonte": "trovao",
+   "camada": "rolar",
+   "veredito": "reprovado",
+   "notas": [
+    "parece alguém destapando algo com uma lona"
+   ],
+   "acerto": 0.5,
+   "p": 0.097,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 1,
+   "grupos": {
+    "corpo": 0.258,
+    "crepitar": 0.451,
+    "espectro": 0.484,
+    "estereo": 0.335,
+    "rede": 0.495,
+    "tempo": 0.473,
+    "textura": 0.478
+   },
+   "ordem": [
+    "rede",
+    "espectro",
+    "textura",
+    "tempo",
+    "crepitar",
+    "estereo",
+    "corpo"
+   ],
+   "afastados": [
+    {
+     "atributo": "rede.g2_6",
+     "desvios": 3.4,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g1_29",
+     "desvios": 2.7,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g9_30",
+     "desvios": 2.4,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.6,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -1.5,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 1.2,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-montanha-5e52c132-cauda-de-ar-livre",
+   "som": "trovao-montanha",
+   "fonte": "trovao",
+   "camada": "cauda de ar livre",
+   "veredito": "aprovado",
+   "notas": [
+    "camada informada pela pessoa na conversa"
+   ],
+   "acerto": 0.895,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 5,
+   "grupos": {
+    "corpo": 0.89,
+    "crepitar": 0.995,
+    "espectro": 0.845,
+    "estereo": 0.995,
+    "rede": 0.64,
+    "tempo": 0.419,
+    "textura": 0.678
+   },
+   "ordem": [
+    "crepitar",
+    "estereo",
+    "corpo",
+    "espectro",
+    "textura",
+    "rede",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 1.9,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.1,
+     "frase": "mais crepitante no agudo"
+    },
+    {
+     "atributo": "estereo.perdaMono30",
+     "desvios": -11.3,
+     "frase": "perde som num alto-falante de celular, que junta os dois lados (a partir de 30 Hz)"
+    },
+    {
+     "atributo": "estereo.corr30",
+     "desvios": -9.1,
+     "frase": "esquerda e direita mais diferentes, chegando a se anular (a partir de 30 Hz)"
+    },
+    {
+     "atributo": "estereo.perdaMono120",
+     "desvios": -1.4,
+     "frase": "perde som num alto-falante de celular, que junta os dois lados (a partir de 120 Hz)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-montanha-19c561e8-rolar",
+   "som": "trovao-montanha",
+   "fonte": "trovao",
+   "camada": "rolar",
+   "veredito": "reprovado",
+   "notas": [
+    "parece alguém mechendo com sacola dentro de uma sala com eco",
+    "parece um ruido qualquer"
+   ],
+   "acerto": 0.5,
+   "p": 0.097,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 1,
+   "grupos": {
+    "corpo": 0.335,
+    "crepitar": 0.489,
+    "espectro": 0.489,
+    "estereo": 0.346,
+    "rede": 0.495,
+    "tempo": 0.445,
+    "textura": 0.489
+   },
+   "ordem": [
+    "rede",
+    "crepitar",
+    "espectro",
+    "textura",
+    "tempo",
+    "estereo",
+    "corpo"
+   ],
+   "afastados": [
+    {
+     "atributo": "rede.n6",
+     "desvios": -4.0,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g1_29",
+     "desvios": 2.9,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.n2",
+     "desvios": -2.8,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 1.2,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.1,
+     "frase": "mais crepitante no agudo"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-perto-0ea9924f",
+   "som": "trovao-perto",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "Mesmo problema que o trovão, que indiquei agora ao rerprovar, só esta mais alto que ele."
+   ],
+   "acerto": 0.875,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 4,
+   "grupos": {
+    "corpo": 0.749,
+    "crepitar": 0.592,
+    "espectro": 0.989,
+    "estereo": 0.83,
+    "rede": 0.75,
+    "tempo": 0.826,
+    "textura": 0.864
+   },
+   "ordem": [
+    "espectro",
+    "textura",
+    "estereo",
+    "tempo",
+    "rede",
+    "corpo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 2.6,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -2.3,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -2.1,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "textura.cv21",
+     "desvios": 2.6,
+     "frase": "perto de 7249 Hz o som sobe e desce mais"
+    },
+    {
+     "atributo": "textura.cv12",
+     "desvios": 2.5,
+     "frase": "perto de 1598 Hz o som sobe e desce mais"
+    },
+    {
+     "atributo": "textura.cv20",
+     "desvios": 2.5,
+     "frase": "perto de 6165 Hz o som sobe e desce mais"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-perto-8723c62c",
+   "som": "trovao-perto",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)"
+   ],
+   "acerto": 0.929,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 7,
+   "grupos": {
+    "corpo": 0.753,
+    "crepitar": 0.555,
+    "espectro": 0.984,
+    "estereo": 0.852,
+    "rede": 0.929,
+    "tempo": 0.742,
+    "textura": 0.764
+   },
+   "ordem": [
+    "espectro",
+    "rede",
+    "estereo",
+    "textura",
+    "corpo",
+    "tempo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.erb6",
+     "desvios": 1.3,
+     "frase": "mais som perto de 485 Hz"
+    },
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 1.3,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.2,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "rede.g3_10",
+     "desvios": 5.5,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g1_29",
+     "desvios": 2.8,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g4_10",
+     "desvios": 2.2,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-perto-39062f68-rasgo",
+   "som": "trovao-perto",
+   "fonte": "trovao",
+   "camada": "rasgo",
+   "veredito": "reprovado",
+   "notas": [
+    "parece um cabo de madeira batendo no chão de leve."
+   ],
+   "acerto": 0.5,
+   "p": 0.097,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 1,
+   "grupos": {
+    "corpo": 0.495,
+    "crepitar": 0.495,
+    "espectro": 0.495,
+    "estereo": 0.28,
+    "rede": 0.495,
+    "tempo": 0.495,
+    "textura": 0.5
+   },
+   "ordem": [
+    "textura",
+    "corpo",
+    "crepitar",
+    "espectro",
+    "rede",
+    "tempo",
+    "estereo"
+   ],
+   "afastados": [
+    {
+     "atributo": "textura.mod21_8",
+     "desvios": -5.6,
+     "frase": "perto de 7249 Hz, menos pulsação de 8 a 16 vezes por segundo"
+    },
+    {
+     "atributo": "textura.cv23",
+     "desvios": 5.4,
+     "frase": "perto de 10000 Hz o som sobe e desce mais"
+    },
+    {
+     "atributo": "textura.cv1",
+     "desvios": 5.2,
+     "frase": "perto de 97 Hz o som sobe e desce mais"
+    },
+    {
+     "atributo": "corpo.agudo",
+     "desvios": 3.2,
+     "frase": "mais agudo e chiado"
+    },
+    {
+     "atributo": "corpo.subGrave",
+     "desvios": -3.0,
+     "frase": "sem o grave profundo"
+    },
+    {
+     "atributo": "corpo.pesoGrave",
+     "desvios": -2.6,
+     "frase": "mais fino, com menos grave"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-perto-39062f68-rolar",
+   "som": "trovao-perto",
+   "fonte": "trovao",
+   "camada": "rolar",
+   "veredito": "reprovado",
+   "notas": [
+    "parece um baque seco de algo caindo e depois rolando um pouco"
+   ],
+   "acerto": 0.5,
+   "p": 0.226,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 2,
+   "grupos": {
+    "corpo": 0.673,
+    "crepitar": 0.467,
+    "espectro": 0.978,
+    "estereo": 0.64,
+    "rede": 0.495,
+    "tempo": 0.723,
+    "textura": 0.978
+   },
+   "ordem": [
+    "espectro",
+    "textura",
+    "tempo",
+    "corpo",
+    "estereo",
+    "rede",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 4.0,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.ondulacao400",
+     "desvios": 3.0,
+     "frase": "timbre com picos e buracos finos fixos (acima de 400 Hz)"
+    },
+    {
+     "atributo": "espectro.erb1",
+     "desvios": -2.0,
+     "frase": "menos som perto de 97 Hz"
+    },
+    {
+     "atributo": "textura.cv11",
+     "desvios": 3.4,
+     "frase": "perto de 1333 Hz o som sobe e desce mais"
+    },
+    {
+     "atributo": "textura.cv9",
+     "desvios": 3.4,
+     "frase": "perto de 913 Hz o som sobe e desce mais"
+    },
+    {
+     "atributo": "textura.cv10",
+     "desvios": 3.3,
+     "frase": "perto de 1106 Hz o som sobe e desce mais"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-perto-39062f68-cauda-de-ar-livre",
+   "som": "trovao-perto",
+   "fonte": "trovao",
+   "camada": "cauda de ar livre",
+   "veredito": "reprovado",
+   "notas": [
+    "parece meio beatilizado/ rouco como alguém gripado com os pulmões encustipados"
+   ],
+   "acerto": 0.989,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 6,
+   "grupos": {
+    "corpo": 0.874,
+    "crepitar": 0.995,
+    "espectro": 0.967,
+    "estereo": 0.907,
+    "rede": 0.69,
+    "tempo": 0.602,
+    "textura": 0.867
+   },
+   "ordem": [
+    "crepitar",
+    "espectro",
+    "estereo",
+    "corpo",
+    "textura",
+    "rede",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 3.0,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.1,
+     "frase": "mais crepitante no agudo"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -2.1,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -2.1,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -1.9,
+     "frase": "menos som perto de 8517 Hz"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-perto-4b6f998c-rasgo",
+   "som": "trovao-perto",
+   "fonte": "trovao",
+   "camada": "rasgo",
+   "veredito": "reprovado",
+   "notas": [
+    "parece um barulho de solda em lugar meio fechado meio aberto, não ta legal"
+   ],
+   "acerto": 0.5,
+   "p": 0.097,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 1,
+   "grupos": {
+    "corpo": 0.5,
+    "crepitar": 0.132,
+    "espectro": 0.5,
+    "estereo": 0.313,
+    "rede": 0.5,
+    "tempo": 0.484,
+    "textura": 0.495
+   },
+   "ordem": [
+    "corpo",
+    "espectro",
+    "rede",
+    "textura",
+    "tempo",
+    "estereo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "corpo.pesoGrave",
+     "desvios": -11.4,
+     "frase": "mais fino, com menos grave"
+    },
+    {
+     "atributo": "corpo.subGrave",
+     "desvios": -5.4,
+     "frase": "sem o grave profundo"
+    },
+    {
+     "atributo": "corpo.agudo",
+     "desvios": 4.3,
+     "frase": "mais agudo e chiado"
+    },
+    {
+     "atributo": "espectro.erb2",
+     "desvios": -12.0,
+     "frase": "menos som perto de 153 Hz"
+    },
+    {
+     "atributo": "espectro.erb1",
+     "desvios": -11.6,
+     "frase": "menos som perto de 97 Hz"
+    },
+    {
+     "atributo": "espectro.terco99",
+     "desvios": -10.9,
+     "frase": "menos som perto de 99 Hz"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-perto-4b6f998c-rolar",
+   "som": "trovao-perto",
+   "fonte": "trovao",
+   "camada": "rolar",
+   "veredito": "reprovado",
+   "notas": [
+    "falta mais ocilasão nesse som e ta muito seco, parece uma caixa rolando ainda"
+   ],
+   "acerto": 0.5,
+   "p": 0.226,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 2,
+   "grupos": {
+    "corpo": 0.934,
+    "crepitar": 0.745,
+    "espectro": 0.717,
+    "estereo": 0.58,
+    "rede": 0.5,
+    "tempo": 0.956,
+    "textura": 0.478
+   },
+   "ordem": [
+    "tempo",
+    "corpo",
+    "crepitar",
+    "espectro",
+    "estereo",
+    "rede",
+    "textura"
+   ],
+   "afastados": [
+    {
+     "atributo": "tempo.vales",
+     "desvios": -2.1,
+     "frase": "com buracos mais rasos, mais contínuo"
+    },
+    {
+     "atributo": "tempo.crista",
+     "desvios": 0.9,
+     "frase": "com picos mais destacados"
+    },
+    {
+     "atributo": "tempo.curtEnv",
+     "desvios": 0.8,
+     "frase": "com estouros mais isolados"
+    },
+    {
+     "atributo": "corpo.agudo",
+     "desvios": 1.5,
+     "frase": "mais agudo e chiado"
+    },
+    {
+     "atributo": "corpo.subGrave",
+     "desvios": -1.5,
+     "frase": "sem o grave profundo"
+    },
+    {
+     "atributo": "corpo.centro",
+     "desvios": 1.3,
+     "frase": "mais claro"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-3c68b5ba",
+   "som": "trovao",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "o trovão também está longe de se entender como trovão"
+   ],
+   "acerto": 0.5,
+   "p": 0.097,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 1,
+   "grupos": {
+    "corpo": 0.423,
+    "crepitar": 0.484,
+    "espectro": 0.489,
+    "estereo": 0.357,
+    "rede": 0.5,
+    "tempo": 0.5,
+    "textura": 0.495
+   },
+   "ordem": [
+    "rede",
+    "tempo",
+    "textura",
+    "espectro",
+    "crepitar",
+    "corpo",
+    "estereo"
+   ],
+   "afastados": [
+    {
+     "atributo": "rede.g8_11",
+     "desvios": 14.4,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g11_12",
+     "desvios": 13.4,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g11_15",
+     "desvios": 10.1,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "tempo.vales",
+     "desvios": -1.8,
+     "frase": "com buracos mais rasos, mais contínuo"
+    },
+    {
+     "atributo": "tempo.crista",
+     "desvios": 1.3,
+     "frase": "com picos mais destacados"
+    },
+    {
+     "atributo": "tempo.curtEnv",
+     "desvios": -1.2,
+     "frase": "mais contínuo e por igual"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-d6bb09e0",
+   "som": "trovao",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "começa parecendo que alguém bateu num disco metálico de bateria (prato), e o resto não parece trovão"
+   ],
+   "acerto": 0.9,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 5,
+   "grupos": {
+    "corpo": 0.752,
+    "crepitar": 0.502,
+    "espectro": 0.851,
+    "estereo": 0.747,
+    "rede": 0.9,
+    "tempo": 0.845,
+    "textura": 0.678
+   },
+   "ordem": [
+    "rede",
+    "espectro",
+    "tempo",
+    "corpo",
+    "estereo",
+    "textura",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "rede.g4_10",
+     "desvios": 4.2,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g1_29",
+     "desvios": 2.6,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.n23",
+     "desvios": -2.3,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.8,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -1.6,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -1.6,
+     "frase": "menos som perto de 10079 Hz"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-5e3a2a1a",
+   "som": "trovao",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "Seco demais, sem reverbar, de inicio parece objeto caindo no chão, depois parece foquetes estourando longe."
+   ],
+   "acerto": 0.923,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 7,
+   "grupos": {
+    "corpo": 0.907,
+    "crepitar": 0.621,
+    "espectro": 1.0,
+    "estereo": 0.83,
+    "rede": 0.923,
+    "tempo": 0.753,
+    "textura": 0.824
+   },
+   "ordem": [
+    "espectro",
+    "rede",
+    "corpo",
+    "estereo",
+    "textura",
+    "tempo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 3.0,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -2.8,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "espectro.erb21",
+     "desvios": -2.8,
+     "frase": "menos som perto de 7249 Hz"
+    },
+    {
+     "atributo": "rede.g3_20",
+     "desvios": 9.8,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g6_28",
+     "desvios": 6.0,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g4_10",
+     "desvios": 3.9,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-5feb7488",
+   "som": "trovao",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "soa como se alguém estivesse estendendo ou mexendo numa lona de plástico grossa (dito na conversa sobre todos os trovões)"
+   ],
+   "acerto": 1.0,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 8,
+   "grupos": {
+    "corpo": 0.817,
+    "crepitar": 0.587,
+    "espectro": 0.967,
+    "estereo": 0.71,
+    "rede": 0.932,
+    "tempo": 0.681,
+    "textura": 0.916
+   },
+   "ordem": [
+    "espectro",
+    "rede",
+    "textura",
+    "corpo",
+    "estereo",
+    "tempo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 1.5,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -1.4,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.4,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "rede.g1_29",
+     "desvios": 1.9,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.n23",
+     "desvios": -1.8,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g1_9",
+     "desvios": 1.2,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-9c6678e5-rolar",
+   "som": "trovao",
+   "fonte": "trovao",
+   "camada": "rolar",
+   "veredito": "reprovado",
+   "notas": [
+    "parece uma caixa de papelão caindo."
+   ],
+   "acerto": 0.5,
+   "p": 0.226,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 2,
+   "grupos": {
+    "corpo": 0.497,
+    "crepitar": 0.69,
+    "espectro": 0.984,
+    "estereo": 0.536,
+    "rede": 0.495,
+    "tempo": 0.44,
+    "textura": 0.473
+   },
+   "ordem": [
+    "espectro",
+    "crepitar",
+    "estereo",
+    "corpo",
+    "rede",
+    "textura",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.9,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 1.7,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -1.5,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 0.9,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.2,
+     "frase": "mais crepitante no agudo"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-9c6678e5-cauda-de-ar-livre",
+   "som": "trovao",
+   "fonte": "trovao",
+   "camada": "cauda de ar livre",
+   "veredito": "reprovado",
+   "notas": [
+    "quase bom, mas parece meio falhado"
+   ],
+   "acerto": 0.995,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 5,
+   "grupos": {
+    "corpo": 0.907,
+    "crepitar": 0.995,
+    "espectro": 0.978,
+    "estereo": 0.741,
+    "rede": 0.873,
+    "tempo": 0.63,
+    "textura": 0.773
+   },
+   "ordem": [
+    "crepitar",
+    "espectro",
+    "corpo",
+    "rede",
+    "textura",
+    "estereo",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 2.4,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.1,
+     "frase": "mais crepitante no agudo"
+    },
+    {
+     "atributo": "espectro.erb21",
+     "desvios": -2.0,
+     "frase": "menos som perto de 7249 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -2.0,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -2.0,
+     "frase": "menos som perto de 10000 Hz"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-9c6678e5-leito",
+   "som": "trovao",
+   "fonte": "trovao",
+   "camada": "leito",
+   "veredito": "reprovado",
+   "notas": [
+    "falhado também"
+   ],
+   "acerto": 0.75,
+   "p": 0.097,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 2,
+   "grupos": {
+    "corpo": 0.912,
+    "crepitar": 0.989,
+    "espectro": 0.995,
+    "estereo": 0.808,
+    "rede": 0.489,
+    "tempo": 0.973,
+    "textura": 0.739
+   },
+   "ordem": [
+    "espectro",
+    "crepitar",
+    "tempo",
+    "corpo",
+    "estereo",
+    "textura",
+    "rede"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 3.2,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.terco6350",
+     "desvios": -2.6,
+     "frase": "menos som perto de 6350 Hz"
+    },
+    {
+     "atributo": "espectro.terco5040",
+     "desvios": -2.5,
+     "frase": "menos som perto de 5040 Hz"
+    },
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 1.2,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.1,
+     "frase": "mais crepitante no agudo"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-9c6678e5-eco",
+   "som": "trovao",
+   "fonte": "trovao",
+   "camada": "eco",
+   "veredito": "reprovado",
+   "notas": [
+    "parece alguém mechendo em plastico/ sacola."
+   ],
+   "acerto": 0.5,
+   "p": 0.226,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 2,
+   "grupos": {
+    "corpo": 0.879,
+    "crepitar": 0.995,
+    "espectro": 0.995,
+    "estereo": 0.901,
+    "rede": 0.5,
+    "tempo": 0.445,
+    "textura": 0.489
+   },
+   "ordem": [
+    "crepitar",
+    "espectro",
+    "estereo",
+    "corpo",
+    "rede",
+    "textura",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 1.6,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.1,
+     "frase": "mais crepitante no agudo"
+    },
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 2.3,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -2.0,
+     "frase": "menos som perto de 10079 Hz"
+    },
+    {
+     "atributo": "espectro.erb1",
+     "desvios": 2.0,
+     "frase": "mais som perto de 97 Hz"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-atual",
+   "som": "trovao",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": null,
+   "notas": [],
+   "acerto": 0.995,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 9,
+   "grupos": {
+    "corpo": 0.675,
+    "crepitar": 0.707,
+    "espectro": 0.939,
+    "estereo": 0.835,
+    "rede": 0.861,
+    "tempo": 0.625,
+    "textura": 0.978
+   },
+   "ordem": [
+    "textura",
+    "espectro",
+    "rede",
+    "estereo",
+    "crepitar",
+    "corpo",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "textura.mod15_16",
+     "desvios": -2.3,
+     "frase": "perto de 2693 Hz, menos pulsação de 16 a 32 vezes por segundo"
+    },
+    {
+     "atributo": "textura.cv20",
+     "desvios": 2.2,
+     "frase": "perto de 6165 Hz o som sobe e desce mais"
+    },
+    {
+     "atributo": "textura.cv21",
+     "desvios": 2.1,
+     "frase": "perto de 7249 Hz o som sobe e desce mais"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -2.3,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -2.2,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "espectro.erb21",
+     "desvios": -2.1,
+     "frase": "menos som perto de 7249 Hz"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-perto-atual",
+   "som": "trovao-perto",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": null,
+   "notas": [],
+   "acerto": 1.0,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 9,
+   "grupos": {
+    "corpo": 0.609,
+    "crepitar": 0.884,
+    "espectro": 0.984,
+    "estereo": 0.796,
+    "rede": 0.922,
+    "tempo": 0.691,
+    "textura": 0.878
+   },
+   "ordem": [
+    "espectro",
+    "rede",
+    "crepitar",
+    "textura",
+    "estereo",
+    "tempo",
+    "corpo"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -2.0,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -1.7,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "espectro.erb21",
+     "desvios": -1.4,
+     "frase": "menos som perto de 7249 Hz"
+    },
+    {
+     "atributo": "rede.g1_29",
+     "desvios": 1.9,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.n18",
+     "desvios": -1.5,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.n22",
+     "desvios": -1.4,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-medio-atual",
+   "som": "trovao-medio",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": null,
+   "notas": [],
+   "acerto": 0.889,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 10,
+   "grupos": {
+    "corpo": 0.829,
+    "crepitar": 0.696,
+    "espectro": 0.945,
+    "estereo": 0.984,
+    "rede": 0.878,
+    "tempo": 0.68,
+    "textura": 0.862
+   },
+   "ordem": [
+    "estereo",
+    "espectro",
+    "rede",
+    "textura",
+    "corpo",
+    "crepitar",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "estereo.perdaMono30",
+     "desvios": -3.2,
+     "frase": "perde som num alto-falante de celular, que junta os dois lados (a partir de 30 Hz)"
+    },
+    {
+     "atributo": "estereo.corr30",
+     "desvios": -3.2,
+     "frase": "esquerda e direita mais diferentes, chegando a se anular (a partir de 30 Hz)"
+    },
+    {
+     "atributo": "estereo.corr300",
+     "desvios": 1.0,
+     "frase": "esquerda e direita mais iguais (a partir de 300 Hz)"
+    },
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -2.6,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -2.5,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "espectro.terco10079",
+     "desvios": -2.5,
+     "frase": "menos som perto de 10079 Hz"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-longe-atual",
+   "som": "trovao-longe",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": null,
+   "notas": [],
+   "acerto": 0.889,
+   "p": 0.032,
+   "separa": false,
+   "limiar": 0.925,
+   "trechos": 10,
+   "grupos": {
+    "corpo": 0.642,
+    "crepitar": 0.534,
+    "espectro": 0.989,
+    "estereo": 0.89,
+    "rede": 0.856,
+    "tempo": 0.686,
+    "textura": 0.856
+   },
+   "ordem": [
+    "espectro",
+    "estereo",
+    "rede",
+    "textura",
+    "tempo",
+    "corpo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.4,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -1.3,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "espectro.ondulacao100",
+     "desvios": -1.2,
+     "frase": "timbre mais liso que o das gravações (acima de 100 Hz)"
+    },
+    {
+     "atributo": "estereo.corr1000",
+     "desvios": 1.1,
+     "frase": "esquerda e direita mais iguais (a partir de 1000 Hz)"
+    },
+    {
+     "atributo": "estereo.perdaMono1000",
+     "desvios": 1.1,
+     "frase": "perde menos ao juntar os dois lados (a partir de 1000 Hz)"
+    },
+    {
+     "atributo": "estereo.perdaMono300",
+     "desvios": 0.7,
+     "frase": "perde menos ao juntar os dois lados (a partir de 300 Hz)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-esquerda-atual",
+   "som": "trovao-esquerda",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": null,
+   "notas": [],
+   "acerto": 0.933,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 9,
+   "grupos": {
+    "corpo": 0.796,
+    "crepitar": 0.712,
+    "espectro": 0.995,
+    "estereo": 0.835,
+    "rede": 0.872,
+    "tempo": 0.63,
+    "textura": 0.85
+   },
+   "ordem": [
+    "espectro",
+    "rede",
+    "textura",
+    "estereo",
+    "corpo",
+    "crepitar",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -2.6,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -2.5,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "espectro.erb21",
+     "desvios": -2.3,
+     "frase": "menos som perto de 7249 Hz"
+    },
+    {
+     "atributo": "rede.g1_29",
+     "desvios": 1.6,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g15_20",
+     "desvios": -1.5,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g7_17",
+     "desvios": 1.5,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    }
+   ]
+  },
+  {
+   "nome": "trovao-montanha-atual",
+   "som": "trovao-montanha",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": null,
+   "notas": [],
+   "acerto": 0.933,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 9,
+   "grupos": {
+    "corpo": 0.802,
+    "crepitar": 0.712,
+    "espectro": 0.917,
+    "estereo": 0.889,
+    "rede": 0.917,
+    "tempo": 0.641,
+    "textura": 0.845
+   },
+   "ordem": [
+    "espectro",
+    "rede",
+    "estereo",
+    "textura",
+    "corpo",
+    "crepitar",
+    "tempo"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.erb23",
+     "desvios": -1.9,
+     "frase": "menos som perto de 10000 Hz"
+    },
+    {
+     "atributo": "espectro.erb22",
+     "desvios": -1.9,
+     "frase": "menos som perto de 8517 Hz"
+    },
+    {
+     "atributo": "espectro.erb21",
+     "desvios": -1.9,
+     "frase": "menos som perto de 7249 Hz"
+    },
+    {
+     "atributo": "rede.n15",
+     "desvios": -2.3,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g15_20",
+     "desvios": -1.9,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    },
+    {
+     "atributo": "rede.g13_15",
+     "desvios": -1.6,
+     "frase": "diferença de textura sem nome (rede aleatória)"
+    }
+   ]
+  },
+  {
+   "nome": "recriacao-B",
+   "som": "recriacao",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "julgada pela pessoa no chat"
+   ],
+   "acerto": 0.939,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 9,
+   "grupos": {
+    "corpo": 0.907,
+    "crepitar": 0.995,
+    "espectro": 0.956,
+    "estereo": 0.584,
+    "rede": 0.922,
+    "tempo": 0.679,
+    "textura": 0.939
+   },
+   "ordem": [
+    "crepitar",
+    "espectro",
+    "textura",
+    "rede",
+    "corpo",
+    "tempo",
+    "estereo"
+   ],
+   "afastados": [
+    {
+     "atributo": "crepitar.deriv",
+     "desvios": 2.1,
+     "frase": "mais crepitante"
+    },
+    {
+     "atributo": "crepitar.derivAgudo",
+     "desvios": 0.1,
+     "frase": "mais crepitante no agudo"
+    },
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 3.4,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.erb1",
+     "desvios": -1.7,
+     "frase": "menos som perto de 97 Hz"
+    },
+    {
+     "atributo": "espectro.erb7",
+     "desvios": 1.6,
+     "frase": "mais som perto de 606 Hz"
+    }
+   ]
+  },
+  {
+   "nome": "recriacao-C",
+   "som": "recriacao",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "julgada pela pessoa no chat"
+   ],
+   "acerto": 0.939,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 9,
+   "grupos": {
+    "corpo": 0.724,
+    "crepitar": 0.812,
+    "espectro": 0.978,
+    "estereo": 0.595,
+    "rede": 0.872,
+    "tempo": 0.651,
+    "textura": 0.933
+   },
+   "ordem": [
+    "espectro",
+    "textura",
+    "rede",
+    "crepitar",
+    "corpo",
+    "tempo",
+    "estereo"
+   ],
+   "afastados": [
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 3.4,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.erb6",
+     "desvios": 1.4,
+     "frase": "mais som perto de 485 Hz"
+    },
+    {
+     "atributo": "espectro.ondulacao100",
+     "desvios": -1.3,
+     "frase": "timbre mais liso que o das gravações (acima de 100 Hz)"
+    },
+    {
+     "atributo": "textura.mod3_8",
+     "desvios": 1.5,
+     "frase": "perto de 217 Hz, mais pulsação de 8 a 16 vezes por segundo"
+    },
+    {
+     "atributo": "textura.sk7",
+     "desvios": -1.4,
+     "frase": "envoltória menos irregular"
+    },
+    {
+     "atributo": "textura.cor7_11",
+     "desvios": -1.3,
+     "frase": "faixas menos presas umas às outras"
+    }
+   ]
+  },
+  {
+   "nome": "recriacao-G",
+   "som": "recriacao",
+   "fonte": "trovao",
+   "camada": null,
+   "veredito": "reprovado",
+   "notas": [
+    "julgada pela pessoa no chat"
+   ],
+   "acerto": 1.0,
+   "p": 0.032,
+   "separa": true,
+   "limiar": 0.925,
+   "trechos": 9,
+   "grupos": {
+    "corpo": 0.912,
+    "crepitar": 0.57,
+    "espectro": 0.956,
+    "estereo": 0.995,
+    "rede": 0.872,
+    "tempo": 0.657,
+    "textura": 0.883
+   },
+   "ordem": [
+    "estereo",
+    "espectro",
+    "corpo",
+    "textura",
+    "rede",
+    "tempo",
+    "crepitar"
+   ],
+   "afastados": [
+    {
+     "atributo": "estereo.perdaMono30",
+     "desvios": -9.8,
+     "frase": "perde som num alto-falante de celular, que junta os dois lados (a partir de 30 Hz)"
+    },
+    {
+     "atributo": "estereo.corr30",
+     "desvios": -8.2,
+     "frase": "esquerda e direita mais diferentes, chegando a se anular (a partir de 30 Hz)"
+    },
+    {
+     "atributo": "estereo.perdaMono120",
+     "desvios": -3.4,
+     "frase": "perde som num alto-falante de celular, que junta os dois lados (a partir de 120 Hz)"
+    },
+    {
+     "atributo": "espectro.ondulacao1500",
+     "desvios": 1.9,
+     "frase": "timbre com picos e buracos finos fixos (acima de 1500 Hz)"
+    },
+    {
+     "atributo": "espectro.erb6",
+     "desvios": 1.9,
+     "frase": "mais som perto de 485 Hz"
+    },
+    {
+     "atributo": "espectro.erb7",
+     "desvios": 1.9,
+     "frase": "mais som perto de 606 Hz"
+    }
+   ]
+  }
+ ]
+}

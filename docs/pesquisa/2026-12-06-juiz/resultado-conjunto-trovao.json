@@ -1,0 +1,321 @@
+{
+ "regua": 0.3039828368480926,
+ "auc": 0.9191919191919191,
+ "reais": {
+  "gravacao 151190": 0.2311605430213343,
+  "gravacao 151194": 0.20700487515022137,
+  "gravacao 151197": 0.22520362542227912,
+  "gravacao 151201": 0.23905560619347868,
+  "gravacao 160770": 0.3039828368480926,
+  "gravacao 348076": 0.0565462788025695,
+  "gravacao 397952": 0.052986240407815445,
+  "gravacao 653664": 0.13083627192034492,
+  "gravacao 760212": 0.2028157749259277,
+  "gravacao 760213": 0.2603384474133035,
+  "gravacao 760215": 0.07740381074523431
+ },
+ "notas": {
+  "trovao-esquerda-c1ee8e3a": {
+   "nota": 0.997,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-esquerda-ea37413a": {
+   "nota": 0.87,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-esquerda-0ab86925-rolar": {
+   "nota": 0.762,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "rolar"
+  },
+  "trovao-longe-29654de3": {
+   "nota": 0.994,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-longe-332cb272": {
+   "nota": 0.855,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-longe-cc4202ce": {
+   "nota": 0.925,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-medio-5e3a2a1a": {
+   "nota": 0.986,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-medio-58291e18": {
+   "nota": 0.983,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-montanha-0e3301f3": {
+   "nota": 0.994,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-montanha-5e52c132-rolar": {
+   "nota": 0.993,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "rolar"
+  },
+  "trovao-montanha-5e52c132-cauda-de-ar-livre": {
+   "nota": 0.776,
+   "passa": false,
+   "veredito": "aprovado",
+   "camada": "cauda de ar livre"
+  },
+  "trovao-montanha-19c561e8-rolar": {
+   "nota": 0.996,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "rolar"
+  },
+  "trovao-perto-0ea9924f": {
+   "nota": 0.957,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-perto-8723c62c": {
+   "nota": 0.953,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-perto-39062f68-rasgo": {
+   "nota": 0.142,
+   "passa": true,
+   "veredito": "reprovado",
+   "camada": "rasgo"
+  },
+  "trovao-perto-39062f68-rolar": {
+   "nota": 0.672,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "rolar"
+  },
+  "trovao-perto-39062f68-cauda-de-ar-livre": {
+   "nota": 0.905,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "cauda de ar livre"
+  },
+  "trovao-perto-4b6f998c-rasgo": {
+   "nota": 0.0,
+   "passa": true,
+   "veredito": "reprovado",
+   "camada": "rasgo"
+  },
+  "trovao-perto-4b6f998c-rolar": {
+   "nota": 0.952,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "rolar"
+  },
+  "trovao-3c68b5ba": {
+   "nota": 0.988,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-d6bb09e0": {
+   "nota": 0.941,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-5e3a2a1a": {
+   "nota": 0.982,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-5feb7488": {
+   "nota": 0.992,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "trovao-9c6678e5-rolar": {
+   "nota": 0.873,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "rolar"
+  },
+  "trovao-9c6678e5-cauda-de-ar-livre": {
+   "nota": 0.937,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "cauda de ar livre"
+  },
+  "trovao-9c6678e5-leito": {
+   "nota": 0.782,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "leito"
+  },
+  "trovao-9c6678e5-eco": {
+   "nota": 0.7,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": "eco"
+  },
+  "trovao-atual": {
+   "nota": 0.967,
+   "passa": false,
+   "veredito": null,
+   "camada": null
+  },
+  "trovao-perto-atual": {
+   "nota": 0.98,
+   "passa": false,
+   "veredito": null,
+   "camada": null
+  },
+  "trovao-medio-atual": {
+   "nota": 0.981,
+   "passa": false,
+   "veredito": null,
+   "camada": null
+  },
+  "trovao-longe-atual": {
+   "nota": 0.808,
+   "passa": false,
+   "veredito": null,
+   "camada": null
+  },
+  "trovao-esquerda-atual": {
+   "nota": 0.985,
+   "passa": false,
+   "veredito": null,
+   "camada": null
+  },
+  "trovao-montanha-atual": {
+   "nota": 0.864,
+   "passa": false,
+   "veredito": null,
+   "camada": null
+  },
+  "recriacao-B": {
+   "nota": 0.047,
+   "passa": true,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "recriacao-C": {
+   "nota": 0.235,
+   "passa": true,
+   "veredito": "reprovado",
+   "camada": null
+  },
+  "recriacao-G": {
+   "nota": 0.426,
+   "passa": false,
+   "veredito": "reprovado",
+   "camada": null
+  }
+ },
+ "peso": {
+  "rede": 0.565,
+  "textura": 0.235,
+  "espectro": 0.148,
+  "estereo": 0.027,
+  "tempo": 0.01,
+  "corpo": 0.009,
+  "crepitar": 0.006
+ },
+ "sinais": [
+  {
+   "atributo": "espectro.ondulacao100",
+   "desvios": -0.5,
+   "frase": null
+  },
+  {
+   "atributo": "espectro.erb7",
+   "desvios": 0.8,
+   "frase": null
+  },
+  {
+   "atributo": "espectro.terco630",
+   "desvios": 0.7,
+   "frase": null
+  },
+  {
+   "atributo": "espectro.ondulacao1500",
+   "desvios": 1.6,
+   "frase": null
+  },
+  {
+   "atributo": "estereo.corr30",
+   "desvios": -1.7,
+   "frase": null
+  },
+  {
+   "atributo": "estereo.perdaMono30",
+   "desvios": -1.8,
+   "frase": null
+  },
+  {
+   "atributo": "textura.mod18_2",
+   "desvios": 0.9,
+   "frase": null
+  },
+  {
+   "atributo": "espectro.erb6",
+   "desvios": 0.9,
+   "frase": null
+  },
+  {
+   "atributo": "espectro.terco79",
+   "desvios": 0.6,
+   "frase": null
+  },
+  {
+   "atributo": "crepitar.deriv",
+   "desvios": 0.5,
+   "frase": "mais crepitante"
+  },
+  {
+   "atributo": "espectro.terco500",
+   "desvios": 0.8,
+   "frase": null
+  },
+  {
+   "atributo": "rede.g2_9",
+   "desvios": 0.5,
+   "frase": null
+  },
+  {
+   "atributo": "rede.g7_29",
+   "desvios": 0.4,
+   "frase": null
+  },
+  {
+   "atributo": "rede.g1_15",
+   "desvios": 0.3,
+   "frase": null
+  },
+  {
+   "atributo": "textura.mod3_2",
+   "desvios": 0.1,
+   "frase": null
+  }
+ ]
+}

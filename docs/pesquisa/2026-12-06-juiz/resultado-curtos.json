@@ -1,0 +1,134 @@
+[
+ {
+  "nome": "disparo-pistola-5880b1eb",
+  "veredito": "reprovado",
+  "acerto": 1.0,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "rede": 1.0,
+   "espectro": 0.95
+  }
+ },
+ {
+  "nome": "disparo-pistola-atual",
+  "veredito": null,
+  "acerto": 0.95,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "rede": 1.0,
+   "tempo": 1.0
+  }
+ },
+ {
+  "nome": "explosao-e0de9217",
+  "veredito": "reprovado",
+  "acerto": 0.86,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "textura": 0.9,
+   "rede": 0.86
+  }
+ },
+ {
+  "nome": "explosao-atual",
+  "veredito": null,
+  "acerto": 0.96,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "rede": 0.96,
+   "espectro": 0.92
+  }
+ },
+ {
+  "nome": "moeda-27182d9a",
+  "veredito": "reprovado",
+  "acerto": 1.0,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "crepitar": 1.0,
+   "espectro": 1.0
+  }
+ },
+ {
+  "nome": "moeda-e08d839f",
+  "veredito": "aprovado",
+  "acerto": 1.0,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "crepitar": 1.0,
+   "rede": 1.0
+  }
+ },
+ {
+  "nome": "moeda-atual",
+  "veredito": null,
+  "acerto": 1.0,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "crepitar": 1.0,
+   "rede": 1.0
+  }
+ },
+ {
+  "nome": "passo-grama-andar-17757181",
+  "veredito": "reprovado",
+  "acerto": 0.86,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "espectro": 0.91,
+   "rede": 0.86
+  }
+ },
+ {
+  "nome": "passo-grama-andar-c936823e",
+  "veredito": "reprovado",
+  "acerto": 0.95,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "espectro": 0.91,
+   "rede": 0.86
+  }
+ },
+ {
+  "nome": "passo-grama-andar-atual",
+  "veredito": null,
+  "acerto": 0.95,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "espectro": 0.86,
+   "rede": 0.82
+  }
+ },
+ {
+  "nome": "passo-pedra-bota-aaa98432",
+  "veredito": "reprovado",
+  "acerto": 1.0,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "espectro": 1.0,
+   "textura": 1.0
+  }
+ },
+ {
+  "nome": "passo-pedra-bota-atual",
+  "veredito": null,
+  "acerto": 0.96,
+  "p": 0.032,
+  "separa": true,
+  "grupos": {
+   "espectro": 1.0,
+   "rede": 0.96
+  }
+ }
+]
