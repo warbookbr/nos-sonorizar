@@ -487,13 +487,15 @@ async function bancadaAjuste(browser, erros) {
   await p.waitForSelector('body[data-pronto="1"]', { timeout: 20000 });
   await p.waitForSelector('body[data-banco="1"]', { timeout: 5000 });
   ok(await p.$eval('#aba-ajustar', (b) => !b.hidden), `a aba Ajustar aparece com ${lista.length} som(ns) para ajustar`);
+  await p.click('.linha-som[data-arquivo$="subir-nivel.json"]'); // com um som aberto, o editor existe (o botão de zoom já teve o id da aba)
   await p.click('#aba-ajustar');
   await p.waitForSelector(`.aj-cartao[data-som="${aj.som}"][data-pronto="1"]`, { timeout: 60000 });
   const medida = () => p.evaluate(() => globalThis.__BIBLIOTECA_TESTE__.ajuste());
   const g0 = await medida();
   const esperado0 = proximaGrade(aj, receita, []).pontos.map(textoDoPonto);
   ok(g0.rodada === 0 && JSON.stringify(g0.pontos) === JSON.stringify(esperado0), `o ${aj.som} abre na primeira grade, a mesma que o núcleo dá (${g0.pontos.length} versões)`);
-  const cartao = await p.evaluate(() => { const c = document.querySelector('.aj-cartao'); return { texto: c.textContent, celulas: c.querySelectorAll('.aj-celula').length, esta: [...c.querySelectorAll('[data-esta]')].map((b) => b.disabled), app: getComputedStyle(document.getElementById('app')).display }; });
+  const cartao = await p.evaluate(() => { const c = document.querySelector('.aj-cartao'); return { texto: c.textContent, celulas: c.querySelectorAll('.aj-celula').length, esta: [...c.querySelectorAll('[data-esta]')].map((b) => b.disabled), app: getComputedStyle(document.getElementById('app')).display, altura: c.getBoundingClientRect().height, naVista: !!c.closest('#vista-ajustar') }; });
+  ok(cartao.naVista && cartao.altura > 100, `a grade aparece na tela, dentro da aba Ajustar (${Math.round(cartao.altura)} px de altura)`);
   const tecnicos = /\b(Hz|dB|kHz|drive|jitter|shimmer|caos|formante|escala|PARAMS|canonSha|par[âa]metro|eixo)\b/i;
   ok(cartao.celulas === 9 && cartao.app === 'none' && !tecnicos.test(cartao.texto) && lista.every((a) => a.eixos.every((e) => !cartao.texto.includes(e.nota))), 'nove versões no lugar da lista, sem termo técnico nem o que cada eixo muda');
   ok(cartao.esta.every(Boolean), '"esta" fica desligado antes de ouvir');

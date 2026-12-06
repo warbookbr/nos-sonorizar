@@ -1480,7 +1480,7 @@ async function terminarAjuste() {
 function recomecarAjuste() { ajs.sessao = null; ajs.historico = []; ajs.fim = false; novaGrade(); }
 
 function desenharAjustar() {
-  const sec = $('#ajustar');
+  const sec = $('#vista-ajustar');
   if (!sec || estado.vista !== 'ajustar') return;
   const sons = el('div', { class: 'aj-sons', role: 'group', 'aria-label': 'Som' }, AJUSTES.map((a) => el('button', { type: 'button', class: 'chip', 'data-som': a.som, 'aria-pressed': String(a.som === ajs.som),
     onclick: () => { if (a.som !== ajs.som) abrirAjuste(a); } }, nomeAjuste(a))));
@@ -1524,7 +1524,7 @@ function mostrarVista(v) {
   $('#app').hidden = v !== 'sons';
   $('#cobertura').hidden = v !== 'cobertura';
   $('#escolher').hidden = v !== 'escolher';
-  $('#ajustar').hidden = v !== 'ajustar';
+  $('#vista-ajustar').hidden = v !== 'ajustar';
   $('#aba-sons').setAttribute('aria-selected', String(v === 'sons'));
   $('#aba-cobertura').setAttribute('aria-selected', String(v === 'cobertura'));
   $('#aba-escolher').setAttribute('aria-selected', String(v === 'escolher'));
