@@ -5,7 +5,16 @@
    tools/lib/navegador.mjs). O A/B contra o jogo (`somab`) precisa do repositório do engine e só entra
    quando NOS_V3 está definida. */
 import { spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { REPO } from './lib/repo.mjs';
+
+// Sem node_modules, quase todos os gates falham por falta de dependência e o quadro engana:
+// melhor parar logo com a instrução certa.
+if (!existsSync(join(REPO, 'node_modules', '.bin', 'vitest'))) {
+  console.error('gates: dependências ausentes. Rode uma vez: npm ci (na raiz)');
+  process.exit(1);
+}
 
 const passos = [
   ['typecheck', ['npm', 'run', '-s', 'typecheck']],
