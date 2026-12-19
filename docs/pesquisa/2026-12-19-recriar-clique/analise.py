@@ -1,0 +1,170 @@
+"""Análise de um clique gravado para recriá-lo no motor, só com números.
+
+Um clique mecânico é uma fila de micro-impactos (a trava que bate, a mola que solta, a peça que assenta),
+cada um excitando as ressonâncias das peças. Para cada micro-impacto o script estima:
+  - o instante e a força (pelo envelope de 0,25 ms);
+  - os modos (frequência, ganho ao impulso, decaimento de 60 dB) pelo ESPRIT sobre o trecho até o próximo
+    micro-impacto (Roy e Kailath, 1989; usado em análise e síntese de impactos por Aramaki e
+    Kronland-Martinet);
+  - o resto (trecho menos os modos) como um sopro de ruído: centro e largura de banda e decaimento.
+Saída: JSON com a lista de micro-impactos, que montar.mjs transforma em receita.
+Uso: python3 -I analise.py <gravação.wav> <saída.json> [--modos 16]"""
+import sys, json, numpy as np
+from scipy.io import wavfile
+from scipy.linalg import hankel, svd
+
+def ler(f):
+    sr, x = wavfile.read(f)
+    x = x.astype(float)
+    if x.ndim > 1: x = x.mean(1)
+    x /= 32768.0
+    return sr, x
+
+def envelope(x, sr, ms=0.25):
+    n = max(1, int(sr * ms / 1000))
+    return np.sqrt(np.convolve(x * x, np.ones(n) / n, 'same'))
+
+def inicios(x, sr, limiar_db=-26, separacao_ms=1.5, salto_db=9):
+    """micro-impactos: o envelope sobe mais de `salto_db` em 0,5 ms e passa de `limiar_db` do pico"""
+    e = envelope(x, sr)
+    edb = 20 * np.log10(e + 1e-9); pico = edb.max()
+    d = int(sr * 0.0005); sep = int(sr * separacao_ms / 1000)
+    lista = []
+    i = d
+    while i < len(x):
+        if edb[i] > pico + limiar_db and edb[i] - edb[i - d] > salto_db:
+            j = i + np.argmax(edb[i:i + d * 2])
+            k = max(0, i - d)
+            lista.append(k)
+            i = j + sep
+        else:
+            i += 1
+    return lista
+
+def esprit(y, sr, K):
+    N = len(y); L = N // 2
+    H = hankel(y[:L], y[L - 1:])
+    U, s, _ = svd(H, full_matrices=False)
+    K = min(K, len(s) - 1)
+    Us = U[:, :K]
+    Phi = np.linalg.lstsq(Us[:-1], Us[1:], rcond=None)[0]
+    z = np.linalg.eigvals(Phi)
+    # polos que não decaem (chiado parado de fundo) ou que somem em menos de 2 ms (pares que se anulam,
+    # artefato do ajuste) não são modos de uma peça: saem antes do cálculo das amplitudes
+    alfa = -np.log(np.maximum(np.abs(z), 1e-12)) * sr
+    z = z[(alfa > 6.91 / 0.4) & (alfa < 6.91 / 0.002)]
+    if len(z) == 0: return [], np.zeros(N)
+    V = np.vander(z, N, increasing=True).T
+    a = np.linalg.lstsq(V, y.astype(complex), rcond=None)[0]
+    modos = []
+    for zk, ak in zip(z, a):
+        f = np.angle(zk) * sr / (2 * np.pi)
+        if f <= 30 or f >= sr * 0.45: continue
+        alfa = -np.log(max(abs(zk), 1e-12)) * sr
+        modos.append({'freq': float(f), 'ganho': float(2 * abs(ak)), 'fase': float(np.angle(ak)), 't60': float(6.91 / alfa)})
+    # reconstrução com os modos guardados (pares conjugados)
+    t = np.arange(N) / sr
+    rec = np.zeros(N)
+    for m in modos:
+        rec += m['ganho'] * np.exp(-6.91 / m['t60'] * t) * np.cos(2 * np.pi * m['freq'] * t + m['fase'])
+    return modos, rec
+
+def queda(r, sr, piso=0.0):
+    """decaimento em duas inclinações pela integral de Schroeder (a energia que ainda falta soar, em dB), o
+    método da acústica de salas para medir o tempo de reverberação sem se enganar com o ruído: a
+    inclinação rápida de 0 a -15 dB e a lenta de -15 a -35 dB (ou até o piso). Devolve as constantes de
+    tempo (s), o instante da dobra e a fração da energia depois dela."""
+    e2 = np.maximum(r * r - piso * piso, 0)
+    i0 = int(np.argmax(envelope(r, sr, 0.5)))
+    e2 = e2[i0:]
+    if len(e2) < 20 or e2.sum() <= 0:
+        return {'tauRapido': 0.001, 'tauLento': 0.001, 'dobraS': 0.0, 'fracaoLenta': 0.0, 'picoS': i0 / sr}
+    sch = np.cumsum(e2[::-1])[::-1]; sdb = 10 * np.log10(sch / sch[0] + 1e-12)
+    t = np.arange(len(e2)) / sr
+    def tau(a, b):
+        m = (sdb <= a) & (sdb > b)
+        if m.sum() < 5: return None
+        k = np.polyfit(t[m], sdb[m], 1)[0]
+        return float(min(0.5, max(0.0002, -4.343 / k))) if k < 0 else None  # energia: 10 log10 e^(-2t/tau)
+    tr = tau(0, -15) or 0.001
+    tl = tau(-15, -35) or tr
+    idob = int(np.argmax(sdb <= -15))
+    return {'tauRapido': tr, 'tauLento': max(tl, tr), 'dobraS': float(idob / sr + i0 / sr),
+            'fracaoLenta': float(sch[idob] / sch[0]), 'picoS': i0 / sr}
+
+def fundo_de(x, sr, n=1024):
+    """o espectro do chiado de fundo da gravação (zumbido, sala): a média dos quadros de 1024 amostras
+    mais quietos (os 20 % de menor energia, sem o silêncio digital), em potência por amostra"""
+    q = [x[i:i + n] for i in range(0, len(x) - n, n // 2)]
+    en = np.array([np.mean(v ** 2) for v in q])
+    ok = en > 1e-14
+    if ok.sum() < 3: return None
+    lim_ = np.percentile(en[ok], 20)
+    sel = [v for v, e, o in zip(q, en, ok) if o and e <= lim_]
+    return np.mean([np.abs(np.fft.rfft(v * np.hanning(n))) ** 2 for v in sel], 0) / np.sum(np.hanning(n) ** 2)
+
+def sopro(r, sr, piso=0.0, fundo=None):
+    """o resto como ruído: centro e largura pela média e desvio do espectro de potência, com o espectro do
+    fundo subtraído (subtração espectral, Boll 1979), e decaimento em duas inclinações"""
+    X = np.abs(np.fft.rfft(r * np.hanning(len(r)))) ** 2
+    f = np.fft.rfftfreq(len(r), 1 / sr)
+    if fundo is not None:
+        fb = np.interp(f, np.fft.rfftfreq(2 * (len(fundo) - 1), 1 / sr), fundo) * np.sum(np.hanning(len(r)) ** 2)
+        X = np.maximum(X - 1.5 * fb, 0)
+    w = X / (X.sum() + 1e-20)
+    c = float((w * f).sum()); bw = float(np.sqrt((w * (f - c) ** 2).sum()))
+    q = queda(r, sr, piso)
+    return {'centro': c, 'largura': bw, 'tau': q['tauRapido'], **q, 'rms': float(np.sqrt(np.mean(r ** 2)))}
+
+def piso_de(x, sr):
+    """o chiado de fundo da gravação: o percentil 10 do envelope de 1 ms, sem contar o silêncio digital"""
+    e = envelope(x, sr, 1); e = e[e > 1e-7]
+    return float(np.percentile(e, 10)) if len(e) else 0.0
+
+def analisar(x, sr, K=16):
+    pico = np.abs(x).max()
+    ini = inicios(x, sr)
+    fim_total = len(x)
+    # fim do som: o envelope cai abaixo de -60 dB do pico por 20 ms
+    e = envelope(x, sr, 1); limiar = pico * 1e-3
+    acima = np.where(e > limiar)[0]
+    fim_total = min(len(x), acima[-1] + int(0.005 * sr)) if len(acima) else len(x)
+    t0 = ini[0]
+    piso = piso_de(x, sr)
+    fundo = fundo_de(x, sr)
+    impactos = []
+    for n, i in enumerate(ini):
+        j = ini[n + 1] if n + 1 < len(ini) else fim_total
+        y = x[i:j]
+        if len(y) < 40: continue
+        # janela de análise: até 25 ms, o bastante para o ESPRIT e barato
+        ya = y[: int(0.025 * sr)]
+        Kn = min(2 * K, max(4, len(ya) // 3))
+        modos, _ = esprit(ya, sr, Kn)
+        modos.sort(key=lambda m: -m['ganho'] * m['t60'])
+        modos = modos[:K]
+        tt = np.arange(len(y)) / sr
+        rec = np.zeros(len(y))
+        for m in modos:
+            rec += m['ganho'] * np.exp(-6.91 / m['t60'] * tt) * np.cos(2 * np.pi * m['freq'] * tt + m['fase'])
+        resto = y - rec
+        ey = envelope(y[: int(0.01 * sr)], sr)
+        impactos.append({'inicioS': float((i - t0) / sr), 'duracaoS': float(len(y) / sr), 'picoAbs': float(np.abs(y).max()),
+                         'subidaS': float(np.argmax(ey) / sr),
+                         'modos': modos, 'sopro': sopro(resto, sr, piso, fundo),
+                         'energiaModos': float(np.sum(rec ** 2)), 'energiaResto': float(max(0.0, np.sum(resto ** 2) - piso ** 2 * len(resto)))})
+    return {'sr': sr, 'i0': int(t0), 'piso': piso, 'pico': float(pico), 'duracaoS': float((fim_total - t0) / sr), 'impactos': impactos}
+
+def main():
+    f, saida = sys.argv[1], sys.argv[2]
+    K = int(sys.argv[sys.argv.index('--modos') + 1]) if '--modos' in sys.argv else 16
+    sr, x = ler(f)
+    A = analisar(x, sr, K)
+    json.dump(dict(A, arquivo=f), open(saida, 'w'), indent=1)
+    for im in A['impactos']:
+        print(f"{im['inicioS']*1000:6.1f} ms pico {im['picoAbs']:.3f} modos/resto {10*np.log10(im['energiaModos']/(im['energiaResto']+1e-20)):5.1f} dB "
+              f"sopro {im['sopro']['centro']:.0f}±{im['sopro']['largura']:.0f} Hz tau {im['sopro']['tau']*1000:.1f} ms; "
+              + ', '.join(f"{m['freq']:.0f}/{m['t60']*1000:.0f}ms/{m['ganho']:.3f}" for m in im['modos'][:5]))
+
+if __name__ == '__main__':
+    main()

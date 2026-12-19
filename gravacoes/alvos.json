@@ -161,6 +161,22 @@
       "recortarPrimeiroEvento": false,
       "exige": "bubble|pop|blub",
       "evita": "mouth|click|button|ui"
+    },
+    {
+      "id": "clique-mecanico",
+      "finalidade": "clique-mecanico",
+      "consulta": "click switch button mouse -ui -synth -digital -scifi -cartoon -game",
+      "duracao": [
+        0.05,
+        3
+      ],
+      "minAvaliacoes": 1,
+      "notaMin": 3.5,
+      "ordem": "rating_desc",
+      "receita": null,
+      "recortarPrimeiroEvento": true,
+      "exige": "click|switch|button|mouse|clicker",
+      "evita": "ui|synth|digital|beep|game|menu|interface|loop"
     }
   ]
 }

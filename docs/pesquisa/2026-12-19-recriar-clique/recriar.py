@@ -1,0 +1,124 @@
+"""Recria um clique gravado como receita do motor, só a partir de números medidos na gravação.
+
+Modelo (análise e síntese modal de impactos, com resto de ruído):
+  - cada micro-impacto (analisar.py) é um impulso curto de ruído que excita um ressonador com os modos
+    estimados pelo ESPRIT, mais um sopro de ruído em passa-banda com o centro, a largura e o decaimento do
+    resto;
+  - o sopro cai em duas inclinações (curva de Schroeder): uma queda rápida e um arrasto lento, cada um
+    numa camada, e o chiado de fundo da gravação fica de fora (não é parte do clique);
+  - uma equalização de correspondência no fim (filtros de pico de um terço de oitava, de 400 Hz a 14 kHz)
+    leva a curva de timbre da recriação à da gravação, a técnica de "matching EQ" de produção de áudio.
+Os níveis são ajustados renderizando no próprio motor: cada parte sozinha (energia igual à medida) e
+depois, em voltas, a equalização pelas bandas.
+Uso: python3 -I recriar.py <gravação.wav> <saída sem extensão> [--voltas 4] [--semente 1]"""
+import sys, os, json, subprocess, tempfile, numpy as np
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from scipy.io import wavfile
+import analise as AN
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(AQUI, '..', '..', '..'))
+r6 = lambda v: float(f'{v:.6g}')
+lim = lambda v, a, b: min(b, max(a, v))
+CENTROS = 400 * 2 ** (np.arange(0, 15.2, 1) / 3)  # 400 Hz a 14,4 kHz
+
+def ler(f):
+    sr, x = wavfile.read(f)
+    x = x.astype(float) / (32768.0 if x.dtype == np.int16 else 1.0)
+    return sr, (x.mean(1) if x.ndim > 1 else x)
+
+def renderizar(itens):
+    with tempfile.TemporaryDirectory() as d:
+        json.dump([{'nome': n, 'receita': r} for n, r in itens], open(os.path.join(d, 'l.json'), 'w'))
+        subprocess.run(['node', os.path.join(AQUI, 'renderizar.mjs'), os.path.join(d, 'l.json'), d], check=True, cwd=REPO)
+        return [ler(os.path.join(d, n + '.wav'))[1] for n, _ in itens]
+
+def bandas(x, sr):
+    X = np.abs(np.fft.rfft(x, 1 << 16)) ** 2; f = np.fft.rfftfreq(1 << 16, 1 / sr)
+    return np.array([X[(f >= c * 2 ** (-1 / 6)) & (f < c * 2 ** (1 / 6))].sum() + 1e-20 for c in CENTROS])
+
+def env_ms(x, sr, n):
+    k = sr // 1000; x = np.pad(x, (0, max(0, n * k - len(x))))
+    return np.array([np.sqrt(np.mean(x[i * k:(i + 1) * k] ** 2)) + 1e-9 for i in range(n)])
+
+def partes(A, escalas):
+    out = []
+    for k, im in enumerate(A['impactos']):
+        sub = lim(im.get('subidaS', 0.0002), 0.0002, 0.005)
+        t = r6(im['inicioS']); tm = r6(im['inicioS'] + max(0.0, sub - 0.0003)); cam = f'impacto {k + 1}'
+        modos = [m for m in im['modos'] if m['ganho'] > 1e-4][:16]
+        if modos:
+            gmax = max(m['ganho'] for m in modos)
+            out.append((f'modos{k}', im['energiaModos'], [
+                ['ruido', {'id': f'ex{k}', 'cor': 'branco', 'dur': 0.001, 'inicio': tm, 'camada': cam}],
+                ['envelope', {'id': f'exe{k}', 'de': f'ex{k}', 'ataque': 0, 'pico': 1, 'decaimento': 0.00012, 'duracao': 0.001, 'inicio': tm, 'camada': cam}],
+                ['ressonador', {'id': f'res{k}', 'de': f'exe{k}', 'ganho': 1, 'camada': cam, 'modos': [
+                    {'freq': r6(lim(m['freq'], 20, 20000)), 'ganho': r6(m['ganho'] / gmax), 'decaimento': r6(lim(m['t60'], 0.005, 0.3))} for m in modos]}],
+                ['ganho', {'id': f'modos{k}', 'de': f'res{k}', 'valor': r6(escalas.get(f'modos{k}', 1)), 'camada': cam}]]))
+        s = im['sopro']
+        # duas camadas de sopro: a queda rápida e o arrasto lento, as duas a partir do micro-impacto
+        for nome, tau, frac in (('sopro', s['tauRapido'], 1 - s['fracaoLenta']), ('arrasto', s['tauLento'], s['fracaoLenta'])):
+            if frac <= 0.01 or (nome == 'arrasto' and s['tauLento'] <= s['tauRapido'] * 1.2): continue
+            d = r6(lim(min(im['duracaoS'], 5 * tau + sub + 0.001), 0.001, 1.0))
+            out.append((f'{nome}{k}', im['energiaResto'] * frac, [
+                ['ruido', {'id': f'{nome}R{k}', 'cor': 'branco', 'dur': d, 'inicio': t, 'camada': cam}],
+                ['filtro', {'id': f'{nome}F{k}', 'de': f'{nome}R{k}', 'tipo': 'passa-banda', 'freq': r6(lim(s['centro'], 40, 18000)), 'q': r6(lim(s['centro'] / max(s['largura'], 50), 0.3, 20)), 'camada': cam}],
+                ['envelope', {'id': f'{nome}E{k}', 'de': f'{nome}F{k}', 'ataque': r6(sub), 'pico': 1, 'decaimento': r6(tau), 'duracao': d, 'inicio': t, 'camada': cam}],
+                ['ganho', {'id': f'{nome}{k}', 'de': f'{nome}E{k}', 'valor': r6(escalas.get(f'{nome}{k}', 1)), 'camada': cam}]]))
+    return out
+
+def receita(lista, semente, cama=None, eq=None):
+    passos = [p for _, _, ps in lista for p in ps]
+    nomes = [n for n, _, _ in lista]
+    if cama:
+        passos += [['ruido', {'id': 'camaR', 'cor': 'branco', 'dur': cama['dur'], 'camada': 'cama'}],
+                   ['filtro', {'id': 'camaF', 'de': 'camaR', 'tipo': 'passa-banda', 'freq': cama['centro'], 'q': cama['q'], 'camada': 'cama'}],
+                   ['envelope', {'id': 'camaE', 'de': 'camaF', 'ataque': cama['ataque'], 'pico': 1, 'decaimento': cama['tau'], 'duracao': cama['dur'], 'camada': 'cama'}],
+                   ['ganho', {'id': 'cama', 'de': 'camaE', 'valor': r6(cama['ganho']), 'camada': 'cama'}]]
+        nomes.append('cama')
+    passos.append(['soma', {'id': 'mistura', 'de': nomes}])
+    ult = 'mistura'
+    for i, g in enumerate(eq if eq is not None else []):
+        if abs(g) < 0.25: continue
+        passos.append(['filtro', {'id': f'eq{i}', 'de': ult, 'tipo': 'pico', 'freq': r6(CENTROS[i]), 'q': 4.3, 'ganho': r6(lim(g, -24, 24))}]); ult = f'eq{i}'
+    passos.append(['ganho', {'id': 'saida', 'de': ult, 'valor': 1}])
+    return {'FORMATO': {'v': 1, 'tipo': 'som', 'runtime': 21}, 'semente': semente, 'PARAMS': {}, 'PASSOS': passos}
+
+def main():
+    grav, saida = sys.argv[1], sys.argv[2]
+    arg = lambda n, d: type(d)(sys.argv[sys.argv.index(n) + 1]) if n in sys.argv else d
+    voltas, semente = arg('--voltas', 4), arg('--semente', 1)
+    sr, x = ler(grav)
+    A = AN.analisar(x, sr)
+    i0 = A['i0']; g = x[i0:i0 + int(A['duracaoS'] * sr)]
+    nms = int(A['duracaoS'] * 1000) + 1
+    eg = env_ms(g, sr, nms); bg = bandas(g, sr)
+    # 1. cada parte sozinha, com a energia medida
+    base = partes(A, {})
+    sozinhas = renderizar([(n, receita([(n, e, ps)], semente)) for n, e, ps in base])
+    escalas = {n: np.sqrt(e / max(np.sum(s ** 2), 1e-20)) for (n, e, _), s in zip(base, sozinhas)}
+    lista = partes(A, escalas)
+    eq = np.zeros(len(CENTROS)); hist = []
+    piso_db = 20 * np.log10(max(A['piso'], 1e-9) / eg.max())
+    def erros(r):
+        er = env_ms(r, sr, nms); br = bandas(r, sr)
+        n = min(nms, 40)
+        a_ = np.maximum(20 * np.log10(er / er.max()), piso_db); b_ = np.maximum(20 * np.log10(eg / eg.max()), piso_db)
+        e_env = float(np.mean(np.abs(a_ - b_)[:n]))
+        e_b = float(np.mean(np.abs(10 * np.log10(br / br.sum()) - 10 * np.log10(bg / bg.sum()))))
+        return e_env, e_b, br
+    for v in range(voltas + 1):
+        r = renderizar([('r', receita(lista, semente, None, eq))])[0]
+        e_env, e_b, br = erros(r)
+        hist.append({'volta': v, 'erroEnvelopeDb': round(e_env, 2), 'erroBandasDb': round(e_b, 2)})
+        print(f'volta {v}: erro do envelope {e_env:.1f} dB, erro das bandas {e_b:.1f} dB')
+        if v == voltas: break
+        eq = np.clip(eq + 0.8 * (10 * np.log10(bg / bg.sum()) - 10 * np.log10(br / br.sum())), -24, 24)
+    cama = None
+    final = receita(lista, semente, None, eq)
+    json.dump(final, open(saida + '.json', 'w'), indent=1, ensure_ascii=False)
+    r = renderizar([('r', final)])[0]
+    wavfile.write(saida + '.wav', sr, (np.clip(r / (np.abs(r).max() + 1e-12) * 0.9, -1, 1) * 32767).astype(np.int16))
+    json.dump({'gravacao': os.path.basename(grav), 'voltas': hist, 'impactos': len(A['impactos'])}, open(saida + '-historico.json', 'w'), indent=1)
+
+main()

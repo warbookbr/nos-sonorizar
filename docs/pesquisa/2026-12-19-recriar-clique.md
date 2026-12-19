@@ -1,0 +1,32 @@
+# Recriar cliques mecânicos (2026-12-19)
+
+O trovão mistura muitas dificuldades ao mesmo tempo, então a pessoa e a sessão decidiram subir uma escada de sons simples: cliques, batidas de madeira e metal, passos, e só então água e vento. Este é o primeiro degrau. O objetivo é o mesmo da recriação do trovão: copiar uma gravação limpa usando só números medidos nela, sem tocar o áudio de terceiros, e com a receita escrita no vocabulário do próprio motor.
+
+## Gravações
+
+O alvo `clique-mecanico` em `gravacoes/alvos.json` reúne oito gravações CC0 da Freesound, escolhidas à mão porque a busca automática devolvia sobretudo cliques de interface sintéticos: interruptores (217497, 217496, 51167), botões de lanterna (557505, 410359), caneta (323744, 662319) e mouse (825193). As medidas estão em `gravacoes/clique-mecanico.json`. O nome não é `clique` para não misturar estas gravações com o perfil dos cliques de interface. Para saber quanto duas gravações do mesmo objeto variam entre si, a comparação usa também outras tomadas do mesmo autor (caneta 323745 a 323749, interruptor 217495 a 217499), baixadas só para medir.
+
+## Método
+
+O clique é uma fila de micro-impactos (a trava que bate, a mola que solta, a peça que assenta), e cada um excita as ressonâncias das peças. Isso é o modelo de análise e síntese modal de impactos (van den Doel e Pai; Aramaki e Kronland-Martinet), com o resto tratado como ruído. Os scripts estão em `docs/pesquisa/2026-12-19-recriar-clique/`:
+
+- `analise.py` acha os micro-impactos pelo salto do envelope de 0,25 ms e, em cada um, estima até 16 modos pelo ESPRIT. Descarta os polos que não decaem, porque são o chiado parado do fundo, e os que somem em menos de 2 ms, porque são pares que se anulam. O que sobra é o sopro de ruído. Dele saem o centro e a largura de banda, com o espectro do fundo da gravação subtraído (subtração espectral de Boll), e a queda em duas inclinações pela integral de Schroeder: a rápida, de 0 a −15 dB, e o arrasto, de −15 a −35 dB.
+- `recriar.py` escreve a receita. Cada micro-impacto vira um impulso de ruído de 1 ms num `ressonador` com os modos, mais duas camadas de ruído em passa-banda, a rápida e o arrasto. Os níveis são calibrados renderizando cada parte sozinha no motor (`renderizar.mjs`, o mesmo `renderarOffline` da biblioteca). No fim entra uma equalização de correspondência: filtros `pico` de um terço de oitava, de 400 Hz a 14 kHz, ajustados em quatro voltas até a curva de timbre bater com a da gravação.
+- `comparar.py` alinha os dois sons e mede três coisas: a distância espectral em várias resoluções (a perda usada em síntese diferenciável), o envelope a cada milissegundo e as bandas de um terço de oitava. Antes de medir, soma à recriação um ruído com o espectro do fundo da gravação, para o chiado da sala não contar como diferença.
+
+## Resultado
+
+A régua é a distância entre duas tomadas reais do mesmo objeto. Uma recriação que fica dentro dela é, pelas medidas, tão parecida com a gravação quanto outro clique do mesmo objeto.
+
+| alvo | recriação | tomadas reais do mesmo objeto |
+|---|---|---|
+| interruptor 217497 | 1,45 (envelope 3,9 dB) | 1,49 a 2,57 (envelope 4,5 a 11,8 dB) |
+| caneta 323744 | 1,66 (envelope 5,8 dB) | 1,46 a 1,53 (envelope 5,1 a 5,2 dB) |
+
+O interruptor ficou dentro da variação natural e a caneta ficou perto dela. Dois cliques do conjunto ainda falham: o mouse 825193 (distância 2,33, envelope 11,6 dB) e a caneta de metal 662319 (2,99). Os dois têm muitos micro-impactos fracos e ruído de fundo forte, e a detecção dos micro-impactos ainda erra neles.
+
+A pessoa recebeu um teste às cegas, um par para o interruptor e outro para a caneta, sem saber qual som é a gravação. Se ela não acertar qual é a recriação, o degrau dos cliques está vencido para esses dois objetos.
+
+## O que vai para o núcleo
+
+O método ainda é pesquisa. Três partes servem a qualquer som e são candidatas a ir para o núcleo depois do veredito: a equalização de correspondência, a queda em duas inclinações por Schroeder e a comparação com o fundo igualado. O próximo degrau, as batidas de madeira e metal, usa o mesmo modelo modal com modos mais longos.

@@ -1980,6 +1980,188 @@
      "previa": "https://cdn.freesound.org/previews/422/422811_5017595-hq.mp3"
     }
    ]
+  },
+  "clique-mecanico": {
+   "consulta": "curadoria manual: light switch, button click, pen click, mouse click (CC0)",
+   "relaxou": false,
+   "candidatos": [
+    {
+     "id": 217497,
+     "nome": "Switch 05.WAV",
+     "autor": "VKProduktion",
+     "licenca": "CC0",
+     "url": "https://freesound.org/people/VKProduktion/sounds/217497/",
+     "duracao": 0.16,
+     "tags": [
+      "Licht",
+      "Schalter",
+      "Switch",
+      "flashlight",
+      "lamp",
+      "light"
+     ],
+     "avaliacao": 5.0,
+     "avaliacoes": 8,
+     "downloads": 1756,
+     "previa": "https://cdn.freesound.org/previews/217/217497_4034520-hq.mp3"
+    },
+    {
+     "id": 217496,
+     "nome": "Switch 06.WAV",
+     "autor": "VKProduktion",
+     "licenca": "CC0",
+     "url": "https://freesound.org/people/VKProduktion/sounds/217496/",
+     "duracao": 0.28,
+     "tags": [
+      "Licht",
+      "Schalter",
+      "Switch",
+      "flashlight",
+      "lamp",
+      "light"
+     ],
+     "avaliacao": 5.0,
+     "avaliacoes": 8,
+     "downloads": 535,
+     "previa": "https://cdn.freesound.org/previews/217/217496_4034520-hq.mp3"
+    },
+    {
+     "id": 51167,
+     "nome": "Switch 2.wav",
+     "autor": "RutgerMuller",
+     "licenca": "CC0",
+     "url": "https://freesound.org/people/RutgerMuller/sounds/51167/",
+     "duracao": 0.324104,
+     "tags": [
+      "button",
+      "flip",
+      "flips",
+      "light",
+      "selecting",
+      "switch",
+      "switched",
+      "switches",
+      "switching",
+      "turned",
+      "turns"
+     ],
+     "avaliacao": 5.0,
+     "avaliacoes": 8,
+     "downloads": 1041,
+     "previa": "https://cdn.freesound.org/previews/51/51167_179538-hq.mp3"
+    },
+    {
+     "id": 557505,
+     "nome": "Foley_Object_Flashlight_Headlamp_SingleButton_Mono.wav",
+     "autor": "Nox_Sound",
+     "licenca": "CC0",
+     "url": "https://freesound.org/people/Nox_Sound/sounds/557505/",
+     "duracao": 0.455917,
+     "tags": [
+      "button",
+      "click",
+      "flashlight",
+      "flip",
+      "foley",
+      "headlamp",
+      "lamp",
+      "light",
+      "lightswitch",
+      "off",
+      "pocket",
+      "press",
+      "push",
+      "single",
+      "small",
+      "switch",
+      "switched",
+      "switches",
+      "switching",
+      "tascamdr05",
+      "toggle"
+     ],
+     "avaliacao": 5.0,
+     "avaliacoes": 7,
+     "downloads": 318,
+     "previa": "https://cdn.freesound.org/previews/557/557505_9250976-hq.mp3"
+    },
+    {
+     "id": 410359,
+     "nome": "Torch Click 1",
+     "autor": "BenjaminNelan",
+     "licenca": "CC0",
+     "url": "https://freesound.org/people/BenjaminNelan/sounds/410359/",
+     "duracao": 0.417959,
+     "tags": [
+      "button",
+      "click",
+      "flashlight",
+      "press",
+      "short",
+      "switch",
+      "torch",
+      "turn-on"
+     ],
+     "avaliacao": 5.0,
+     "avaliacoes": 15,
+     "downloads": 943,
+     "previa": "https://cdn.freesound.org/previews/410/410359_1196020-hq.mp3"
+    },
+    {
+     "id": 323744,
+     "nome": "pen click4.wav",
+     "autor": "Reitanna",
+     "licenca": "CC0",
+     "url": "https://freesound.org/people/Reitanna/sounds/323744/",
+     "duracao": 0.13932,
+     "tags": [
+      "click",
+      "clicking",
+      "pen"
+     ],
+     "avaliacao": 5.0,
+     "avaliacoes": 5,
+     "downloads": 314,
+     "previa": "https://cdn.freesound.org/previews/323/323744_950925-hq.mp3"
+    },
+    {
+     "id": 662319,
+     "nome": "Pen Click_ metal.wav",
+     "autor": "ARodLRU2018",
+     "licenca": "CC0",
+     "url": "https://freesound.org/people/ARodLRU2018/sounds/662319/",
+     "duracao": 0.340542,
+     "tags": [
+      "clicking",
+      "metal",
+      "pen",
+      "spring"
+     ],
+     "avaliacao": 5.0,
+     "avaliacoes": 3,
+     "downloads": 88,
+     "previa": "https://cdn.freesound.org/previews/662/662319_14526387-hq.mp3"
+    },
+    {
+     "id": 825193,
+     "nome": "Mouse Click",
+     "autor": "planet_jvk",
+     "licenca": "CC0",
+     "url": "https://freesound.org/people/planet_jvk/sounds/825193/",
+     "duracao": 0.487188,
+     "tags": [
+      "button",
+      "click",
+      "clicking",
+      "computer",
+      "mouse"
+     ],
+     "avaliacao": 5.0,
+     "avaliacoes": 5,
+     "downloads": 198,
+     "previa": "https://cdn.freesound.org/previews/825/825193_12825281-hq.mp3"
+    }
+   ]
   }
  }
 }
