@@ -27,6 +27,25 @@ O interruptor ficou dentro da variação natural e a caneta ficou perto dela. Do
 
 A pessoa recebeu um teste às cegas, um par para o interruptor e outro para a caneta, sem saber qual som é a gravação. Se ela não acertar qual é a recriação, o degrau dos cliques está vencido para esses dois objetos.
 
+## Primeiro teste às cegas: a pessoa acertou os dois
+
+A pessoa apontou a gravação nos dois pares e disse que as recriações estavam "bem ruins". As medidas tinham dado as recriações como parecidas, então a régua deixava passar o que ela ouviu. A forma de onda e o espectrograma lado a lado mostraram três erros:
+
+1. Cada camada de ruído virava um bloco plano que cortava de repente. O `envelope` do motor segura o pico até `duracao - decaimento` e só então cai 80 dB em `decaimento`, mas a descrição no registro dizia "constante de tempo da queda depois do pico", e a recriação seguiu a descrição. O guia `docs/compor/impacto-e-material.md` já registrava o comportamento certo. A descrição em `nucleo/registro.js` foi corrigida, sem mudar o motor, e a recriação passou a usar `decaimento` igual a 9,2 vezes a constante de tempo e `duracao` igual a ataque mais decaimento.
+2. O chiado de fundo da gravação era tomado como uma batida a mais, com queda longa, e virava chiado contínuo. Agora uma batida precisa ficar 20 dB acima do fundo, e a queda é medida só enquanto o som está acima dele.
+3. A equalização de um terço de oitava, com ganhos de +15 e −24 dB alternados, ressoava e borrava o ataque. Ela passou a ser de oitava, com no máximo 12 dB. O ressonador também passou a receber modos de até 1,5 ms, porque a faixa declarada de 5 ms empurrava as ressonâncias curtas do interruptor para o ruído. O motor já aceitava esses valores; o limite estava só no registro.
+
+A régua ganhou duas medidas do que a pessoa ouviu e a de 1 ms não via: a nitidez do ataque (a energia no 1 ms em volta do pico sobre a dos 10 ms) e os vãos (a fração dos primeiros 30 ms em que o som fica 30 dB abaixo do pico).
+
+| alvo | distância | envelope | nitidez (gravação / recriação) | vãos (gravação / recriação) |
+|---|---|---|---|---|
+| interruptor 217497 | 1,54 | 3,7 dB | 0,71 / 0,41 | 0,60 / 0,53 |
+| caneta 323744 | 1,60 | 7,1 dB | 0,64 / 0,82 | 0,46 / 0,59 |
+| lanterna 557505 | 1,83 | 5,1 dB | 0,84 / 0,90 | 0,83 / 0,84 |
+| lanterna 410359 | 2,00 | 4,7 dB | 0,94 / 0,90 | 0,86 / 0,92 |
+
+Ainda falta nitidez no interruptor, e a caneta ficou seca demais: na gravação, cada batida soa uns 2,5 ms de vibração densa, e a recriação dá um estalo único. Um segundo teste às cegas foi enviado com as recriações novas.
+
 ## O que vai para o núcleo
 
 O método ainda é pesquisa. Três partes servem a qualquer som e são candidatas a ir para o núcleo depois do veredito: a equalização de correspondência, a queda em duas inclinações por Schroeder e a comparação com o fundo igualado. O próximo degrau, as batidas de madeira e metal, usa o mesmo modelo modal com modos mais longos.

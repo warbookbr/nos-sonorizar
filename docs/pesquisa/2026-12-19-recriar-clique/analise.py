@@ -24,17 +24,23 @@ def envelope(x, sr, ms=0.25):
     n = max(1, int(sr * ms / 1000))
     return np.sqrt(np.convolve(x * x, np.ones(n) / n, 'same'))
 
-def inicios(x, sr, limiar_db=-26, separacao_ms=1.5, salto_db=9):
-    """micro-impactos: o envelope sobe mais de `salto_db` em 0,5 ms e passa de `limiar_db` do pico"""
+def inicios(x, sr, limiar_db=-26, separacao_ms=1.5, salto_db=9, piso=0.0, acima_piso_db=20):
+    """micro-impactos: o envelope sobe mais de `salto_db` em 0,5 ms, passa de `limiar_db` do pico e fica
+    pelo menos `acima_piso_db` acima do chiado de fundo (um repique do fundo não é batida). O instante é o
+    começo da subida: a última amostra, antes do pico local, em que o envelope estava 20 dB abaixo dele."""
     e = envelope(x, sr)
     edb = 20 * np.log10(e + 1e-9); pico = edb.max()
+    piso_db = 20 * np.log10(piso + 1e-9)
     d = int(sr * 0.0005); sep = int(sr * separacao_ms / 1000)
     lista = []
     i = d
     while i < len(x):
         if edb[i] > pico + limiar_db and edb[i] - edb[i - d] > salto_db:
             j = i + np.argmax(edb[i:i + d * 2])
-            k = max(0, i - d)
+            if edb[j] < piso_db + acima_piso_db:
+                i = j + 1; continue
+            k = j
+            while k > max(0, j - 4 * d) and edb[k] > edb[j] - 20: k -= 1
             lista.append(k)
             i = j + sep
         else:
@@ -49,10 +55,10 @@ def esprit(y, sr, K):
     Us = U[:, :K]
     Phi = np.linalg.lstsq(Us[:-1], Us[1:], rcond=None)[0]
     z = np.linalg.eigvals(Phi)
-    # polos que não decaem (chiado parado de fundo) ou que somem em menos de 2 ms (pares que se anulam,
+    # polos que não decaem (chiado parado de fundo) ou que somem em menos de 1,5 ms (pares que se anulam,
     # artefato do ajuste) não são modos de uma peça: saem antes do cálculo das amplitudes
     alfa = -np.log(np.maximum(np.abs(z), 1e-12)) * sr
-    z = z[(alfa > 6.91 / 0.4) & (alfa < 6.91 / 0.002)]
+    z = z[(alfa > 6.91 / 0.4) & (alfa < 6.91 / 0.0015)]
     if len(z) == 0: return [], np.zeros(N)
     V = np.vander(z, N, increasing=True).T
     a = np.linalg.lstsq(V, y.astype(complex), rcond=None)[0]
@@ -74,9 +80,12 @@ def queda(r, sr, piso=0.0):
     método da acústica de salas para medir o tempo de reverberação sem se enganar com o ruído: a
     inclinação rápida de 0 a -15 dB e a lenta de -15 a -35 dB (ou até o piso). Devolve as constantes de
     tempo (s), o instante da dobra e a fração da energia depois dela."""
-    e2 = np.maximum(r * r - piso * piso, 0)
-    i0 = int(np.argmax(envelope(r, sr, 0.5)))
-    e2 = e2[i0:]
+    env = envelope(r, sr, 0.5)
+    i0 = int(np.argmax(env))
+    # só o trecho em que o som está 3 dB acima do chiado de fundo: depois disso a queda é a do fundo
+    acima = np.where(env[i0:] > piso * 1.41)[0]
+    fim = i0 + (acima[-1] + 1 if len(acima) else 1)
+    e2 = np.maximum(r * r - piso * piso, 0)[i0:fim]
     if len(e2) < 20 or e2.sum() <= 0:
         return {'tauRapido': 0.001, 'tauLento': 0.001, 'dobraS': 0.0, 'fracaoLenta': 0.0, 'picoS': i0 / sr}
     sch = np.cumsum(e2[::-1])[::-1]; sdb = 10 * np.log10(sch / sch[0] + 1e-12)
@@ -85,7 +94,7 @@ def queda(r, sr, piso=0.0):
         m = (sdb <= a) & (sdb > b)
         if m.sum() < 5: return None
         k = np.polyfit(t[m], sdb[m], 1)[0]
-        return float(min(0.5, max(0.0002, -4.343 / k))) if k < 0 else None  # energia: 10 log10 e^(-2t/tau)
+        return float(min(0.5, max(0.0002, -8.686 / k))) if k < 0 else None  # constante de tempo da amplitude: a energia cai 8,686 / tau dB por segundo
     tr = tau(0, -15) or 0.001
     tl = tau(-15, -35) or tr
     idob = int(np.argmax(sdb <= -15))
@@ -123,7 +132,7 @@ def piso_de(x, sr):
 
 def analisar(x, sr, K=16):
     pico = np.abs(x).max()
-    ini = inicios(x, sr)
+    ini = inicios(x, sr, piso=piso_de(x, sr))
     fim_total = len(x)
     # fim do som: o envelope cai abaixo de -60 dB do pico por 20 ms
     e = envelope(x, sr, 1); limiar = pico * 1e-3

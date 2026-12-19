@@ -6,8 +6,9 @@ Modelo (análise e síntese modal de impactos, com resto de ruído):
     resto;
   - o sopro cai em duas inclinações (curva de Schroeder): uma queda rápida e um arrasto lento, cada um
     numa camada, e o chiado de fundo da gravação fica de fora (não é parte do clique);
-  - uma equalização de correspondência no fim (filtros de pico de um terço de oitava, de 400 Hz a 14 kHz)
-    leva a curva de timbre da recriação à da gravação, a técnica de "matching EQ" de produção de áudio.
+  - uma equalização de correspondência suave no fim (filtros de pico de uma oitava, de 500 Hz a 8 kHz, até
+    12 dB) acerta a inclinação geral do timbre, a técnica de "matching EQ" de produção de áudio. Filtros
+    estreitos e fortes (um terço de oitava, até 24 dB) foram tentados antes e ressoavam, borrando o ataque.
 Os níveis são ajustados renderizando no próprio motor: cada parte sozinha (energia igual à medida) e
 depois, em voltas, a equalização pelas bandas.
 Uso: python3 -I recriar.py <gravação.wav> <saída sem extensão> [--voltas 4] [--semente 1]"""
@@ -20,7 +21,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(AQUI, '..', '..', '..'))
 r6 = lambda v: float(f'{v:.6g}')
 lim = lambda v, a, b: min(b, max(a, v))
-CENTROS = 400 * 2 ** (np.arange(0, 15.2, 1) / 3)  # 400 Hz a 14,4 kHz
+CENTROS = 500 * 2 ** np.arange(0, 5)  # oitavas de 500 Hz a 8 kHz
 
 def ler(f):
     sr, x = wavfile.read(f)
@@ -35,7 +36,7 @@ def renderizar(itens):
 
 def bandas(x, sr):
     X = np.abs(np.fft.rfft(x, 1 << 16)) ** 2; f = np.fft.rfftfreq(1 << 16, 1 / sr)
-    return np.array([X[(f >= c * 2 ** (-1 / 6)) & (f < c * 2 ** (1 / 6))].sum() + 1e-20 for c in CENTROS])
+    return np.array([X[(f >= c * 2 ** (-1 / 2)) & (f < c * 2 ** (1 / 2))].sum() + 1e-20 for c in CENTROS])
 
 def env_ms(x, sr, n):
     k = sr // 1000; x = np.pad(x, (0, max(0, n * k - len(x))))
@@ -44,26 +45,32 @@ def env_ms(x, sr, n):
 def partes(A, escalas):
     out = []
     for k, im in enumerate(A['impactos']):
-        sub = lim(im.get('subidaS', 0.0002), 0.0002, 0.005)
-        t = r6(im['inicioS']); tm = r6(im['inicioS'] + max(0.0, sub - 0.0003)); cam = f'impacto {k + 1}'
+        # a batida fica no pico medido; uma subida mais lenta que 0,3 ms é um pré-toque fraco (a trava que
+        # encosta antes de bater), que fica de fora, e o ataque da recriação é seco
+        s0 = im.get('subidaS', 0.0002)
+        sub = min(s0, 0.0003)
+        t = r6(im['inicioS'] + max(0.0, s0 - sub)); tm = t; cam = f'impacto {k + 1}'
         modos = [m for m in im['modos'] if m['ganho'] > 1e-4][:16]
         if modos:
             gmax = max(m['ganho'] for m in modos)
             out.append((f'modos{k}', im['energiaModos'], [
                 ['ruido', {'id': f'ex{k}', 'cor': 'branco', 'dur': 0.001, 'inicio': tm, 'camada': cam}],
-                ['envelope', {'id': f'exe{k}', 'de': f'ex{k}', 'ataque': 0, 'pico': 1, 'decaimento': 0.00012, 'duracao': 0.001, 'inicio': tm, 'camada': cam}],
+                ['envelope', {'id': f'exe{k}', 'de': f'ex{k}', 'ataque': 0, 'pico': 1, 'decaimento': 0.0003, 'duracao': 0.0003, 'inicio': tm, 'camada': cam}],
                 ['ressonador', {'id': f'res{k}', 'de': f'exe{k}', 'ganho': 1, 'camada': cam, 'modos': [
-                    {'freq': r6(lim(m['freq'], 20, 20000)), 'ganho': r6(m['ganho'] / gmax), 'decaimento': r6(lim(m['t60'], 0.005, 0.3))} for m in modos]}],
+                    {'freq': r6(lim(m['freq'], 20, 20000)), 'ganho': r6(m['ganho'] / gmax), 'decaimento': r6(lim(m['t60'], 0.0015, 0.3))} for m in modos]}],
                 ['ganho', {'id': f'modos{k}', 'de': f'res{k}', 'valor': r6(escalas.get(f'modos{k}', 1)), 'camada': cam}]]))
         s = im['sopro']
         # duas camadas de sopro: a queda rápida e o arrasto lento, as duas a partir do micro-impacto
         for nome, tau, frac in (('sopro', s['tauRapido'], 1 - s['fracaoLenta']), ('arrasto', s['tauLento'], s['fracaoLenta'])):
             if frac <= 0.01 or (nome == 'arrasto' and s['tauLento'] <= s['tauRapido'] * 1.2): continue
-            d = r6(lim(min(im['duracaoS'], 5 * tau + sub + 0.001), 0.001, 1.0))
+            # o envelope do motor segura o pico até duracao - decaimento e então cai 80 dB em `decaimento`
+            # (agendarEnvelope em motor/somweb.js); uma queda exponencial desde o pico, de constante tau,
+            # é decaimento = tau ln(10^4) = 9,21 tau e duracao = ataque + decaimento
+            dec = r6(lim(9.21 * tau, 0.001, 2.0)); d = r6(sub + dec)
             out.append((f'{nome}{k}', im['energiaResto'] * frac, [
                 ['ruido', {'id': f'{nome}R{k}', 'cor': 'branco', 'dur': d, 'inicio': t, 'camada': cam}],
                 ['filtro', {'id': f'{nome}F{k}', 'de': f'{nome}R{k}', 'tipo': 'passa-banda', 'freq': r6(lim(s['centro'], 40, 18000)), 'q': r6(lim(s['centro'] / max(s['largura'], 50), 0.3, 20)), 'camada': cam}],
-                ['envelope', {'id': f'{nome}E{k}', 'de': f'{nome}F{k}', 'ataque': r6(sub), 'pico': 1, 'decaimento': r6(tau), 'duracao': d, 'inicio': t, 'camada': cam}],
+                ['envelope', {'id': f'{nome}E{k}', 'de': f'{nome}F{k}', 'ataque': r6(sub), 'pico': 1, 'decaimento': dec, 'duracao': d, 'inicio': t, 'camada': cam}],
                 ['ganho', {'id': f'{nome}{k}', 'de': f'{nome}E{k}', 'valor': r6(escalas.get(f'{nome}{k}', 1)), 'camada': cam}]]))
     return out
 
@@ -80,7 +87,7 @@ def receita(lista, semente, cama=None, eq=None):
     ult = 'mistura'
     for i, g in enumerate(eq if eq is not None else []):
         if abs(g) < 0.25: continue
-        passos.append(['filtro', {'id': f'eq{i}', 'de': ult, 'tipo': 'pico', 'freq': r6(CENTROS[i]), 'q': 4.3, 'ganho': r6(lim(g, -24, 24))}]); ult = f'eq{i}'
+        passos.append(['filtro', {'id': f'eq{i}', 'de': ult, 'tipo': 'pico', 'freq': r6(CENTROS[i]), 'q': 1.4, 'ganho': r6(lim(g, -12, 12))}]); ult = f'eq{i}'
     passos.append(['ganho', {'id': 'saida', 'de': ult, 'valor': 1}])
     return {'FORMATO': {'v': 1, 'tipo': 'som', 'runtime': 21}, 'semente': semente, 'PARAMS': {}, 'PASSOS': passos}
 
@@ -113,7 +120,7 @@ def main():
         hist.append({'volta': v, 'erroEnvelopeDb': round(e_env, 2), 'erroBandasDb': round(e_b, 2)})
         print(f'volta {v}: erro do envelope {e_env:.1f} dB, erro das bandas {e_b:.1f} dB')
         if v == voltas: break
-        eq = np.clip(eq + 0.8 * (10 * np.log10(bg / bg.sum()) - 10 * np.log10(br / br.sum())), -24, 24)
+        eq = np.clip(eq + 0.6 * (10 * np.log10(bg / bg.sum()) - 10 * np.log10(br / br.sum())), -12, 12)
     cama = None
     final = receita(lista, semente, None, eq)
     json.dump(final, open(saida + '.json', 'w'), indent=1, ensure_ascii=False)

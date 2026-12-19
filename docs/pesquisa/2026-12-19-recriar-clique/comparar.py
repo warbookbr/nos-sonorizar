@@ -5,6 +5,9 @@
   - o envelope em dB a cada milissegundo, nos primeiros 30 ms, com os dois cortados no chiado de fundo
     da gravação (o percentil 10 do envelope dela), que não é parte do clique;
   - com o chiado de fundo da gravação somado à recriação, para o fundo não contar como diferença;
+  - a nitidez do ataque (a energia no 1 ms em volta do pico sobre a dos 10 ms) e a fração de vãos (o tempo,
+    nos primeiros 30 ms, em que o som fica 30 dB abaixo do pico), as duas coisas que a pessoa ouviu e as
+    medidas de 1 ms não viam;
   - a energia por banda de um terço de oitava (dB, relativa ao total), de 500 Hz a 14 kHz.
 Uso: python3 -I comparar.py <gravação.wav> <recriação.wav> [<outra recriação.wav>...]"""
 import sys, os, numpy as np
@@ -48,6 +51,15 @@ def bandas(x, sr):
         m = (f >= c * 2 ** (-1 / 6)) & (f < c * 2 ** (1 / 6)); out.append(X[m].sum())
     out = np.array(out); return cs, 10 * np.log10(out / out.sum() + 1e-12)
 
+def nitidez(x):
+    p = int(np.argmax(np.abs(x))); k = 22
+    return np.sum(x[max(0, p - k):p + k] ** 2) / np.sum(x[max(0, p - 220):p + 220] ** 2)
+
+def vaos(x, sr):
+    k = sr // 4000; n = 120
+    e = np.array([np.sqrt(np.mean(x[i * k:(i + 1) * k] ** 2)) + 1e-9 for i in range(n)])
+    return float(np.mean(20 * np.log10(e / e.max()) < -30))
+
 sr, g = ler(sys.argv[1]); g = alinhar(g)
 FUNDO = fundo_de(g, sr)
 
@@ -71,4 +83,6 @@ for f in sys.argv[2:]:
     pg = np.percentile(eg[eg > -150], 10) - eg.max() if np.any(eg > -150) else -90
     erro = np.abs(np.maximum((er - er.max())[:30], pg) - np.maximum((eg - eg.max())[:30], pg))
     print('  erro do envelope (dB, média dos 30 ms, acima do chiado da gravação):', f'{np.mean(erro):.1f}')
+    print(f'  nitidez do ataque (energia em 1 ms em volta do pico / em 10 ms): gravação {nitidez(g):.2f}, recriação {nitidez(r):.2f}')
+    print(f'  vãos (fração dos 30 ms abaixo de -30 dB do pico, em janelas de 0,25 ms): gravação {vaos(g, sr):.2f}, recriação {vaos(r, sr):.2f}')
     print('  bandas (Hz: gravação/recriação dB):', ' '.join(f'{int(c)}:{a:.0f}/{b:.0f}' for c, a, b in zip(cs, bg, br)))

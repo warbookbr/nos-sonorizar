@@ -168,7 +168,7 @@ const DESCRICOES = {
     params: {
       ataque: { unidade: 's', faixa: [0, 5], desc: 'Tempo de subida até o pico.' },
       pico: { unidade: 'ganho', faixa: [0, 1], desc: 'Ganho linear no topo do ataque.' },
-      decaimento: { unidade: 's', faixa: [0.001, 10], desc: 'Constante de tempo da queda depois do pico.' },
+      decaimento: { unidade: 's', faixa: [0.001, 10], desc: 'Tempo da queda no fim: o envelope segura o pico até duracao menos decaimento e então cai 80 dB, em rampa exponencial, até duracao. Para cair desde o pico, sem platô, use duracao igual a ataque mais decaimento; uma queda de constante de tempo tau pede decaimento de 9,2 vezes tau.' },
       duracao: { unidade: 's', faixa: [0.001, 30], desc: 'Duração total do envelope.' },
       inicio: { unidade: 's', faixa: [0, 10], desc: 'Atraso, a partir do início do som, em que o envelope começa; atrasa junto com a fonte de uma camada atrasada.' },
     },

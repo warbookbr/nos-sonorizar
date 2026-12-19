@@ -195,7 +195,7 @@ A operação `envelope` é um processador de áudio, que transforma o sinal que 
 | --- | --- | --- | --- | --- | --- |
 | `ataque` | num | s | `0.01` | 0 a 5 | Tempo de subida até o pico. |
 | `pico` | num | ganho | `1` | 0 a 1 | Ganho linear no topo do ataque. |
-| `decaimento` | num | s | `0.1` | 0.001 a 10 | Constante de tempo da queda depois do pico. |
+| `decaimento` | num | s | `0.1` | 0.001 a 10 | Tempo da queda no fim: o envelope segura o pico até duracao menos decaimento e então cai 80 dB, em rampa exponencial, até duracao. Para cair desde o pico, sem platô, use duracao igual a ataque mais decaimento; uma queda de constante de tempo tau pede decaimento de 9,2 vezes tau. |
 | `duracao` | num | s | `0.2` | 0.001 a 30 | Duração total do envelope. |
 | `inicio` | num | s | não definido | 0 a 10 | Atraso, a partir do início do som, em que o envelope começa; atrasa junto com a fonte de uma camada atrasada. |
 
