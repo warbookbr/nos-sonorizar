@@ -9,6 +9,9 @@ Modelo (análise e síntese modal de impactos, com resto de ruído):
   - uma equalização de correspondência suave no fim (filtros de pico de uma oitava, de 500 Hz a 8 kHz, até
     12 dB) acerta a inclinação geral do timbre, a técnica de "matching EQ" de produção de áudio. Filtros
     estreitos e fortes (um terço de oitava, até 24 dB) foram tentados antes e ressoavam, borrando o ataque.
+O amortecimento e a mistura entre ressonâncias e ruído são escolhidos numa grade pela tonalidade (a
+planura espectral e o destaque do maior pico), que separa o tilintar de vidro do toque de plástico (a
+pessoa ouviu a segunda recriação do interruptor como "bolinhas de vidro se chocando").
 Os níveis são ajustados renderizando no próprio motor: cada parte sozinha (energia igual à medida) e
 depois, em voltas, a equalização pelas bandas.
 Uso: python3 -I recriar.py <gravação.wav> <saída sem extensão> [--voltas 4] [--semente 1]"""
@@ -42,7 +45,7 @@ def env_ms(x, sr, n):
     k = sr // 1000; x = np.pad(x, (0, max(0, n * k - len(x))))
     return np.array([np.sqrt(np.mean(x[i * k:(i + 1) * k] ** 2)) + 1e-9 for i in range(n)])
 
-def partes(A, escalas):
+def partes(A, escalas, amort=1.0):
     out = []
     for k, im in enumerate(A['impactos']):
         # a batida fica no pico medido; uma subida mais lenta que 0,3 ms é um pré-toque fraco (a trava que
@@ -57,7 +60,7 @@ def partes(A, escalas):
                 ['ruido', {'id': f'ex{k}', 'cor': 'branco', 'dur': 0.001, 'inicio': tm, 'camada': cam}],
                 ['envelope', {'id': f'exe{k}', 'de': f'ex{k}', 'ataque': 0, 'pico': 1, 'decaimento': 0.0003, 'duracao': 0.0003, 'inicio': tm, 'camada': cam}],
                 ['ressonador', {'id': f'res{k}', 'de': f'exe{k}', 'ganho': 1, 'camada': cam, 'modos': [
-                    {'freq': r6(lim(m['freq'], 20, 20000)), 'ganho': r6(m['ganho'] / gmax), 'decaimento': r6(lim(m['t60'], 0.0015, 0.3))} for m in modos]}],
+                    {'freq': r6(lim(m['freq'], 20, 20000)), 'ganho': r6(m['ganho'] / gmax), 'decaimento': r6(lim(m['t60'] * amort, 0.0015, 0.3))} for m in modos]}],
                 ['ganho', {'id': f'modos{k}', 'de': f'res{k}', 'valor': r6(escalas.get(f'modos{k}', 1)), 'camada': cam}]]))
         s = im['sopro']
         # duas camadas de sopro: a queda rápida e o arrasto lento, as duas a partir do micro-impacto
@@ -100,11 +103,36 @@ def main():
     i0 = A['i0']; g = x[i0:i0 + int(A['duracaoS'] * sr)]
     nms = int(A['duracaoS'] * 1000) + 1
     eg = env_ms(g, sr, nms); bg = bandas(g, sr)
-    # 1. cada parte sozinha, com a energia medida
-    base = partes(A, {})
-    sozinhas = renderizar([(n, receita([(n, e, ps)], semente)) for n, e, ps in base])
-    escalas = {n: np.sqrt(e / max(np.sum(s ** 2), 1e-20)) for (n, e, _), s in zip(base, sozinhas)}
-    lista = partes(A, escalas)
+    # 1. cada parte sozinha, com a energia medida, para cada amortecimento das ressonâncias
+    AMORT = (1.0, 0.6, 0.4, 0.25); MIX = (1.0, 0.6, 0.35)
+    bases = {am: partes(A, {}, am) for am in AMORT}
+    pedidos = [(f'{n}-{i}', receita([(n, e, ps)], semente)) for i, am in enumerate(AMORT) for n, e, ps in bases[am]]
+    sozinhas = dict(zip([p[0] for p in pedidos], renderizar(pedidos)))
+    def montar(am, mix):
+        """amortecimento: as ressonâncias duram `am` vezes o medido; mistura: a energia delas vezes `mix`, e a
+        do ruído sobe para a soma continuar a mesma"""
+        i = AMORT.index(am); base = bases[am]
+        em = sum(e for n, e, _ in base if n.startswith('modos')); es = sum(e for n, e, _ in base if not n.startswith('modos'))
+        fs = (em * (1 - mix) + es) / max(es, 1e-20)
+        esc = {n: np.sqrt(e * (mix if n.startswith('modos') else fs) / max(np.sum(sozinhas[f'{n}-{i}'] ** 2), 1e-20)) for n, e, _ in base}
+        return partes(A, esc, am)
+    piso_db = 20 * np.log10(max(A['piso'], 1e-9) / eg.max())
+    # 2. o amortecimento e a mistura cuja tonalidade (o tilintar) fica mais perto da gravação
+    tg = AN.tonalidade(g, sr)
+    grade = [(am, mix) for am in AMORT for mix in MIX]
+    rs = renderizar([(f'g{j}', receita(montar(am, mix), semente)) for j, (am, mix) in enumerate(grade)])
+    ng, vg = AN.nitidez(g), AN.vaos(g, sr)
+    def custo(r):
+        # o tilintar sozinho escolheu, na caneta, uma versão pior no resto: o custo pesa também o envelope,
+        # a nitidez do ataque e os vãos entre as batidas
+        p, k = AN.tonalidade(r, sr)
+        er = env_ms(r, sr, nms); n = min(nms, 40)
+        e_env = np.mean(np.abs(np.maximum(20 * np.log10(er / er.max()), piso_db) - np.maximum(20 * np.log10(eg / eg.max()), piso_db))[:n])
+        return abs(p - tg[0]) * 40 + abs(k - tg[1]) + 0.5 * e_env + 10 * abs(AN.nitidez(r) - ng) + 10 * abs(AN.vaos(r, sr) - vg)
+    custos = [custo(r) for r in rs]
+    am, mix = grade[int(np.argmin(custos))]
+    print(f'tonalidade da gravação: planura {tg[0]:.3f}, pico {tg[1]:.1f} dB; escolhido amortecimento {am}, mistura {mix}')
+    lista = montar(am, mix)
     eq = np.zeros(len(CENTROS)); hist = []
     piso_db = 20 * np.log10(max(A['piso'], 1e-9) / eg.max())
     def erros(r):
@@ -126,6 +154,6 @@ def main():
     json.dump(final, open(saida + '.json', 'w'), indent=1, ensure_ascii=False)
     r = renderizar([('r', final)])[0]
     wavfile.write(saida + '.wav', sr, (np.clip(r / (np.abs(r).max() + 1e-12) * 0.9, -1, 1) * 32767).astype(np.int16))
-    json.dump({'gravacao': os.path.basename(grav), 'voltas': hist, 'impactos': len(A['impactos'])}, open(saida + '-historico.json', 'w'), indent=1)
+    json.dump({'gravacao': os.path.basename(grav), 'amortecimento': am, 'misturaModos': mix, 'voltas': hist, 'impactos': len(A['impactos'])}, open(saida + '-historico.json', 'w'), indent=1)
 
 main()

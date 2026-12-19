@@ -125,6 +125,30 @@ def sopro(r, sr, piso=0.0, fundo=None):
     q = queda(r, sr, piso)
     return {'centro': c, 'largura': bw, 'tau': q['tauRapido'], **q, 'rms': float(np.sqrt(np.mean(r ** 2)))}
 
+def nitidez(x):
+    """a energia no 1 ms em volta do pico sobre a dos 10 ms (a 44,1 kHz)"""
+    p = int(np.argmax(np.abs(x))); k = 22
+    return float(np.sum(x[max(0, p - k):p + k] ** 2) / (np.sum(x[max(0, p - 220):p + 220] ** 2) + 1e-20))
+
+def vaos(x, sr):
+    """a fração dos primeiros 30 ms, em janelas de 0,25 ms, em que o som fica 30 dB abaixo do pico"""
+    k = sr // 4000; n = 120; x = np.pad(x, (0, max(0, n * k - len(x))))
+    e = np.array([np.sqrt(np.mean(x[i * k:(i + 1) * k] ** 2)) + 1e-9 for i in range(n)])
+    return float(np.mean(20 * np.log10(e / e.max()) < -30))
+
+def tonalidade(x, sr):
+    """o quanto o som tilinta: a planura espectral (média geométrica sobre média aritmética da potência, 0
+    é tom puro e 1 é ruído branco) e o quanto o maior pico se destaca da mediana, em dB, nos quadros de
+    5,8 ms entre 1 e 15 kHz que têm pelo menos 1 % da energia do quadro mais forte. Ressonâncias limpas e
+    longas (vidro) dão planura baixa e pico alto; batida amortecida (plástico) dá o contrário."""
+    from scipy.signal import stft
+    fr, _, Z = stft(x, sr, nperseg=256, noverlap=192)
+    P = np.abs(Z[(fr > 1000) & (fr < 15000)]) ** 2
+    e = P.sum(0); P = P[:, e > e.max() * 0.01]
+    plan = float(np.mean(np.exp(np.mean(np.log(P + 1e-20), 0)) / np.mean(P, 0)))
+    pico = float(np.mean(10 * np.log10(P.max(0) / np.median(P, 0))))
+    return plan, pico
+
 def piso_de(x, sr):
     """o chiado de fundo da gravação: o percentil 10 do envelope de 1 ms, sem contar o silêncio digital"""
     e = envelope(x, sr, 1); e = e[e > 1e-7]

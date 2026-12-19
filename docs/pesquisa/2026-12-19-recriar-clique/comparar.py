@@ -12,7 +12,7 @@
 Uso: python3 -I comparar.py <gravação.wav> <recriação.wav> [<outra recriação.wav>...]"""
 import sys, os, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from analise import fundo_de
+from analise import fundo_de, tonalidade
 from scipy.io import wavfile
 from scipy.signal import stft
 
@@ -85,4 +85,6 @@ for f in sys.argv[2:]:
     print('  erro do envelope (dB, média dos 30 ms, acima do chiado da gravação):', f'{np.mean(erro):.1f}')
     print(f'  nitidez do ataque (energia em 1 ms em volta do pico / em 10 ms): gravação {nitidez(g):.2f}, recriação {nitidez(r):.2f}')
     print(f'  vãos (fração dos 30 ms abaixo de -30 dB do pico, em janelas de 0,25 ms): gravação {vaos(g, sr):.2f}, recriação {vaos(r, sr):.2f}')
+    tg_, tr_ = tonalidade(g, sr), tonalidade(r, sr)
+    print(f'  tonalidade (planura / destaque do pico): gravação {tg_[0]:.3f} / {tg_[1]:.1f} dB, recriação {tr_[0]:.3f} / {tr_[1]:.1f} dB')
     print('  bandas (Hz: gravação/recriação dB):', ' '.join(f'{int(c)}:{a:.0f}/{b:.0f}' for c, a, b in zip(cs, bg, br)))

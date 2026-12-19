@@ -49,3 +49,9 @@ Ainda falta nitidez no interruptor, e a caneta ficou seca demais: na gravação,
 ## O que vai para o núcleo
 
 O método ainda é pesquisa. Três partes servem a qualquer som e são candidatas a ir para o núcleo depois do veredito: a equalização de correspondência, a queda em duas inclinações por Schroeder e a comparação com o fundo igualado. O próximo degrau, as batidas de madeira e metal, usa o mesmo modelo modal com modos mais longos.
+
+## Segundo teste às cegas: a caneta passou
+
+Na caneta, a pessoa apontou a recriação como gravação e achou que a gravação real "parece ter algo de errado". Depois de saber, disse que a recriação "esta bem boa". A caneta 323744 está vencida, e a receita aprovada é a desta rodada, que a busca de amortecimento abaixo não substitui.
+
+O interruptor ainda foi reconhecido. A pessoa ouviu a recriação como "duas bolinhas de gude/vidro se chocando" e, perguntada, disse que era o som em si, não duas batidas. Nos números, a recriação tilintava mais que a gravação: a planura espectral era 0,34 contra 0,41, e o maior pico se destacava 12,3 dB contra 10,7. A recriação passou a escolher, numa grade, o amortecimento das ressonâncias (de 1 a 0,25 vezes o medido) e a mistura entre ressonâncias e ruído. A escolha pesa juntos o tilintar, o envelope, a nitidez e os vãos. Pesar só o tilintar levou a caneta a uma versão pior no resto. O interruptor ficou com amortecimento 0,25: distância 1,51, nitidez 0,51 (gravação 0,71), vãos 0,61 (0,60) e planura 0,37 (0,41). O botão de lanterna 410359 piorou com a grade (distância 3,1), o que ainda precisa ser entendido.
