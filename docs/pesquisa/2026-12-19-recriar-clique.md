@@ -83,3 +83,19 @@ Na versão 12, três híbridos trocaram pela gravação uma parte de cada vez: o
 De 15 a 130 ms, a recriação estava 3 dB abaixo da gravação, tinha 4,7 dB a mais perto de 1 kHz e 4,4 dB a mais perto de 4 kHz, 3,5 dB a menos perto de 14 kHz, tilintava mais (planura 0,31 contra 0,38) e oscilava mais (4,8 contra 3,2 dB entre janelas de 0,25 ms). A causa do timbre: a equalização de correspondência era ajustada no som inteiro, dominado pelo ataque, e também mudava o fim. Na versão 13 a sala e o chacoalhar saem da equalização geral e ganham uma equalização própria, de oitava, ajustada só no fim da gravação, com o nível do fim acertado junto. Nível, bandas e tonalidade passaram a bater (−18,4 dB, planura 0,40 e destaque de 11,3 dB, contra −17,6 dB, 0,38 e 11,9 dB). A oscilação ainda é maior (5,2 contra 3,2 dB).
 
 Lição para o método: a equalização de correspondência deve ser feita por trecho no tempo (ataque, meio e fim), não no som inteiro.
+
+## Interruptor aprovado (versão 14)
+
+Na versão 13, as medidas do fim já batiam, e o vidro continuava. A única diferença medida que sobrava era a oscilação do fim, a 5,2 dB contra 3,2. A versão 14 tira o chacoalhar e deixa o fim só com a sala, reajustada pela equalização própria da cauda. Ela oscila 3,4 dB, e a pessoa achou "perfeito". A versão 15, com grãos mais longos, ficou para trás.
+
+O chacoalhar da versão 12 nasceu de uma leitura errada: as "batidinhas" contadas no envelope da gravação eram as flutuações naturais de um ruído, não impactos separados. A nuvem de grãos curtos as transformou em tiques nítidos, e os tiques soavam como gude. O que fazia o som soar como vidro nas versões anteriores era o fim liso demais e alto demais (camadas lisas somadas cedo), depois o timbre do fim deformado pela equalização geral, e por último os tiques.
+
+As receitas aprovadas, só com números e escritas no vocabulário do motor, estão em `docs/pesquisa/2026-12-19-recriar-clique/aprovadas/`: `caneta-323744.json` e `interruptor-217497.json`.
+
+## O que entra no método geral
+
+1. O `decaimento` do envelope é a duração da queda no fim, não uma constante de tempo; o registro já foi corrigido.
+2. O chiado parado de fundo fica de fora, mas a cauda que cai devagar acima dele é a sala e deve ser recriada.
+3. A equalização de correspondência é feita por trecho: o ataque e o corpo numa, a cauda noutra.
+4. A textura do fim conta. Ela é medida pela oscilação do envelope em janelas de 0,25 ms, e flutuação de ruído não deve ser lida como batidas.
+5. Quando a pessoa não consegue descrever a diferença, híbridos de diagnóstico, só para ouvir e fora do projeto, localizam a parte errada no tempo ou na frequência. Versões que mudam uma coisa de cada vez confirmam a correção.
