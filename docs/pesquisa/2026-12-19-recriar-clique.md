@@ -99,3 +99,16 @@ As receitas aprovadas, só com números e escritas no vocabulário do motor, est
 3. A equalização de correspondência é feita por trecho: o ataque e o corpo numa, a cauda noutra.
 4. A textura do fim conta. Ela é medida pela oscilação do envelope em janelas de 0,25 ms, e flutuação de ruído não deve ser lida como batidas.
 5. Quando a pessoa não consegue descrever a diferença, híbridos de diagnóstico, só para ouvir e fora do projeto, localizam a parte errada no tempo ou na frequência. Versões que mudam uma coisa de cada vez confirmam a correção.
+
+## As lições no método automático
+
+`recriar.py` foi reescrito com as cinco lições. O som passa a ter duas partes. O corpo são os 15 ms depois de cada micro-impacto, com ressonâncias, uma queda rápida de ruído e um pré-toque quando a subida passa de 0,6 ms. A cauda é a sala, medida acima do chiado parado de fundo. Cada parte tem a sua equalização de oitava. A grade de amortecimento e mistura inclui a versão sem ressonância nenhuma, e as voltas acertam o nível da cauda e medem a oscilação dela. Rodado sem ajuste à mão nos dois cliques aprovados, o método fica perto das versões aprovadas:
+
+| alvo | versão | distância | envelope | nitidez (grav. 0,71 / 0,64) | vãos (grav. 0,60 / 0,46) | oscilação da cauda (gravação) |
+|---|---|---|---|---|---|---|
+| interruptor 217497 | automática | 1,43 | 4,3 dB | 0,54 | 0,48 | 3,15 (3,19) |
+| interruptor 217497 | aprovada | 1,49 | 4,0 dB | 0,45 | 0,53 | 3,4 |
+| caneta 323744 | automática | 1,62 | 5,7 dB | 0,62 | 0,21 | 3,55 (3,37) |
+| caneta 323744 | aprovada | 1,60 | 7,1 dB | 0,82 | 0,59 | |
+
+Os vãos da caneta automática estão baixos: a sala preenche os silêncios entre as batidas. A pessoa vai ouvir as duas versões automáticas ao lado das gravações.
