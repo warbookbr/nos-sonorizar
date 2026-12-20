@@ -75,3 +75,11 @@ Para parar de tentar às cegas, a sessão montou dois híbridos só para ouvir, 
 Nesse trecho, de 3 a 40 ms depois do pico, a gravação cai rápido e se enche de batidinhas irregulares: umas 540 por segundo, de 35 a 42 dB abaixo do pico, que é o chacoalhar das peças de plástico. A recriação ficava 6 dB mais alta e lisa nesse trecho, e a planura era 0,28 contra 0,39. Três camadas lisas se somavam ali: a queda da batida, a segunda batida e a sala, que entrava cedo. A versão 12 troca a segunda batida lisa por uma `nuvem` de grãos de 0,25 ms (540 por segundo, em passa-banda de 7,7 kHz, com envelope de queda), faz a sala entrar aos 12 ms e mais baixa, e escolhe os níveis numa grade. A tonalidade passou a bater (0,37 e 11,6 dB, contra 0,39 e 11,6 dB na gravação), e o envelope acompanha até 45 ms. Depois disso a cauda ainda fica de 5 a 8 dB abaixo da gravação.
 
 Lições para o método geral: o híbrido de diagnóstico localiza no tempo o que a pessoa não consegue descrever, e uma batida de plástico se distingue de uma de vidro pelo chacoalhar irregular depois do ataque, não pelo ataque.
+
+## Híbridos 3 a 5: o vidro estava no fim
+
+Na versão 12, três híbridos trocaram pela gravação uma parte de cada vez: o fim a partir de 15 ms (híbrido 3), o meio entre 3 e 15 ms (híbrido 4) e os agudos acima de 5 kHz a partir de 3 ms (híbrido 5). A pessoa achou o 3 perfeito. Então os primeiros 15 ms da recriação estavam certos, e o vidro estava no fim, enquanto o som se apaga.
+
+De 15 a 130 ms, a recriação estava 3 dB abaixo da gravação, tinha 4,7 dB a mais perto de 1 kHz e 4,4 dB a mais perto de 4 kHz, 3,5 dB a menos perto de 14 kHz, tilintava mais (planura 0,31 contra 0,38) e oscilava mais (4,8 contra 3,2 dB entre janelas de 0,25 ms). A causa do timbre: a equalização de correspondência era ajustada no som inteiro, dominado pelo ataque, e também mudava o fim. Na versão 13 a sala e o chacoalhar saem da equalização geral e ganham uma equalização própria, de oitava, ajustada só no fim da gravação, com o nível do fim acertado junto. Nível, bandas e tonalidade passaram a bater (−18,4 dB, planura 0,40 e destaque de 11,3 dB, contra −17,6 dB, 0,38 e 11,9 dB). A oscilação ainda é maior (5,2 contra 3,2 dB).
+
+Lição para o método: a equalização de correspondência deve ser feita por trecho no tempo (ataque, meio e fim), não no som inteiro.
