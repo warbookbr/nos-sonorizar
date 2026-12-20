@@ -67,3 +67,11 @@ Como a pessoa não tinha como descrever melhor a diferença, a sessão passou a 
 5. A gravação tem uma cauda de sala. Depois do clique, o som fica uns 40 dB abaixo do pico entre 15 e 45 ms e cai 313 dB/s, um tempo de reverberação de uns 190 ms, centrado em 6,2 kHz. A recriação tratava esse trecho como chiado de fundo e saía seca. A versão 11 soma uma camada de ruído com essa cauda medida, e o envelope passou a acompanhar a gravação até 130 ms.
 
 O que fica para o método geral: a parte que fica acima do chiado de fundo e cai devagar depois do som é a sala, não o fundo. Ela deve ser medida e recriada, separada do chiado parado.
+
+## Híbridos de diagnóstico: o vidro estava depois do ataque
+
+Para parar de tentar às cegas, a sessão montou dois híbridos só para ouvir, fora do projeto e sem virar receita. Um tinha os 3 ms iniciais da gravação e o resto da recriação; o outro, os 3 ms iniciais da recriação e o resto da gravação. A pessoa achou o segundo "perfeito". Então o ataque da recriação já estava certo, e o vidro estava no que vem depois.
+
+Nesse trecho, de 3 a 40 ms depois do pico, a gravação cai rápido e se enche de batidinhas irregulares: umas 540 por segundo, de 35 a 42 dB abaixo do pico, que é o chacoalhar das peças de plástico. A recriação ficava 6 dB mais alta e lisa nesse trecho, e a planura era 0,28 contra 0,39. Três camadas lisas se somavam ali: a queda da batida, a segunda batida e a sala, que entrava cedo. A versão 12 troca a segunda batida lisa por uma `nuvem` de grãos de 0,25 ms (540 por segundo, em passa-banda de 7,7 kHz, com envelope de queda), faz a sala entrar aos 12 ms e mais baixa, e escolhe os níveis numa grade. A tonalidade passou a bater (0,37 e 11,6 dB, contra 0,39 e 11,6 dB na gravação), e o envelope acompanha até 45 ms. Depois disso a cauda ainda fica de 5 a 8 dB abaixo da gravação.
+
+Lições para o método geral: o híbrido de diagnóstico localiza no tempo o que a pessoa não consegue descrever, e uma batida de plástico se distingue de uma de vidro pelo chacoalhar irregular depois do ataque, não pelo ataque.
