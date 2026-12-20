@@ -55,3 +55,15 @@ O método ainda é pesquisa. Três partes servem a qualquer som e são candidata
 Na caneta, a pessoa apontou a recriação como gravação e achou que a gravação real "parece ter algo de errado". Depois de saber, disse que a recriação "esta bem boa". A caneta 323744 está vencida, e a receita aprovada é a desta rodada, que a busca de amortecimento abaixo não substitui.
 
 O interruptor ainda foi reconhecido. A pessoa ouviu a recriação como "duas bolinhas de gude/vidro se chocando" e, perguntada, disse que era o som em si, não duas batidas. Nos números, a recriação tilintava mais que a gravação: a planura espectral era 0,34 contra 0,41, e o maior pico se destacava 12,3 dB contra 10,7. A recriação passou a escolher, numa grade, o amortecimento das ressonâncias (de 1 a 0,25 vezes o medido) e a mistura entre ressonâncias e ruído. A escolha pesa juntos o tilintar, o envelope, a nitidez e os vãos. Pesar só o tilintar levou a caneta a uma versão pior no resto. O interruptor ficou com amortecimento 0,25: distância 1,51, nitidez 0,51 (gravação 0,71), vãos 0,61 (0,60) e planura 0,37 (0,41). O botão de lanterna 410359 piorou com a grade (distância 3,1), o que ainda precisa ser entendido.
+
+## Interruptor: versões que mudam uma coisa de cada vez
+
+Como a pessoa não tinha como descrever melhor a diferença, a sessão passou a mandar versões que mudam uma coisa só, sempre ao lado da gravação. Os scripts dessas versões ficaram fora do repositório, e o que se aprendeu com cada uma está abaixo.
+
+1. Cauda curta e contato macio juntos (versão 3): "mais grosso, menos vidro". A pessoa pediu "snak" no lugar de "tec".
+2. A volta do pré-toque, o ruído fraco 1,6 ms antes da batida que a recriação tinha descartado, mais um som mais áspero, com metade da ressonância trocada por ruído (versão 6): "mais perto, mas um estourinho, não um estalinho". A medida mostrou 8 dB a mais entre 1 e 2 kHz, herança do contato macio.
+3. As bandas de oitava reacertadas pela gravação (versões 7 e 8): ainda "bolinha de gude".
+4. Sem ressonância nenhuma ou com um quarto delas (versões 9 e 10): as duas soaram iguais, "gude mais grossa, mais próximo, ainda vidro". A planura subiu de 0,31 para 0,39 (gravação 0,41). A pessoa notou que a gravação "tem um reverbar diferente".
+5. A gravação tem uma cauda de sala. Depois do clique, o som fica uns 40 dB abaixo do pico entre 15 e 45 ms e cai 313 dB/s, um tempo de reverberação de uns 190 ms, centrado em 6,2 kHz. A recriação tratava esse trecho como chiado de fundo e saía seca. A versão 11 soma uma camada de ruído com essa cauda medida, e o envelope passou a acompanhar a gravação até 130 ms.
+
+O que fica para o método geral: a parte que fica acima do chiado de fundo e cai devagar depois do som é a sala, não o fundo. Ela deve ser medida e recriada, separada do chiado parado.
