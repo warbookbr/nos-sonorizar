@@ -112,3 +112,5 @@ As receitas aprovadas, só com números e escritas no vocabulário do motor, est
 | caneta 323744 | aprovada | 1,60 | 7,1 dB | 0,82 | 0,59 | |
 
 Os vãos da caneta automática estão baixos: a sala preenche os silêncios entre as batidas. A pessoa vai ouvir as duas versões automáticas ao lado das gravações.
+
+A pessoa ouviu as duas recriações automáticas ao lado das gravações e disse que "estão perfeitas". O degrau dos cliques está vencido pelo método automático, sem ajuste à mão. O próximo degrau são as batidas de madeira e metal.
