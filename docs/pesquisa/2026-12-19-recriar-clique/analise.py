@@ -161,7 +161,7 @@ def sopro(r, sr, piso=0.0, fundo=None):
 def modos_longos(y, sr, max_modos=48, piso=0.0):
     """ressonâncias que soam muito mais que 25 ms (madeira, metal), pela seleção de picos: os picos de um
     espectro de alta resolução que se destacam 10 dB da vizinhança de 400 Hz, cada um seguido no tempo por uma STFT
-    de 2048 amostras para medir a queda (reta em dB do pico até 10 dB acima do fundo) e a amplitude
+    de 2048 amostras para medir a queda (a mais lenta entre a reta em dB do trecho inteiro e a dos primeiros 15 dB) e a amplitude
     inicial. É a análise modal clássica de objetos que soam; o ESPRIT numa janela curta não mede bem um
     decaimento de segundos. Devolve também a energia nos picos (a parte tonal) e fora deles."""
     from scipy.signal import stft
@@ -195,7 +195,15 @@ def modos_longos(y, sr, max_modos=48, piso=0.0):
         ok = np.where(tr[j0:] > fundo_db[j0:] + 10)[0]
         if len(ok) < 3: continue
         fim = j0 + ok[-1] + 1
+        # duas retas: a do trecho inteiro e a dos primeiros 15 dB de queda (6 quadros no mínimo); vale a mais
+        # lenta. Uma gravação que segura o toque e depois some depressa tinha o toque encurtado pela média do
+        # som inteiro; numa que cai depressa e deixa um resto soando, quem está certa é a reta inteira
         incl = np.polyfit(tt[j0:fim], tr[j0:fim], 1)[0]
+        baixo = np.where(tr[j0:fim] < tr[j0] - 15)[0]
+        if len(baixo):
+            f15 = min(fim, j0 + max(6, int(baixo[0]) + 1))
+            i15 = np.polyfit(tt[j0:f15], tr[j0:f15], 1)[0]
+            if i15 < -1: incl = max(incl, i15)
         if incl >= -1: continue
         t60 = float(min(8.0, 60.0 / -incl))
         amp = float(2 * M[k, j0] / w_sum * 10 ** (-incl * tt[j0] / 20))

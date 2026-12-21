@@ -135,3 +135,24 @@ O método dos cliques, rodado sem mudança em quatro batidas de madeira e quatro
 | madeira 680108 (gravação estourada) | 1,908 | 1,730 |
 
 O metal 455183 e a madeira 442538 foram para um teste às cegas com a pessoa.
+
+### Primeiro teste às cegas das batidas
+
+No metal 455183 a pessoa achou a gravação e descreveu a recriação como "batendo em uma tela metálica". Preferiu a versão só com as ressonâncias do objeto, sem nenhum ruído, mas ainda "meio tímida". De três versões no volume médio da gravação (só mais forte, soando 1,6 vez mais, com 10 dB a mais de agudo), a que soa mais tempo foi aprovada: "esta perfeito" (`aprovadas/metal-455183.json`).
+
+A madeira 442538 lembrou o Minecraft à pessoa. Como o projeto não imita sons conhecidos de jogos, ela saiu dos testes, e entrou uma batida de madeira nova, a 742356 (SingleKnock_Wood, de NoisyRedFox, CC0, https://freesound.org/people/NoisyRedFox/sounds/742356/).
+
+O que entrou no método:
+
+1. A queda de cada modo é a mais lenta entre duas retas, a do trecho inteiro e a dos primeiros 15 dB. A gravação do metal segura o toque nos primeiros 150 ms e depois some depressa, e a média do som inteiro encurtava o toque. O modo principal passou de 0,28 para 0,43 s, contra 0,45 s na versão aprovada. Usar só a reta do começo piorou as batidas 140722 e 666284.
+2. Quando há objeto, três opções concorrem no fim pela distância espectral no som inteiro: ruído do corpo e da sala, só o do corpo, ou nenhum. No metal aprovado ela escolhe nenhum, como a pessoa. O custo da grade, que só olha o começo, escolhia o ruído.
+
+| Batida | Primeira rodada | Agora | Ruído escolhido |
+|---|---|---|---|
+| metal 455183 | 1,611 | 1,353 | nenhum |
+| metal 842171 | 1,498 | 1,263 | só o corpo |
+| metal 140722 | 1,452 | 1,439 | corpo e sala |
+| madeira 666284 | 2,771 | 1,752 | nenhum |
+| madeira 742356 | (nova) | 1,676 | corpo e sala |
+
+A escolha do ruído se apoia em um veredito só; o próximo teste às cegas, com a madeira 742356 e o metal 842171, é que diz se ela vale para outros sons. As receitas automáticas da caneta e do interruptor saem idênticas às aprovadas.

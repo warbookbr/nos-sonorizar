@@ -21,7 +21,7 @@ Uso: python3 -I recriar.py <gravação.wav> <saída sem extensão> [--voltas 4] 
 import sys, os, json, subprocess, tempfile, numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from scipy.io import wavfile
-from scipy.signal import butter, sosfilt
+from scipy.signal import butter, sosfilt, stft
 import analise as AN
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -63,6 +63,19 @@ def espectro(seg, sr, fundo=None):
         X = np.maximum(X - 1.5 * fb, 0)
     w = X / (X.sum() + 1e-20); c = float((w * f).sum())
     return c, float(np.sqrt((w * (f - c) ** 2).sum()))
+
+def mrstft(a, b, sr):
+    n = min(len(a), len(b)); n = max(n, 2048)
+    a = np.pad(a, (0, max(0, n - len(a))))[:n]; b = np.pad(b, (0, max(0, n - len(b))))[:n]
+    tot = 0
+    for w in (64, 128, 256, 512, 1024):
+        f, _, A = stft(a, sr, nperseg=w, noverlap=w * 3 // 4); _, _, B = stft(b, sr, nperseg=w, noverlap=w * 3 // 4)
+        m = f <= 15000
+        A = np.abs(A[m]); B = np.abs(B[m])
+        conv = np.linalg.norm(A - B) / (np.linalg.norm(A) + 1e-12)
+        logd = np.mean(np.abs(np.log(A + 1e-5) - np.log(B + 1e-5)))
+        tot += conv + logd
+    return tot / 5
 
 def oscilacao(x, sr, mascara):
     """a textura: o desvio das diferenças do envelope de 0,25 ms (dB) dentro da máscara"""
@@ -206,6 +219,9 @@ def passos_sala(sala, ganho):
 def receita(lista, semente, sala=None, g_sala=0.0, eq_corpo=None, eq_cauda=None, obj=None):
     passos = [p for _, _, ps in lista for p in ps]
     if obj is not None: passos += obj
+    if obj is not None and not lista and not g_sala:      # o objeto sozinho, sem nenhum ruído
+        passos.append(['soma', {'id': 'saida', 'de': ['objeto']}])
+        return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': passos}
     passos.append(['soma', {'id': 'corpo', 'de': [n for n, _, _ in lista]}])
     ult = 'corpo'
     for i, g in enumerate(eq_corpo if eq_corpo is not None else []):
@@ -269,7 +285,8 @@ def main():
         return abs(p - tg[0]) * 40 + abs(k - tg[1]) + 0.5 * e_env + 10 * abs(AN.nitidez(r) - ng) + 10 * abs(AN.vaos(r, sr) - vg)
     grade = [(am, mix) for am in AMORT for mix in MIX if not (mix == 0 and am != AMORT[0])]
     rs = renderizar([(f'g{j}', receita(montar(am, mix), semente, sala, g_sala, obj=obj)) for j, (am, mix) in enumerate(grade)])
-    am, mix = grade[int(np.argmin([custo(r) for r in rs]))]
+    custos = [custo(r) for r in rs]
+    am, mix = grade[int(np.argmin(custos))]
     lista = montar(am, mix)
     print(f'corpo: tilintar da gravação {tg[0]:.3f} / {tg[1]:.1f} dB; amortecimento {am}, mistura das ressonâncias {mix}; sala: {"sim" if sala else "não"}')
     # 3. equalização do corpo nas bandas do corpo, e da cauda, com o nível, nas bandas e no nível da cauda
@@ -294,11 +311,22 @@ def main():
             d = bgs - brs; eqs = np.clip(eqs + 0.7 * (d - d.mean()), -18, 18)
             g_sala *= 10 ** (-nivel / 20 * 0.8)
     final = receita(lista, semente, sala, g_sala, eqc, eqs, obj=obj)
+    ruidos = 'corpo e sala'
+    if obj is not None:
+        # quando o objeto soa, o ruído por baixo dele pode atrapalhar: no metal 455183 a pessoa ouviu "tela
+        # metálica" e preferiu o objeto sozinho. As três opções concorrem pela distância espectral no som
+        # inteiro, a medida que concordou com ela; o custo da grade só olha o começo e escolhia o ruído
+        op = [('corpo e sala', final), ('nenhum', receita([], semente, obj=obj))]
+        if sala: op.append(('só o corpo', receita(lista, semente, None, 0.0, eqc, None, obj=obj)))
+        nz = lambda y: ajustar_n(y, n) / (np.abs(y).max() + 1e-12)
+        ds = [mrstft(nz(g), nz(y), sr) for y in renderizar([(f'op{i}', q) for i, (_, q) in enumerate(op)])]
+        ruidos, final = op[int(np.argmin(ds))]
+        print('ruído sob o objeto:', ', '.join(f'{nm} {d:.3f}' for (nm, _), d in zip(op, ds)), '; escolhido:', ruidos)
     json.dump(final, open(saida + '.json', 'w'), indent=1, ensure_ascii=False)
     r = renderizar([('r', final)])[0]
     wavfile.write(saida + '.wav', sr, (np.clip(r / (np.abs(r).max() + 1e-12) * 0.9, -1, 1) * 32767).astype(np.int16))
     json.dump({'gravacao': os.path.basename(grav), 'amortecimento': am, 'misturaModos': mix, 'sala': sala, 'voltas': hist,
-               'impactos': len(A['impactos']), 'objeto': objeto}, open(saida + '-historico.json', 'w'), indent=1)
+               'impactos': len(A['impactos']), 'objeto': objeto, 'ruidos': ruidos}, open(saida + '-historico.json', 'w'), indent=1)
 
 if __name__ == "__main__":
     main()
