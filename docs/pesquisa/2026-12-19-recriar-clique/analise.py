@@ -24,6 +24,31 @@ def envelope(x, sr, ms=0.25):
     n = max(1, int(sr * ms / 1000))
     return np.sqrt(np.convolve(x * x, np.ones(n) / n, 'same'))
 
+def k_ini(edb, j, d):
+    k = j
+    while k > max(0, j - 4 * d) and edb[k] > edb[j] - 20: k -= 1
+    return k
+
+def _tonal_antes(x, sr, k, ms=10):
+    n = int(sr * ms / 1000); y = x[max(0, k - n):k]
+    if len(y) < n // 2: return 0.0
+    X = 20 * np.log10(np.abs(np.fft.rfft(y * np.hanning(len(y)), 4096)) + 1e-12); f = np.fft.rfftfreq(4096, 1 / sr)
+    m = (f > 300) & (f < 12000)
+    return float(np.percentile(X[m], 99.5) - np.median(X[m]))
+
+def _espectro_sobe(x, sr, k, ms=2.0, sobe_db=6, fracao=0.4):
+    n = int(sr * ms / 1000)
+    if k - n - 1 < 0 or k + n > len(x): return True
+    nf = 2048; f = np.fft.rfftfreq(nf, 1 / sr); w = np.hanning(n)
+    A = np.abs(np.fft.rfft(x[k - n - 1:k - 1] * w, nf)) ** 2
+    B = np.abs(np.fft.rfft(x[k:k + n] * w, nf)) ** 2
+    cs = 500 * 2 ** (np.arange(0, 15) / 3); cs = cs[cs < min(16000, sr * 0.45)]
+    sob = 0
+    for c in cs:
+        m = (f >= c / 2 ** (1 / 6)) & (f < c * 2 ** (1 / 6))
+        if 10 * np.log10((B[m].sum() + 1e-20) / (A[m].sum() + 1e-20)) > sobe_db: sob += 1
+    return sob >= fracao * len(cs)
+
 def inicios(x, sr, limiar_db=-26, separacao_ms=1.5, salto_db=9, piso=0.0, acima_piso_db=20):
     """micro-impactos: o envelope sobe mais de `salto_db` em 0,5 ms, passa de `limiar_db` do pico e fica
     pelo menos `acima_piso_db` acima do chiado de fundo (um repique do fundo não é batida). O instante é o
@@ -38,6 +63,14 @@ def inicios(x, sr, limiar_db=-26, separacao_ms=1.5, salto_db=9, piso=0.0, acima_
         if edb[i] > pico + limiar_db and edb[i] - edb[i - d] > salto_db:
             j = i + np.argmax(edb[i:i + d * 2])
             if edb[j] < piso_db + acima_piso_db:
+                i = j + 1; continue
+            # um tom que soa (madeira, metal) faz o envelope subir e descer a cada ciclo, e dois modos vizinhos
+            # batem; nos dois casos o espectro não ganha nada novo. Quando os 10 ms anteriores são tonais (pico
+            # do espectro 20 dB acima da mediana), batida nova é só a que sobe 6 dB em pelo menos 40% das bandas
+            # de terço de oitava de 500 Hz a 16 kHz, comparando 2 ms antes do começo com 2 ms depois. Num
+            # clique o antes é ruído e vale a regra de sempre.
+            kk = k_ini(edb, j, d)
+            if lista and _tonal_antes(x, sr, kk) > 20 and not _espectro_sobe(x, sr, kk):
                 i = j + 1; continue
             k = j
             while k > max(0, j - 4 * d) and edb[k] > edb[j] - 20: k -= 1
@@ -125,6 +158,59 @@ def sopro(r, sr, piso=0.0, fundo=None):
     q = queda(r, sr, piso)
     return {'centro': c, 'largura': bw, 'tau': q['tauRapido'], **q, 'rms': float(np.sqrt(np.mean(r ** 2)))}
 
+def modos_longos(y, sr, max_modos=48, piso=0.0):
+    """ressonâncias que soam muito mais que 25 ms (madeira, metal), pela seleção de picos: os picos de um
+    espectro de alta resolução que se destacam 10 dB da vizinhança de 400 Hz, cada um seguido no tempo por uma STFT
+    de 2048 amostras para medir a queda (reta em dB do pico até 10 dB acima do fundo) e a amplitude
+    inicial. É a análise modal clássica de objetos que soam; o ESPRIT numa janela curta não mede bem um
+    decaimento de segundos. Devolve também a energia nos picos (a parte tonal) e fora deles."""
+    from scipy.signal import stft
+    from scipy.ndimage import median_filter
+    y = y[: int(3 * sr)]
+    if len(y) < 2048: return [], 0.0, float(np.sum(y ** 2))
+    nf = 1 << int(np.ceil(np.log2(len(y)) + 2))
+    # janela plana no começo, onde está quase toda a energia de um som que decai, e só o último décimo
+    # afinado: uma janela de Hann inteira apagava o ataque e subestimava a parte tonal
+    jan = np.ones(len(y)); c = len(y) // 10; jan[-c:] = np.hanning(2 * c)[c:]
+    X = np.abs(np.fft.rfft(y * jan, nf)); f = np.fft.rfftfreq(nf, 1 / sr)
+    # os picos se escolhem no espectro com janela de Hann, de lóbulos laterais baixos
+    db = 20 * np.log10(np.abs(np.fft.rfft(y * np.hanning(len(y)), nf)) + 1e-12)
+    viz = median_filter(db, size=max(31, int(400 / (sr / nf))) | 1)   # vizinhança de 400 Hz
+    cand = np.where((db - viz > 10) & (f > 40) & (f < min(16000, sr * 0.45)))[0]
+    picos = [i for i in cand if db[i] >= db[max(0, i - 3):i + 4].max()]
+    picos.sort(key=lambda i: -db[i])
+    fr, tt, Z = stft(y, sr, nperseg=2048, noverlap=2048 - 256)
+    M = np.abs(Z); w_sum = np.sum(np.hanning(2048))
+    fundo_db = 20 * np.log10(np.median(M, 0) + 1e-12)
+    modos, usados = [], []
+    for i in picos:
+        fi = f[i]
+        if any(abs(fi - u) < max(15.0, 0.01 * u) for u in usados): continue
+        # frequência fina por interpolação parabólica no espectro longo
+        if 0 < i < len(db) - 1:
+            a_, b_, c_ = db[i - 1], db[i], db[i + 1]; d = 0.5 * (a_ - c_) / (a_ - 2 * b_ + c_ + 1e-12); fi = f[i] + d * (f[1] - f[0])
+        k = int(np.argmin(np.abs(fr - fi)))
+        tr = 20 * np.log10(M[k] + 1e-12)
+        j0 = int(np.argmax(tr))
+        ok = np.where(tr[j0:] > fundo_db[j0:] + 10)[0]
+        if len(ok) < 3: continue
+        fim = j0 + ok[-1] + 1
+        incl = np.polyfit(tt[j0:fim], tr[j0:fim], 1)[0]
+        if incl >= -1: continue
+        t60 = float(min(8.0, 60.0 / -incl))
+        amp = float(2 * M[k, j0] / w_sum * 10 ** (-incl * tt[j0] / 20))
+        modos.append({'freq': float(fi), 'ganho': amp, 't60': t60, 'fase': 0.0})
+        usados.append(fi)
+        if len(modos) >= max_modos: break
+    # energia tonal: a potência em volta de cada pico usado, no espectro longo, numa largura que soma a do
+    # lóbulo da janela e três vezes a meia largura do modo (6,91 / (pi T60))
+    P = X ** 2; marca = np.zeros(len(P), bool)
+    for m in modos:
+        meia = 2 * sr / len(y) + 3 * 6.91 / (np.pi * m['t60'])
+        marca[(f > m['freq'] - meia) & (f < m['freq'] + meia)] = True
+    tot = float(np.sum(y ** 2)); frac = float(P[marca].sum() / (P.sum() + 1e-20))
+    return modos, tot * frac, tot * (1 - frac)
+
 def nitidez(x):
     """a energia no 1 ms em volta do pico sobre a dos 10 ms (a 44,1 kHz)"""
     p = int(np.argmax(np.abs(x))); k = 22
@@ -182,7 +268,9 @@ def analisar(x, sr, K=16):
             rec += m['ganho'] * np.exp(-6.91 / m['t60'] * tt) * np.cos(2 * np.pi * m['freq'] * tt + m['fase'])
         resto = y - rec
         ey = envelope(y[: int(0.01 * sr)], sr)
-        impactos.append({'inicioS': float((i - t0) / sr), 'duracaoS': float(len(y) / sr), 'picoAbs': float(np.abs(y).max()),
+        longos, e_ton, e_ruido = modos_longos(y, sr, piso=piso)
+        impactos.append({'modosLongos': longos, 'energiaTonal': e_ton, 'energiaRuidoLongo': e_ruido,
+                         'inicioS': float((i - t0) / sr), 'duracaoS': float(len(y) / sr), 'picoAbs': float(np.abs(y).max()),
                          'subidaS': float(np.argmax(ey) / sr),
                          'modos': modos, 'sopro': sopro(resto, sr, piso, fundo),
                          'energiaModos': float(np.sum(rec ** 2)), 'energiaResto': float(max(0.0, np.sum(resto ** 2) - piso ** 2 * len(resto)))})

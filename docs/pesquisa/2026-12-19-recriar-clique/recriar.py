@@ -107,7 +107,18 @@ def medir(x, sr):
             tau = lim(-8.686 / incl, 0.002, 1.0) if incl < 0 else 0.1
             sala = {'inicioS': A['impactos'][0]['picoS'], 'ataqueS': lim(idx[0] / sr - A['impactos'][0]['picoS'], 0.002, 0.05),
                     'centro': c, 'largura': bw, 'tau': tau, 'energia': ec}
-    return A, g, corpo, cauda, sala
+    # o objeto: as ressonâncias que soam muito mais que o corpo (madeira, metal), medidas do pico da
+    # primeira batida até o fim; a energia nelas é a parte tonal do som inteiro
+    # a janela vai do pico da primeira batida até o envelope cair a 10 dB do chiado: num som curto e
+    # ruidoso uma janela longa enterra os modos no ruído
+    p0 = int(A['impactos'][0]['picoS'] * sr)
+    acima = np.where(ek[p0:] > piso * 3.16)[0]
+    fimj = p0 + max(int(0.05 * sr), (acima[-1] if len(acima) else 0))
+    modos, e_ton, e_res = AN.modos_longos(g[p0:fimj], sr)
+    modos = [m for m in modos if m['t60'] > 2 * CORPO_S]
+    modos.sort(key=lambda m: -m['ganho'] ** 2 * m['t60']); modos = modos[:32]
+    objeto = {'modos': modos, 'energia': e_ton} if modos and e_ton > 0.03 * (e_ton + e_res) else None
+    return A, g, corpo, cauda, sala, objeto
 
 def camada_ruido(nome, cam, t, ataque, tau, centro, largura, ganho, dur_max=2.0):
     dec = r6(lim(9.21 * tau, 0.001, dur_max)); d = r6(ataque + dec)
@@ -147,11 +158,54 @@ def partes(A, escalas, amort=1.0, mix=1.0):
                 ['ganho', {'id': f'pre{k}', 'de': f'pre{k}E', 'valor': r6(escalas.get(f'pre{k}', 1)), 'camada': cam}]]))
     return out
 
+def toques_objeto(A, max_toques=8):
+    """as batidas que tocam o objeto: até 8, as mais fortes, com força de pelo menos 0,1 da maior"""
+    emax = max(im['energiaCorpo'] for im in A['impactos'])
+    ks = [(k, float(np.sqrt(im['energiaCorpo'] / max(emax, 1e-20)))) for k, im in enumerate(A['impactos'])]
+    ks = sorted([kw for kw in ks if kw[1] >= 0.1], key=lambda kw: -kw[1])[:max_toques]
+    return sorted(ks)
+
+def passos_toque(A, k):
+    t = r6(A['impactos'][k]['picoS'] - 0.0001)
+    return [['ruido', {'id': f'obx{k}', 'cor': 'branco', 'dur': 0.001, 'inicio': t, 'camada': 'objeto'}],
+            ['envelope', {'id': f'obe{k}', 'de': f'obx{k}', 'ataque': 0, 'pico': 1, 'decaimento': 0.0003, 'duracao': 0.0003, 'inicio': t, 'camada': 'objeto'}]]
+
+def espectro_toques(A, sr, semente):
+    """o espectro de cada toque de ruído, renderizado sozinho: a resposta de um modo a um toque é o ganho
+    do modo vezes o módulo do espectro do toque na frequência dele, e o sorteio muda de toque para toque"""
+    ks = toques_objeto(A)
+    rs = renderizar([(f't{k}', {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': passos_toque(A, k) + [['soma', {'id': 'saida', 'de': [f'obe{k}']}]]}) for k, _ in ks])
+    out = {}
+    for (k, _), r in zip(ks, rs):
+        a0 = int((A['impactos'][k]['picoS'] - 0.0001) * sr); seg = r[max(0, a0 - 8):a0 + int(0.0015 * sr)]
+        out[k] = lambda f, seg=seg: float(np.abs(np.sum(seg * np.exp(-2j * np.pi * f * np.arange(len(seg)) / sr))))
+    return ks, out
+
+def passos_objeto(A, objeto, esp, valor=1.0):
+    """cada batida toca, com a sua força, um banco de ressonâncias do objeto (16 modos por banco) com os
+    ganhos corrigidos pelo espectro do seu toque, para que cada modo responda com a amplitude medida"""
+    ks, B = esp
+    ps, saidas = [], []
+    for k, w in ks:
+        ps += passos_toque(A, k)
+        M = objeto['modos']
+        gs = [m['ganho'] * w / max(B[k](m['freq']), 1e-6) for m in M]
+        for b in range(0, len(M), 16):
+            gm = max(gs[b:b + 16])
+            ps.append(['ressonador', {'id': f'obR{k}_{b}', 'de': f'obe{k}', 'ganho': 1, 'camada': 'objeto', 'modos': [
+                {'freq': r6(lim(m['freq'], 20, 20000)), 'ganho': r6(gv / gm), 'decaimento': r6(lim(m['t60'], 0.005, 10))}
+                for m, gv in zip(M[b:b + 16], gs[b:b + 16])]}])
+            ps.append(['ganho', {'id': f'obG{k}_{b}', 'de': f'obR{k}_{b}', 'valor': r6(gm * valor), 'camada': 'objeto'}])
+            saidas.append(f'obG{k}_{b}')
+    ps.append(['soma', {'id': 'objeto', 'de': saidas, 'camada': 'objeto'}])
+    return ps
+
 def passos_sala(sala, ganho):
     return camada_ruido('salaC', 'sala', sala['inicioS'], sala['ataqueS'], sala['tau'], sala['centro'], sala['largura'], ganho)
 
-def receita(lista, semente, sala=None, g_sala=0.0, eq_corpo=None, eq_cauda=None):
+def receita(lista, semente, sala=None, g_sala=0.0, eq_corpo=None, eq_cauda=None, obj=None):
     passos = [p for _, _, ps in lista for p in ps]
+    if obj is not None: passos += obj
     passos.append(['soma', {'id': 'corpo', 'de': [n for n, _, _ in lista]}])
     ult = 'corpo'
     for i, g in enumerate(eq_corpo if eq_corpo is not None else []):
@@ -164,6 +218,7 @@ def receita(lista, semente, sala=None, g_sala=0.0, eq_corpo=None, eq_cauda=None)
             if abs(g) < 0.25: continue
             passos.append(['filtro', {'id': f'eqs{i}', 'de': us, 'tipo': 'pico', 'freq': r6(BANDAS_CAUDA[i]), 'q': 1.4, 'ganho': r6(lim(g, -18, 18)), 'camada': 'sala'}]); us = f'eqs{i}'
         saidas.append(us)
+    if obj is not None: saidas.append('objeto')
     passos.append(['soma', {'id': 'saida', 'de': saidas}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': passos}
 
@@ -172,8 +227,25 @@ def main():
     arg = lambda n, d: type(d)(sys.argv[sys.argv.index(n) + 1]) if n in sys.argv else d
     voltas, semente = arg('--voltas', 4), arg('--semente', 1)
     sr, x = ler(grav)
-    A, g, corpo, cauda, sala = medir(x, sr)
+    A, g, corpo, cauda, sala, objeto = medir(x, sr)
     n = len(g); nms = n * 1000 // sr + 1
+    obj = None
+    if objeto:
+        # 0. o objeto: o espectro de cada toque corrige o sorteio do ruído; depois o nível do conjunto na
+        # energia tonal medida. O que ele já põe no corpo e na cauda sai da conta das camadas de ruído.
+        M = objeto['modos']
+        esp = espectro_toques(A, sr, semente)
+        r = ajustar_n(renderizar([('o', receita([], semente, obj=passos_objeto(A, objeto, esp)))])[0], n)
+        v = float(np.sqrt(objeto['energia'] / max(np.sum(r ** 2), 1e-20)))
+        obj = passos_objeto(A, objeto, esp, valor=v)
+        r = r * v
+        e_obj_corpo = np.sum((r * corpo) ** 2); e_obj_cauda = np.sum((r * cauda) ** 2)
+        ec_tot = sum(im['energiaCorpo'] for im in A['impactos'])
+        f_corpo = max(0.05, 1 - e_obj_corpo / max(ec_tot, 1e-20))
+        for im in A['impactos']: im['energiaCorpo'] *= f_corpo
+        if sala:
+            sala['energia'] = max(0.05 * sala['energia'], sala['energia'] - e_obj_cauda)
+        print(f'objeto: {len(M)} modos, de {M[0]["freq"]:.0f} Hz (T60 {M[0]["t60"]:.2f} s); o corpo de ruído fica com {f_corpo:.2f} da energia')
     eg = env_ms(g, sr, nms); piso_db = 20 * np.log10(max(A['piso'], 1e-9) / eg.max())
     # 1. cada camada sozinha, para a energia medida, em cada amortecimento
     AMORT = (1.0, 0.5, 0.25); MIX = (1.0, 0.5, 0.25, 0.0)
@@ -196,7 +268,7 @@ def main():
         e_env = np.mean(np.abs(np.maximum(20 * np.log10(er / er.max()), piso_db) - np.maximum(20 * np.log10(eg / eg.max()), piso_db))[:min(nms, 40)])
         return abs(p - tg[0]) * 40 + abs(k - tg[1]) + 0.5 * e_env + 10 * abs(AN.nitidez(r) - ng) + 10 * abs(AN.vaos(r, sr) - vg)
     grade = [(am, mix) for am in AMORT for mix in MIX if not (mix == 0 and am != AMORT[0])]
-    rs = renderizar([(f'g{j}', receita(montar(am, mix), semente, sala, g_sala)) for j, (am, mix) in enumerate(grade)])
+    rs = renderizar([(f'g{j}', receita(montar(am, mix), semente, sala, g_sala, obj=obj)) for j, (am, mix) in enumerate(grade)])
     am, mix = grade[int(np.argmin([custo(r) for r in rs]))]
     lista = montar(am, mix)
     print(f'corpo: tilintar da gravação {tg[0]:.3f} / {tg[1]:.1f} dB; amortecimento {am}, mistura das ressonâncias {mix}; sala: {"sim" if sala else "não"}')
@@ -205,7 +277,7 @@ def main():
     bgc = bandas(g, sr, BANDAS_CORPO, corpo); bgs = bandas(g, sr, BANDAS_CAUDA, cauda)
     eg_corpo = np.sum((g * corpo) ** 2); eg_cauda = np.sum((g * cauda) ** 2)
     for v in range(voltas + 1):
-        r = ajustar_n(renderizar([('r', receita(lista, semente, sala, g_sala, eqc, eqs))])[0], n)
+        r = ajustar_n(renderizar([('r', receita(lista, semente, sala, g_sala, eqc, eqs, obj=obj))])[0], n)
         brc = bandas(r, sr, BANDAS_CORPO, corpo)
         er = env_ms(r, sr, nms)
         e_env = float(np.mean(np.abs(np.maximum(20 * np.log10(er / er.max()), piso_db) - np.maximum(20 * np.log10(eg / eg.max()), piso_db))[:min(nms, 40)]))
@@ -221,11 +293,12 @@ def main():
         if sala:
             d = bgs - brs; eqs = np.clip(eqs + 0.7 * (d - d.mean()), -18, 18)
             g_sala *= 10 ** (-nivel / 20 * 0.8)
-    final = receita(lista, semente, sala, g_sala, eqc, eqs)
+    final = receita(lista, semente, sala, g_sala, eqc, eqs, obj=obj)
     json.dump(final, open(saida + '.json', 'w'), indent=1, ensure_ascii=False)
     r = renderizar([('r', final)])[0]
     wavfile.write(saida + '.wav', sr, (np.clip(r / (np.abs(r).max() + 1e-12) * 0.9, -1, 1) * 32767).astype(np.int16))
     json.dump({'gravacao': os.path.basename(grav), 'amortecimento': am, 'misturaModos': mix, 'sala': sala, 'voltas': hist,
-               'impactos': len(A['impactos'])}, open(saida + '-historico.json', 'w'), indent=1)
+               'impactos': len(A['impactos']), 'objeto': objeto}, open(saida + '-historico.json', 'w'), indent=1)
 
-main()
+if __name__ == "__main__":
+    main()

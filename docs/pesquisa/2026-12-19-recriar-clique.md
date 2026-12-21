@@ -114,3 +114,24 @@ As receitas aprovadas, só com números e escritas no vocabulário do motor, est
 Os vãos da caneta automática estão baixos: a sala preenche os silêncios entre as batidas. A pessoa vai ouvir as duas versões automáticas ao lado das gravações.
 
 A pessoa ouviu as duas recriações automáticas ao lado das gravações e disse que "estão perfeitas". O degrau dos cliques está vencido pelo método automático, sem ajuste à mão. O próximo degrau são as batidas de madeira e metal.
+
+## Batidas de madeira e metal: primeira rodada
+
+O método dos cliques, rodado sem mudança em quatro batidas de madeira e quatro de metal, saiu ruidoso demais: as batidas são muito mais tonais que um clique (ressonâncias que soam de 0,1 a 0,5 s), e o corpo de 15 ms com modos do ESPRIT numa janela de 25 ms não as alcançava. Três mudanças, todas no método geral:
+
+1. O detector de micro-impactos tomava cada ciclo de um tom, e o batimento de dois modos vizinhos, por batidas novas (até 55 numa batida de metal só). Quando os 10 ms anteriores são tonais (pico 20 dB acima da mediana do espectro), uma batida nova agora precisa subir 6 dB em pelo menos 40% das bandas de terço de oitava de 500 Hz a 16 kHz. Num clique o trecho anterior é ruído e a regra antiga vale; o interruptor e a caneta aprovados continuam com as mesmas batidas.
+2. As ressonâncias longas do objeto são medidas por seleção de picos num espectro de alta resolução (10 dB acima da vizinhança de 400 Hz), seguidas numa STFT para a queda e a amplitude, numa janela que vai até o som cair a 10 dB do chiado. A energia tonal é a do espectro em volta de cada pico.
+3. Na recriação, cada batida toca com a sua força um banco de ressonâncias com esses modos. O toque é um ruído de 0,2 ms, e o sorteio do ruído muda a resposta de cada modo; por isso o espectro de cada toque é medido sozinho e os ganhos dos modos são corrigidos por ele. O que o objeto já soa no corpo e na cauda sai da energia das camadas de ruído.
+
+| Batida | Distância antes | Distância agora |
+|---|---|---|
+| metal 455183 | 2,449 | 1,611 |
+| metal 842171 | 1,358 | 1,498 |
+| metal 140722 | 1,747 | 1,452 |
+| metal 334679 | 1,252 | 1,206 |
+| madeira 442538 | 1,771 | 1,320 |
+| madeira 666284 | 2,476 | 2,771 |
+| madeira 674826 (gravação estourada) | 2,062 | 2,183 |
+| madeira 680108 (gravação estourada) | 1,908 | 1,730 |
+
+O metal 455183 e a madeira 442538 foram para um teste às cegas com a pessoa.
