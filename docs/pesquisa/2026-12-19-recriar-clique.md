@@ -208,3 +208,9 @@ De quatro madeiras graves triadas, a pessoa ficou com a 193865 (Door Knock 44, d
 2. O toque do motor é seco, e a recriação tinha 21 e 24 dB a mais em 4 e 8 kHz nos primeiros 10 ms. Quando a sobra passa de 6 dB, a saída ganha um passa-baixa com o corte que deixa o ataque mais perto da gravação (2 kHz na porta): é a dureza do contato.
 
 O tubo, o graveto e o primeiro metal ficam com os mesmos toques e sem corte. A distância espectral não serviu de guia: deu 0,971 à versão que tocava só o toque leve e 0,984 à corrigida. A corrigida foi a teste às cegas. Como a porta corrigiu o método, ela deixa de contar como prova de generalização.
+
+## Madeiras próprias
+
+A porta "ainda parece minecraft", dito depois do par às cegas, sem separar a gravação da recriação. Das 12 gravações de batida ouvidas, 7 trouxeram essa lembrança, seis de madeira. Trocar de gravação não resolve, e a pessoa escolheu criar uma madeira própria.
+
+`2026-12-19-recriar-clique/madeiras.py` compõe quatro objetos sem gravação de origem, a partir de números físicos, com as lições das recriações: tronco (contato macio, grave), baú oco (a caixa de ar domina e a tampa responde), ripa (barra livre, poucas notas que soam mais) e tábua rachando (estalos de fibra antes e durante o corpo). Os valores são escolha de projeto, e não medida. O dicionário lê as quatro mais perto de caixa caindo e fogos distantes; ele não tem verbete de batida em madeira, então essa leitura diz pouco. A distância espectral às seis gravações de madeira que lembraram o jogo (1,15 a 1,29 na mais próxima) é parecida com a que essas gravações têm entre si (a partir de 1,07), e por isso não prova que as novas soem diferentes: quem diz é a pessoa.

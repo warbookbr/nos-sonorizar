@@ -1,0 +1,59 @@
+"""Madeiras próprias, sem gravação de origem: cada uma é um objeto descrito por números físicos (família e
+tamanho das ressonâncias, perda da madeira, caixa de ar, dureza e batidas), com as lições das recriações
+(muitos modos curtos, som entre as notas por oitava, dureza do contato).
+Uso: python3 -I madeiras.py <pasta de saída> [nome...]"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from encorpar import *
+
+BARRA = [1, 2.756, 5.404, 8.933, 13.34, 18.64]                      # barra livre: poucas notas, bem afastadas
+def placa(lx, ly, rng):                                             # placa apoiada: notas cada vez mais juntas
+    v = sorted(m * m / lx ** 2 + n * n / ly ** 2 for m in range(1, 9) for n in range(1, 7)); return [q / v[0] * rng.uniform(.97, 1.03) for q in v]
+
+# t60 é o da nota grave; perda diz quanto a queda encurta com a frequência; batidas são (tempo, força)
+OBJETOS = {
+    # tronco grosso atingido por outro: contato largo e macio, quase sem nota, a massa toda se mexe
+    'tronco': dict(f0=78, modos='placa', forma=(1, .62), t60=.48, perda=.6, brilho=-6, corte=1000, ar=[(62, .42, 2.0), (118, .36, 2.0)], entre=.6, batidas=[(0, 1), (.031, .35), (.046, .2)], sala=.09),
+    # baú oco e fechado: a caixa de ar fala mais que a tábua, e a tampa responde logo depois
+    'bau-oco': dict(f0=165, modos='placa', forma=(1, .8), t60=.22, perda=.5, brilho=-4, corte=2600, ar=[(98, .42, 2.0), (212, .26, 1.0)], entre=.5, batidas=[(0, 1), (.058, .3)], sala=.12),
+    # ripa comprida e seca solta no ar: poucas notas afastadas que soam bastante
+    'ripa': dict(f0=236, modos='barra', forma=None, t60=.75, perda=.45, brilho=-3, corte=5200, ar=[], entre=.12, batidas=[(0, 1)], sala=.10),
+    # tábua que racha com a pancada: estalos de fibra antes e durante o corpo da tábua
+    'tabua-rachando': dict(f0=128, modos='placa', forma=(1, .35), t60=.36, perda=.5, brilho=-3.5, corte=5000, ar=[(186, .3, 1.2)], entre=.6, batidas=[(0, .55), (.009, 1), (.021, .5), (.034, .7), (.061, .3), (.083, .16)], sala=.08),
+}
+
+def compor(nome, semente=1):
+    o = OBJETOS[nome]; rng = np.random.default_rng(sum(map(ord, nome))); P = []; saidas = []; t0 = 0.004
+    raz = BARRA if o['modos'] == 'barra' else placa(*o['forma'], rng)
+    M = []
+    for q in raz:
+        f = o['f0'] * q
+        if f > 9000 or len(M) >= 48: break
+        copias = [f] if o['modos'] != 'barra' else [f, f * 1.013]                      # a ripa não é perfeita: cada nota é um par
+        for g in copias: M.append((g, o['t60'] * q ** -o['perda'] * rng.uniform(.8, 1.2), 10 ** (o['brilho'] * np.log2(q) / 20) * rng.uniform(.45, 1)))
+    M += [(f, t, g * 2.2) for f, t, g in o['ar']]
+    for k, (t, w) in enumerate(o['batidas']):
+        t = r6(t0 + t); cam = f'batida {k + 1}'
+        P += [['ruido', {'id': f'x{k}', 'cor': 'branco', 'dur': 0.001, 'inicio': t, 'camada': cam}],
+              ['envelope', {'id': f'e{k}', 'de': f'x{k}', 'ataque': 0, 'pico': 1, 'decaimento': 0.0003, 'duracao': 0.0003, 'inicio': t, 'camada': cam}]]
+        lado = rng.uniform(.5, 1, len(M)) if k else np.ones(len(M))                    # cada batida pega o objeto num ponto
+        for b in range(0, len(M), 16):
+            P += [['ressonador', {'id': f'r{k}_{b}', 'de': f'e{k}', 'ganho': 1, 'camada': cam, 'modos': [{'freq': r6(f), 'ganho': r6(min(2, g * l)), 'decaimento': r6(max(.006, d))} for (f, d, g), l in zip(M[b:b + 16], lado[b:b + 16])]}],
+                  ['ganho', {'id': f'g{k}_{b}', 'de': f'r{k}_{b}', 'valor': r6(w), 'camada': cam}]]
+            saidas.append(f'g{k}_{b}')
+        for i, c in enumerate(OITAVAS):                                               # som entre as notas, por oitava
+            if c > 1.5 * o['corte']: break
+            v = 0.16 * w * o['entre'] * 10 ** (o['brilho'] * i / 20)
+            P += camada_ruido(f'n{k}_{i}', cam, t, 0.0005, o['t60'] / 6.91 * .55 * 2 ** (-o['perda'] * i), c, c, v); saidas.append(f'n{k}_{i}')
+    P += [['soma', {'id': 'duro', 'de': saidas}], ['filtro', {'id': 'corpo', 'de': 'duro', 'tipo': 'passa-baixa', 'freq': o['corte'], 'q': 0.6}]]
+    P += camada_ruido('sala', 'sala', r6(t0 + .006), .012, o['sala'], 600, 700, .012)                      # um ambiente pequeno, baixo
+    P.append(['soma', {'id': 'saida', 'de': ['corpo', 'sala']}])
+    return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
+
+if __name__ == '__main__':
+    dest = sys.argv[1]; nomes = sys.argv[2:] or list(OBJETOS); os.makedirs(dest, exist_ok=True); sr = 44100
+    for nm, r in zip(nomes, renderizar([(nm, compor(nm)) for nm in nomes])):
+        json.dump(compor(nm), open(f'{dest}/{nm}.json', 'w'), indent=1, ensure_ascii=False)
+        i = np.argmax(np.abs(r) > .05 * np.abs(r).max()); k = r[i:i + int(.12 * sr)]
+        y = r * min(.07 / np.sqrt(np.mean(k ** 2)), .95 / np.abs(r).max()); wavfile.write(f'{dest}/{nm}.wav', sr, (y * 32767).astype(np.int16))
+        e = AN.envelope(y, sr, 5); db = 20 * np.log10(e / e.max() + 1e-9); print(nm, 'pico', round(np.abs(y).max(), 2), 'rms', round(np.sqrt(np.mean(y[i:i + int(.12 * sr)] ** 2)), 3), 'dura até -40 dB', round(np.where(db > -40)[0][-1] / sr, 2), 's'); print('  ', np.round(tabela(y[i:], sr)).astype(int).tolist())
