@@ -1,4 +1,4 @@
-"""Protótipo, ainda fora do método: as ressonâncias curtas que dão corpo a uma batida, que a seleção de
+"""Recriação de batidas (o método geral é recriar.py), pelas ressonâncias curtas que dão corpo a uma batida, que a seleção de
 picos do som inteiro (AN.modos_longos) não vê. O ESPRIT roda em cada oitava em separado, e as amplitudes
 se ajustam à distância de espectrogramas com cada modo tocado como o motor o toca, porque o motor não
 aceita fase por modo e amplitudes medidas sem ela se cancelavam na síntese.
@@ -106,11 +106,38 @@ def passos_entre(y, sr, t0, semente=1, vezes=1.0):
     for q, r, (c, e, tau) in zip(ns, rs, med): q[-1][1]['valor'] = r6(np.sqrt(e * vezes / np.sum(r ** 2)))
     return [p for q in ns for p in q], [f'en{i}' for i in range(len(ns))]
 
+def recriar_batida(x, sr, semente=1, cheio=3.0):
+    """a batida inteira, sem escolha à mão: a janela dos toques (3 ou 10 ms) sai da distância espectral; o
+    som entre as notas, quando ajuda, entra no triplo do medido, que a pessoa preferiu no tubo; e a falta de
+    grave dos primeiros 10 ms, medida na oitava de 250 Hz, vira uma prateleira de até 10 dB"""
+    A, g, _, _, _, o = medir(x, sr); n = len(g); nz = lambda v: v / (np.abs(v).max() + 1e-12); op = []
+    for jan in (0.003, 0.010):
+        B = juntar_toques(A, jan)
+        if op and len(B['impactos']) == len(op[0][2]['impactos']): continue
+        esp = espectro_toques(B, sr, semente); m, _, _ = ajustar_objeto(B, g, o, sr, esp)
+        rc = receita([], semente, obj=passos_objeto(B, {'modos': m}, esp)); r = ajustar_n(renderizar([('a', rc)])[0], n)
+        op.append((mrstft(nz(g), nz(r), sr), jan, B, rc, r))
+    # a janela maior só ganha se for 2% melhor: num empate, menos toques é menos risco de rebatida
+    d, jan, B, rc, r = op[-1] if op[-1][0] < 0.98 * op[0][0] else op[0]
+    t0 = B['impactos'][0]['picoS'] - 0.0003; p = int(t0 * sr)
+    falta = float(-(tabela(r[p:], sr) - tabela(g[p:], sr))[0, 1]); grave = lim(falta, 0, 10)
+    # o som entre as notas só entra se, na quantidade medida, aproxima o som da gravação
+    q, ids = passos_entre(g[p:], sr, t0, semente, 1.0); ps = rc['PASSOS']
+    teste = dict(rc, PASSOS=ps[:-1] + q + [['soma', {'id': 'saida', 'de': ['objeto'] + ids}]])
+    dn = mrstft(nz(g), nz(ajustar_n(renderizar([('a', teste)])[0], n)), sr); usa = bool(dn < d)
+    if usa:
+        for s in q:
+            if s[0] == 'ganho': s[1]['valor'] = r6(s[1]['valor'] * np.sqrt(cheio))
+    else: q, ids = [], []
+    P = rc['PASSOS']; fim = P.pop(); P += q; ult = 'objeto'
+    if grave >= 2: P.append(['filtro', {'id': 'grave', 'de': 'objeto', 'tipo': 'prateleira-grave', 'freq': 450, 'ganho': r6(grave)}]); ult = 'grave'
+    fim[1]['de'] = [ult] + ids; P.append(fim)
+    return rc, g, {'janelaToquesS': jan, 'graveDb': round(grave, 1), 'entreNotas': usa, 'comEntreNotas': round(float(dn), 3), 'distancias': [(q[1], round(float(q[0]), 3)) for q in op]}
+
 if __name__ == '__main__':
     grav, saida = sys.argv[1:3]
-    sr, x = ler(grav); A, g, c, ca, s, o = medir(x, sr)
-    esp = espectro_toques(A, sr, 1); m, _, info = ajustar_objeto(A, g, o, sr, esp)
-    rc = receita([], 1, obj=passos_objeto(A, {'modos': m}, esp)); r = renderizar([('a', rc)])[0]
-    print(len(m), 'modos; candidatos, voltas e custo:', info)
+    sr, x = ler(grav); rc, g, info = recriar_batida(x, sr); r = ajustar_n(renderizar([('a', rc)])[0], len(g))
+    nz = lambda v: v / np.abs(v).max()
+    print(os.path.basename(grav), info, 'distância final', round(float(mrstft(nz(g), nz(r), sr)), 3))
     json.dump(rc, open(saida + '.json', 'w'), indent=1, ensure_ascii=False)
-    wavfile.write(saida + '.wav', sr, (r / np.abs(r).max() * 0.9 * 32767).astype(np.int16))
+    wavfile.write(saida + '.wav', sr, (nz(r) * 0.9 * 32767).astype(np.int16))

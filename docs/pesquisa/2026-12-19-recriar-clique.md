@@ -185,3 +185,15 @@ A pessoa achou boa a gravação do tubo. Da recriação disse "é bem baixo e pa
 O graveto com os graves reforçados (prateleira de 8 dB abaixo de 450 Hz) foi aprovado: "ta bom" (`aprovadas/graveto-325267.json`). O tubo de uma pancada perdeu a rebatida, mas ficou "muito fininho e baixo", apesar de ter a mesma energia da gravação em cada oitava, com diferença de até 2 dB de 250 Hz para cima.
 
 A diferença estava entre as notas. A razão entre a média e a mediana do espectro em cada oitava diz quanto as ressonâncias sobram do resto: de 60 a 300 ms ela é de 20 a 41 dB na gravação e de 57 a 65 dB na recriação (500 Hz a 8 kHz). Com 64 modos e quase silêncio entre eles, a energia certa soa como poucas notas finas. `encorpar.py` agora mede o som entre as notas, pela mediana do espectro, com nível e queda por oitava, e o acrescenta como ruído. A distância espectral foi de 1,113 para 1,017. Diferente do ruído que soou como tela metálica no metal 455183, este tem a quantidade medida só no que não é nota. Duas versões foram à pessoa: a quantidade medida e o triplo dela.
+
+O tubo com o triplo do som medido entre as notas foi aprovado: "ficou bom" (`aprovadas/tubo-426432.json`). A distância espectral preferia a quantidade medida (1,017 contra 1,070), então ela serve para dizer se o preenchimento ajuda, e a quantidade vem do ouvido da pessoa.
+
+`encorpar.py` agora recria a batida inteira sem escolha à mão: toques em até 3 ms da primeira batida forte, ou 10 ms se a distância for 2% melhor; som entre as notas no triplo do medido, só quando a quantidade medida aproxima o som da gravação; e prateleira abaixo de 450 Hz com a falta medida na oitava de 250 Hz nos primeiros 10 ms.
+
+| Som | Aprovada (à mão) | Automática | Entre as notas |
+|---|---|---|---|
+| metal 455183 | 1,530 | 1,343 | sim |
+| tubo 426432 | 1,080 | 1,070 | sim |
+| graveto 325267 | 1,389 | 1,401 | não |
+
+As automáticas do metal e do tubo foram à pessoa ao lado das aprovadas; a do graveto difere da aprovada em menos de 1 dB em todas as oitavas. As regras saíram destes mesmos sons, e ainda falta testá-las numa gravação que não ajudou a criá-las.

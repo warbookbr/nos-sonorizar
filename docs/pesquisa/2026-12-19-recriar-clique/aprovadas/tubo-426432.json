@@ -1,0 +1,1147 @@
+{
+ "FORMATO": {
+  "v": 1,
+  "tipo": "som",
+  "runtime": 21
+ },
+ "semente": 1,
+ "PARAMS": {},
+ "PASSOS": [
+  [
+   "ruido",
+   {
+    "id": "obx0",
+    "cor": "branco",
+    "dur": 0.001,
+    "inicio": 0.00164603,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "obe0",
+    "de": "obx0",
+    "ataque": 0,
+    "pico": 1,
+    "decaimento": 0.0003,
+    "duracao": 0.0003,
+    "inicio": 0.00164603,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ressonador",
+   {
+    "id": "obR0_0",
+    "de": "obe0",
+    "ganho": 1,
+    "camada": "objeto",
+    "modos": [
+     {
+      "freq": 5315.4,
+      "ganho": 1.0,
+      "decaimento": 0.0371171
+     },
+     {
+      "freq": 2676.42,
+      "ganho": 0.128649,
+      "decaimento": 0.882652
+     },
+     {
+      "freq": 261.894,
+      "ganho": 0.0642616,
+      "decaimento": 2.01701
+     },
+     {
+      "freq": 4523.33,
+      "ganho": 0.302812,
+      "decaimento": 0.142535
+     },
+     {
+      "freq": 2583.09,
+      "ganho": 0.139169,
+      "decaimento": 0.330567
+     },
+     {
+      "freq": 2907.7,
+      "ganho": 0.226252,
+      "decaimento": 0.141643
+     },
+     {
+      "freq": 4421.56,
+      "ganho": 0.207215,
+      "decaimento": 0.393733
+     },
+     {
+      "freq": 502.358,
+      "ganho": 0.0437183,
+      "decaimento": 1.99382
+     },
+     {
+      "freq": 4963.76,
+      "ganho": 0.191632,
+      "decaimento": 0.119475
+     },
+     {
+      "freq": 5329.88,
+      "ganho": 0.0845706,
+      "decaimento": 0.580358
+     },
+     {
+      "freq": 2749.24,
+      "ganho": 0.261179,
+      "decaimento": 0.362439
+     },
+     {
+      "freq": 5828.01,
+      "ganho": 0.143952,
+      "decaimento": 0.382321
+     },
+     {
+      "freq": 2816.0,
+      "ganho": 0.473035,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 2901.71,
+      "ganho": 0.072939,
+      "decaimento": 0.511742
+     },
+     {
+      "freq": 4942.95,
+      "ganho": 0.0975424,
+      "decaimento": 0.334845
+     },
+     {
+      "freq": 1149.59,
+      "ganho": 0.168315,
+      "decaimento": 0.325483
+     }
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "obG0_0",
+    "de": "obR0_0",
+    "valor": 1.40015,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ressonador",
+   {
+    "id": "obR0_16",
+    "de": "obe0",
+    "ganho": 1,
+    "camada": "objeto",
+    "modos": [
+     {
+      "freq": 1149.78,
+      "ganho": 0.257694,
+      "decaimento": 1.19974
+     },
+     {
+      "freq": 4772.8,
+      "ganho": 1.0,
+      "decaimento": 0.332536
+     },
+     {
+      "freq": 1191.02,
+      "ganho": 0.811713,
+      "decaimento": 0.427851
+     },
+     {
+      "freq": 3467.45,
+      "ganho": 0.13026,
+      "decaimento": 0.779803
+     },
+     {
+      "freq": 812.414,
+      "ganho": 0.423151,
+      "decaimento": 0.674533
+     },
+     {
+      "freq": 1453.01,
+      "ganho": 0.105137,
+      "decaimento": 0.471827
+     },
+     {
+      "freq": 92.8889,
+      "ganho": 0.0528227,
+      "decaimento": 3.77083
+     },
+     {
+      "freq": 3751.1,
+      "ganho": 0.109267,
+      "decaimento": 0.402273
+     },
+     {
+      "freq": 3503.42,
+      "ganho": 0.195816,
+      "decaimento": 0.407612
+     },
+     {
+      "freq": 4994.5,
+      "ganho": 0.089083,
+      "decaimento": 0.801289
+     },
+     {
+      "freq": 1629.17,
+      "ganho": 0.0859677,
+      "decaimento": 4.73589
+     },
+     {
+      "freq": 5828.01,
+      "ganho": 0.298851,
+      "decaimento": 0.133812
+     },
+     {
+      "freq": 1467.41,
+      "ganho": 0.586018,
+      "decaimento": 0.012
+     },
+     {
+      "freq": 996.146,
+      "ganho": 0.0263505,
+      "decaimento": 3.25495
+     },
+     {
+      "freq": 2131.08,
+      "ganho": 0.107235,
+      "decaimento": 0.219119
+     },
+     {
+      "freq": 3607.96,
+      "ganho": 0.216285,
+      "decaimento": 0.467874
+     }
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "obG0_16",
+    "de": "obR0_16",
+    "valor": 0.471398,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ressonador",
+   {
+    "id": "obR0_32",
+    "de": "obe0",
+    "ganho": 1,
+    "camada": "objeto",
+    "modos": [
+     {
+      "freq": 8940.24,
+      "ganho": 1.0,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 2719.97,
+      "ganho": 0.187029,
+      "decaimento": 0.941685
+     },
+     {
+      "freq": 3002.78,
+      "ganho": 0.135916,
+      "decaimento": 0.367784
+     },
+     {
+      "freq": 4773.78,
+      "ganho": 0.470573,
+      "decaimento": 0.737883
+     },
+     {
+      "freq": 886.984,
+      "ganho": 0.48838,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 1773.97,
+      "ganho": 0.382821,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 812.414,
+      "ganho": 0.218744,
+      "decaimento": 1.92724
+     },
+     {
+      "freq": 1467.41,
+      "ganho": 0.396698,
+      "decaimento": 0.0302571
+     },
+     {
+      "freq": 502.358,
+      "ganho": 0.0816085,
+      "decaimento": 0.697837
+     },
+     {
+      "freq": 1207.29,
+      "ganho": 0.259226,
+      "decaimento": 1.22772
+     },
+     {
+      "freq": 11418.1,
+      "ganho": 0.384672,
+      "decaimento": 0.127078
+     },
+     {
+      "freq": 4354.58,
+      "ganho": 0.545425,
+      "decaimento": 0.502779
+     },
+     {
+      "freq": 2818.34,
+      "ganho": 0.21711,
+      "decaimento": 0.414244
+     },
+     {
+      "freq": 5439.69,
+      "ganho": 0.180633,
+      "decaimento": 0.265061
+     },
+     {
+      "freq": 6132.65,
+      "ganho": 0.2258,
+      "decaimento": 0.0693274
+     },
+     {
+      "freq": 349.12,
+      "ganho": 0.187473,
+      "decaimento": 0.132407
+     }
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "obG0_32",
+    "de": "obR0_32",
+    "valor": 0.228852,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ressonador",
+   {
+    "id": "obR0_48",
+    "de": "obe0",
+    "ganho": 1,
+    "camada": "objeto",
+    "modos": [
+     {
+      "freq": 3503.42,
+      "ganho": 0.541996,
+      "decaimento": 0.142664
+     },
+     {
+      "freq": 13027.6,
+      "ganho": 0.477513,
+      "decaimento": 0.108829
+     },
+     {
+      "freq": 12521.9,
+      "ganho": 0.917422,
+      "decaimento": 0.0718004
+     },
+     {
+      "freq": 1191.02,
+      "ganho": 0.612268,
+      "decaimento": 1.22243
+     },
+     {
+      "freq": 1408.0,
+      "ganho": 0.813244,
+      "decaimento": 0.012
+     },
+     {
+      "freq": 5439.69,
+      "ganho": 0.139194,
+      "decaimento": 0.757318
+     },
+     {
+      "freq": 1629.17,
+      "ganho": 1.0,
+      "decaimento": 0.006
+     },
+     {
+      "freq": 4507.05,
+      "ganho": 0.0971759,
+      "decaimento": 0.552738
+     },
+     {
+      "freq": 14191.8,
+      "ganho": 0.379072,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 4994.5,
+      "ganho": 0.0900071,
+      "decaimento": 0.280451
+     },
+     {
+      "freq": 1773.97,
+      "ganho": 0.282303,
+      "decaimento": 0.012
+     },
+     {
+      "freq": 1467.41,
+      "ganho": 0.426533,
+      "decaimento": 0.006
+     },
+     {
+      "freq": 1453.01,
+      "ganho": 0.35919,
+      "decaimento": 0.006
+     },
+     {
+      "freq": 4523.33,
+      "ganho": 0.127376,
+      "decaimento": 0.0498873
+     },
+     {
+      "freq": 4772.8,
+      "ganho": 0.128515,
+      "decaimento": 0.116388
+     },
+     {
+      "freq": 4963.76,
+      "ganho": 0.0738241,
+      "decaimento": 0.0418162
+     }
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "obG0_48",
+    "de": "obR0_48",
+    "valor": 0.072407,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "obx1",
+    "cor": "branco",
+    "dur": 0.001,
+    "inicio": 0.00414036,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "obe1",
+    "de": "obx1",
+    "ataque": 0,
+    "pico": 1,
+    "decaimento": 0.0003,
+    "duracao": 0.0003,
+    "inicio": 0.00414036,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ressonador",
+   {
+    "id": "obR1_0",
+    "de": "obe1",
+    "ganho": 1,
+    "camada": "objeto",
+    "modos": [
+     {
+      "freq": 5315.4,
+      "ganho": 1.0,
+      "decaimento": 0.0371171
+     },
+     {
+      "freq": 2676.42,
+      "ganho": 0.115544,
+      "decaimento": 0.882652
+     },
+     {
+      "freq": 261.894,
+      "ganho": 0.056632,
+      "decaimento": 2.01701
+     },
+     {
+      "freq": 4523.33,
+      "ganho": 0.284413,
+      "decaimento": 0.142535
+     },
+     {
+      "freq": 2583.09,
+      "ganho": 0.124871,
+      "decaimento": 0.330567
+     },
+     {
+      "freq": 2907.7,
+      "ganho": 0.203726,
+      "decaimento": 0.141643
+     },
+     {
+      "freq": 4421.56,
+      "ganho": 0.193616,
+      "decaimento": 0.393733
+     },
+     {
+      "freq": 502.358,
+      "ganho": 0.0385563,
+      "decaimento": 1.99382
+     },
+     {
+      "freq": 4963.76,
+      "ganho": 0.18537,
+      "decaimento": 0.119475
+     },
+     {
+      "freq": 5329.88,
+      "ganho": 0.0847039,
+      "decaimento": 0.580358
+     },
+     {
+      "freq": 2749.24,
+      "ganho": 0.234757,
+      "decaimento": 0.362439
+     },
+     {
+      "freq": 5828.01,
+      "ganho": 0.153813,
+      "decaimento": 0.382321
+     },
+     {
+      "freq": 2816.0,
+      "ganho": 0.425493,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 2901.71,
+      "ganho": 0.0656724,
+      "decaimento": 0.511742
+     },
+     {
+      "freq": 4942.95,
+      "ganho": 0.0941971,
+      "decaimento": 0.334845
+     },
+     {
+      "freq": 1149.59,
+      "ganho": 0.149025,
+      "decaimento": 0.325483
+     }
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "obG1_0",
+    "de": "obR1_0",
+    "valor": 4.56727,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ressonador",
+   {
+    "id": "obR1_16",
+    "de": "obe1",
+    "ganho": 1,
+    "camada": "objeto",
+    "modos": [
+     {
+      "freq": 1149.78,
+      "ganho": 0.239261,
+      "decaimento": 1.19974
+     },
+     {
+      "freq": 4772.8,
+      "ganho": 1.0,
+      "decaimento": 0.332536
+     },
+     {
+      "freq": 1191.02,
+      "ganho": 0.753893,
+      "decaimento": 0.427851
+     },
+     {
+      "freq": 3467.45,
+      "ganho": 0.123978,
+      "decaimento": 0.779803
+     },
+     {
+      "freq": 812.414,
+      "ganho": 0.391959,
+      "decaimento": 0.674533
+     },
+     {
+      "freq": 1453.01,
+      "ganho": 0.0978624,
+      "decaimento": 0.471827
+     },
+     {
+      "freq": 92.8889,
+      "ganho": 0.0488038,
+      "decaimento": 3.77083
+     },
+     {
+      "freq": 3751.1,
+      "ganho": 0.104605,
+      "decaimento": 0.402273
+     },
+     {
+      "freq": 3503.42,
+      "ganho": 0.186495,
+      "decaimento": 0.407612
+     },
+     {
+      "freq": 4994.5,
+      "ganho": 0.0905935,
+      "decaimento": 0.801289
+     },
+     {
+      "freq": 1629.17,
+      "ganho": 0.0801457,
+      "decaimento": 4.73589
+     },
+     {
+      "freq": 5828.01,
+      "ganho": 0.334857,
+      "decaimento": 0.133812
+     },
+     {
+      "freq": 1467.41,
+      "ganho": 0.545539,
+      "decaimento": 0.012
+     },
+     {
+      "freq": 996.146,
+      "ganho": 0.0244376,
+      "decaimento": 3.25495
+     },
+     {
+      "freq": 2131.08,
+      "ganho": 0.100447,
+      "decaimento": 0.219119
+     },
+     {
+      "freq": 3607.96,
+      "ganho": 0.206407,
+      "decaimento": 0.467874
+     }
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "obG1_16",
+    "de": "obR1_16",
+    "valor": 1.46636,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ressonador",
+   {
+    "id": "obR1_32",
+    "de": "obe1",
+    "ganho": 1,
+    "camada": "objeto",
+    "modos": [
+     {
+      "freq": 8940.24,
+      "ganho": 1.0,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 2719.97,
+      "ganho": 0.104276,
+      "decaimento": 0.941685
+     },
+     {
+      "freq": 3002.78,
+      "ganho": 0.0760242,
+      "decaimento": 0.367784
+     },
+     {
+      "freq": 4773.78,
+      "ganho": 0.278458,
+      "decaimento": 0.737883
+     },
+     {
+      "freq": 886.984,
+      "ganho": 0.2678,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 1773.97,
+      "ganho": 0.211459,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 812.414,
+      "ganho": 0.119891,
+      "decaimento": 1.92724
+     },
+     {
+      "freq": 1467.41,
+      "ganho": 0.218513,
+      "decaimento": 0.0302571
+     },
+     {
+      "freq": 502.358,
+      "ganho": 0.0446582,
+      "decaimento": 0.697837
+     },
+     {
+      "freq": 1207.29,
+      "ganho": 0.142477,
+      "decaimento": 1.22772
+     },
+     {
+      "freq": 11418.1,
+      "ganho": 0.231978,
+      "decaimento": 0.127078
+     },
+     {
+      "freq": 4354.58,
+      "ganho": 0.315231,
+      "decaimento": 0.502779
+     },
+     {
+      "freq": 2818.34,
+      "ganho": 0.121178,
+      "decaimento": 0.414244
+     },
+     {
+      "freq": 5439.69,
+      "ganho": 0.113669,
+      "decaimento": 0.265061
+     },
+     {
+      "freq": 6132.65,
+      "ganho": 0.157288,
+      "decaimento": 0.0693274
+     },
+     {
+      "freq": 349.12,
+      "ganho": 0.102536,
+      "decaimento": 0.132407
+     }
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "obG1_32",
+    "de": "obR1_32",
+    "valor": 1.20311,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ressonador",
+   {
+    "id": "obR1_48",
+    "de": "obe1",
+    "ganho": 1,
+    "camada": "objeto",
+    "modos": [
+     {
+      "freq": 3503.42,
+      "ganho": 0.553694,
+      "decaimento": 0.142664
+     },
+     {
+      "freq": 13027.6,
+      "ganho": 0.378825,
+      "decaimento": 0.108829
+     },
+     {
+      "freq": 12521.9,
+      "ganho": 0.796821,
+      "decaimento": 0.0718004
+     },
+     {
+      "freq": 1191.02,
+      "ganho": 0.609962,
+      "decaimento": 1.22243
+     },
+     {
+      "freq": 1408.0,
+      "ganho": 0.811644,
+      "decaimento": 0.012
+     },
+     {
+      "freq": 5439.69,
+      "ganho": 0.158788,
+      "decaimento": 0.757318
+     },
+     {
+      "freq": 1629.17,
+      "ganho": 1.0,
+      "decaimento": 0.006
+     },
+     {
+      "freq": 4507.05,
+      "ganho": 0.102575,
+      "decaimento": 0.552738
+     },
+     {
+      "freq": 14191.8,
+      "ganho": 0.252083,
+      "decaimento": 0.03
+     },
+     {
+      "freq": 4994.5,
+      "ganho": 0.0981824,
+      "decaimento": 0.280451
+     },
+     {
+      "freq": 1773.97,
+      "ganho": 0.282681,
+      "decaimento": 0.012
+     },
+     {
+      "freq": 1467.41,
+      "ganho": 0.425915,
+      "decaimento": 0.006
+     },
+     {
+      "freq": 1453.01,
+      "ganho": 0.358624,
+      "decaimento": 0.006
+     },
+     {
+      "freq": 4523.33,
+      "ganho": 0.13457,
+      "decaimento": 0.0498873
+     },
+     {
+      "freq": 4772.8,
+      "ganho": 0.137851,
+      "decaimento": 0.116388
+     },
+     {
+      "freq": 4963.76,
+      "ganho": 0.0803258,
+      "decaimento": 0.0418162
+     }
+    ]
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "obG1_48",
+    "de": "obR1_48",
+    "valor": 0.20998,
+    "camada": "objeto"
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "objeto",
+    "de": [
+     "obG0_0",
+     "obG0_16",
+     "obG0_32",
+     "obG0_48",
+     "obG1_0",
+     "obG1_16",
+     "obG1_32",
+     "obG1_48"
+    ],
+    "camada": "objeto"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "en0R",
+    "cor": "branco",
+    "dur": 0.865912,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "en0F",
+    "de": "en0R",
+    "tipo": "passa-banda",
+    "freq": 494.975,
+    "q": 1.0,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "en0E",
+    "de": "en0F",
+    "ataque": 0.0005,
+    "pico": 1,
+    "decaimento": 0.865412,
+    "duracao": 0.865912,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "en0",
+    "de": "en0E",
+    "valor": 0.067367,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "en1R",
+    "cor": "branco",
+    "dur": 0.849479,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "en1F",
+    "de": "en1R",
+    "tipo": "passa-banda",
+    "freq": 989.949,
+    "q": 1.0,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "en1E",
+    "de": "en1F",
+    "ataque": 0.0005,
+    "pico": 1,
+    "decaimento": 0.848979,
+    "duracao": 0.849479,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "en1",
+    "de": "en1E",
+    "valor": 0.179186,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "en2R",
+    "cor": "branco",
+    "dur": 0.562262,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "en2F",
+    "de": "en2R",
+    "tipo": "passa-banda",
+    "freq": 1979.9,
+    "q": 1.0,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "en2E",
+    "de": "en2F",
+    "ataque": 0.0005,
+    "pico": 1,
+    "decaimento": 0.561762,
+    "duracao": 0.562262,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "en2",
+    "de": "en2E",
+    "valor": 0.433667,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "en3R",
+    "cor": "branco",
+    "dur": 0.525137,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "en3F",
+    "de": "en3R",
+    "tipo": "passa-banda",
+    "freq": 3959.8,
+    "q": 1.0,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "en3E",
+    "de": "en3F",
+    "ataque": 0.0005,
+    "pico": 1,
+    "decaimento": 0.524637,
+    "duracao": 0.525137,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "en3",
+    "de": "en3E",
+    "valor": 0.694766,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "en4R",
+    "cor": "branco",
+    "dur": 0.329339,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "en4F",
+    "de": "en4R",
+    "tipo": "passa-banda",
+    "freq": 7919.6,
+    "q": 1.0,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "en4E",
+    "de": "en4F",
+    "ataque": 0.0005,
+    "pico": 1,
+    "decaimento": 0.328839,
+    "duracao": 0.329339,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "en4",
+    "de": "en4E",
+    "valor": 0.241428,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "en5R",
+    "cor": "branco",
+    "dur": 0.230568,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "en5F",
+    "de": "en5R",
+    "tipo": "passa-banda",
+    "freq": 15839.2,
+    "q": 1.0,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "en5E",
+    "de": "en5F",
+    "ataque": 0.0005,
+    "pico": 1,
+    "decaimento": 0.230068,
+    "duracao": 0.230568,
+    "inicio": 0.00144603,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "en5",
+    "de": "en5E",
+    "valor": 0.0728412,
+    "camada": "entre as notas"
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "saida",
+    "de": [
+     "objeto",
+     "en0",
+     "en1",
+     "en2",
+     "en3",
+     "en4",
+     "en5"
+    ]
+   }
+  ]
+ ]
+}
