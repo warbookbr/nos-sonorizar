@@ -145,7 +145,7 @@ def tabua_quebrando(semente=1, medida=True, g_seco=14.0, rasgo=.6, saltos=55, se
     P.append(['soma', {'id': 'saida', 'de': ['denso' if drive else fim]}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
-def viga_partindo(semente=1, rupturas=((0, 1),), rasgo=.12, corpo=.5, grave=90, estouro=2, drive=6.0, pico=1.0):
+def viga_partindo(semente=1, rupturas=((0, 1),), rasgo=.12, corpo=.5, grave=90, estouro=2, drive=6.0, pico=1.0, soa=.15):
     """viga partindo, a partir da tabua_quebrando: mesma secura e mesmo corpo, em outra escala. A tábua era um chiado de
     fibras finas, e a pessoa ouviu "um rasguinho". Aqui cada ruptura é um golpe: um choque de pressão largo, que
     empurra a peça, com um estouro de 6 ms de fibras por cima. O rasgo fica baixo, só para ligar uma à outra"""
@@ -162,7 +162,7 @@ def viga_partindo(semente=1, rupturas=((0, 1),), rasgo=.12, corpo=.5, grave=90, 
     f = 330.0; M = []
     while len(M) < 16: M.append({'freq': r6(f), 'ganho': r6(rng.uniform(.5, 1)), 'decaimento': r6(.04 * (f / 330) ** -.45)}); f *= rng.uniform(1.12, 1.3)
     f = float(grave); G = []
-    while len(G) < 14: G.append({'freq': r6(f), 'ganho': r6(rng.uniform(.6, 1)), 'decaimento': r6(.15 * (f / grave) ** -.5)}); f *= rng.uniform(1.13, 1.28)
+    while len(G) < 14: G.append({'freq': r6(f), 'ganho': r6(rng.uniform(.6, 1)), 'decaimento': r6(soa * (f / grave) ** -.5)}); f *= rng.uniform(1.13, 1.28)
     P += [['ressonador', {'id': 'peca', 'de': 'tudo', 'ganho': .10, 'modos': M, 'camada': 'peça'}], ['ressonador', {'id': 'grossa', 'de': 'batida', 'ganho': r6(corpo * .1), 'modos': G, 'camada': 'corpo'}],
           ['filtro', {'id': 'agudo', 'de': 'tudo', 'tipo': 'passa-alta', 'freq': 900, 'q': .6, 'camada': 'estouro'}], ['ganho', {'id': 'secoG', 'de': 'agudo', 'valor': estouro, 'camada': 'estouro'}],
           ['soma', {'id': 'junto', 'de': ['peca', 'grossa', 'secoG']}], ['ganho', {'id': 'nivel', 'de': 'junto', 'valor': r6(1 / pico)}],
@@ -191,6 +191,8 @@ def gravetos_secos(semente=1, t60=.17, grave=.12):
     P.append(['soma', {'id': 'saida', 'de': ['pecaA', 'pecaB', 'seco', 'sala']}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
+# avisos fracos e um golpe principal de cinco rupturas coladas: a força vem do contraste entre os dois
+GOLPE_MAIOR = ((0, .22), (.026, .35), (.041, .3), (.083, 1), (.0875, .95), (.094, .9), (.103, .7), (.121, .45))
 ESPECIAIS = {'pano-rasgando': pano_rasgando, 'gravetos-secos': gravetos_secos, 'gravetos-grossos': lambda s: gravetos_secos(s, .30, .55),
              'tabua-quebrando': tabua_quebrando,
              'tabua-quebrando-seca': lambda s: tabua_quebrando(s, seco=.5, drive=3., pico=7.64),
@@ -199,6 +201,8 @@ ESPECIAIS = {'pano-rasgando': pano_rasgando, 'gravetos-secos': gravetos_secos, '
              'tabua-quebrando-grossa': lambda s: tabua_quebrando(s, seco=.5, drive=4., pico=11.464, corpo=.15, grave=95),
              'viga-partindo': lambda s: viga_partindo(s, ((0, .7), (.019, .55), (.047, 1)), corpo=.4, estouro=14, drive=12., pico=12.833),
              'viga-partindo-grande': lambda s: viga_partindo(s, ((0, .45), (.026, .7), (.041, .5), (.083, 1), (.102, .6)), corpo=.4, estouro=14, drive=12., pico=12.994), 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False)}
+             'viga-partindo-forte': lambda s: viga_partindo(s, GOLPE_MAIOR, corpo=.7, estouro=24, drive=16., grave=75, soa=.20, pico=21.481),
+             'viga-partindo-maxima': lambda s: viga_partindo(s, GOLPE_MAIOR, corpo=.7, estouro=30, drive=24., grave=70, soa=.24, pico=27.226),
 _compor = compor
 def compor(nome, semente=1): return ESPECIAIS[nome](semente) if nome in ESPECIAIS else _compor(nome, semente)
 
