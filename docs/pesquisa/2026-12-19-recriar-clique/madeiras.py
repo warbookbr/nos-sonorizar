@@ -23,7 +23,7 @@ OBJETOS = {
     # inteira de novo, e as seis batidas soaram como batuque
     'tabua-rachando': dict(f0=128, modos='placa', forma=(1, .35), t60=.32, perda=.5, brilho=-3.5, corte=5000, ar=[(186, .3, 1.0)], entre=.6, batidas=[(0, 1)], estalos=16, sala=.08),
     # o mesmo tronco em dois tamanhos: o maior vibra mais devagar e soa por mais tempo
-    'tronco-grande': dict(f0=50, modos='placa', forma=(1, .62), t60=.65, perda=.6, brilho=-6, corte=700, ar=[(46, .5, 2.0), (84, .48, 2.0), (138, .3, 1.2)], entre=.6, batidas=[(0, 1), (.045, .35), (.068, .2)], sala=.12),
+    'tronco-grande': dict(f0=50, modos='placa', forma=(1, .62), t60=.65, perda=.6, brilho=-6, corte=700, ar=[(46, .5, 2.0), (84, .48, 2.0), (138, .3, 1.2)], entre=.6, batidas=[(0, 1)], sala=.12),
     'tronco-pequeno': dict(f0=150, modos='placa', forma=(1, .62), t60=.26, perda=.6, brilho=-5, corte=2000, ar=[(155, .24, 2.0), (290, .18, 1.5)], entre=.6, batidas=[(0, 1), (.022, .3)], sala=.07),
 }
 
