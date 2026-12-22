@@ -164,3 +164,14 @@ A pessoa achou as duas gravações. A madeira 742356 foi reconhecida porque lemb
 No metal 842171 a gravação "tem mais encorporação", e a recriação "até tem um tilintar mas bem fino". Entre 10 e 50 ms a recriação tinha de 3 a 12 dB a menos em todas as oitavas de 250 Hz a 1 kHz e de 4 e 8 kHz: faltavam as ressonâncias curtas, escondidas na seleção de picos do som inteiro. O protótipo `encorpar.py` as encontra oitava por oitava e ajusta as amplitudes com as fases que o motor produz. Nesse trecho a falta caiu de 9,4 para 4,4 dB em 500 Hz e de 6,5 para 3,8 dB em 8 kHz, embora a distância espectral quase não mude (1,401 para 1,399). Melhora também o metal 455183 (1,486 para 1,416), mas piora o 140722 e a madeira 742356, em que o ruído do corpo e da sala faz falta; por isso ainda não entra no método, e espera o veredito da pessoa.
 
 A pessoa reconheceu também o metal 842171 como som do Minecraft. Ele saiu dos testes, junto com as duas versões encorpadas, que não chegaram a ter veredito. São três gravações em cinco com essa lembrança (442538, 742356 e 842171), então a ordem do trabalho muda: a pessoa ouve a gravação e diz se lembra algum jogo antes de ela virar alvo de recriação. As gravações 442538 e 842171 continuam entre as que medem as famílias de impacto, onde só entram como números de uma média; tirá-las de lá é decisão em aberto.
+
+### Gravações triadas pela pessoa
+
+De quatro gravações novas ouvidas antes da recriação, a pessoa aceitou o tubo de metal 426432 (Tube hit 03, de dersinnsspace, CC0, https://freesound.org/people/dersinnsspace/sounds/426432/) e descreveu a madeira 325267 (Wood impact 1, CC0, https://freesound.org/s/325267/) como "um gravetinho leve caindo no chão"; ela segue como graveto. A 795628 "parece um tambor/instrumento" e saiu. A 741357 ficou sem comentário e não foi usada.
+
+| Som | Distância, método atual | Distância, `encorpar.py` |
+|---|---|---|
+| tubo 426432 | 1,105 | 0,954 |
+| graveto 325267 | 1,218 | 1,128 |
+
+Nos dois as ressonâncias por oitava, sem camada de ruído, saíram mais perto da gravação, e são elas que vão ao teste às cegas. No graveto ainda sobram de 5 a 9 dB acima de 2 kHz entre 10 e 50 ms.
