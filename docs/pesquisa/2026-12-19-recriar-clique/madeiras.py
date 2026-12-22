@@ -16,10 +16,15 @@ OBJETOS = {
     'tronco': dict(f0=78, modos='placa', forma=(1, .62), t60=.48, perda=.6, brilho=-6, corte=1000, ar=[(62, .42, 2.0), (118, .36, 2.0)], entre=.6, batidas=[(0, 1), (.031, .35), (.046, .2)], sala=.09),
     # baú oco e fechado: a caixa de ar fala mais que a tábua, e a tampa responde logo depois
     'bau-oco': dict(f0=165, modos='placa', forma=(1, .8), t60=.22, perda=.5, brilho=-4, corte=2600, ar=[(98, .42, 2.0), (212, .26, 1.0)], entre=.5, batidas=[(0, 1), (.058, .3)], sala=.12),
-    # ripa comprida e seca solta no ar: poucas notas afastadas que soam bastante
-    'ripa': dict(f0=236, modos='barra', forma=None, t60=.75, perda=.45, brilho=-3, corte=5200, ar=[], entre=.12, batidas=[(0, 1)], sala=.10),
-    # tábua que racha com a pancada: estalos de fibra antes e durante o corpo da tábua
-    'tabua-rachando': dict(f0=128, modos='placa', forma=(1, .35), t60=.36, perda=.5, brilho=-3.5, corte=5000, ar=[(186, .3, 1.2)], entre=.6, batidas=[(0, .55), (.009, 1), (.021, .5), (.034, .7), (.061, .3), (.083, .16)], sala=.08),
+    # ripa comprida e seca. A primeira versão, com notas afastadas soando 0,75 s, pareceu metal: a madeira perde
+    # energia por dentro, e o agudo dela morre em centésimos de segundo
+    'ripa': dict(f0=236, modos='barra', forma=None, t60=.24, perda=.85, brilho=-4, corte=3200, ar=[], entre=.7, batidas=[(0, 1)], sala=.08),
+    # tábua que racha: uma pancada só, e a fibra estala por cima. Na primeira versão cada estalo tocava a tábua
+    # inteira de novo, e as seis batidas soaram como batuque
+    'tabua-rachando': dict(f0=128, modos='placa', forma=(1, .35), t60=.32, perda=.5, brilho=-3.5, corte=5000, ar=[(186, .3, 1.0)], entre=.6, batidas=[(0, 1)], estalos=16, sala=.08),
+    # o mesmo tronco em dois tamanhos: o maior vibra mais devagar e soa por mais tempo
+    'tronco-grande': dict(f0=50, modos='placa', forma=(1, .62), t60=.65, perda=.6, brilho=-6, corte=700, ar=[(46, .5, 2.0), (84, .48, 2.0), (138, .3, 1.2)], entre=.6, batidas=[(0, 1), (.045, .35), (.068, .2)], sala=.12),
+    'tronco-pequeno': dict(f0=150, modos='placa', forma=(1, .62), t60=.26, perda=.6, brilho=-5, corte=2000, ar=[(155, .24, 2.0), (290, .18, 1.5)], entre=.6, batidas=[(0, 1), (.022, .3)], sala=.07),
 }
 
 def compor(nome, semente=1):
@@ -45,9 +50,15 @@ def compor(nome, semente=1):
             if c > 1.5 * o['corte']: break
             v = 0.16 * w * o['entre'] * 10 ** (o['brilho'] * i / 20)
             P += camada_ruido(f'n{k}_{i}', cam, t, 0.0005, o['t60'] / 6.91 * .55 * 2 ** (-o['perda'] * i), c, c, v); saidas.append(f'n{k}_{i}')
+    # estalos de fibra: ruídos agudos de 1 a 4 ms, sem altura e sem mexer no corpo, em tempos irregulares que
+    # rareiam e enfraquecem
+    tt = 0.0; secos = []
+    for j in range(o.get('estalos', 0)):
+        tt += rng.exponential(.0035 * (1 + j * .28)); c = rng.uniform(1800, 5200)
+        P += camada_ruido(f'fibra{j}', 'fibra', r6(t0 + tt), .0002, rng.uniform(.0006, .0018), c, c * .9, rng.uniform(.25, 1) * .55 * np.exp(-tt / .09)); secos.append(f'fibra{j}')
     P += [['soma', {'id': 'duro', 'de': saidas}], ['filtro', {'id': 'corpo', 'de': 'duro', 'tipo': 'passa-baixa', 'freq': o['corte'], 'q': 0.6}]]
     P += camada_ruido('sala', 'sala', r6(t0 + .006), .012, o['sala'], 600, 700, .012)                      # um ambiente pequeno, baixo
-    P.append(['soma', {'id': 'saida', 'de': ['corpo', 'sala']}])
+    P.append(['soma', {'id': 'saida', 'de': ['corpo', 'sala'] + secos}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
 if __name__ == '__main__':
