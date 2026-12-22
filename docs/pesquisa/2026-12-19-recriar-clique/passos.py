@@ -8,7 +8,7 @@ from madeiras import *
 
 RITMO = {'terra': .60, 'assoalho': .58, 'gravetos': .64}
 
-def caminhada(piso, passos=7, semente=1):
+def caminhada(piso, passos=7, semente=1, raspa=False, fim='sala'):
     rng = np.random.default_rng({'terra': 31, 'assoalho': 32, 'gravetos': 33}[piso]); P = []; S = []; T = .03; alvo = {}
     def graos(id, cam, ini, sobe, tau, ms, taxa, fc, q, g):
         """material solto sob o pé: grãos macios e juntos, com a pressão do pé subindo e descendo"""
@@ -46,15 +46,17 @@ def caminhada(piso, passos=7, semente=1):
         if piso == 'assoalho':
             d = rng.uniform(.93, 1.08)                                                                                     # cada pisada cai em outra tábua
             for n, (dt, g, ms) in enumerate(((0, 1, 5), (vao, .55, 9), (vao + .03, .2, 7), (meio, .16, 14))):
-                M = [{'freq': r6(f * d * rng.uniform(.985, 1.015)), 'ganho': r6(rng.uniform(.35, 1) * (f / 92) ** -1.05), 'decaimento': r6(.16 * (f / 92) ** -.55 * rng.uniform(.85, 1.15))} for f in base]
+                M = [{'freq': r6(f * d * rng.uniform(.985, 1.015)), 'ganho': r6(rng.uniform(.35, 1) * (f / 92) ** -1.05), 'decaimento': r6((.30 if fim == 'tabua' and f < 300 else .16) * (f / 92) ** -.55 * rng.uniform(.85, 1.15))} for f in base]
                 toque(f'{i}t{n}', cam, t + dt, ms, 1, M); alvo[f'{i}t{n}'] = g * w
             P += camada_ruido(i + 'cavo', cam, r6(t), .003, .022, 230, 260, r6(1.6 * w)); S.append(i + 'cavo')              # o ar embaixo do assoalho
             P += camada_ruido(i + 'cavo2', cam, r6(t + vao), .006, .024, 260, 280, r6(.85 * w)); S.append(i + 'cavo2')
             P += camada_ruido(i + 'sola', cam, r6(t), .0015, .006, 1300, 1500, r6(.30 * w)); S.append(i + 'sola')
             P += camada_ruido(i + 'sola2', cam, r6(t + vao), .004, .012, 1500, 1700, r6(.12 * w)); S.append(i + 'sola2')
-            for n, (dt, tau, fc, g) in enumerate(((.006, .075, 210, .50), (vao + .008, .08, 240, .32), (.010, .085, 620, .12))):   # o quarto em volta, baixo
+            # o fim do passo: `sala` é ruído baixo de um quarto; `tabua` troca o ruído por mais tempo das notas graves, liso
+            for n, (dt, tau, fc, g) in enumerate(() if fim == 'tabua' else ((.006, .075, 210, .50), (vao + .008, .08, 240, .32), (.010, .085, 620, .12))):   # o quarto em volta, baixo
                 P += camada_ruido(f'{i}qua{n}', 'quarto', r6(t + dt), .010, tau, fc, fc * 1.2, r6(g * w)); S.append(f'{i}qua{n}')
-            graos(i + 'sai', cam, t + vao + .08, .03, .03, .8, 1200, 1500, .6, .05 * w)
+            zr = 1500 if raspa else 0                                                                                      # a sola que raspa ao sair, em grãos, foi ouvida como granulado no fim do passo
+            if zr: graos(i + 'sai', cam, t + vao + .08, .03, .03, .8, 1200, zr, .6, .05 * w)
     # um toque de poucos ms sorteia pouca coisa, e a força sairia do acaso: mede cada um sozinho e acerta o ganho
     if alvo:
         sos = [(k, {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P + [['soma', {'id': 'saida', 'de': [k]}]]}) for k in alvo]
