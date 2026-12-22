@@ -61,7 +61,7 @@ def riacho(semente=1, dur=10.0, porS=60, leito=20.0, miudas=5.0, bolhas=1.0, cor
 
 SONS = {'gotas': gotas,
         'riacho-corrente': lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=1.0),
-        'riacho-corrente-claro': lambda: riacho(leito=2.5, miudas=0, bolhas=0, corrente=1.0),
+        'riacho-corrente-claro': lambda: riacho(leito=.8, miudas=0, bolhas=0, corrente=1.0),
         'riacho-borbulhante': lambda: riacho(porS=40, leito=0, miudas=1.2, corrente=.7)}
 if __name__ == '__main__':
     dest = sys.argv[1]; nomes = sys.argv[2:] or list(SONS); os.makedirs(dest, exist_ok=True); R = [(n, SONS[n]()) for n in nomes]
