@@ -199,3 +199,12 @@ O tubo com o triplo do som medido entre as notas foi aprovado: "ficou bom" (`apr
 As automáticas do metal e do tubo foram à pessoa ao lado das aprovadas; a do graveto difere da aprovada em menos de 1 dB em todas as oitavas. As regras saíram destes mesmos sons, e ainda falta testá-las numa gravação que não ajudou a criá-las.
 
 A pessoa aprovou as automáticas do tubo e do metal: "ficaram melhor ainda" que as feitas à mão. Elas substituem as anteriores em `aprovadas/`. O som entre as notas, na quantidade medida em cada faixa, não trouxe de volta a tela metálica. O próximo teste é uma batida de madeira pesada que não ajudou a criar as regras, com a gravação triada antes pela pessoa.
+
+### Um som que não ajudou a criar as regras
+
+De quatro madeiras graves triadas, a pessoa ficou com a 193865 (Door Knock 44, de Ligidium, CC0, https://freesound.org/people/Ligidium/sounds/193865/), "porque as demais são todas do minecraft" (494476, 193831 e 349264, fora). O método, como estava, falhou nela antes de qualquer escuta, e as duas correções foram para ele:
+
+1. A porta tem um toque leve 23 ms antes da pancada e repiques reais depois, e só o toque leve era tocado. Agora entra também, em qualquer instante, a batida que faz a energia de 10 ms subir 5 dB: isso acontece nos repiques da porta e não nas oscilações do tubo. A pancada principal é a que tem o dobro do pico da primeira forte.
+2. O toque do motor é seco, e a recriação tinha 21 e 24 dB a mais em 4 e 8 kHz nos primeiros 10 ms. Quando a sobra passa de 6 dB, a saída ganha um passa-baixa com o corte que deixa o ataque mais perto da gravação (2 kHz na porta): é a dureza do contato.
+
+O tubo, o graveto e o primeiro metal ficam com os mesmos toques e sem corte. A distância espectral não serviu de guia: deu 0,971 à versão que tocava só o toque leve e 0,984 à corrigida. A corrigida foi a teste às cegas. Como a porta corrigiu o método, ela deixa de contar como prova de generalização.

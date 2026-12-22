@@ -36,11 +36,29 @@ def tabela(y,sr):
     return np.array([[b(c,a,d) for c in (125,250,500,1000,2000,4000,8000)] for a,d in ((0,.01),(.01,.05),(.05,.15))])
 from scipy.optimize import minimize
 from scipy.signal import fftconvolve
-def juntar_toques(A,janela=0.0):
-    """deixa como toque só a primeira batida forte e as que vêm até `janela` depois dela: o brilho que oscila
-    num tubo parece batida nova ao detector, e tocado de novo soa como rebatida"""
-    B=dict(A); ks=[k for k,w in toques_objeto(A) if w>0.5]; t0=A['impactos'][ks[0]]['picoS']
-    B['impactos']=[im for k,im in enumerate(A['impactos']) if k>=ks[0] and im['picoS']-t0<=janela+1e-9]; return B
+def subida(g, sr, t, jan=0.010):
+    """quanto (dB) a energia dos 10 ms a partir de t passa a dos 10 ms anteriores"""
+    m = lambda u: np.mean(g[max(0, int(u * sr)):max(1, int((u + jan) * sr))] ** 2) + 1e-9 * np.max(g ** 2)
+    return float(10 * np.log10(m(t) / m(max(0, t - jan)))) if t > jan else 0.0
+
+def juntar_toques(A, janela, g, sr, sobe=5.0):
+    """as batidas que tocam o objeto. A principal é a primeira forte; entram as que vêm até `janela` depois
+    dela e, em qualquer instante, as que fazem o som subir `sobe` dB: um repique de verdade traz energia
+    nova, e o brilho que oscila num tubo, que o detector também conta, não traz. Se depois dela houver uma
+    subida para um pico pelo menos o dobro mais alto, a principal é essa, e a primeira era um toque leve"""
+    imp = A['impactos']; ks = [k for k, w in toques_objeto(A) if w > 0.5]; p = ks[0]
+    s = [subida(g, sr, im['inicioS']) for im in imp]
+    for k in range(len(imp)):
+        if s[k] >= sobe and imp[k]['picoAbs'] > 2 * imp[p]['picoAbs']: p = k
+    t0 = imp[p]['picoS']; out = []; pr = None
+    for k, im in enumerate(imp):
+        perto = 0 <= im['picoS'] - t0 <= janela + 1e-9
+        if not perto and not (s[k] >= sobe or (k == 0 and p > 0)): continue
+        im = dict(im)
+        if not perto: im['energiaCorpo'] = imp[p]['energiaCorpo'] * (im['picoAbs'] / imp[p]['picoAbs']) ** 2
+        if k == p: pr = len(out)
+        out.append(im)
+    return dict(A, impactos=out, principal=pr)
 
 def ajustar_objeto(A,g,o,sr,esp,K=10,dur=0.4,maxm=64,ataque=1.0,voltas=150):
     """as amplitudes dos modos como o motor os toca (fase do toque incluída), pela distância de espectrogramas"""
@@ -106,20 +124,34 @@ def passos_entre(y, sr, t0, semente=1, vezes=1.0):
     for q, r, (c, e, tau) in zip(ns, rs, med): q[-1][1]['valor'] = r6(np.sqrt(e * vezes / np.sum(r ** 2)))
     return [p for q in ns for p in q], [f'en{i}' for i in range(len(ns))]
 
+def amaciar(rc, g, sr, p, n):
+    """a dureza do contato: o toque do motor é seco, e uma mão numa porta não tem agudo. Se a recriação sobra
+    mais de 6 dB nas oitavas de 4 e 8 kHz nos primeiros 10 ms, um passa-baixa na saída, com o corte que deixa
+    esse ataque mais perto da gravação. Devolve a receita e o corte (None quando não precisa)"""
+    dif = lambda r: (tabela(r[p:], sr) - tabela(g[p:], sr))[0]
+    r0 = ajustar_n(renderizar([('a', rc)])[0], n); d = dif(r0)
+    if min(d[5], d[6]) <= 6: return rc, None
+    op = []
+    for fc in (6000, 4000, 2800, 2000, 1400, 1000):
+        ps = rc['PASSOS']; fim = [ps[-1][0], dict(ps[-1][1])]; de = fim[1]['de']; fim[1]['de'] = ['macio']
+        op.append((fc, dict(rc, PASSOS=ps[:-1] + [['soma', {'id': 'duro', 'de': de}], ['filtro', {'id': 'macio', 'de': 'duro', 'tipo': 'passa-baixa', 'freq': fc, 'q': 0.707}], fim])))
+    rs = renderizar([(f'f{fc}', q) for fc, q in op]); peso = np.array([1, 2, 2, 2, 2, 1, .5])
+    es = [np.sum(peso * np.abs(dif(ajustar_n(r, n)))) for r in rs]; j = int(np.argmin(es)); return op[j][1], op[j][0]
+
 def recriar_batida(x, sr, semente=1, cheio=3.0):
     """a batida inteira, sem escolha à mão: a janela dos toques (3 ou 10 ms) sai da distância espectral; o
     som entre as notas, quando ajuda, entra no triplo do medido, que a pessoa preferiu no tubo; e a falta de
     grave dos primeiros 10 ms, medida na oitava de 250 Hz, vira uma prateleira de até 10 dB"""
     A, g, _, _, _, o = medir(x, sr); n = len(g); nz = lambda v: v / (np.abs(v).max() + 1e-12); op = []
     for jan in (0.003, 0.010):
-        B = juntar_toques(A, jan)
+        B = juntar_toques(A, jan, g, sr)
         if op and len(B['impactos']) == len(op[0][2]['impactos']): continue
         esp = espectro_toques(B, sr, semente); m, _, _ = ajustar_objeto(B, g, o, sr, esp)
         rc = receita([], semente, obj=passos_objeto(B, {'modos': m}, esp)); r = ajustar_n(renderizar([('a', rc)])[0], n)
         op.append((mrstft(nz(g), nz(r), sr), jan, B, rc, r))
     # a janela maior só ganha se for 2% melhor: num empate, menos toques é menos risco de rebatida
     d, jan, B, rc, r = op[-1] if op[-1][0] < 0.98 * op[0][0] else op[0]
-    t0 = B['impactos'][0]['picoS'] - 0.0003; p = int(t0 * sr)
+    t0 = B['impactos'][B['principal']]['picoS'] - 0.0003; p = int(t0 * sr)
     falta = float(-(tabela(r[p:], sr) - tabela(g[p:], sr))[0, 1]); grave = lim(falta, 0, 10)
     # o som entre as notas só entra se, na quantidade medida, aproxima o som da gravação
     q, ids = passos_entre(g[p:], sr, t0, semente, 1.0); ps = rc['PASSOS']
@@ -132,7 +164,8 @@ def recriar_batida(x, sr, semente=1, cheio=3.0):
     P = rc['PASSOS']; fim = P.pop(); P += q; ult = 'objeto'
     if grave >= 2: P.append(['filtro', {'id': 'grave', 'de': 'objeto', 'tipo': 'prateleira-grave', 'freq': 450, 'ganho': r6(grave)}]); ult = 'grave'
     fim[1]['de'] = [ult] + ids; P.append(fim)
-    return rc, g, {'janelaToquesS': jan, 'graveDb': round(grave, 1), 'entreNotas': usa, 'comEntreNotas': round(float(dn), 3), 'distancias': [(q[1], round(float(q[0]), 3)) for q in op]}
+    rc, corte = amaciar(rc, g, sr, p, n)
+    return rc, g, {'corteContatoHz': corte, 'toques': len(B['impactos']), 'janelaToquesS': jan, 'graveDb': round(grave, 1), 'entreNotas': usa, 'comEntreNotas': round(float(dn), 3), 'distancias': [(q[1], round(float(q[0]), 3)) for q in op]}
 
 if __name__ == '__main__':
     grav, saida = sys.argv[1:3]
