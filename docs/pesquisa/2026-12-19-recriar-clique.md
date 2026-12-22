@@ -197,3 +197,5 @@ O tubo com o triplo do som medido entre as notas foi aprovado: "ficou bom" (`apr
 | graveto 325267 | 1,389 | 1,401 | não |
 
 As automáticas do metal e do tubo foram à pessoa ao lado das aprovadas; a do graveto difere da aprovada em menos de 1 dB em todas as oitavas. As regras saíram destes mesmos sons, e ainda falta testá-las numa gravação que não ajudou a criá-las.
+
+A pessoa aprovou as automáticas do tubo e do metal: "ficaram melhor ainda" que as feitas à mão. Elas substituem as anteriores em `aprovadas/`. O som entre as notas, na quantidade medida em cada faixa, não trouxe de volta a tela metálica. O próximo teste é uma batida de madeira pesada que não ajudou a criar as regras, com a gravação triada antes pela pessoa.
