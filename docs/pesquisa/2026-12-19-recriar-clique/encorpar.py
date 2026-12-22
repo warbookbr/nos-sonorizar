@@ -36,15 +36,23 @@ def tabela(y,sr):
     return np.array([[b(c,a,d) for c in (125,250,500,1000,2000,4000,8000)] for a,d in ((0,.01),(.01,.05),(.05,.15))])
 from scipy.optimize import minimize
 from scipy.signal import fftconvolve
-def ajustar_objeto(A,g,o,sr,esp,K=10,dur=0.4,maxm=64):
+def juntar_toques(A,janela=0.0):
+    """deixa como toque só a primeira batida forte e as que vêm até `janela` depois dela: o brilho que oscila
+    num tubo parece batida nova ao detector, e tocado de novo soa como rebatida"""
+    B=dict(A); ks=[k for k,w in toques_objeto(A) if w>0.5]; t0=A['impactos'][ks[0]]['picoS']
+    B['impactos']=[im for k,im in enumerate(A['impactos']) if k>=ks[0] and im['picoS']-t0<=janela+1e-9]; return B
+
+def ajustar_objeto(A,g,o,sr,esp,K=10,dur=0.4,maxm=64,ataque=1.0,voltas=150):
     """as amplitudes dos modos como o motor os toca (fase do toque incluída), pela distância de espectrogramas"""
     n=min(len(g),int(dur*sr)); y=g[:n]; ks,B=esp
     forte=max(ks,key=lambda kw:kw[1])[0]; p0=int(A['impactos'][forte]['picoS']*sr)
     c,_=subesprit(g[p0:],sr,K); base=[(q['freq'],q['t60']) for q in c]+([(q['freq'],q['t60']) for q in o['modos']] if o else [])
     cand=[]
     for f,T in base:
-        for T2 in (T,max(0.012,T*0.35)):
+        for T2 in (T,max(0.012,T*0.35),0.006):
             if not any(abs(f-a)<max(4,.002*f) and abs(np.log(T2/b))<.4 for a,b in cand): cand.append((f,T2))
+    # modos muito curtos em cada terço de oitava, para o ataque ter corpo onde nenhuma ressonância foi achada
+    cand+=[(f,T) for f in 88*2**(np.arange(0,23)/3) if f<15000 for T in (0.012,0.03)]
     t=np.arange(n)/sr; X=np.zeros((len(cand),n))
     for k,w in ks:
         seg=B[k].__defaults__[0]; a0=max(0,int((A['impactos'][k]['picoS']-0.0001)*sr)-8)
@@ -55,15 +63,24 @@ def ajustar_objeto(A,g,o,sr,esp,K=10,dur=0.4,maxm=64):
         st=lambda z:stft(z,sr,nperseg=W,noverlap=W*3//4 if W>128 else W//2)
         f,_,Y=st(y); m=f<16000; Y=np.abs(Y[m]).ravel(); TB=st(X)[2][:,m].reshape(len(cand),-1).astype(np.complex64)
         Q.append((Y,TB,Y.max()*2e-3))
+    # energia por banda de meia oitava e por quadro: sem ela os graves, com poucas raias, quase não pesam
+    f,_,Y=stft(y,sr,nperseg=512,noverlap=384,nfft=1024); cb=88*2**np.arange(0,7.5,.5)
+    faixas=[np.where((f>=c)&(f<c*2**.5))[0] for c in cb]; faixas=[q for q in faixas if len(q)]
+    YB=np.array([np.sum(np.abs(Y[q])**2,0) for q in faixas]); eb=YB.max()*1e-5; TX=stft(X,sr,nperseg=512,noverlap=384,nfft=1024)[2].astype(np.complex64)
+    pf=np.exp(-np.arange(YB.shape[1])*128/sr/0.05)+.15; pf=pf/pf.sum()/len(faixas)
     def fun(th):
         a=np.exp(th).astype(np.float32); L=0; G=np.zeros(len(a))
         for Y,TB,e in Q:
-            R=a@TB; M=np.sqrt(np.abs(R)**2+(e*.1)**2); d1=(M-Y)*2/np.sum(Y**2); lg=np.log((M+e)/(Y+e)); s=np.sqrt(lg**2+.01)
-            L+=np.sum((M-Y)**2)/np.sum(Y**2)+np.mean(s); dM=d1+lg/s/(M+e)/len(Y)
+            R=a@TB; M=np.sqrt(np.abs(R)**2+(e*.1)**2); d1=ataque*(M-Y)*2/np.sum(Y**2); lg=np.log((M+e)/(Y+e)); s=np.sqrt(lg**2+.01)
+            L+=ataque*np.sum((M-Y)**2)/np.sum(Y**2)+np.mean(s); dM=d1+lg/s/(M+e)/len(Y)
             G+=(TB@(dM/M*np.conj(R))).real*a
+        R=np.tensordot(a,TX,1); cj=np.conj(R)
+        for b,q in enumerate(faixas):
+            E=np.sum(np.abs(R[q])**2,0); lg=np.log((E+eb)/(YB[b]+eb)); s=np.sqrt(lg**2+.01); L+=np.sum(pf*s)
+            G+=np.einsum('jft,ft->j',TX[:,q],cj[q]*(pf*lg/s*2/(E+eb))[None]).real*a
         return float(L),G.astype(float)
     r0=np.log(np.full(len(cand),1e-2*np.abs(y).max())+1e-9)
-    res=minimize(fun,r0,jac=True,method='L-BFGS-B',options={'maxiter':250},bounds=[(-16,3)]*len(cand))
+    res=minimize(fun,r0,jac=True,method='L-BFGS-B',options={'maxiter':voltas},bounds=[(-16,3)]*len(cand))
     a=np.exp(res.x); en=a**2*np.sum(X**2,1); idx=np.argsort(-en)[:maxm]; idx=[j for j in idx if en[j]>1e-6*en.max()]
     return [{'freq':cand[j][0],'t60':cand[j][1],'ganho':float(a[j]),'fase':0.} for j in idx], a@X, (len(cand),res.nit,round(res.fun,3))
 if __name__ == '__main__':

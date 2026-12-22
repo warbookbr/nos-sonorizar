@@ -175,3 +175,9 @@ De quatro gravações novas ouvidas antes da recriação, a pessoa aceitou o tub
 | graveto 325267 | 1,218 | 1,128 |
 
 Nos dois as ressonâncias por oitava, sem camada de ruído, saíram mais perto da gravação, e são elas que vão ao teste às cegas. No graveto ainda sobram de 5 a 9 dB acima de 2 kHz entre 10 e 50 ms.
+
+A pessoa achou boa a gravação do tubo. Da recriação disse "é bem baixo e parece ter uma rebatida", e da do graveto, "bem baixo e sem corpo". Nenhuma foi aprovada, embora a distância espectral das duas tivesse melhorado: a medida não viu a rebatida.
+
+- O detector contou sete batidas no tubo (até 123 ms), que são oscilações do brilho dele, e a recriação tocava o objeto sete vezes. Agora só tocam a primeira batida forte e as que vêm poucos milissegundos depois (3 ms no tubo, 10 ms no graveto, escolhidos à mão por enquanto).
+- Divididas entre os toques, as pancadas deixavam os primeiros 5 ms do tubo 3,3 dB mais fracos. Agora faltam 1,5 dB.
+- O ajuste comparava raia por raia, e os graves, com poucas raias, quase não pesavam. Ele passa a comparar também a energia por meia oitava, com candidatos muito curtos em cada terço de oitava. Nos primeiros 10 ms do graveto ainda faltam de 7 a 9 dB abaixo de 350 Hz; a versão 2 enviada à pessoa reforça essa região.
