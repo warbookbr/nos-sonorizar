@@ -110,7 +110,30 @@ def pano_rasgando(semente=1):
           ['soma', {'id': 'saida', 'de': ['peca', 'seco']}]]
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
-def rachando(semente=1, t60=.17, grave=.12):
+def tabua_quebrando(semente=1, medida=True, g_seco=14.0, rasgo=.6, saltos=55):
+    """tábua quebrando, a partir do pano_rasgando, a única em que a pessoa ouviu algo rachando. Uma quebra só.
+    Com `medida`, as três correções que as gravações de tábua pedem: perto de 70 estalos por segundo saltando
+    de um rasgo que já vem caindo (e não um fio parelho), menos grave e mais agudo"""
+    rng = np.random.default_rng(11); P = []; ns = []; t0 = .004
+    N = {'range': (0, .5, 70, 0, .15, .16), 'cede': (.17, .7, 4500, .006, .022, 1.0), 'rasga': (.178, .5, 1500, .055, .26, .42)}
+    if medida: N = {'range': (0, .5, 45, 0, .15, .10), 'cede': (.17, .6, 4500, .007, .026, 1.0), 'rasga': (.175, .35, 2600, .06, .24, rasgo), 'saltos': (.186, .9, saltos, .11, .30, .75)}
+    for n, (ini, ms, taxa, dt, dur, g) in N.items():
+        P += [['nuvem', {'id': n + 'N', 'modelo': 'poisson', 'forma': 'grao', 'largura': ms, 'taxa': taxa, 'decaimentoTaxa': dt, 'duracao': dur, 'variacao': .9, 'ganho': 1, 'inicio': r6(t0 + ini), 'camada': n}]]
+        u = n + 'N'
+        if medida and n in ('rasga', 'saltos'):                       # a força cai junto com a abertura da tábua
+            P.append(['envelope', {'id': n + 'E', 'de': u, 'ataque': .001, 'pico': 1, 'decaimento': r6(dur * 1.5), 'duracao': r6(dur * 1.5 + .001), 'inicio': r6(t0 + ini), 'camada': n}]); u = n + 'E'
+        P.append(['ganho', {'id': n, 'de': u, 'valor': g, 'camada': n}]); ns.append(n)
+    P.append(['soma', {'id': 'fibras', 'de': ns}])
+    f = 190.0; M = []; inc = .45 if medida else -.35
+    while len(M) < 16: M.append({'freq': r6(f), 'ganho': r6(rng.uniform(.5, 1) * (f / 190) ** inc / (4 if medida else 1)), 'decaimento': r6((.05 if medida else .075) * (f / 190) ** -.45)}); f *= rng.uniform(1.12, 1.32)
+    P += [['ressonador', {'id': 'peca', 'de': 'fibras', 'ganho': .5, 'modos': M, 'camada': 'peça'}]]
+    if medida: P += [['filtro', {'id': 'secoF', 'de': 'fibras', 'tipo': 'passa-alta', 'freq': 1500, 'q': .6, 'camada': 'seco'}]]
+    else: P += [['filtro', {'id': 'secoF', 'de': 'fibras', 'tipo': 'passa-banda', 'freq': 2600, 'q': .5, 'camada': 'seco'}]]
+    P += [['ganho', {'id': 'seco', 'de': 'secoF', 'valor': r6(g_seco * (.6 if medida else .8)), 'camada': 'seco'}], ['soma', {'id': 'junto', 'de': ['peca', 'seco']}],
+          ['filtro', {'id': 'leve', 'de': 'junto', 'tipo': 'prateleira-grave', 'freq': 420, 'ganho': -9 if medida else 0}], ['soma', {'id': 'saida', 'de': ['leve']}]]
+    return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
+
+def gravetos_secos(semente=1, t60=.17, grave=.12):
     """madeira rachando: poucos estalos duros, contáveis e separados, todos no mesmo corpo, que é o que mais soa.
     Dois avisos, um estalo grande feito de quatro rupturas em 9 ms, e as últimas fibras cedendo, cada vez mais raras"""
     rng = np.random.default_rng(4); P = []; toques = []; t0 = .004
@@ -132,7 +155,8 @@ def rachando(semente=1, t60=.17, grave=.12):
     P.append(['soma', {'id': 'saida', 'de': ['pecaA', 'pecaB', 'seco', 'sala']}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
-ESPECIAIS = {'madeira-rachando': rachando, 'madeira-rachando-grossa': lambda s: rachando(s, .30, .55), 'pano-rasgando': pano_rasgando}
+ESPECIAIS = {'pano-rasgando': pano_rasgando, 'gravetos-secos': gravetos_secos, 'gravetos-grossos': lambda s: gravetos_secos(s, .30, .55),
+             'tabua-quebrando': tabua_quebrando, 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False)}
 _compor = compor
 def compor(nome, semente=1): return ESPECIAIS[nome](semente) if nome in ESPECIAIS else _compor(nome, semente)
 

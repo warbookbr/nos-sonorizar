@@ -11,6 +11,8 @@ A regra de fundo é que a IA não ouve. Um som se prova por medida (descritores,
 
 Quem julga não é especialista em áudio. A pessoa não tem os nomes técnicos nem as descrições detalhadas do que está errado e de como corrigir, e descreve por comparação com coisas do dia a dia (caixa caindo, lona, sacola, gripado, borrifador). Traduzir essa comparação em medida e em correção é trabalho da sessão, e a regra medida que nasce dela fica com a palavra dela (origem `pessoa`). O que se pede a ela é só escuta e escolha: o veredito por camada e trecho, a escolha entre dois (A, B ou nenhum) e perto ou longe da referência, com perguntas em linguagem comum, poucas de cada vez, e nunca parâmetros. Ao relatar, diga em termos do que ela vai ouvir, sem jargão. Repasse isso a todo subagente que for falar com ela ou preparar algo para ela julgar.
 
+Uma resposta que elogia uma parte e nega outra ("parece algo rachando, mas pano e não madeira") não reprova o som inteiro. A versão seguinte parte daquele som e muda só a parte negada; recomeçar do zero perde o que já estava certo.
+
 Antes de corrigir, leia a partitura do som e das camadas contra o verbete (seção 6) e confira se a descrição dela faz sentido como som. Se faz, diga em uma ou duas frases o que ela descreveu em termos de som e só então corrija. Se não faz sentido, é contraditória ou pode querer dizer duas coisas diferentes, diga isso a ela com simplicidade e pergunte, oferecendo as leituras possíveis em linguagem comum, em vez de tentar resolver um palpite. Essa regra foi pedida pela pessoa em 2026-12-01.
 
 ## 1. Entender a intenção
