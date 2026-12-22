@@ -110,13 +110,14 @@ def pano_rasgando(semente=1):
           ['soma', {'id': 'saida', 'de': ['peca', 'seco']}]]
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
-def tabua_quebrando(semente=1, medida=True, g_seco=14.0, rasgo=.6, saltos=55, seco=1.0, drive=0, pico=1.0):
+def tabua_quebrando(semente=1, medida=True, g_seco=14.0, rasgo=.6, saltos=55, seco=1.0, drive=0, pico=1.0, corpo=0, grave=110):
     """tábua quebrando, a partir do pano_rasgando, a única em que a pessoa ouviu algo rachando. Uma quebra só.
     Com `medida`, as três correções que as gravações de tábua pedem: perto de 70 estalos por segundo saltando
     de um rasgo que já vem caindo (e não um fio parelho), menos grave e mais agudo.
     `seco` abaixo de 1 encurta o que vem depois do estalo (rasgo, saltos e notas da peça). `drive` adensa o
     estalo com saturação suave, que é o que aumenta o volume quando o pico já está no teto; `pico` é o pico
-    medido antes dela"""
+    medido antes dela. `corpo` soma a peça grossa: doze notas graves e médias a partir de `grave`, tocadas só
+    pelo estalo grande e curtas, para engrossar o estalo sem virar uma pancada separada"""
     rng = np.random.default_rng(11); P = []; ns = []; t0 = .004
     N = {'range': (0, .5, 70, 0, .15, .16), 'cede': (.17, .7, 4500, .006, .022, 1.0), 'rasga': (.178, .5, 1500, .055, .26, .42)}
     if medida: N = {'range': (0, .5, 45, 0, .15, .10), 'cede': (.17, .6, 4500, .007, .026, 1.0), 'rasga': (.175, .35, 2600, .06, .24, rasgo), 'saltos': (.186, .9, saltos, .11, .30, .75)}
@@ -135,8 +136,13 @@ def tabua_quebrando(semente=1, medida=True, g_seco=14.0, rasgo=.6, saltos=55, se
     else: P += [['filtro', {'id': 'secoF', 'de': 'fibras', 'tipo': 'passa-banda', 'freq': 2600, 'q': .5, 'camada': 'seco'}]]
     P += [['ganho', {'id': 'seco', 'de': 'secoF', 'valor': r6(g_seco * (.6 if medida else .8)), 'camada': 'seco'}], ['soma', {'id': 'junto', 'de': ['peca', 'seco']}],
           ['filtro', {'id': 'leve', 'de': 'junto', 'tipo': 'prateleira-grave', 'freq': 420, 'ganho': -9 if medida else 0}]]
-    if drive: P += [['ganho', {'id': 'nivel', 'de': 'leve', 'valor': r6(1 / pico)}], ['saturacao', {'id': 'denso', 'de': 'nivel', 'tipo': 'tanh', 'drive': drive, 'nivel': 1}]]
-    P.append(['soma', {'id': 'saida', 'de': ['denso' if drive else 'leve']}])
+    fim = 'leve'
+    if corpo:
+        rc = np.random.default_rng(5); f = float(grave); G = []
+        while len(G) < 12: G.append({'freq': r6(f), 'ganho': r6(rc.uniform(.6, 1) * (f / grave) ** .1), 'decaimento': r6(.13 * (f / grave) ** -.5)}); f *= rc.uniform(1.13, 1.3)
+        P += [['ressonador', {'id': 'grossa', 'de': 'cede', 'ganho': corpo, 'modos': G, 'camada': 'corpo'}], ['soma', {'id': 'cheio', 'de': ['leve', 'grossa']}]]; fim = 'cheio'
+    if drive: P += [['ganho', {'id': 'nivel', 'de': fim, 'valor': r6(1 / pico)}], ['saturacao', {'id': 'denso', 'de': 'nivel', 'tipo': 'tanh', 'drive': drive, 'nivel': 1}]]
+    P.append(['soma', {'id': 'saida', 'de': ['denso' if drive else fim]}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
 def gravetos_secos(semente=1, t60=.17, grave=.12):
@@ -164,7 +170,9 @@ def gravetos_secos(semente=1, t60=.17, grave=.12):
 ESPECIAIS = {'pano-rasgando': pano_rasgando, 'gravetos-secos': gravetos_secos, 'gravetos-grossos': lambda s: gravetos_secos(s, .30, .55),
              'tabua-quebrando': tabua_quebrando,
              'tabua-quebrando-seca': lambda s: tabua_quebrando(s, seco=.5, drive=3., pico=7.64),
-             'tabua-quebrando-muito-seca': lambda s: tabua_quebrando(s, seco=.35, drive=3., pico=7.882), 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False)}
+             'tabua-quebrando-muito-seca': lambda s: tabua_quebrando(s, seco=.35, drive=3., pico=7.882),
+             'tabua-quebrando-cheia': lambda s: tabua_quebrando(s, seco=.5, drive=4., pico=9.053, corpo=.09, grave=130),
+             'tabua-quebrando-grossa': lambda s: tabua_quebrando(s, seco=.5, drive=4., pico=11.464, corpo=.15, grave=95), 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False)}
 _compor = compor
 def compor(nome, semente=1): return ESPECIAIS[nome](semente) if nome in ESPECIAIS else _compor(nome, semente)
 
