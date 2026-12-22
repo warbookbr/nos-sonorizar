@@ -19,9 +19,10 @@ OBJETOS = {
     # nasceu como ripa e a pessoa ouviu "algo oco caindo, como uma taquara/bambu": fica com esse nome. A primeira versão, com notas afastadas soando 0,75 s, pareceu metal: a madeira perde
     # energia por dentro, e o agudo dela morre em centésimos de segundo
     'bambu': dict(f0=236, modos='barra', forma=None, t60=.24, perda=.85, brilho=-4, corte=3200, ar=[], entre=.7, batidas=[(0, 1)], sala=.08),
-    # madeira rachando: quem fala são as fibras se soltando, e não o corpo. Fibras avisam, a peça cede num
+    # nasceu como madeira rachando: cada estalo tocava uma lasca de altura própria, e a pessoa ouviu "um monte
+    # de gravetinhos caindo", que é o que muitas peças diferentes são. Quem fala são as fibras se soltando, e não o corpo. Fibras avisam, a peça cede num
     # estalo grande, e lascas terminam de soltar. Com o corpo da tábua na frente, duas versões soaram como baque
-    'madeira-rachando': dict(f0=310, modos='placa', forma=(1, .3), t60=.10, perda=.4, brilho=-1, corte=9000, ar=[], entre=.5, batidas=[(.21, .45)], sala=.10,
+    'gravetos-caindo': dict(f0=310, modos='placa', forma=(1, .3), t60=.10, perda=.4, brilho=-1, corte=9000, ar=[], entre=.5, batidas=[(.21, .45)], sala=.10,
         chao=[(0, .5, 1500, .20, .035), (.205, .6, 1100, .05, .5), (.23, .5, 1900, .09, .13)],      # o rasgo contínuo por baixo das fibras
         fibras=[(0, .10, 5, .16), (.09, .11, 9, .32), (.21, .012, 7, 1.0), (.225, .13, 20, .5), (.36, .22, 9, .18)]),
     # o mesmo tronco em dois tamanhos: o maior vibra mais devagar e soa por mais tempo
@@ -29,8 +30,10 @@ OBJETOS = {
     'tronco-pequeno': dict(f0=150, modos='placa', forma=(1, .62), t60=.26, perda=.6, brilho=-5, corte=2000, ar=[(155, .24, 2.0), (290, .18, 1.5)], entre=.6, batidas=[(0, 1), (.022, .3)], sala=.07),
     # o tronco grande caindo de lado: a pancada, um quique mais fraco, e o que há no chão
     'tronco-na-terra': dict(f0=50, modos='placa', forma=(1, .62), t60=.40, perda=.8, brilho=-7, corte=520, ar=[(46, .55, 2.0), (84, .42, 2.0)], entre=.9, batidas=[(0, 1), (.27, .3)], sala=.10,
-        chao=[(0, .5, 420, .05, .9), (.004, .34, 2600, .09, .6), (.27, .3, 380, .04, .25), (.275, .3, 2400, .07, .2)]),
-    'tronco-no-tronco': dict(f0=66, modos='placa', forma=(1, .62), t60=.42, perda=.55, brilho=-4, corte=2400, ar=[(62, .4, 1.6), (118, .34, 2.0), (196, .28, 1.6)], entre=.6, batidas=[(0, 1), (.21, .42), (.33, .2)], sala=.14),
+        # a terra são torrões que se amassam e se soltam, grãos graves e irregulares. A primeira versão tinha dois
+        # ruídos lisos e agudos no lugar das folhas, e a pessoa ouviu prato de bateria: chiado liso que morre devagar
+        torroes=[(0, 7, 1400, .035, .22, 420, 1.0), (.01, 3, 260, .10, .45, 900, .30), (.27, 6, 900, .03, .15, 380, .35), (.28, 3, 160, .08, .35, 900, .14)]),
+    'cabo-no-assoalho': dict(f0=66, modos='placa', forma=(1, .62), t60=.42, perda=.55, brilho=-4, corte=2400, ar=[(62, .4, 1.6), (118, .34, 2.0), (196, .28, 1.6)], entre=.6, batidas=[(0, 1), (.21, .42), (.33, .2)], sala=.14),
 }
 
 def lascas(o, rng, t0):
@@ -46,6 +49,10 @@ def lascas(o, rng, t0):
                   ['ganho', {'id': id, 'de': id + 'r', 'valor': r6(w * .5), 'camada': 'fibras'}],
                   ['ganho', {'id': id + 's', 'de': id + 'e', 'valor': r6(w * .7), 'camada': 'fibras'}]]
             saidas += [id, id + 's']
+    for j, (ini, ms, taxa, dt, dur, corte, g) in enumerate(o.get('torroes', [])):
+        P += [['nuvem', {'id': f'tor{j}n', 'modelo': 'poisson', 'forma': 'grao', 'largura': ms, 'taxa': taxa, 'decaimentoTaxa': dt, 'duracao': dur, 'variacao': .95, 'ganho': 1, 'inicio': r6(t0 + ini), 'camada': 'terra'}],
+              ['filtro', {'id': f'tor{j}f', 'de': f'tor{j}n', 'tipo': 'passa-baixa', 'freq': corte, 'q': .6, 'camada': 'terra'}],
+              ['ganho', {'id': f'tor{j}', 'de': f'tor{j}f', 'valor': g, 'camada': 'terra'}]]; saidas.append(f'tor{j}')
     for j, (ini, larg, c, tau, g) in enumerate(o.get('chao', [])):          # o chão: terra que amassa e folhas que mexem
         P += camada_ruido(f'chao{j}', 'chão', r6(t0 + ini), .004, tau, c, c * larg * 2, g); saidas.append(f'chao{j}')
     return P, saidas
@@ -84,8 +91,29 @@ def compor(nome, semente=1):
     P.append(['soma', {'id': 'saida', 'de': ['corpo', 'sala'] + secos}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
+def rachando(semente=1):
+    """madeira rachando: uma peça só. Todos os estalos passam pelo mesmo corpo, e por isso soam como a mesma
+    madeira; o que rasga são centenas de fibras por segundo, juntas demais para se contar. A madeira range,
+    cede num estalo grande, rasga enquanto abre, e cede de novo mais fraco"""
+    rng = np.random.default_rng(11); P = []; nuvens = []; t0 = .004
+    #            início, ms, taxa, queda da taxa, duração, força
+    for n, (ini, ms, taxa, dt, dur, g) in {'range': (0, .5, 70, 0, .15, .16), 'cede': (.17, .7, 4500, .006, .022, 1.0), 'rasga': (.178, .5, 1500, .055, .26, .42),
+                                           'cede2': (.315, .6, 3500, .005, .018, .5), 'rasga2': (.32, .5, 700, .04, .2, .18)}.items():
+        P += [['nuvem', {'id': n + 'N', 'modelo': 'poisson', 'forma': 'grao', 'largura': ms, 'taxa': taxa, 'decaimentoTaxa': dt, 'duracao': dur, 'variacao': .9, 'ganho': 1, 'inicio': r6(t0 + ini), 'camada': n}],
+              ['ganho', {'id': n, 'de': n + 'N', 'valor': g, 'camada': n}]]; nuvens.append(n)
+    P.append(['soma', {'id': 'fibras', 'de': nuvens}])
+    f = 190.0; M = []
+    while len(M) < 16: M.append({'freq': r6(f), 'ganho': r6(rng.uniform(.5, 1) * (f / 190) ** -.35), 'decaimento': r6(.075 * (f / 190) ** -.45)}); f *= rng.uniform(1.12, 1.32)
+    P += [['ressonador', {'id': 'peca', 'de': 'fibras', 'ganho': .5, 'modos': M, 'camada': 'peça'}],
+          ['filtro', {'id': 'secoF', 'de': 'fibras', 'tipo': 'passa-banda', 'freq': 2600, 'q': .5, 'camada': 'seco'}], ['ganho', {'id': 'seco', 'de': 'secoF', 'valor': .8, 'camada': 'seco'}],
+          ['soma', {'id': 'saida', 'de': ['peca', 'seco']}]]
+    return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
+
+_compor = compor
+def compor(nome, semente=1): return rachando(semente) if nome == 'madeira-rachando' else _compor(nome, semente)
+
 if __name__ == '__main__':
-    dest = sys.argv[1]; nomes = sys.argv[2:] or list(OBJETOS); os.makedirs(dest, exist_ok=True); sr = 44100
+    dest = sys.argv[1]; nomes = sys.argv[2:] or list(OBJETOS) + ['madeira-rachando']; os.makedirs(dest, exist_ok=True); sr = 44100
     for nm, r in zip(nomes, renderizar([(nm, compor(nm)) for nm in nomes])):
         json.dump(compor(nm), open(f'{dest}/{nm}.json', 'w'), indent=1, ensure_ascii=False)
         i = np.argmax(np.abs(r) > .05 * np.abs(r).max()); k = r[i:i + int(.12 * sr)]
