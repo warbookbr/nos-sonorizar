@@ -83,6 +83,29 @@ def ajustar_objeto(A,g,o,sr,esp,K=10,dur=0.4,maxm=64,ataque=1.0,voltas=150):
     res=minimize(fun,r0,jac=True,method='L-BFGS-B',options={'maxiter':voltas},bounds=[(-16,3)]*len(cand))
     a=np.exp(res.x); en=a**2*np.sum(X**2,1); idx=np.argsort(-en)[:maxm]; idx=[j for j in idx if en[j]>1e-6*en.max()]
     return [{'freq':cand[j][0],'t60':cand[j][1],'ganho':float(a[j]),'fase':0.} for j in idx], a@X, (len(cand),res.nit,round(res.fun,3))
+OITAVAS = 350 * 2.0 ** np.arange(0, 6)
+
+def entre_notas(y, sr, jan=0.05, ate=0.4):
+    """o som entre as ressonâncias: por oitava e por janela, a mediana do espectro (que ignora as notas)
+    vezes 1,44, a razão entre média e mediana de um ruído. Devolve centro, energia e queda em cada oitava"""
+    n = int(jan * sr); f = np.fft.rfftfreq(n, 1 / sr); w = np.hanning(n); out = []; ini = np.arange(0, ate - jan, jan / 2)
+    P = np.array([np.abs(np.fft.rfft(ajustar_n(y[int(t * sr):], n) * w)) ** 2 for t in ini]) / np.sum(w ** 2)
+    for c in OITAVAS:
+        q = (f >= c) & (f < min(2 * c, 19000)); pot = np.median(P[:, q], 1) * 1.44 * 2 * q.sum() / n    # potência média
+        d = 10 * np.log10(pot + 1e-14); bom = np.where(d > d[0] - 35)[0]; bom = bom[: max(3, len(bom))]
+        tau = lim(-8.686 / min(np.polyfit(ini[bom], d[bom], 1)[0], -1), 0.004, 0.6)
+        # potência na janela -> amplitude em t=0, contando a queda dentro da janela
+        t = np.arange(n) / sr; ganho = np.sum(w ** 2 * np.exp(-2 * t / tau)) / np.sum(w ** 2)
+        out.append((float(np.sqrt(2) * c), pot[0] / ganho * tau / 2 * sr, tau))
+    return out
+
+def passos_entre(y, sr, t0, semente=1, vezes=1.0):
+    med = entre_notas(y, sr)
+    ns = [camada_ruido(f'en{i}', 'entre as notas', t0, 0.0005, tau, c, c, 1) for i, (c, _, tau) in enumerate(med)]
+    rs = renderizar([(f'e{i}', {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': q + [['soma', {'id': 'saida', 'de': [f'en{i}']}]]}) for i, q in enumerate(ns)])
+    for q, r, (c, e, tau) in zip(ns, rs, med): q[-1][1]['valor'] = r6(np.sqrt(e * vezes / np.sum(r ** 2)))
+    return [p for q in ns for p in q], [f'en{i}' for i in range(len(ns))]
+
 if __name__ == '__main__':
     grav, saida = sys.argv[1:3]
     sr, x = ler(grav); A, g, c, ca, s, o = medir(x, sr)
