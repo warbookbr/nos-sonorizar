@@ -145,6 +145,30 @@ def tabua_quebrando(semente=1, medida=True, g_seco=14.0, rasgo=.6, saltos=55, se
     P.append(['soma', {'id': 'saida', 'de': ['denso' if drive else fim]}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
+def viga_partindo(semente=1, rupturas=((0, 1),), rasgo=.12, corpo=.5, grave=90, estouro=2, drive=6.0, pico=1.0):
+    """viga partindo, a partir da tabua_quebrando: mesma secura e mesmo corpo, em outra escala. A tábua era um chiado de
+    fibras finas, e a pessoa ouviu "um rasguinho". Aqui cada ruptura é um golpe: um choque de pressão largo, que
+    empurra a peça, com um estouro de 6 ms de fibras por cima. O rasgo fica baixo, só para ligar uma à outra"""
+    rng = np.random.default_rng(21); P = []; secos = []; golpes = []; t0 = .004; fim = rupturas[-1][0]
+    def nuvem(id, forma, ms, taxa, dt, dur, ini, g, camada):
+        P.extend([['nuvem', {'id': id + 'N', 'modelo': 'poisson', 'forma': forma, 'largura': ms, 'taxa': taxa, 'decaimentoTaxa': dt, 'duracao': dur, 'variacao': .8, 'ganho': 1, 'inicio': r6(t0 + ini), 'camada': camada}],
+                  ['envelope', {'id': id + 'E', 'de': id + 'N', 'ataque': 0, 'pico': 1, 'decaimento': r6(dur * 1.6), 'duracao': r6(dur * 1.6 + .0005), 'inicio': r6(t0 + ini), 'camada': camada}],
+                  ['ganho', {'id': id, 'de': id + 'E', 'valor': r6(g), 'camada': camada}]]); return id
+    for i, (u, w) in enumerate(rupturas):
+        golpes.append(nuvem(f'choque{i}', 'onda-n', r6(rng.uniform(1.6, 2.8)), 1500, .002, .010, u, w, 'golpe'))
+        secos.append(nuvem(f'estouro{i}', 'grao', r6(rng.uniform(.3, .6)), 5000, .003, .014, u, w, 'estouro'))
+    secos += [nuvem('rasgo', 'grao', .45, 2200, .05, r6(fim + .10), 0, rasgo, 'rasgo'), nuvem('lascas', 'grao', .9, 60, .08, .2, r6(fim + .012), .35, 'lascas')]
+    P += [['soma', {'id': 'fibras', 'de': secos}], ['soma', {'id': 'batida', 'de': golpes}], ['soma', {'id': 'tudo', 'de': ['fibras', 'batida']}]]
+    f = 330.0; M = []
+    while len(M) < 16: M.append({'freq': r6(f), 'ganho': r6(rng.uniform(.5, 1)), 'decaimento': r6(.04 * (f / 330) ** -.45)}); f *= rng.uniform(1.12, 1.3)
+    f = float(grave); G = []
+    while len(G) < 14: G.append({'freq': r6(f), 'ganho': r6(rng.uniform(.6, 1)), 'decaimento': r6(.15 * (f / grave) ** -.5)}); f *= rng.uniform(1.13, 1.28)
+    P += [['ressonador', {'id': 'peca', 'de': 'tudo', 'ganho': .10, 'modos': M, 'camada': 'peça'}], ['ressonador', {'id': 'grossa', 'de': 'batida', 'ganho': r6(corpo * .1), 'modos': G, 'camada': 'corpo'}],
+          ['filtro', {'id': 'agudo', 'de': 'tudo', 'tipo': 'passa-alta', 'freq': 900, 'q': .6, 'camada': 'estouro'}], ['ganho', {'id': 'secoG', 'de': 'agudo', 'valor': estouro, 'camada': 'estouro'}],
+          ['soma', {'id': 'junto', 'de': ['peca', 'grossa', 'secoG']}], ['ganho', {'id': 'nivel', 'de': 'junto', 'valor': r6(1 / pico)}],
+          ['saturacao', {'id': 'denso', 'de': 'nivel', 'tipo': 'tanh', 'drive': drive, 'nivel': 1}], ['soma', {'id': 'saida', 'de': ['denso']}]]
+    return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
+
 def gravetos_secos(semente=1, t60=.17, grave=.12):
     """madeira rachando: poucos estalos duros, contáveis e separados, todos no mesmo corpo, que é o que mais soa.
     Dois avisos, um estalo grande feito de quatro rupturas em 9 ms, e as últimas fibras cedendo, cada vez mais raras"""
@@ -172,7 +196,9 @@ ESPECIAIS = {'pano-rasgando': pano_rasgando, 'gravetos-secos': gravetos_secos, '
              'tabua-quebrando-seca': lambda s: tabua_quebrando(s, seco=.5, drive=3., pico=7.64),
              'tabua-quebrando-muito-seca': lambda s: tabua_quebrando(s, seco=.35, drive=3., pico=7.882),
              'tabua-quebrando-cheia': lambda s: tabua_quebrando(s, seco=.5, drive=4., pico=9.053, corpo=.09, grave=130),
-             'tabua-quebrando-grossa': lambda s: tabua_quebrando(s, seco=.5, drive=4., pico=11.464, corpo=.15, grave=95), 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False)}
+             'tabua-quebrando-grossa': lambda s: tabua_quebrando(s, seco=.5, drive=4., pico=11.464, corpo=.15, grave=95),
+             'viga-partindo': lambda s: viga_partindo(s, ((0, .7), (.019, .55), (.047, 1)), corpo=.4, estouro=14, drive=12., pico=12.833),
+             'viga-partindo-grande': lambda s: viga_partindo(s, ((0, .45), (.026, .7), (.041, .5), (.083, 1), (.102, .6)), corpo=.4, estouro=14, drive=12., pico=12.994), 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False)}
 _compor = compor
 def compor(nome, semente=1): return ESPECIAIS[nome](semente) if nome in ESPECIAIS else _compor(nome, semente)
 
