@@ -91,8 +91,9 @@ def compor(nome, semente=1):
     P.append(['soma', {'id': 'saida', 'de': ['corpo', 'sala'] + secos}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
-def rachando(semente=1):
-    """madeira rachando: uma peça só. Todos os estalos passam pelo mesmo corpo, e por isso soam como a mesma
+def pano_rasgando(semente=1):
+    """nasceu como madeira rachando, e a pessoa ouviu "pano rasgando duas vezes": fibras sem conta, num fio
+    contínuo e com pouco corpo. A intenção era uma peça só. Todos os estalos passam pelo mesmo corpo, e por isso soam como a mesma
     madeira; o que rasga são centenas de fibras por segundo, juntas demais para se contar. A madeira range,
     cede num estalo grande, rasga enquanto abre, e cede de novo mais fraco"""
     rng = np.random.default_rng(11); P = []; nuvens = []; t0 = .004
@@ -109,11 +110,34 @@ def rachando(semente=1):
           ['soma', {'id': 'saida', 'de': ['peca', 'seco']}]]
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
+def rachando(semente=1, t60=.17, grave=.12):
+    """madeira rachando: poucos estalos duros, contáveis e separados, todos no mesmo corpo, que é o que mais soa.
+    Dois avisos, um estalo grande feito de quatro rupturas em 9 ms, e as últimas fibras cedendo, cada vez mais raras"""
+    rng = np.random.default_rng(4); P = []; toques = []; t0 = .004
+    #         instante, força
+    E = [(0, .10), (.075, .17), (.150, .55), (.1525, .8), (.1555, 1.0), (.159, .6), (.183, .30), (.214, .20), (.262, .26), (.345, .10), (.45, .06)]
+    for n, (u, w) in enumerate(E):
+        t = r6(t0 + u); d = r6(rng.uniform(.0004, .0009)); ab = r6(rng.uniform(3500, 9000))          # cada ruptura tem a sua dureza
+        P += [['ruido', {'id': f'x{n}', 'cor': 'branco', 'dur': .001, 'inicio': t, 'camada': 'rupturas'}],
+              ['envelope', {'id': f'e{n}', 'de': f'x{n}', 'ataque': 0, 'pico': 1, 'decaimento': d, 'duracao': d, 'inicio': t, 'camada': 'rupturas'}],
+              ['filtro', {'id': f'f{n}', 'de': f'e{n}', 'tipo': 'passa-baixa', 'freq': ab, 'q': .6, 'camada': 'rupturas'}],
+              ['ganho', {'id': f'g{n}', 'de': f'f{n}', 'valor': w, 'camada': 'rupturas'}]]; toques.append(f'g{n}')
+    P.append(['soma', {'id': 'rupturas', 'de': toques}])
+    # o corpo: uma peça grossa, notas juntas e irregulares, agudo que morre depressa mas nasce forte
+    f = 145.0; M = []
+    while len(M) < 32: M.append({'freq': r6(f), 'ganho': r6(rng.uniform(.45, 1) * (f / 145) ** -grave), 'decaimento': r6(max(.012, t60 * (f / 145) ** -.62))}); f *= rng.uniform(1.07, 1.17)
+    P += [['ressonador', {'id': 'pecaA', 'de': 'rupturas', 'ganho': 1, 'modos': M[:16], 'camada': 'peça'}], ['ressonador', {'id': 'pecaB', 'de': 'rupturas', 'ganho': 1, 'modos': M[16:], 'camada': 'peça'}],
+          ['ganho', {'id': 'seco', 'de': 'rupturas', 'valor': .5, 'camada': 'seco'}]]
+    P += camada_ruido('sala', 'sala', r6(t0 + .16), .008, .07, 900, 900, .02)
+    P.append(['soma', {'id': 'saida', 'de': ['pecaA', 'pecaB', 'seco', 'sala']}])
+    return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
+
+ESPECIAIS = {'madeira-rachando': rachando, 'madeira-rachando-grossa': lambda s: rachando(s, .30, .55), 'pano-rasgando': pano_rasgando}
 _compor = compor
-def compor(nome, semente=1): return rachando(semente) if nome == 'madeira-rachando' else _compor(nome, semente)
+def compor(nome, semente=1): return ESPECIAIS[nome](semente) if nome in ESPECIAIS else _compor(nome, semente)
 
 if __name__ == '__main__':
-    dest = sys.argv[1]; nomes = sys.argv[2:] or list(OBJETOS) + ['madeira-rachando']; os.makedirs(dest, exist_ok=True); sr = 44100
+    dest = sys.argv[1]; nomes = sys.argv[2:] or list(OBJETOS) + list(ESPECIAIS); os.makedirs(dest, exist_ok=True); sr = 44100
     for nm, r in zip(nomes, renderizar([(nm, compor(nm)) for nm in nomes])):
         json.dump(compor(nm), open(f'{dest}/{nm}.json', 'w'), indent=1, ensure_ascii=False)
         i = np.argmax(np.abs(r) > .05 * np.abs(r).max()); k = r[i:i + int(.12 * sr)]
