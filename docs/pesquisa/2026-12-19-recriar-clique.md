@@ -262,3 +262,9 @@ Primeira resposta sobre os gravetos: "parece esta andando em neve, de vez em qua
 Segunda escuta dos gravetos: "as duas parecem sim", e cada uma atende ao que o nome diz. As duas estão aprovadas, em `aprovadas/passos-gravetos.json` (`leito=.10, quebras=9`) e `aprovadas/passos-gravetos-e-folhas.json` (`leito=.28, quebras=16`). A aspereza de 0,6 não incomodou, então nesse material o estalo espaçado é lido como graveto, e não como som estourado. Falta o veredito da terra.
 
 Escuta da terra: "Parece terra", na primeira versão (`aprovadas/passos-terra.json`). A etapa dos passos fecha com quatro caminhadas próprias: terra, assoalho, gravetos e gravetos com folhas. Pedra, grama, cascalho e neve ficam para depois. A próxima etapa é água e vento.
+
+## Água e vento
+
+Os três ventos do acervo (`_vento`, `vento-ventania`, `vento-assobio`) já têm aprovação de 2026-12-01 e ficam como estão; nas gravações de vento medidas agora, a curtose de 3 em todas as bandas confirma ruído liso com rajadas lentas, que é o que eles fazem. A água é o que falta: a `_agua` foi reprovada como "fermentando".
+
+`2026-12-19-recriar-clique/agua.py` compõe gotas e riacho sem gravação de origem. Nas gotas limpas medidas, a nota nasce perto de 500 Hz, sobe até 1.000 a 1.100 Hz enquanto apaga, e perde 20 dB em 27 ms; a composta sai de 530, chega a 909 e perde 20 dB em 33 ms, sem nenhum ruído. Nos 8 riachos medidos, a energia sobe até 1 e 2 kHz e fica quase plana dali para cima, o nível de meio segundo varia 0,8 dB e a curtose de 1 a 2 kHz fica em 4,5, ou seja, bolhas sobre um fundo contínuo. O riacho novo compõe as bolhas uma a uma, com ataque macio, em fios de uma a seis de alturas vizinhas, sobre um leito liso. O `riacho-corrente` mede 0,8 dB e 5, com 2 a 5 dB a menos acima de 4 kHz de propósito, porque chiado agudo foi o defeito reprovado; o `riacho-borbulhante` tem menos leito e deixa as bolhas mais expostas.
