@@ -8,7 +8,7 @@ from madeiras import *
 
 RITMO = {'terra': .60, 'assoalho': .58, 'gravetos': .64}
 
-def caminhada(piso, passos=7, semente=1, raspa=False, fim='sala'):
+def caminhada(piso, passos=7, semente=1, raspa=False, fim='sala', liso=False):
     rng = np.random.default_rng({'terra': 31, 'assoalho': 32, 'gravetos': 33}[piso]); P = []; S = []; T = .03; alvo = {}
     def graos(id, cam, ini, sobe, tau, ms, taxa, fc, q, g):
         """material solto sob o pé: grãos macios e juntos, com a pressão do pé subindo e descendo"""
@@ -19,6 +19,10 @@ def caminhada(piso, passos=7, semente=1, raspa=False, fim='sala'):
                   ['ganho', {'id': id, 'de': id + 'f', 'valor': r6(g), 'camada': cam}]]); S.append(id)
     def toque(id, cam, ini, ms, g, modos):
         """o pé apoia num piso duro: um empurrão macio de poucos ms que faz a tábua soar"""
+        if liso:                                                        # um empurrão só, sem ruído: um clique mínimo alisado três vezes
+            q = [['ruido', {'id': id + 'x', 'cor': 'branco', 'dur': .0001, 'inicio': r6(ini), 'camada': cam}]]; de = id + 'x'
+            for j in range(3): q.append(['filtro', {'id': f'{id}m{j}', 'de': de, 'tipo': 'passa-baixa', 'freq': r6(5200 / ms), 'q': .5, 'camada': cam}]); de = f'{id}m{j}'
+            P.extend(q + [['ressonador', {'id': id + 'r', 'de': de, 'ganho': 1, 'modos': modos, 'camada': cam}], ['ganho', {'id': id, 'de': id + 'r', 'valor': r6(g), 'camada': cam}]]); S.append(id); return
         P.extend([['ruido', {'id': id + 'x', 'cor': 'marrom', 'dur': r6(ms / 1000 * 2), 'inicio': r6(ini), 'camada': cam}],
                   ['envelope', {'id': id + 'e', 'de': id + 'x', 'ataque': r6(ms / 3000), 'pico': 1, 'decaimento': r6(ms / 1000), 'duracao': r6(ms * 4 / 3000), 'inicio': r6(ini), 'camada': cam}],
                   ['filtro', {'id': id + 'm', 'de': id + 'e', 'tipo': 'passa-baixa', 'freq': r6(3400 / ms), 'q': .6, 'camada': cam}],                 # sola macia: quanto mais largo o contato, mais escuro
@@ -46,8 +50,12 @@ def caminhada(piso, passos=7, semente=1, raspa=False, fim='sala'):
         if piso == 'assoalho':
             d = rng.uniform(.93, 1.08)                                                                                     # cada pisada cai em outra tábua
             for n, (dt, g, ms) in enumerate(((0, 1, 5), (vao, .55, 9), (vao + .03, .2, 7), (meio, .16, 14))):
-                M = [{'freq': r6(f * d * rng.uniform(.985, 1.015)), 'ganho': r6(rng.uniform(.35, 1) * (f / 92) ** -1.05), 'decaimento': r6((.30 if fim == 'tabua' and f < 300 else .16) * (f / 92) ** -.55 * rng.uniform(.85, 1.15))} for f in base]
+                M = [{'freq': r6(f * d * rng.uniform(.985, 1.015)), 'ganho': r6(rng.uniform(.35, 1) * (f / 92) ** -1.05), 'decaimento': r6((.30 if fim == 'tabua' and f < 300 else .16) * (f / 92) ** (-.55) * rng.uniform(.85, 1.15))} for f in base]
                 toque(f'{i}t{n}', cam, t + dt, ms, 1, M); alvo[f'{i}t{n}'] = g * w
+            if liso:                                                                                                       # o vão e a sola também sem ruído: notas largas que somem em 2 ou 3 voltas
+                for n, (dt, g, ms, fs, d60) in enumerate(((0, .62, 4, (150, 205, 262, 330), .055), (vao, .34, 7, (165, 224, 290, 360), .06), (0, .16, .9, (780, 1130, 1580, 2150), .016), (vao, .07, 1.6, (820, 1210, 1690), .018))):
+                    toque(f'{i}l{n}', cam, t + dt, ms, 1, [{'freq': r6(f * rng.uniform(.94, 1.06)), 'ganho': r6(rng.uniform(.6, 1)), 'decaimento': r6(d60 * rng.uniform(.85, 1.15))} for f in fs]); alvo[f'{i}l{n}'] = g * w
+                continue
             P += camada_ruido(i + 'cavo', cam, r6(t), .003, .022, 230, 260, r6(1.6 * w)); S.append(i + 'cavo')              # o ar embaixo do assoalho
             P += camada_ruido(i + 'cavo2', cam, r6(t + vao), .006, .024, 260, 280, r6(.85 * w)); S.append(i + 'cavo2')
             P += camada_ruido(i + 'sola', cam, r6(t), .0015, .006, 1300, 1500, r6(.30 * w)); S.append(i + 'sola')
