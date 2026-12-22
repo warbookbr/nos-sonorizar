@@ -200,9 +200,9 @@ ESPECIAIS = {'pano-rasgando': pano_rasgando, 'gravetos-secos': gravetos_secos, '
              'tabua-quebrando-cheia': lambda s: tabua_quebrando(s, seco=.5, drive=4., pico=9.053, corpo=.09, grave=130),
              'tabua-quebrando-grossa': lambda s: tabua_quebrando(s, seco=.5, drive=4., pico=11.464, corpo=.15, grave=95),
              'viga-partindo': lambda s: viga_partindo(s, ((0, .7), (.019, .55), (.047, 1)), corpo=.4, estouro=14, drive=12., pico=12.833),
-             'viga-partindo-grande': lambda s: viga_partindo(s, ((0, .45), (.026, .7), (.041, .5), (.083, 1), (.102, .6)), corpo=.4, estouro=14, drive=12., pico=12.994), 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False)}
+             'viga-partindo-grande': lambda s: viga_partindo(s, ((0, .45), (.026, .7), (.041, .5), (.083, 1), (.102, .6)), corpo=.4, estouro=14, drive=12., pico=12.994), 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False),
              'viga-partindo-forte': lambda s: viga_partindo(s, GOLPE_MAIOR, corpo=.7, estouro=24, drive=16., grave=75, soa=.20, pico=21.481),
-             'viga-partindo-maxima': lambda s: viga_partindo(s, GOLPE_MAIOR, corpo=.7, estouro=30, drive=24., grave=70, soa=.24, pico=27.226),
+             'viga-partindo-maxima': lambda s: viga_partindo(s, GOLPE_MAIOR, corpo=.7, estouro=30, drive=24., grave=70, soa=.24, pico=27.226)}
 _compor = compor
 def compor(nome, semente=1): return ESPECIAIS[nome](semente) if nome in ESPECIAIS else _compor(nome, semente)
 
