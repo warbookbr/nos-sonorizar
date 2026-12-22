@@ -11,6 +11,8 @@ def placa(lx, ly, rng):                                             # placa apoi
     v = sorted(m * m / lx ** 2 + n * n / ly ** 2 for m in range(1, 9) for n in range(1, 7)); return [q / v[0] * rng.uniform(.97, 1.03) for q in v]
 
 # t60 é o da nota grave; perda diz quanto a queda encurta com a frequência; batidas são (tempo, força)
+# o sorteio das notas sai do nome; quem foi rebatizado depois de ouvido guarda em `sorteio` o nome antigo,
+# senão o som muda
 OBJETOS = {
     # tronco grosso atingido por outro: contato largo e macio, quase sem nota, a massa toda se mexe
     'tronco': dict(f0=78, modos='placa', forma=(1, .62), t60=.48, perda=.6, brilho=-6, corte=1000, ar=[(62, .42, 2.0), (118, .36, 2.0)], entre=.6, batidas=[(0, 1), (.031, .35), (.046, .2)], sala=.09),
@@ -18,11 +20,11 @@ OBJETOS = {
     'bau-oco': dict(f0=165, modos='placa', forma=(1, .8), t60=.22, perda=.5, brilho=-4, corte=2600, ar=[(98, .42, 2.0), (212, .26, 1.0)], entre=.5, batidas=[(0, 1), (.058, .3)], sala=.12),
     # nasceu como ripa e a pessoa ouviu "algo oco caindo, como uma taquara/bambu": fica com esse nome. A primeira versão, com notas afastadas soando 0,75 s, pareceu metal: a madeira perde
     # energia por dentro, e o agudo dela morre em centésimos de segundo
-    'bambu': dict(f0=236, modos='barra', forma=None, t60=.24, perda=.85, brilho=-4, corte=3200, ar=[], entre=.7, batidas=[(0, 1)], sala=.08),
+    'bambu': dict(sorteio='ripa', f0=236, modos='barra', forma=None, t60=.24, perda=.85, brilho=-4, corte=3200, ar=[], entre=.7, batidas=[(0, 1)], sala=.08),
     # nasceu como madeira rachando: cada estalo tocava uma lasca de altura própria, e a pessoa ouviu "um monte
     # de gravetinhos caindo", que é o que muitas peças diferentes são. Quem fala são as fibras se soltando, e não o corpo. Fibras avisam, a peça cede num
     # estalo grande, e lascas terminam de soltar. Com o corpo da tábua na frente, duas versões soaram como baque
-    'gravetos-caindo': dict(f0=310, modos='placa', forma=(1, .3), t60=.10, perda=.4, brilho=-1, corte=9000, ar=[], entre=.5, batidas=[(.21, .45)], sala=.10,
+    'gravetos-caindo': dict(sorteio='madeira-rachando', f0=310, modos='placa', forma=(1, .3), t60=.10, perda=.4, brilho=-1, corte=9000, ar=[], entre=.5, batidas=[(.21, .45)], sala=.10,
         chao=[(0, .5, 1500, .20, .035), (.205, .6, 1100, .05, .5), (.23, .5, 1900, .09, .13)],      # o rasgo contínuo por baixo das fibras
         fibras=[(0, .10, 5, .16), (.09, .11, 9, .32), (.21, .012, 7, 1.0), (.225, .13, 20, .5), (.36, .22, 9, .18)]),
     # o mesmo tronco em dois tamanhos: o maior vibra mais devagar e soa por mais tempo
@@ -33,7 +35,7 @@ OBJETOS = {
         # a terra são torrões que se amassam e se soltam, grãos graves e irregulares. A primeira versão tinha dois
         # ruídos lisos e agudos no lugar das folhas, e a pessoa ouviu prato de bateria: chiado liso que morre devagar
         torroes=[(0, 7, 1400, .035, .22, 420, 1.0), (.01, 3, 260, .10, .45, 900, .30), (.27, 6, 900, .03, .15, 380, .35), (.28, 3, 160, .08, .35, 900, .14)]),
-    'cabo-no-assoalho': dict(f0=66, modos='placa', forma=(1, .62), t60=.42, perda=.55, brilho=-4, corte=2400, ar=[(62, .4, 1.6), (118, .34, 2.0), (196, .28, 1.6)], entre=.6, batidas=[(0, 1), (.21, .42), (.33, .2)], sala=.14),
+    'cabo-no-assoalho': dict(sorteio='tronco-no-tronco', f0=66, modos='placa', forma=(1, .62), t60=.42, perda=.55, brilho=-4, corte=2400, ar=[(62, .4, 1.6), (118, .34, 2.0), (196, .28, 1.6)], entre=.6, batidas=[(0, 1), (.21, .42), (.33, .2)], sala=.14),
 }
 
 def lascas(o, rng, t0):
@@ -58,7 +60,7 @@ def lascas(o, rng, t0):
     return P, saidas
 
 def compor(nome, semente=1):
-    o = OBJETOS[nome]; rng = np.random.default_rng(sum(map(ord, nome))); P = []; saidas = []; t0 = 0.004
+    o = OBJETOS[nome]; rng = np.random.default_rng(sum(map(ord, o.get('sorteio', nome)))); P = []; saidas = []; t0 = 0.004
     raz = BARRA if o['modos'] == 'barra' else placa(*o['forma'], rng)
     M = []
     for q in raz:
