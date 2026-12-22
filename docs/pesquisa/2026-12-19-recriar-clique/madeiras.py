@@ -16,16 +16,39 @@ OBJETOS = {
     'tronco': dict(f0=78, modos='placa', forma=(1, .62), t60=.48, perda=.6, brilho=-6, corte=1000, ar=[(62, .42, 2.0), (118, .36, 2.0)], entre=.6, batidas=[(0, 1), (.031, .35), (.046, .2)], sala=.09),
     # baú oco e fechado: a caixa de ar fala mais que a tábua, e a tampa responde logo depois
     'bau-oco': dict(f0=165, modos='placa', forma=(1, .8), t60=.22, perda=.5, brilho=-4, corte=2600, ar=[(98, .42, 2.0), (212, .26, 1.0)], entre=.5, batidas=[(0, 1), (.058, .3)], sala=.12),
-    # ripa comprida e seca. A primeira versão, com notas afastadas soando 0,75 s, pareceu metal: a madeira perde
+    # nasceu como ripa e a pessoa ouviu "algo oco caindo, como uma taquara/bambu": fica com esse nome. A primeira versão, com notas afastadas soando 0,75 s, pareceu metal: a madeira perde
     # energia por dentro, e o agudo dela morre em centésimos de segundo
-    'ripa': dict(f0=236, modos='barra', forma=None, t60=.24, perda=.85, brilho=-4, corte=3200, ar=[], entre=.7, batidas=[(0, 1)], sala=.08),
-    # tábua que racha: uma pancada só, e a fibra estala por cima. Na primeira versão cada estalo tocava a tábua
-    # inteira de novo, e as seis batidas soaram como batuque
-    'tabua-rachando': dict(f0=128, modos='placa', forma=(1, .35), t60=.32, perda=.5, brilho=-3.5, corte=5000, ar=[(186, .3, 1.0)], entre=.6, batidas=[(0, 1)], estalos=16, sala=.08),
+    'bambu': dict(f0=236, modos='barra', forma=None, t60=.24, perda=.85, brilho=-4, corte=3200, ar=[], entre=.7, batidas=[(0, 1)], sala=.08),
+    # madeira rachando: quem fala são as fibras se soltando, e não o corpo. Fibras avisam, a peça cede num
+    # estalo grande, e lascas terminam de soltar. Com o corpo da tábua na frente, duas versões soaram como baque
+    'madeira-rachando': dict(f0=310, modos='placa', forma=(1, .3), t60=.10, perda=.4, brilho=-1, corte=9000, ar=[], entre=.5, batidas=[(.21, .45)], sala=.10,
+        chao=[(0, .5, 1500, .20, .035), (.205, .6, 1100, .05, .5), (.23, .5, 1900, .09, .13)],      # o rasgo contínuo por baixo das fibras
+        fibras=[(0, .10, 5, .16), (.09, .11, 9, .32), (.21, .012, 7, 1.0), (.225, .13, 20, .5), (.36, .22, 9, .18)]),
     # o mesmo tronco em dois tamanhos: o maior vibra mais devagar e soa por mais tempo
     'tronco-grande': dict(f0=50, modos='placa', forma=(1, .62), t60=.65, perda=.6, brilho=-6, corte=700, ar=[(46, .5, 2.0), (84, .48, 2.0), (138, .3, 1.2)], entre=.6, batidas=[(0, 1)], sala=.12),
     'tronco-pequeno': dict(f0=150, modos='placa', forma=(1, .62), t60=.26, perda=.6, brilho=-5, corte=2000, ar=[(155, .24, 2.0), (290, .18, 1.5)], entre=.6, batidas=[(0, 1), (.022, .3)], sala=.07),
+    # o tronco grande caindo de lado: a pancada, um quique mais fraco, e o que há no chão
+    'tronco-na-terra': dict(f0=50, modos='placa', forma=(1, .62), t60=.40, perda=.8, brilho=-7, corte=520, ar=[(46, .55, 2.0), (84, .42, 2.0)], entre=.9, batidas=[(0, 1), (.27, .3)], sala=.10,
+        chao=[(0, .5, 420, .05, .9), (.004, .34, 2600, .09, .6), (.27, .3, 380, .04, .25), (.275, .3, 2400, .07, .2)]),
+    'tronco-no-tronco': dict(f0=66, modos='placa', forma=(1, .62), t60=.42, perda=.55, brilho=-4, corte=2400, ar=[(62, .4, 1.6), (118, .34, 2.0), (196, .28, 1.6)], entre=.6, batidas=[(0, 1), (.21, .42), (.33, .2)], sala=.14),
 }
+
+def lascas(o, rng, t0):
+    """cada fibra que se solta toca uma lasca pequena: cinco notas agudas e curtas, diferentes a cada vez, com
+    um estalo seco junto. Um grupo é (início, duração, quantas, força)"""
+    P, saidas = [], []; n = 0
+    for ini, dur, q, forca in o.get('fibras', []):
+        for u in np.sort(rng.uniform(0, dur, q)):
+            t = r6(t0 + ini + u); w = forca * rng.uniform(.3, 1) ** 1.5; base = rng.uniform(700, 2400); id = f'lasca{n}'; n += 1
+            P += [['ruido', {'id': id + 'x', 'cor': 'branco', 'dur': 0.002, 'inicio': t, 'camada': 'fibras'}],
+                  ['envelope', {'id': id + 'e', 'de': id + 'x', 'ataque': 0, 'pico': 1, 'decaimento': .0015, 'duracao': .0015, 'inicio': t, 'camada': 'fibras'}],
+                  ['ressonador', {'id': id + 'r', 'de': id + 'e', 'ganho': 1, 'camada': 'fibras', 'modos': [{'freq': r6(base * f * rng.uniform(.9, 1.1)), 'ganho': r6(rng.uniform(.2, .6)), 'decaimento': r6(rng.uniform(.006, .022))} for f in (1, 1.6, 2.3, 3.4, 4.7)]}],
+                  ['ganho', {'id': id, 'de': id + 'r', 'valor': r6(w * .5), 'camada': 'fibras'}],
+                  ['ganho', {'id': id + 's', 'de': id + 'e', 'valor': r6(w * .7), 'camada': 'fibras'}]]
+            saidas += [id, id + 's']
+    for j, (ini, larg, c, tau, g) in enumerate(o.get('chao', [])):          # o chão: terra que amassa e folhas que mexem
+        P += camada_ruido(f'chao{j}', 'chão', r6(t0 + ini), .004, tau, c, c * larg * 2, g); saidas.append(f'chao{j}')
+    return P, saidas
 
 def compor(nome, semente=1):
     o = OBJETOS[nome]; rng = np.random.default_rng(sum(map(ord, nome))); P = []; saidas = []; t0 = 0.004
@@ -52,7 +75,7 @@ def compor(nome, semente=1):
             P += camada_ruido(f'n{k}_{i}', cam, t, 0.0005, o['t60'] / 6.91 * .55 * 2 ** (-o['perda'] * i), c, c, v); saidas.append(f'n{k}_{i}')
     # estalos de fibra: ruídos agudos de 1 a 4 ms, sem altura e sem mexer no corpo, em tempos irregulares que
     # rareiam e enfraquecem
-    tt = 0.0; secos = []
+    tt = 0.0; Q, secos = lascas(o, rng, t0); P += Q
     for j in range(o.get('estalos', 0)):
         tt += rng.exponential(.0035 * (1 + j * .28)); c = rng.uniform(1800, 5200)
         P += camada_ruido(f'fibra{j}', 'fibra', r6(t0 + tt), .0002, rng.uniform(.0006, .0018), c, c * .9, rng.uniform(.25, 1) * .55 * np.exp(-tt / .09)); secos.append(f'fibra{j}')
