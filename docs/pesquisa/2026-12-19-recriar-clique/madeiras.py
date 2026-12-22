@@ -110,14 +110,18 @@ def pano_rasgando(semente=1):
           ['soma', {'id': 'saida', 'de': ['peca', 'seco']}]]
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
-def tabua_quebrando(semente=1, medida=True, g_seco=14.0, rasgo=.6, saltos=55):
+def tabua_quebrando(semente=1, medida=True, g_seco=14.0, rasgo=.6, saltos=55, seco=1.0, drive=0, pico=1.0):
     """tábua quebrando, a partir do pano_rasgando, a única em que a pessoa ouviu algo rachando. Uma quebra só.
     Com `medida`, as três correções que as gravações de tábua pedem: perto de 70 estalos por segundo saltando
-    de um rasgo que já vem caindo (e não um fio parelho), menos grave e mais agudo"""
+    de um rasgo que já vem caindo (e não um fio parelho), menos grave e mais agudo.
+    `seco` abaixo de 1 encurta o que vem depois do estalo (rasgo, saltos e notas da peça). `drive` adensa o
+    estalo com saturação suave, que é o que aumenta o volume quando o pico já está no teto; `pico` é o pico
+    medido antes dela"""
     rng = np.random.default_rng(11); P = []; ns = []; t0 = .004
     N = {'range': (0, .5, 70, 0, .15, .16), 'cede': (.17, .7, 4500, .006, .022, 1.0), 'rasga': (.178, .5, 1500, .055, .26, .42)}
     if medida: N = {'range': (0, .5, 45, 0, .15, .10), 'cede': (.17, .6, 4500, .007, .026, 1.0), 'rasga': (.175, .35, 2600, .06, .24, rasgo), 'saltos': (.186, .9, saltos, .11, .30, .75)}
     for n, (ini, ms, taxa, dt, dur, g) in N.items():
+        if n in ('rasga', 'saltos'): dt, dur = r6(dt * seco), r6(dur * seco)
         P += [['nuvem', {'id': n + 'N', 'modelo': 'poisson', 'forma': 'grao', 'largura': ms, 'taxa': taxa, 'decaimentoTaxa': dt, 'duracao': dur, 'variacao': .9, 'ganho': 1, 'inicio': r6(t0 + ini), 'camada': n}]]
         u = n + 'N'
         if medida and n in ('rasga', 'saltos'):                       # a força cai junto com a abertura da tábua
@@ -125,12 +129,14 @@ def tabua_quebrando(semente=1, medida=True, g_seco=14.0, rasgo=.6, saltos=55):
         P.append(['ganho', {'id': n, 'de': u, 'valor': g, 'camada': n}]); ns.append(n)
     P.append(['soma', {'id': 'fibras', 'de': ns}])
     f = 190.0; M = []; inc = .45 if medida else -.35
-    while len(M) < 16: M.append({'freq': r6(f), 'ganho': r6(rng.uniform(.5, 1) * (f / 190) ** inc / (4 if medida else 1)), 'decaimento': r6((.05 if medida else .075) * (f / 190) ** -.45)}); f *= rng.uniform(1.12, 1.32)
+    while len(M) < 16: M.append({'freq': r6(f), 'ganho': r6(rng.uniform(.5, 1) * (f / 190) ** inc / (4 if medida else 1)), 'decaimento': r6((.05 * seco if medida else .075) * (f / 190) ** -.45)}); f *= rng.uniform(1.12, 1.32)
     P += [['ressonador', {'id': 'peca', 'de': 'fibras', 'ganho': .5, 'modos': M, 'camada': 'peça'}]]
     if medida: P += [['filtro', {'id': 'secoF', 'de': 'fibras', 'tipo': 'passa-alta', 'freq': 1500, 'q': .6, 'camada': 'seco'}]]
     else: P += [['filtro', {'id': 'secoF', 'de': 'fibras', 'tipo': 'passa-banda', 'freq': 2600, 'q': .5, 'camada': 'seco'}]]
     P += [['ganho', {'id': 'seco', 'de': 'secoF', 'valor': r6(g_seco * (.6 if medida else .8)), 'camada': 'seco'}], ['soma', {'id': 'junto', 'de': ['peca', 'seco']}],
-          ['filtro', {'id': 'leve', 'de': 'junto', 'tipo': 'prateleira-grave', 'freq': 420, 'ganho': -9 if medida else 0}], ['soma', {'id': 'saida', 'de': ['leve']}]]
+          ['filtro', {'id': 'leve', 'de': 'junto', 'tipo': 'prateleira-grave', 'freq': 420, 'ganho': -9 if medida else 0}]]
+    if drive: P += [['ganho', {'id': 'nivel', 'de': 'leve', 'valor': r6(1 / pico)}], ['saturacao', {'id': 'denso', 'de': 'nivel', 'tipo': 'tanh', 'drive': drive, 'nivel': 1}]]
+    P.append(['soma', {'id': 'saida', 'de': ['denso' if drive else 'leve']}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
 def gravetos_secos(semente=1, t60=.17, grave=.12):
@@ -156,7 +162,9 @@ def gravetos_secos(semente=1, t60=.17, grave=.12):
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
 ESPECIAIS = {'pano-rasgando': pano_rasgando, 'gravetos-secos': gravetos_secos, 'gravetos-grossos': lambda s: gravetos_secos(s, .30, .55),
-             'tabua-quebrando': tabua_quebrando, 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False)}
+             'tabua-quebrando': tabua_quebrando,
+             'tabua-quebrando-seca': lambda s: tabua_quebrando(s, seco=.5, drive=3., pico=7.64),
+             'tabua-quebrando-muito-seca': lambda s: tabua_quebrando(s, seco=.35, drive=3., pico=7.882), 'tabua-quebrando-simples': lambda s: tabua_quebrando(s, False)}
 _compor = compor
 def compor(nome, semente=1): return ESPECIAIS[nome](semente) if nome in ESPECIAIS else _compor(nome, semente)
 
