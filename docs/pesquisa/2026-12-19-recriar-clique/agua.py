@@ -60,7 +60,34 @@ def riacho(semente=1, dur=10.0, porS=60, leito=20.0, miudas=5.0, bolhas=1.0, cor
     P += [['soma', {'id': 'tudo', 'de': (B if bolhas else []) + (['mi'] if miudas else []) + C + F}], ['envelope', {'id': 'entra', 'de': 'tudo', **ent}], ['soma', {'id': 'saida', 'de': ['entra']}]]
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
-SONS = {'gotas': gotas,
+def rio_manso(semente=1, dur=9.0, porS=80, f0=300, f1=1150, destaque=0.0):
+    """rio calmo sem ruído nenhum: ondinhas de início e fim macios, sobrepostas e de força parecida, para nenhuma
+    aparecer sozinha. Com 2.500 bolhas secas por segundo a soma foi ouvida como ruído, e a soma de muitas coisas
+    curtas é mesmo ruído; aqui são poucas e cada uma dura mais. `destaque` solta algumas bolhas nítidas por cima"""
+    rng = np.random.default_rng(43); P = []; B = []; t = 0.0; fio = .5 * (np.log(f0) + np.log(f1))
+    while t < dur - .5:
+        fio = lim(fio + rng.normal(0, .22), np.log(f0 * 1.15), np.log(f1 * .87))                                # a corrente muda de lugar aos poucos: alturas vizinhas em seguida
+        f = lim(np.exp(fio + rng.normal(0, .33)), f0, f1); e = f'o{len(B)}'; m = min(1, (t + .15) / .7, (dur - .3 - t) / 1.2)
+        P += bolha(e, 'ondinhas', t, f, rng.uniform(1.03, 1.16), rng.uniform(.012, .030), lim(.030 * (500 / f) ** .5 * rng.uniform(.8, 1.3), .015, .05), .2 * max(.02, m) * rng.uniform(.6, 1) * (f / 500) ** -.5); B.append(e)
+        t += rng.exponential(1 / porS)
+    t = .8
+    while destaque and t < dur - 1:
+        f = rng.uniform(420, 1100); e = f'd{len(B)}'; P += bolha(e, 'bolhas', t, f, rng.uniform(1.3, 1.7), .009, .016 * (600 / f) ** .5, destaque * rng.uniform(.3, 1)); B.append(e); t += rng.exponential(.28)
+    P.append(['soma', {'id': 'saida', 'de': B}])
+    return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
+
+def juntar(a, b, ganho):
+    """soma duas receitas numa só; os passos da segunda ganham um z no nome"""
+    def tr(o):
+        o = dict(o)
+        if 'id' in o: o['id'] = 'z' + o['id']
+        if 'de' in o: o['de'] = ['z' + x for x in o['de']] if isinstance(o['de'], list) else 'z' + o['de']
+        if 'alvo' in o: o['alvo'] = dict(o['alvo'], no='z' + o['alvo']['no'])
+        return o
+    return dict(a, PASSOS=a['PASSOS'][:-1] + [[t, tr(o)] for t, o in b['PASSOS']] + [['ganho', {'id': 'zG', 'de': 'zsaida', 'valor': ganho}], ['soma', {'id': 'saida', 'de': a['PASSOS'][-1][1]['de'] + ['zG']}]])
+
+miuda = lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=300, dur=9.0)
+SONS = {'gotas': gotas, 'rio-1-liso': rio_manso, 'rio-2-um-pouco-de-agua-miuda': lambda: juntar(rio_manso(), miuda(), .4), 'rio-3-mais-agua-miuda': lambda: juntar(rio_manso(), miuda(), 1.0),
         'riacho-corrente': lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=900),
         'riacho-corrente-solto': lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=300),
         'riacho-borbulhante': lambda: riacho(porS=40, leito=0, miudas=0, corrente=.25, juntas=900)}
