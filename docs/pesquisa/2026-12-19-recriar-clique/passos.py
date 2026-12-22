@@ -8,7 +8,7 @@ from madeiras import *
 
 RITMO = {'terra': .60, 'assoalho': .58, 'gravetos': .64}
 
-def caminhada(piso, passos=7, semente=1, raspa=False, fim='sala', liso=False):
+def caminhada(piso, passos=7, semente=1, raspa=False, fim='tabua', liso=True):
     rng = np.random.default_rng({'terra': 31, 'assoalho': 32, 'gravetos': 33}[piso]); P = []; S = []; T = .03; alvo = {}
     def graos(id, cam, ini, sobe, tau, ms, taxa, fc, q, g):
         """material solto sob o pé: grãos macios e juntos, com a pressão do pé subindo e descendo"""
