@@ -8,7 +8,7 @@ from madeiras import *
 
 RITMO = {'terra': .60, 'assoalho': .58, 'gravetos': .64}
 
-def caminhada(piso, passos=7, semente=1, raspa=False, fim='tabua', liso=True):
+def caminhada(piso, passos=7, semente=1, raspa=False, fim='tabua', liso=True, leito=.22, quebras=11):
     rng = np.random.default_rng({'terra': 31, 'assoalho': 32, 'gravetos': 33}[piso]); P = []; S = []; T = .03; alvo = {}
     def graos(id, cam, ini, sobe, tau, ms, taxa, fc, q, g):
         """material solto sob o pé: grãos macios e juntos, com a pressão do pé subindo e descendo"""
@@ -38,15 +38,23 @@ def caminhada(piso, passos=7, semente=1, raspa=False, fim='tabua', liso=True):
             P += camada_ruido(i + 'peso2', cam, r6(t + vao), .008, .020, 190, 240, r6(.26 * w * m)); S.append(i + 'peso2')
             for n, (dt, g, sobe, tau) in enumerate(((0, 1, .004, .018), (meio, .42 if terra else .7, .02, .026), (vao, .62 if terra else .85, .010, .030))):   # calcanhar, rolagem, ponta
                 for b, (fc, ms, taxa, gb) in enumerate(((330, 5.5, 900, .50), (900, 2.4, 1500, .46), (2300, 1.1, 2200, .40), (5200, .5, 2600, .17))):
-                    graos(f'{i}g{n}{b}', cam, t + dt, sobe, tau * lento * rng.uniform(.8, 1.2) * (1, .95, .85, .75)[b], ms, taxa, fc * rng.uniform(.88, 1.14), .7, gb * g * w * m * ((1.25, .95, .42, .28) if terra else (.85, .5, .34, 1.7))[b])
-            graos(i + 'sai', cam, t + vao + .07, .03, .035, 1.0, 900, 1900 * rng.uniform(.85, 1.2), .6, .07 * w)            # a sola raspa ao sair
+                    graos(f'{i}g{n}{b}', cam, t + dt, sobe, tau * lento * rng.uniform(.8, 1.2) * (1, .95, .85, .75)[b], ms, taxa, fc * rng.uniform(.88, 1.14), .7, gb * g * w * m * ((1.25, .95, .42, .28) if terra else (.85, .5, .34, 1.7))[b] * (1 if terra else leito))
+            graos(i + 'sai', cam, t + vao + .07, .03, .035, 1.0, 900, 1900 * rng.uniform(.85, 1.2), .6, .07 * w * (1 if terra else leito))            # a sola raspa ao sair
         if piso == 'gravetos':
-            for n in range(int(rng.integers(3, 6))):                                                                       # os que quebram nesta pisada
-                u = t + (rng.uniform(.004, vao + .10) if n else rng.uniform(.012, .05)); f = rng.uniform(750, 2300); v = w * (rng.uniform(.55, 1) if n == 0 else rng.uniform(.12, .5))
-                P += [['ruido', {'id': f'{i}q{n}x', 'cor': 'branco', 'dur': .003, 'inicio': r6(u), 'camada': 'gravetos'}],
-                      ['envelope', {'id': f'{i}q{n}e', 'de': f'{i}q{n}x', 'ataque': 0, 'pico': 1, 'decaimento': .002, 'duracao': .002, 'inicio': r6(u), 'camada': 'gravetos'}],
-                      ['ressonador', {'id': f'{i}q{n}r', 'de': f'{i}q{n}e', 'ganho': 1, 'camada': 'gravetos', 'modos': [{'freq': r6(f * h * rng.uniform(.9, 1.1)), 'ganho': r6(rng.uniform(.2, .6)), 'decaimento': r6(rng.uniform(.008, .026))} for h in (1, 1.6, 2.3, 3.4, 4.7)]}],
-                      ['ganho', {'id': f'{i}q{n}', 'de': f'{i}q{n}r', 'valor': r6(.30 * v), 'camada': 'gravetos'}], ['ganho', {'id': f'{i}q{n}s', 'de': f'{i}q{n}e', 'valor': r6(.5 * v), 'camada': 'gravetos'}]]; S.extend([f'{i}q{n}', f'{i}q{n}s'])
+            # quem faz o passo são os gravetos. Com 3 a 5 por pisada sob um colchão de grãos contínuos, a pessoa ouviu
+            # neve com um graveto de vez em quando. Agora um ou dois grossos partem quando o peso chega, e muitos
+            # finos estalam em volta, em grupos irregulares
+            def graveto(id, u, v, f, d60, est):
+                P.extend([['ruido', {'id': id + 'x', 'cor': 'branco', 'dur': .003, 'inicio': r6(u), 'camada': 'gravetos'}],
+                          ['envelope', {'id': id + 'e', 'de': id + 'x', 'ataque': 0, 'pico': 1, 'decaimento': est, 'duracao': est, 'inicio': r6(u), 'camada': 'gravetos'}],
+                          ['ressonador', {'id': id + 'r', 'de': id + 'e', 'ganho': 1, 'camada': 'gravetos', 'modos': [{'freq': r6(f * h * rng.uniform(.9, 1.1)), 'ganho': r6(rng.uniform(.2, .6)), 'decaimento': r6(d60 * rng.uniform(.6, 1.3) * h ** -.4)} for h in (1, 1.6, 2.3, 3.4, 4.7)]}],
+                          ['ganho', {'id': id, 'de': id + 'r', 'valor': r6(.30 * v), 'camada': 'gravetos'}], ['ganho', {'id': id + 's', 'de': id + 'e', 'valor': r6(.45 * v), 'camada': 'gravetos'}]]); S.extend([id, id + 's'])
+            for n in range(int(rng.integers(1, 3))):                                                                       # o que parte: duas ou três rupturas coladas no mesmo graveto
+                u = t + (rng.uniform(.012, .04) if n == 0 else vao + rng.uniform(-.02, .04)); f = rng.uniform(420, 900); v = w * rng.uniform(.75, 1.1)
+                for j in range(int(rng.integers(2, 4))): graveto(f'{i}G{n}{j}', u + j * rng.uniform(.003, .008), v * (1 if j == 1 else .55), f, .032, .0025)
+            for n in range(int(round(quebras * rng.uniform(.75, 1.25)))):                                                  # os finos
+                c = (0, meio, vao, vao + .05)[int(rng.integers(0, 4))]
+                graveto(f'{i}q{n}', t + max(0, c + rng.exponential(.028) - .008), w * rng.uniform(.2, 1) ** 2 * .6, rng.uniform(950, 3000), .016, .0015)
         if piso == 'assoalho':
             d = rng.uniform(.93, 1.08)                                                                                     # cada pisada cai em outra tábua
             for n, (dt, g, ms) in enumerate(((0, 1, 5), (vao, .55, 9), (vao + .03, .2, 7), (meio, .16, 14))):
