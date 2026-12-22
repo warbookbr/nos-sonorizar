@@ -1,0 +1,5185 @@
+{
+ "FORMATO": {
+  "v": 1,
+  "tipo": "som",
+  "runtime": 21
+ },
+ "semente": 1,
+ "PARAMS": {},
+ "PASSOS": [
+  [
+   "ruido",
+   {
+    "id": "p0pesoR",
+    "cor": "branco",
+    "dur": 0.15136,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0pesoF",
+    "de": "p0pesoR",
+    "tipo": "passa-banda",
+    "freq": 150.0,
+    "q": 0.75,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0pesoE",
+    "de": "p0pesoF",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.14736,
+    "duracao": 0.15136,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0peso",
+    "de": "p0pesoE",
+    "valor": 0.748398,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p0peso2R",
+    "cor": "branco",
+    "dur": 0.1922,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0peso2F",
+    "de": "p0peso2R",
+    "tipo": "passa-banda",
+    "freq": 190.0,
+    "q": 0.791667,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0peso2E",
+    "de": "p0peso2F",
+    "ataque": 0.008,
+    "pico": 1,
+    "decaimento": 0.1842,
+    "duracao": 0.1922,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0peso2",
+    "de": "p0peso2E",
+    "valor": 0.353788,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g00n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.100387,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g00e",
+    "de": "p0g00n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.177546,
+    "duracao": 0.181546,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g00f",
+    "de": "p0g00e",
+    "tipo": "passa-banda",
+    "freq": 293.803,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g00",
+    "de": "p0g00f",
+    "valor": 0.850452,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g01n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0741514,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g01e",
+    "de": "p0g01n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.129219,
+    "duracao": 0.133219,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g01f",
+    "de": "p0g01e",
+    "tipo": "passa-banda",
+    "freq": 833.308,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g01",
+    "de": "p0g01f",
+    "valor": 0.594636,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g02n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0951473,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g02e",
+    "de": "p0g02n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.167893,
+    "duracao": 0.171893,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g02f",
+    "de": "p0g02e",
+    "tipo": "passa-banda",
+    "freq": 2204.69,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g02",
+    "de": "p0g02f",
+    "valor": 0.228602,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g03n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0739375,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g03e",
+    "de": "p0g03n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.128825,
+    "duracao": 0.132825,
+    "inicio": 0.0109778,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g03f",
+    "de": "p0g03e",
+    "tipo": "passa-banda",
+    "freq": 5906.14,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g03",
+    "de": "p0g03f",
+    "valor": 0.0647705,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g10n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.160664,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.0624933,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g10e",
+    "de": "p0g10n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.259104,
+    "duracao": 0.279104,
+    "inicio": 0.0624933,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g10f",
+    "de": "p0g10e",
+    "tipo": "passa-banda",
+    "freq": 308.421,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g10",
+    "de": "p0g10f",
+    "valor": 0.35719,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g11n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.139765,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.0624933,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g11e",
+    "de": "p0g11n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.220607,
+    "duracao": 0.240607,
+    "inicio": 0.0624933,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g11f",
+    "de": "p0g11e",
+    "tipo": "passa-banda",
+    "freq": 816.276,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g11",
+    "de": "p0g11f",
+    "valor": 0.249747,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g12n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.120991,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.0624933,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g12e",
+    "de": "p0g12n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.186025,
+    "duracao": 0.206025,
+    "inicio": 0.0624933,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g12f",
+    "de": "p0g12e",
+    "tipo": "passa-banda",
+    "freq": 2204.73,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g12",
+    "de": "p0g12f",
+    "valor": 0.0960127,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g13n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0987534,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.0624933,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g13e",
+    "de": "p0g13n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.145064,
+    "duracao": 0.165064,
+    "inicio": 0.0624933,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g13f",
+    "de": "p0g13e",
+    "tipo": "passa-banda",
+    "freq": 5715.02,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g13",
+    "de": "p0g13f",
+    "valor": 0.0272036,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g20n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.183814,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g20e",
+    "de": "p0g20n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.320166,
+    "duracao": 0.330166,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g20f",
+    "de": "p0g20e",
+    "tipo": "passa-banda",
+    "freq": 334.81,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g20",
+    "de": "p0g20f",
+    "valor": 0.52728,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g21n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.160218,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g21e",
+    "de": "p0g21n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.276702,
+    "duracao": 0.286702,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g21f",
+    "de": "p0g21e",
+    "tipo": "passa-banda",
+    "freq": 931.306,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g21",
+    "de": "p0g21f",
+    "valor": 0.368675,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g22n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.145721,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g22e",
+    "de": "p0g22n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.249999,
+    "duracao": 0.259999,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g22f",
+    "de": "p0g22e",
+    "tipo": "passa-banda",
+    "freq": 2618.66,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g22",
+    "de": "p0g22f",
+    "valor": 0.141733,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0g23n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.125996,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0g23e",
+    "de": "p0g23n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.213665,
+    "duracao": 0.223665,
+    "inicio": 0.122887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0g23f",
+    "de": "p0g23e",
+    "tipo": "passa-banda",
+    "freq": 4767.82,
+    "q": 0.7,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0g23",
+    "de": "p0g23f",
+    "valor": 0.0401577,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p0sain",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.0,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.205,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.192887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p0saie",
+    "de": "p0sain",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 0.32235,
+    "duracao": 0.35235,
+    "inicio": 0.192887,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p0saif",
+    "de": "p0saie",
+    "tipo": "passa-banda",
+    "freq": 2075.73,
+    "q": 0.6,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p0sai",
+    "de": "p0saif",
+    "valor": 0.0635004,
+    "camada": "passo 1"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p1pesoR",
+    "cor": "branco",
+    "dur": 0.15136,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1pesoF",
+    "de": "p1pesoR",
+    "tipo": "passa-banda",
+    "freq": 150.0,
+    "q": 0.75,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1pesoE",
+    "de": "p1pesoF",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.14736,
+    "duracao": 0.15136,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1peso",
+    "de": "p1pesoE",
+    "valor": 0.824609,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p1peso2R",
+    "cor": "branco",
+    "dur": 0.1922,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1peso2F",
+    "de": "p1peso2R",
+    "tipo": "passa-banda",
+    "freq": 190.0,
+    "q": 0.791667,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1peso2E",
+    "de": "p1peso2F",
+    "ataque": 0.008,
+    "pico": 1,
+    "decaimento": 0.1842,
+    "duracao": 0.1922,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1peso2",
+    "de": "p1peso2E",
+    "valor": 0.389815,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g00n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0774681,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g00e",
+    "de": "p1g00n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.135328,
+    "duracao": 0.139328,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g00f",
+    "de": "p1g00e",
+    "tipo": "passa-banda",
+    "freq": 328.839,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g00",
+    "de": "p1g00f",
+    "valor": 0.937056,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g01n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0938851,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g01e",
+    "de": "p1g01n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.165568,
+    "duracao": 0.169568,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g01f",
+    "de": "p1g01e",
+    "tipo": "passa-banda",
+    "freq": 963.791,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g01",
+    "de": "p1g01f",
+    "valor": 0.65519,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g02n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0857374,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g02e",
+    "de": "p1g02n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.15056,
+    "duracao": 0.15456,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g02f",
+    "de": "p1g02e",
+    "tipo": "passa-banda",
+    "freq": 2381.57,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g02",
+    "de": "p1g02f",
+    "valor": 0.251881,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g03n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0743269,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g03e",
+    "de": "p1g03n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.129542,
+    "duracao": 0.133542,
+    "inicio": 0.645584,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g03f",
+    "de": "p1g03e",
+    "tipo": "passa-banda",
+    "freq": 4891.45,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g03",
+    "de": "p1g03f",
+    "valor": 0.0713662,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g10n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.144416,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.694388,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g10e",
+    "de": "p1g10n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.229175,
+    "duracao": 0.249175,
+    "inicio": 0.694388,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g10f",
+    "de": "p1g10e",
+    "tipo": "passa-banda",
+    "freq": 326.241,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g10",
+    "de": "p1g10f",
+    "valor": 0.393564,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g11n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.120858,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.694388,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g11e",
+    "de": "p1g11n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.18578,
+    "duracao": 0.20578,
+    "inicio": 0.694388,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g11f",
+    "de": "p1g11e",
+    "tipo": "passa-banda",
+    "freq": 1014.86,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g11",
+    "de": "p1g11f",
+    "valor": 0.27518,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g12n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.112097,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.694388,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g12e",
+    "de": "p1g12n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.169642,
+    "duracao": 0.189642,
+    "inicio": 0.694388,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g12f",
+    "de": "p1g12e",
+    "tipo": "passa-banda",
+    "freq": 2604.21,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g12",
+    "de": "p1g12f",
+    "valor": 0.10579,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g13n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.128911,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.694388,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g13e",
+    "de": "p1g13n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.200614,
+    "duracao": 0.220614,
+    "inicio": 0.694388,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g13f",
+    "de": "p1g13e",
+    "tipo": "passa-banda",
+    "freq": 4876.52,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g13",
+    "de": "p1g13f",
+    "valor": 0.0299738,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g20n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.151768,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g20e",
+    "de": "p1g20n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.261137,
+    "duracao": 0.271137,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g20f",
+    "de": "p1g20e",
+    "tipo": "passa-banda",
+    "freq": 311.67,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g20",
+    "de": "p1g20f",
+    "valor": 0.580975,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g21n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.159279,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g21e",
+    "de": "p1g21n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.274972,
+    "duracao": 0.284972,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g21f",
+    "de": "p1g21e",
+    "tipo": "passa-banda",
+    "freq": 799.303,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g21",
+    "de": "p1g21f",
+    "valor": 0.406218,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g22n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.133666,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g22e",
+    "de": "p1g22n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.227793,
+    "duracao": 0.237793,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g22f",
+    "de": "p1g22e",
+    "tipo": "passa-banda",
+    "freq": 2474.6,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g22",
+    "de": "p1g22f",
+    "valor": 0.156166,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1g23n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.120494,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1g23e",
+    "de": "p1g23n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.203531,
+    "duracao": 0.213531,
+    "inicio": 0.75778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1g23f",
+    "de": "p1g23e",
+    "tipo": "passa-banda",
+    "freq": 5424.63,
+    "q": 0.7,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1g23",
+    "de": "p1g23f",
+    "valor": 0.044247,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p1sain",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.0,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.205,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 0.82778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p1saie",
+    "de": "p1sain",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 0.32235,
+    "duracao": 0.35235,
+    "inicio": 0.82778,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p1saif",
+    "de": "p1saie",
+    "tipo": "passa-banda",
+    "freq": 1899.69,
+    "q": 0.6,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p1sai",
+    "de": "p1saif",
+    "valor": 0.0699669,
+    "camada": "passo 2"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p2pesoR",
+    "cor": "branco",
+    "dur": 0.15136,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2pesoF",
+    "de": "p2pesoR",
+    "tipo": "passa-banda",
+    "freq": 150.0,
+    "q": 0.75,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2pesoE",
+    "de": "p2pesoF",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.14736,
+    "duracao": 0.15136,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2peso",
+    "de": "p2pesoE",
+    "valor": 0.6976,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p2peso2R",
+    "cor": "branco",
+    "dur": 0.1922,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2peso2F",
+    "de": "p2peso2R",
+    "tipo": "passa-banda",
+    "freq": 190.0,
+    "q": 0.791667,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2peso2E",
+    "de": "p2peso2F",
+    "ataque": 0.008,
+    "pico": 1,
+    "decaimento": 0.1842,
+    "duracao": 0.1922,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2peso2",
+    "de": "p2peso2E",
+    "valor": 0.329775,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g00n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.106279,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g00e",
+    "de": "p2g00n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.188397,
+    "duracao": 0.192397,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g00f",
+    "de": "p2g00e",
+    "tipo": "passa-banda",
+    "freq": 333.477,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g00",
+    "de": "p2g00f",
+    "valor": 0.792728,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g01n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0866322,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g01e",
+    "de": "p2g01n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.152208,
+    "duracao": 0.156208,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g01f",
+    "de": "p2g01e",
+    "tipo": "passa-banda",
+    "freq": 955.594,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g01",
+    "de": "p2g01f",
+    "valor": 0.554275,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g02n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0860738,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g02e",
+    "de": "p2g02n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.15118,
+    "duracao": 0.15518,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g02f",
+    "de": "p2g02e",
+    "tipo": "passa-banda",
+    "freq": 2213.75,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g02",
+    "de": "p2g02f",
+    "valor": 0.213085,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g03n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0748527,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g03e",
+    "de": "p2g03n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.130511,
+    "duracao": 0.134511,
+    "inicio": 1.24603,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g03f",
+    "de": "p2g03e",
+    "tipo": "passa-banda",
+    "freq": 5103.11,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g03",
+    "de": "p2g03f",
+    "valor": 0.0603741,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g10n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.174945,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.30569,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g10e",
+    "de": "p2g10n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.285409,
+    "duracao": 0.305409,
+    "inicio": 1.30569,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g10f",
+    "de": "p2g10e",
+    "tipo": "passa-banda",
+    "freq": 310.38,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g10",
+    "de": "p2g10f",
+    "valor": 0.332946,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g11n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.139533,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.30569,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g11e",
+    "de": "p2g11n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.220181,
+    "duracao": 0.240181,
+    "inicio": 1.30569,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g11f",
+    "de": "p2g11e",
+    "tipo": "passa-banda",
+    "freq": 991.122,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g11",
+    "de": "p2g11f",
+    "valor": 0.232796,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g12n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.129341,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.30569,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g12e",
+    "de": "p2g12n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.201406,
+    "duracao": 0.221406,
+    "inicio": 1.30569,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g12f",
+    "de": "p2g12e",
+    "tipo": "passa-banda",
+    "freq": 2180.47,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g12",
+    "de": "p2g12f",
+    "valor": 0.0894958,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g13n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.10683,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.30569,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g13e",
+    "de": "p2g13n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.159941,
+    "duracao": 0.179941,
+    "inicio": 1.30569,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g13f",
+    "de": "p2g13e",
+    "tipo": "passa-banda",
+    "freq": 5557.14,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g13",
+    "de": "p2g13f",
+    "valor": 0.0253571,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g20n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.169974,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g20e",
+    "de": "p2g20n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.294673,
+    "duracao": 0.304673,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g20f",
+    "de": "p2g20e",
+    "tipo": "passa-banda",
+    "freq": 317.654,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g20",
+    "de": "p2g20f",
+    "valor": 0.491491,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g21n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.141703,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g21e",
+    "de": "p2g21n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.242598,
+    "duracao": 0.252598,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g21f",
+    "de": "p2g21e",
+    "tipo": "passa-banda",
+    "freq": 913.944,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g21",
+    "de": "p2g21f",
+    "valor": 0.343651,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g22n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.156297,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g22e",
+    "de": "p2g22n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.269479,
+    "duracao": 0.279479,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g22f",
+    "de": "p2g22e",
+    "tipo": "passa-banda",
+    "freq": 2418.39,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g22",
+    "de": "p2g22f",
+    "valor": 0.132113,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2g23n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.102588,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2g23e",
+    "de": "p2g23n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.170547,
+    "duracao": 0.180547,
+    "inicio": 1.35805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2g23f",
+    "de": "p2g23e",
+    "tipo": "passa-banda",
+    "freq": 5423.7,
+    "q": 0.7,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2g23",
+    "de": "p2g23f",
+    "valor": 0.037432,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p2sain",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.0,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.205,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.42805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p2saie",
+    "de": "p2sain",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 0.32235,
+    "duracao": 0.35235,
+    "inicio": 1.42805,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p2saif",
+    "de": "p2saie",
+    "tipo": "passa-banda",
+    "freq": 2241.43,
+    "q": 0.6,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p2sai",
+    "de": "p2saif",
+    "valor": 0.0591903,
+    "camada": "passo 3"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p3pesoR",
+    "cor": "branco",
+    "dur": 0.15136,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3pesoF",
+    "de": "p3pesoR",
+    "tipo": "passa-banda",
+    "freq": 150.0,
+    "q": 0.75,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3pesoE",
+    "de": "p3pesoF",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.14736,
+    "duracao": 0.15136,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3peso",
+    "de": "p3pesoE",
+    "valor": 0.765811,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p3peso2R",
+    "cor": "branco",
+    "dur": 0.1922,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3peso2F",
+    "de": "p3peso2R",
+    "tipo": "passa-banda",
+    "freq": 190.0,
+    "q": 0.791667,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3peso2E",
+    "de": "p3peso2F",
+    "ataque": 0.008,
+    "pico": 1,
+    "decaimento": 0.1842,
+    "duracao": 0.1922,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3peso2",
+    "de": "p3peso2E",
+    "valor": 0.36202,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g00n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0887238,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g00e",
+    "de": "p3g00n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.156061,
+    "duracao": 0.160061,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g00f",
+    "de": "p3g00e",
+    "tipo": "passa-banda",
+    "freq": 309.411,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g00",
+    "de": "p3g00f",
+    "valor": 0.87024,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g01n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.089225,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g01e",
+    "de": "p3g01n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.156984,
+    "duracao": 0.160984,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g01f",
+    "de": "p3g01e",
+    "tipo": "passa-banda",
+    "freq": 951.621,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g01",
+    "de": "p3g01f",
+    "valor": 0.608472,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g02n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0887939,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g02e",
+    "de": "p3g02n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.15619,
+    "duracao": 0.16019,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g02f",
+    "de": "p3g02e",
+    "tipo": "passa-banda",
+    "freq": 2062.5,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g02",
+    "de": "p3g02f",
+    "valor": 0.233921,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g03n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0830685,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g03e",
+    "de": "p3g03n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.145644,
+    "duracao": 0.149644,
+    "inicio": 1.84633,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g03f",
+    "de": "p3g03e",
+    "tipo": "passa-banda",
+    "freq": 4669.04,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g03",
+    "de": "p3g03f",
+    "valor": 0.0662775,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g10n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.171848,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.8969,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g10e",
+    "de": "p3g10n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.279705,
+    "duracao": 0.299705,
+    "inicio": 1.8969,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g10f",
+    "de": "p3g10e",
+    "tipo": "passa-banda",
+    "freq": 331.231,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g10",
+    "de": "p3g10f",
+    "valor": 0.365501,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g11n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.122183,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.8969,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g11e",
+    "de": "p3g11n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.188221,
+    "duracao": 0.208221,
+    "inicio": 1.8969,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g11f",
+    "de": "p3g11e",
+    "tipo": "passa-banda",
+    "freq": 794.926,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g11",
+    "de": "p3g11f",
+    "valor": 0.255558,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g12n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.114285,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.8969,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g12e",
+    "de": "p3g12n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.173673,
+    "duracao": 0.193673,
+    "inicio": 1.8969,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g12f",
+    "de": "p3g12e",
+    "tipo": "passa-banda",
+    "freq": 2032.35,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g12",
+    "de": "p3g12f",
+    "valor": 0.0982466,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g13n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.134864,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.8969,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g13e",
+    "de": "p3g13n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.21158,
+    "duracao": 0.23158,
+    "inicio": 1.8969,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g13f",
+    "de": "p3g13e",
+    "tipo": "passa-banda",
+    "freq": 5369.23,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g13",
+    "de": "p3g13f",
+    "valor": 0.0278365,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g20n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.144384,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g20e",
+    "de": "p3g20n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.247535,
+    "duracao": 0.257535,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g20f",
+    "de": "p3g20e",
+    "tipo": "passa-banda",
+    "freq": 297.71,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g20",
+    "de": "p3g20f",
+    "valor": 0.539549,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g21n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.15567,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g21e",
+    "de": "p3g21n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.268323,
+    "duracao": 0.278323,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g21f",
+    "de": "p3g21e",
+    "tipo": "passa-banda",
+    "freq": 883.237,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g21",
+    "de": "p3g21f",
+    "valor": 0.377253,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g22n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.120402,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g22e",
+    "de": "p3g22n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.203361,
+    "duracao": 0.213361,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g22f",
+    "de": "p3g22e",
+    "tipo": "passa-banda",
+    "freq": 2197.33,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g22",
+    "de": "p3g22f",
+    "valor": 0.145031,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3g23n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.13404,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3g23e",
+    "de": "p3g23n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.228481,
+    "duracao": 0.238481,
+    "inicio": 1.96735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3g23f",
+    "de": "p3g23e",
+    "tipo": "passa-banda",
+    "freq": 4623.68,
+    "q": 0.7,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3g23",
+    "de": "p3g23f",
+    "valor": 0.041092,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p3sain",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.0,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.205,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.03735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p3saie",
+    "de": "p3sain",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 0.32235,
+    "duracao": 0.35235,
+    "inicio": 2.03735,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p3saif",
+    "de": "p3saie",
+    "tipo": "passa-banda",
+    "freq": 2152.89,
+    "q": 0.6,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p3sai",
+    "de": "p3saif",
+    "valor": 0.0649779,
+    "camada": "passo 4"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p4pesoR",
+    "cor": "branco",
+    "dur": 0.15136,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4pesoF",
+    "de": "p4pesoR",
+    "tipo": "passa-banda",
+    "freq": 150.0,
+    "q": 0.75,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4pesoE",
+    "de": "p4pesoF",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.14736,
+    "duracao": 0.15136,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4peso",
+    "de": "p4pesoE",
+    "valor": 0.750518,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p4peso2R",
+    "cor": "branco",
+    "dur": 0.1922,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4peso2F",
+    "de": "p4peso2R",
+    "tipo": "passa-banda",
+    "freq": 190.0,
+    "q": 0.791667,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4peso2E",
+    "de": "p4peso2F",
+    "ataque": 0.008,
+    "pico": 1,
+    "decaimento": 0.1842,
+    "duracao": 0.1922,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4peso2",
+    "de": "p4peso2E",
+    "valor": 0.35479,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g00n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.10107,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g00e",
+    "de": "p4g00n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.178803,
+    "duracao": 0.182803,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g00f",
+    "de": "p4g00e",
+    "tipo": "passa-banda",
+    "freq": 295.388,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g00",
+    "de": "p4g00f",
+    "valor": 0.852861,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g01n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0773578,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g01e",
+    "de": "p4g01n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.135125,
+    "duracao": 0.139125,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g01f",
+    "de": "p4g01e",
+    "tipo": "passa-banda",
+    "freq": 882.76,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g01",
+    "de": "p4g01f",
+    "valor": 0.596321,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g02n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0785197,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g02e",
+    "de": "p4g02n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.137265,
+    "duracao": 0.141265,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g02f",
+    "de": "p4g02e",
+    "tipo": "passa-banda",
+    "freq": 2423.14,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g02",
+    "de": "p4g02f",
+    "valor": 0.229249,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g03n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.074793,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g03e",
+    "de": "p4g03n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.130401,
+    "duracao": 0.134401,
+    "inicio": 2.44644,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g03f",
+    "de": "p4g03e",
+    "tipo": "passa-banda",
+    "freq": 5391.14,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g03",
+    "de": "p4g03f",
+    "valor": 0.0649539,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g10n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.136393,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.49281,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g10e",
+    "de": "p4g10n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.214395,
+    "duracao": 0.234395,
+    "inicio": 2.49281,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g10f",
+    "de": "p4g10e",
+    "tipo": "passa-banda",
+    "freq": 374.416,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g10",
+    "de": "p4g10f",
+    "valor": 0.358202,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g11n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.163021,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.49281,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g11e",
+    "de": "p4g11n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.263445,
+    "duracao": 0.283445,
+    "inicio": 2.49281,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g11f",
+    "de": "p4g11e",
+    "tipo": "passa-banda",
+    "freq": 854.258,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g11",
+    "de": "p4g11f",
+    "valor": 0.250455,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g12n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.148294,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.49281,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g12e",
+    "de": "p4g12n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.236317,
+    "duracao": 0.256317,
+    "inicio": 2.49281,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g12f",
+    "de": "p4g12e",
+    "tipo": "passa-banda",
+    "freq": 2502.77,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g12",
+    "de": "p4g12f",
+    "valor": 0.0962846,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g13n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.11063,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.49281,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g13e",
+    "de": "p4g13n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.166941,
+    "duracao": 0.186941,
+    "inicio": 2.49281,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g13f",
+    "de": "p4g13e",
+    "tipo": "passa-banda",
+    "freq": 5712.21,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g13",
+    "de": "p4g13f",
+    "valor": 0.0272806,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g20n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.169054,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g20e",
+    "de": "p4g20n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.292977,
+    "duracao": 0.302977,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g20f",
+    "de": "p4g20e",
+    "tipo": "passa-banda",
+    "freq": 341.227,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g20",
+    "de": "p4g20f",
+    "valor": 0.528774,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g21n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.143764,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g21e",
+    "de": "p4g21n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.246393,
+    "duracao": 0.256393,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g21f",
+    "de": "p4g21e",
+    "tipo": "passa-banda",
+    "freq": 797.796,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g21",
+    "de": "p4g21f",
+    "valor": 0.369719,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g22n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.158546,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g22e",
+    "de": "p4g22n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.273623,
+    "duracao": 0.283623,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g22f",
+    "de": "p4g22e",
+    "tipo": "passa-banda",
+    "freq": 2563.88,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g22",
+    "de": "p4g22f",
+    "valor": 0.142134,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4g23n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.124711,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4g23e",
+    "de": "p4g23n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.211298,
+    "duracao": 0.221298,
+    "inicio": 2.53628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4g23f",
+    "de": "p4g23e",
+    "tipo": "passa-banda",
+    "freq": 5432.83,
+    "q": 0.7,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4g23",
+    "de": "p4g23f",
+    "valor": 0.0402714,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p4sain",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.0,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.205,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 2.60628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p4saie",
+    "de": "p4sain",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 0.32235,
+    "duracao": 0.35235,
+    "inicio": 2.60628,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p4saif",
+    "de": "p4saie",
+    "tipo": "passa-banda",
+    "freq": 2140.14,
+    "q": 0.6,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p4sai",
+    "de": "p4saif",
+    "valor": 0.0636803,
+    "camada": "passo 5"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p5pesoR",
+    "cor": "branco",
+    "dur": 0.15136,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5pesoF",
+    "de": "p5pesoR",
+    "tipo": "passa-banda",
+    "freq": 150.0,
+    "q": 0.75,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5pesoE",
+    "de": "p5pesoF",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.14736,
+    "duracao": 0.15136,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5peso",
+    "de": "p5pesoE",
+    "valor": 0.677506,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p5peso2R",
+    "cor": "branco",
+    "dur": 0.1922,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5peso2F",
+    "de": "p5peso2R",
+    "tipo": "passa-banda",
+    "freq": 190.0,
+    "q": 0.791667,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5peso2E",
+    "de": "p5peso2F",
+    "ataque": 0.008,
+    "pico": 1,
+    "decaimento": 0.1842,
+    "duracao": 0.1922,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5peso2",
+    "de": "p5peso2E",
+    "valor": 0.320275,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g00n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0928795,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g00e",
+    "de": "p5g00n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.163716,
+    "duracao": 0.167716,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g00f",
+    "de": "p5g00e",
+    "tipo": "passa-banda",
+    "freq": 323.309,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g00",
+    "de": "p5g00f",
+    "valor": 0.769893,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g01n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.099334,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g01e",
+    "de": "p5g01n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.175605,
+    "duracao": 0.179605,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g01f",
+    "de": "p5g01e",
+    "tipo": "passa-banda",
+    "freq": 906.426,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g01",
+    "de": "p5g01f",
+    "valor": 0.538309,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g02n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0817093,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g02e",
+    "de": "p5g02n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.143141,
+    "duracao": 0.147141,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g02f",
+    "de": "p5g02e",
+    "tipo": "passa-banda",
+    "freq": 2597.95,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g02",
+    "de": "p5g02f",
+    "valor": 0.206947,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g03n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0746347,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g03e",
+    "de": "p5g03n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.130109,
+    "duracao": 0.134109,
+    "inicio": 3.0177,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g03f",
+    "de": "p5g03e",
+    "tipo": "passa-banda",
+    "freq": 5107.93,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g03",
+    "de": "p5g03f",
+    "valor": 0.058635,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g10n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.145252,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.06567,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g10e",
+    "de": "p5g10n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.230715,
+    "duracao": 0.250715,
+    "inicio": 3.06567,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g10f",
+    "de": "p5g10e",
+    "tipo": "passa-banda",
+    "freq": 344.261,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g10",
+    "de": "p5g10f",
+    "valor": 0.323355,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g11n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.139109,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.06567,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g11e",
+    "de": "p5g11n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.219399,
+    "duracao": 0.239399,
+    "inicio": 3.06567,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g11f",
+    "de": "p5g11e",
+    "tipo": "passa-banda",
+    "freq": 912.916,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g11",
+    "de": "p5g11f",
+    "valor": 0.22609,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g12n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.137484,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.06567,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g12e",
+    "de": "p5g12n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.216406,
+    "duracao": 0.236406,
+    "inicio": 3.06567,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g12f",
+    "de": "p5g12e",
+    "tipo": "passa-banda",
+    "freq": 2268.54,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g12",
+    "de": "p5g12f",
+    "valor": 0.0869178,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g13n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.126137,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.06567,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g13e",
+    "de": "p5g13n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.195505,
+    "duracao": 0.215505,
+    "inicio": 3.06567,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g13f",
+    "de": "p5g13e",
+    "tipo": "passa-banda",
+    "freq": 5913.1,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g13",
+    "de": "p5g13f",
+    "valor": 0.0246267,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g20n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.186727,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g20e",
+    "de": "p5g20n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.325532,
+    "duracao": 0.335532,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g20f",
+    "de": "p5g20e",
+    "tipo": "passa-banda",
+    "freq": 298.135,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g20",
+    "de": "p5g20f",
+    "valor": 0.477334,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g21n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.166652,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g21e",
+    "de": "p5g21n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.288553,
+    "duracao": 0.298553,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g21f",
+    "de": "p5g21e",
+    "tipo": "passa-banda",
+    "freq": 884.579,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g21",
+    "de": "p5g21f",
+    "valor": 0.333752,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g22n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.13966,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g22e",
+    "de": "p5g22n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.238834,
+    "duracao": 0.248834,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g22f",
+    "de": "p5g22e",
+    "tipo": "passa-banda",
+    "freq": 2060.81,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g22",
+    "de": "p5g22f",
+    "valor": 0.128307,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5g23n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.14348,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5g23e",
+    "de": "p5g23n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.245871,
+    "duracao": 0.255871,
+    "inicio": 3.10568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5g23f",
+    "de": "p5g23e",
+    "tipo": "passa-banda",
+    "freq": 5718.74,
+    "q": 0.7,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5g23",
+    "de": "p5g23f",
+    "valor": 0.0363537,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p5sain",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.0,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.205,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.17568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p5saie",
+    "de": "p5sain",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 0.32235,
+    "duracao": 0.35235,
+    "inicio": 3.17568,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p5saif",
+    "de": "p5saie",
+    "tipo": "passa-banda",
+    "freq": 2231.28,
+    "q": 0.6,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p5sai",
+    "de": "p5saif",
+    "valor": 0.0574853,
+    "camada": "passo 6"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p6pesoR",
+    "cor": "branco",
+    "dur": 0.15136,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6pesoF",
+    "de": "p6pesoR",
+    "tipo": "passa-banda",
+    "freq": 150.0,
+    "q": 0.75,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6pesoE",
+    "de": "p6pesoF",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.14736,
+    "duracao": 0.15136,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6peso",
+    "de": "p6pesoE",
+    "valor": 0.603908,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ruido",
+   {
+    "id": "p6peso2R",
+    "cor": "branco",
+    "dur": 0.1922,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6peso2F",
+    "de": "p6peso2R",
+    "tipo": "passa-banda",
+    "freq": 190.0,
+    "q": 0.791667,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6peso2E",
+    "de": "p6peso2F",
+    "ataque": 0.008,
+    "pico": 1,
+    "decaimento": 0.1842,
+    "duracao": 0.1922,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6peso2",
+    "de": "p6peso2E",
+    "valor": 0.285484,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g00n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.106214,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g00e",
+    "de": "p6g00n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.188279,
+    "duracao": 0.192279,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g00f",
+    "de": "p6g00e",
+    "tipo": "passa-banda",
+    "freq": 343.628,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g00",
+    "de": "p6g00f",
+    "valor": 0.686259,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g01n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.102372,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g01e",
+    "de": "p6g01n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.181202,
+    "duracao": 0.185202,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g01f",
+    "de": "p6g01e",
+    "tipo": "passa-banda",
+    "freq": 798.368,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g01",
+    "de": "p6g01f",
+    "valor": 0.479832,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g02n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0726987,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g02e",
+    "de": "p6g02n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.126543,
+    "duracao": 0.130543,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g02f",
+    "de": "p6g02e",
+    "tipo": "passa-banda",
+    "freq": 2113.15,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g02",
+    "de": "p6g02f",
+    "valor": 0.184466,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g03n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.0820806,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g03e",
+    "de": "p6g03n",
+    "ataque": 0.004,
+    "pico": 1,
+    "decaimento": 0.143825,
+    "duracao": 0.147825,
+    "inicio": 3.62392,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g03f",
+    "de": "p6g03e",
+    "tipo": "passa-banda",
+    "freq": 5734.01,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g03",
+    "de": "p6g03f",
+    "valor": 0.0522655,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g10n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.158796,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.67173,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g10e",
+    "de": "p6g10n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.255662,
+    "duracao": 0.275662,
+    "inicio": 3.67173,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g10f",
+    "de": "p6g10e",
+    "tipo": "passa-banda",
+    "freq": 307.001,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g10",
+    "de": "p6g10f",
+    "valor": 0.288229,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g11n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.155171,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.67173,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g11e",
+    "de": "p6g11n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.248985,
+    "duracao": 0.268985,
+    "inicio": 3.67173,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g11f",
+    "de": "p6g11e",
+    "tipo": "passa-banda",
+    "freq": 936.749,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g11",
+    "de": "p6g11f",
+    "valor": 0.201529,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g12n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.140901,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.67173,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g12e",
+    "de": "p6g12n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.222699,
+    "duracao": 0.242699,
+    "inicio": 3.67173,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g12f",
+    "de": "p6g12e",
+    "tipo": "passa-banda",
+    "freq": 2286.41,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g12",
+    "de": "p6g12f",
+    "valor": 0.0774759,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g13n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.124436,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.67173,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g13e",
+    "de": "p6g13n",
+    "ataque": 0.02,
+    "pico": 1,
+    "decaimento": 0.192371,
+    "duracao": 0.212371,
+    "inicio": 3.67173,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g13f",
+    "de": "p6g13e",
+    "tipo": "passa-banda",
+    "freq": 5883.67,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g13",
+    "de": "p6g13f",
+    "valor": 0.0219515,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g20n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 5.5,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.188823,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g20e",
+    "de": "p6g20n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.329392,
+    "duracao": 0.339392,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g20f",
+    "de": "p6g20e",
+    "tipo": "passa-banda",
+    "freq": 368.466,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g20",
+    "de": "p6g20f",
+    "valor": 0.42548,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g21n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 2.4,
+    "taxa": 1500,
+    "decaimentoTaxa": 0,
+    "duracao": 0.126677,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g21e",
+    "de": "p6g21n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.214919,
+    "duracao": 0.224919,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g21f",
+    "de": "p6g21e",
+    "tipo": "passa-banda",
+    "freq": 961.41,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g21",
+    "de": "p6g21f",
+    "valor": 0.297496,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g22n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.1,
+    "taxa": 2200,
+    "decaimentoTaxa": 0,
+    "duracao": 0.120467,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g22e",
+    "de": "p6g22n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.203481,
+    "duracao": 0.213481,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g22f",
+    "de": "p6g22e",
+    "tipo": "passa-banda",
+    "freq": 2185.93,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g22",
+    "de": "p6g22f",
+    "valor": 0.114369,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6g23n",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 0.5,
+    "taxa": 2600,
+    "decaimentoTaxa": 0,
+    "duracao": 0.124013,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6g23e",
+    "de": "p6g23n",
+    "ataque": 0.01,
+    "pico": 1,
+    "decaimento": 0.210012,
+    "duracao": 0.220012,
+    "inicio": 3.72796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6g23f",
+    "de": "p6g23e",
+    "tipo": "passa-banda",
+    "freq": 5714.92,
+    "q": 0.7,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6g23",
+    "de": "p6g23f",
+    "valor": 0.0324046,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "nuvem",
+   {
+    "id": "p6sain",
+    "modelo": "poisson",
+    "forma": "grao",
+    "largura": 1.0,
+    "taxa": 900,
+    "decaimentoTaxa": 0,
+    "duracao": 0.205,
+    "variacao": 0.9,
+    "ganho": 1,
+    "inicio": 3.79796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "envelope",
+   {
+    "id": "p6saie",
+    "de": "p6sain",
+    "ataque": 0.03,
+    "pico": 1,
+    "decaimento": 0.32235,
+    "duracao": 0.35235,
+    "inicio": 3.79796,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "filtro",
+   {
+    "id": "p6saif",
+    "de": "p6saie",
+    "tipo": "passa-banda",
+    "freq": 2203.4,
+    "q": 0.6,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "ganho",
+   {
+    "id": "p6sai",
+    "de": "p6saif",
+    "valor": 0.0512407,
+    "camada": "passo 7"
+   }
+  ],
+  [
+   "soma",
+   {
+    "id": "saida",
+    "de": [
+     "p0peso",
+     "p0peso2",
+     "p0g00",
+     "p0g01",
+     "p0g02",
+     "p0g03",
+     "p0g10",
+     "p0g11",
+     "p0g12",
+     "p0g13",
+     "p0g20",
+     "p0g21",
+     "p0g22",
+     "p0g23",
+     "p0sai",
+     "p1peso",
+     "p1peso2",
+     "p1g00",
+     "p1g01",
+     "p1g02",
+     "p1g03",
+     "p1g10",
+     "p1g11",
+     "p1g12",
+     "p1g13",
+     "p1g20",
+     "p1g21",
+     "p1g22",
+     "p1g23",
+     "p1sai",
+     "p2peso",
+     "p2peso2",
+     "p2g00",
+     "p2g01",
+     "p2g02",
+     "p2g03",
+     "p2g10",
+     "p2g11",
+     "p2g12",
+     "p2g13",
+     "p2g20",
+     "p2g21",
+     "p2g22",
+     "p2g23",
+     "p2sai",
+     "p3peso",
+     "p3peso2",
+     "p3g00",
+     "p3g01",
+     "p3g02",
+     "p3g03",
+     "p3g10",
+     "p3g11",
+     "p3g12",
+     "p3g13",
+     "p3g20",
+     "p3g21",
+     "p3g22",
+     "p3g23",
+     "p3sai",
+     "p4peso",
+     "p4peso2",
+     "p4g00",
+     "p4g01",
+     "p4g02",
+     "p4g03",
+     "p4g10",
+     "p4g11",
+     "p4g12",
+     "p4g13",
+     "p4g20",
+     "p4g21",
+     "p4g22",
+     "p4g23",
+     "p4sai",
+     "p5peso",
+     "p5peso2",
+     "p5g00",
+     "p5g01",
+     "p5g02",
+     "p5g03",
+     "p5g10",
+     "p5g11",
+     "p5g12",
+     "p5g13",
+     "p5g20",
+     "p5g21",
+     "p5g22",
+     "p5g23",
+     "p5sai",
+     "p6peso",
+     "p6peso2",
+     "p6g00",
+     "p6g01",
+     "p6g02",
+     "p6g03",
+     "p6g10",
+     "p6g11",
+     "p6g12",
+     "p6g13",
+     "p6g20",
+     "p6g21",
+     "p6g22",
+     "p6g23",
+     "p6sai"
+    ]
+   }
+  ]
+ ]
+}
