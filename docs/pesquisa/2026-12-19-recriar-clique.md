@@ -156,3 +156,9 @@ O que entrou no método:
 | madeira 742356 | (nova) | 1,676 | corpo e sala |
 
 A escolha do ruído se apoia em um veredito só; o próximo teste às cegas, com a madeira 742356 e o metal 842171, é que diz se ela vale para outros sons. As receitas automáticas da caneta e do interruptor saem idênticas às aprovadas.
+
+### Segundo teste às cegas das batidas
+
+A pessoa achou as duas gravações. A madeira 742356 foi reconhecida porque lembra o Minecraft, como a 442538; a recriação dela foi aprovada como som próprio: "ficou bem original então esta boa e longe de ser parecida com a do mine" (`aprovadas/madeira-742356.json`). É aprovação do som, e não da fidelidade.
+
+No metal 842171 a gravação "tem mais encorporação", e a recriação "até tem um tilintar mas bem fino". Entre 10 e 50 ms a recriação tinha de 3 a 12 dB a menos em todas as oitavas de 250 Hz a 1 kHz e de 4 e 8 kHz: faltavam as ressonâncias curtas, escondidas na seleção de picos do som inteiro. O protótipo `encorpar.py` as encontra oitava por oitava e ajusta as amplitudes com as fases que o motor produz. Nesse trecho a falta caiu de 9,4 para 4,4 dB em 500 Hz e de 6,5 para 3,8 dB em 8 kHz, embora a distância espectral quase não mude (1,401 para 1,399). Melhora também o metal 455183 (1,486 para 1,416), mas piora o 140722 e a madeira 742356, em que o ruído do corpo e da sala faz falta; por isso ainda não entra no método, e espera o veredito da pessoa.

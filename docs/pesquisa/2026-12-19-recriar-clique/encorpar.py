@@ -1,0 +1,76 @@
+"""Protótipo, ainda fora do método: as ressonâncias curtas que dão corpo a uma batida, que a seleção de
+picos do som inteiro (AN.modos_longos) não vê. O ESPRIT roda em cada oitava em separado, e as amplitudes
+se ajustam à distância de espectrogramas com cada modo tocado como o motor o toca, porque o motor não
+aceita fase por modo e amplitudes medidas sem ela se cancelavam na síntese.
+Uso: python3 -I encorpar.py <gravação.wav> <saída sem extensão>"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from recriar import *
+from scipy.linalg import hankel
+def subesprit(y,sr,K=8,dur=0.25):
+    """ESPRIT por oitava: desloca a banda para zero, dizima e estima K polos em cada uma; as amplitudes
+    saem de mínimos quadrados com todos os modos juntos, no sinal inteiro"""
+    y=y[:int(dur*sr)]; t=np.arange(len(y))/sr; cand=[]
+    for c in 88*2**np.arange(0,7.6,1.0):
+        lo,hi=c,min(c*2,18000); fc=(lo+hi)/2; bw=hi-lo
+        D=max(1,int(sr/(bw*2.0)))
+        z=y*np.exp(-2j*np.pi*fc*t)
+        from scipy.signal import firwin,fftconvolve
+        nt=min(len(y)//4,int(8*sr/bw))|1
+        z=fftconvolve(z,firwin(nt,bw*0.55,fs=sr),'same')[nt//2:][::D]; fs=sr/D
+        z=z[:600]; N=len(z); L=N//2
+        if L<K+3: continue
+        U=np.linalg.svd(hankel(z[:N-L],z[N-L-1:]),full_matrices=False)[0][:,:K]
+        p=np.linalg.eigvals(np.linalg.pinv(U[:-1])@U[1:])
+        for q in p:
+            f=np.angle(q)*fs/2/np.pi+fc; a=-np.log(abs(q)+1e-12)*fs
+            if a>0 and lo<=f<=hi:
+                T=6.91/a
+                if 0.012<T<1.0: cand.append((f,T))
+    B=np.concatenate([np.array([np.exp(-6.91/T*t)*np.cos(2*np.pi*f*t) for f,T in cand]),np.array([np.exp(-6.91/T*t)*np.sin(2*np.pi*f*t) for f,T in cand])]).T
+    n=np.linalg.norm(B,axis=0); w,*_=np.linalg.lstsq(np.vstack([B/n,0.03*np.eye(B.shape[1])]),np.concatenate([y,np.zeros(B.shape[1])]),rcond=None); w=w/n
+    k=len(cand); amp=np.hypot(w[:k],w[k:]); rec=B@w
+    return [{'freq':float(f),'t60':float(T),'ganho':float(a),'fase':0.} for (f,T),a in zip(cand,amp)],rec
+def tabela(y,sr):
+    b=lambda c,a,d:10*np.log10(np.mean(sosfilt(butter(4,[c/1.41,min(c*1.41,20000)],'bp',fs=sr,output='sos'),y)[int(a*sr):int(d*sr)]**2)+1e-12)
+    return np.array([[b(c,a,d) for c in (125,250,500,1000,2000,4000,8000)] for a,d in ((0,.01),(.01,.05),(.05,.15))])
+from scipy.optimize import minimize
+from scipy.signal import fftconvolve
+def ajustar_objeto(A,g,o,sr,esp,K=10,dur=0.4,maxm=64):
+    """as amplitudes dos modos como o motor os toca (fase do toque incluída), pela distância de espectrogramas"""
+    n=min(len(g),int(dur*sr)); y=g[:n]; ks,B=esp
+    forte=max(ks,key=lambda kw:kw[1])[0]; p0=int(A['impactos'][forte]['picoS']*sr)
+    c,_=subesprit(g[p0:],sr,K); base=[(q['freq'],q['t60']) for q in c]+([(q['freq'],q['t60']) for q in o['modos']] if o else [])
+    cand=[]
+    for f,T in base:
+        for T2 in (T,max(0.012,T*0.35)):
+            if not any(abs(f-a)<max(4,.002*f) and abs(np.log(T2/b))<.4 for a,b in cand): cand.append((f,T2))
+    t=np.arange(n)/sr; X=np.zeros((len(cand),n))
+    for k,w in ks:
+        seg=B[k].__defaults__[0]; a0=max(0,int((A['impactos'][k]['picoS']-0.0001)*sr)-8)
+        for j,(f,T) in enumerate(cand):
+            h=np.exp(-6.91/T*t)*np.cos(2*np.pi*f*t); v=fftconvolve(seg,h)[:n-a0]; X[j,a0:]+=w/max(B[k](f),1e-6)*v
+    Q=[]
+    for W in (128,512,2048):
+        st=lambda z:stft(z,sr,nperseg=W,noverlap=W*3//4 if W>128 else W//2)
+        f,_,Y=st(y); m=f<16000; Y=np.abs(Y[m]).ravel(); TB=st(X)[2][:,m].reshape(len(cand),-1).astype(np.complex64)
+        Q.append((Y,TB,Y.max()*2e-3))
+    def fun(th):
+        a=np.exp(th).astype(np.float32); L=0; G=np.zeros(len(a))
+        for Y,TB,e in Q:
+            R=a@TB; M=np.sqrt(np.abs(R)**2+(e*.1)**2); d1=(M-Y)*2/np.sum(Y**2); lg=np.log((M+e)/(Y+e)); s=np.sqrt(lg**2+.01)
+            L+=np.sum((M-Y)**2)/np.sum(Y**2)+np.mean(s); dM=d1+lg/s/(M+e)/len(Y)
+            G+=(TB@(dM/M*np.conj(R))).real*a
+        return float(L),G.astype(float)
+    r0=np.log(np.full(len(cand),1e-2*np.abs(y).max())+1e-9)
+    res=minimize(fun,r0,jac=True,method='L-BFGS-B',options={'maxiter':250},bounds=[(-16,3)]*len(cand))
+    a=np.exp(res.x); en=a**2*np.sum(X**2,1); idx=np.argsort(-en)[:maxm]; idx=[j for j in idx if en[j]>1e-6*en.max()]
+    return [{'freq':cand[j][0],'t60':cand[j][1],'ganho':float(a[j]),'fase':0.} for j in idx], a@X, (len(cand),res.nit,round(res.fun,3))
+if __name__ == '__main__':
+    grav, saida = sys.argv[1:3]
+    sr, x = ler(grav); A, g, c, ca, s, o = medir(x, sr)
+    esp = espectro_toques(A, sr, 1); m, _, info = ajustar_objeto(A, g, o, sr, esp)
+    rc = receita([], 1, obj=passos_objeto(A, {'modos': m}, esp)); r = renderizar([('a', rc)])[0]
+    print(len(m), 'modos; candidatos, voltas e custo:', info)
+    json.dump(rc, open(saida + '.json', 'w'), indent=1, ensure_ascii=False)
+    wavfile.write(saida + '.wav', sr, (r / np.abs(r).max() * 0.9 * 32767).astype(np.int16))
