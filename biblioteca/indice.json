@@ -8493,7 +8493,7 @@
     },
     {
       "arquivo": "receitas/gota-de-agua.json",
-      "canonSha": "5b95e47673e066dc98b8997acea78611e641833ef8d6bbc2da97f80fbb16b3ce",
+      "canonSha": "22e81c4bde6475692c4f1dfce9d7a65cbf23b6a73031e937c3041f96e5b6e92c",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -8502,7 +8502,7 @@
         },
         "meta": {
           "nome": "gota-de-agua",
-          "desc": "Uma gota caindo na água: um toque curto, a bolha que sobe um pouco de altura e uma segunda bolha menor logo depois.",
+          "desc": "Uma gota caindo na água: um toque curto, a bolha que sobe um pouco de altura e uma segunda bolha menor, mais encorpada que antes.",
           "finalidade": "liquido-curto",
           "estilo": "realista"
         },
@@ -8599,7 +8599,7 @@
             {
               "id": "g0co",
               "tipo": "seno",
-              "freq": 1614.55,
+              "freq": 1130,
               "inicio": 0.077928,
               "camada": "segunda bolha"
             }
@@ -8609,8 +8609,8 @@
             {
               "id": "g0ca",
               "de": "g0co",
-              "freq0": 1614.55,
-              "freq1": 5048.15,
+              "freq0": 1130,
+              "freq1": 1782.833,
               "tempo": 0.0702,
               "inicio": 0.077928
             }
@@ -8622,8 +8622,8 @@
               "de": "g0co",
               "ataque": 0.005,
               "pico": 1,
-              "decaimento": 0.07368,
-              "duracao": 0.07868,
+              "decaimento": 0.095,
+              "duracao": 0.1,
               "inicio": 0.077928,
               "camada": "segunda bolha"
             }
@@ -8633,7 +8633,7 @@
             {
               "id": "g0c",
               "de": "g0ce",
-              "valor": 0.198,
+              "valor": 0.32,
               "camada": "segunda bolha"
             }
           ],

@@ -292,3 +292,5 @@ Nona escuta: "gota-3-um-pouco-maior.wav, eu acho, mas preciso ver na biblioteca 
 Décima escuta, já por camada na biblioteca: "a camada bolha esta muito aguda". O toque e a segunda bolha não foram criticados e ficam iguais. Como "aguda" pode ser a altura em que ela começa ou o quanto ela sobe, há duas variantes (`gota_bolha.py`): na 5 a bolha começa igual e sobe menos da metade; na 6 ela sobe menos e também começa mais grave.
 
 A pessoa pediu para ver a gota 5 na biblioteca, no lugar da anterior. A `gota-de-agua` passa a ser ela (`gota-5.json`), ainda sem veredito.
+
+Décima primeira escuta, com a gota 5 na biblioteca: "a segunda bolha ta muito fininha, fraquinha, não sei se é impressão minha e como seria na vida real". A altura de uma bolha cai com o tamanho (perto de 3,26 dividido pelo raio em metros), então a segunda, menor, deve mesmo soar mais aguda e fraca que a primeira. A nossa exagerava, subindo de 1,6 a 5 kHz. Na gota 7 ela começa em 1130 Hz (raio de uns 2,9 mm, contra 4 mm da primeira), sobe pouco, dura mais e fica 4 dB mais forte. O toque e a primeira bolha não mudam.
