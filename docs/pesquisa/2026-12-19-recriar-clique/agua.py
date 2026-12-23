@@ -28,6 +28,18 @@ def gotas(semente=1, alto=1.9, poca=0.0, so_uma=False, manso=0.0):
     P.append(['soma', {'id': 'saida', 'de': S}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
+def gota(semente=1, altura=1.0, ataque=1.0, extras=1.0):
+    """uma gota só: a primeira das `gotas`, com três controles que mudam uma coisa cada. `extras` é a força do toque
+    e da segunda bolha; `ataque` acima de 1 faz a gota nascer mais macia; `altura` abaixo de 1 a deixa maior"""
+    P = [p for p in gotas(semente)['PASSOS'] if p[1].get('id', '').startswith('g0')]; P = json.loads(json.dumps(P))
+    for t, o in P:
+        for c in ('freq', 'freq0', 'freq1'):
+            if c in o: o[c] = r6(o[c] * altura)
+        if o['id'] == 'g0be': o['duracao'] = r6(o['duracao'] + o['ataque'] * (ataque - 1)); o['ataque'] = r6(o['ataque'] * ataque)
+        if t == 'ganho' and o['id'] in ('g0toque', 'g0c'): o['valor'] = r6(o['valor'] * extras)
+    P.append(['soma', {'id': 'saida', 'de': [o['id'] for t, o in P if t == 'ganho' and o['valor'] > 0]}])
+    return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
+
 def riacho(semente=1, dur=10.0, porS=60, leito=20.0, miudas=5.0, bolhas=1.0, corrente=0.0, abafa=2600, juntas=700, chiado=1.0, corta=True, prateleira=0):
     """riacho: bolhas compostas uma a uma, de 350 Hz a 2,6 kHz, em golfadas; bolhas miúdas ao fundo; e um leito de
     água passando, liso, de médios, que é o que faz ser contínuo"""
@@ -91,7 +103,8 @@ def juntar(a, b, ganho):
     return dict(a, PASSOS=a['PASSOS'][:-1] + [[t, tr(o)] for t, o in b['PASSOS']] + [['ganho', {'id': 'zG', 'de': 'zsaida', 'valor': ganho}], ['soma', {'id': 'saida', 'de': a['PASSOS'][-1][1]['de'] + ['zG']}]])
 
 miuda = lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=300, dur=9.0)
-SONS = {'gotas': gotas, 'gota-A-uma-so': lambda: gotas(so_uma=True), 'gota-B-uma-so-e-mansa': lambda: gotas(so_uma=True, manso=1.0), 'rio-1-liso': rio_manso, 'rio-2-um-pouco-de-agua-miuda': lambda: juntar(rio_manso(), miuda(), .4), 'rio-3-mais-agua-miuda': lambda: juntar(rio_manso(), miuda(), 1.0),
+SONS = {'gota-1-como-estava': gota, 'gota-2-comeca-mais-macia': lambda: gota(ataque=2.4), 'gota-3-um-pouco-maior': lambda: gota(altura=.74), 'gota-4-segunda-bolha-mais-fraca': lambda: gota(extras=.35),
+        'gotas': gotas, 'gota-A-uma-so': lambda: gotas(so_uma=True), 'gota-B-uma-so-e-mansa': lambda: gotas(so_uma=True, manso=1.0), 'rio-1-liso': rio_manso, 'rio-2-um-pouco-de-agua-miuda': lambda: juntar(rio_manso(), miuda(), .4), 'rio-3-mais-agua-miuda': lambda: juntar(rio_manso(), miuda(), 1.0),
         'riacho-corrente': lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=900),
         'riacho-corrente-solto': lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=300),
         'riacho-borbulhante': lambda: riacho(porS=40, leito=6., miudas=2.),
