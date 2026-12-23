@@ -35,6 +35,7 @@ def gota(semente=1, altura=1.0, ataque=1.0, extras=1.0):
     for t, o in P:
         for c in ('freq', 'freq0', 'freq1'):
             if c in o: o[c] = r6(o[c] * altura)
+        if o['id'] == 'g0ba': o['inicio'] = r6(o['inicio'] + .011 / 1.9 ** .5 * (ataque - 1))                     # a subida espera o pico, para a altura ouvida não mudar
         if o['id'] == 'g0be': o['duracao'] = r6(o['duracao'] + o['ataque'] * (ataque - 1)); o['ataque'] = r6(o['ataque'] * ataque)
         if t == 'ganho' and o['id'] in ('g0toque', 'g0c'): o['valor'] = r6(o['valor'] * extras)
     P.append(['soma', {'id': 'saida', 'de': [o['id'] for t, o in P if t == 'ganho' and o['valor'] > 0]}])
