@@ -69,7 +69,7 @@ describe('gerar', () => {
       const semSemente = (r: any) => ({ ...r, semente: 0, meta: { ...r.meta, gerador: { ...r.meta.gerador, semente: 0 } } });
       if (g.id === 'bipe') expect(semSemente(c)).toEqual(semSemente(a));
     }
-  });
+  }, 20000); /* o trovão calcula seis receitas longas aqui, e com os gates em paralelo passa dos 5 s do padrão */
 
   it.each(GS.map((g) => [g.id, g]))('%s: as receitas geradas são válidas e declaram a revisão que exigem', (_id, g: any) => {
     for (const ex of [{ pedido: 'padrão', params: {} }, ...g.exemplos]) {

@@ -57,6 +57,7 @@ import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
 import { lerAprovacoes, canonShaDe } from './lib/aprovacoes.mjs';
 import { cobertura, FAMILIAS, resumoDaCobertura } from '../nucleo/cobertura.js';
 import { serializarEvento } from '../motor/somexport.js';
+import { revisaoExigida } from '../motor/somnucleo.js';
 import { receitaDe, receitaParaJSON, validarReceita, duracaoDe } from '../motor/receita.js';
 import { medir, varrer, nuvem } from './laboratorio.mjs';
 import { ajustar as ajustarParametros } from './lib/ajustar.mjs';
@@ -137,7 +138,7 @@ const comandos = {
     } else base = modelo(PERFIS[o.finalidade].regras['tom.tonal']?.igual === true);
     const meta = { nome, desc: typeof o.desc === 'string' ? o.desc : `${PERFIS[o.finalidade].rotulo} criado por npm run som -- criar`, ...(o.alvo ? { alvo: o.alvo } : {}), finalidade: o.finalidade, ...(o.estilo ? { estilo: o.estilo } : {}), ...(o.qualidades.length ? { qualidades: o.qualidades } : {}) };
     const evento = { meta, PARAMS: base.PARAMS ?? {}, PASSOS: base.PASSOS, semente: base.semente ?? 0 };
-    const v = validarReceita({ FORMATO: { v: 1, tipo: 'som' }, ...evento });
+    const v = validarReceita({ FORMATO: { v: 1, tipo: 'som', runtime: revisaoExigida(evento.PASSOS, evento.PARAMS) }, ...evento });
     if (!v.ok) { console.error(`receita inválida: ${v.erros.join('; ')}`); return 1; }
     await salvar(nome, evento, o.sobrescrever);
     console.log(`criado pecas-som/${nome}.js e receitas/${nome}.json${o.de ? ` a partir de ${o.de}` : ' a partir do modelo'}; biblioteca e golden atualizados`);
