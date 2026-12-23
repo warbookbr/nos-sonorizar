@@ -8493,7 +8493,7 @@
     },
     {
       "arquivo": "receitas/gota-de-agua.json",
-      "canonSha": "0a22d8c9f5f44ea6e1a2bb77d3f2770f718c7f1126485bc4d1aec37d8622670a",
+      "canonSha": "5b95e47673e066dc98b8997acea78611e641833ef8d6bbc2da97f80fbb16b3ce",
       "receita": {
         "FORMATO": {
           "v": 1,
@@ -8502,7 +8502,7 @@
         },
         "meta": {
           "nome": "gota-de-agua",
-          "desc": "Uma gota caindo na água: um toque curto, a bolha que sobe de altura e uma segunda bolha menor logo depois.",
+          "desc": "Uma gota caindo na água: um toque curto, a bolha que sobe um pouco de altura e uma segunda bolha menor logo depois.",
           "finalidade": "liquido-curto",
           "estilo": "realista"
         },
@@ -8567,7 +8567,7 @@
               "id": "g0ba",
               "de": "g0bo",
               "freq0": 808.813,
-              "freq1": 5818.05,
+              "freq1": 1780.819,
               "tempo": 0.081684,
               "inicio": 0.016
             }

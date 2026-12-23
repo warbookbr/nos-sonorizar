@@ -26,7 +26,7 @@ export const PASSOS = [
   ['envelope', { id: 'g0toquee', de: 'g0toqueo', ataque: 0.0015, pico: 1, decaimento: 0.020262, duracao: 0.021762, inicio: 0, camada: 'toque' }],
   ['ganho', { id: 'g0toque', de: 'g0toquee', valor: 0.09, camada: 'toque' }],
   ['oscilador', { id: 'g0bo', tipo: 'seno', freq: 808.813, inicio: 0.016, camada: 'bolha' }],
-  ['alturaEnv', { id: 'g0ba', de: 'g0bo', freq0: 808.813, freq1: 5818.05, tempo: 0.081684, inicio: 0.016 }],
+  ['alturaEnv', { id: 'g0ba', de: 'g0bo', freq0: 808.813, freq1: 1780.819, tempo: 0.081684, inicio: 0.016 }],
   ['envelope', { id: 'g0be', de: 'g0bo', ataque: 0.00798024, pico: 1, decaimento: 0.0770747, duracao: 0.0850549, inicio: 0.016, camada: 'bolha' }],
   ['ganho', { id: 'g0b', de: 'g0be', valor: 0.72, camada: 'bolha' }],
   ['oscilador', { id: 'g0co', tipo: 'seno', freq: 1614.55, inicio: 0.077928, camada: 'segunda bolha' }],
@@ -39,7 +39,7 @@ export const PASSOS = [
 export const meta = {
   nome: 'gota-de-agua',
   tipo: 'som',
-  desc: 'Uma gota caindo na água: um toque curto, a bolha que sobe de altura e uma segunda bolha menor logo depois.',
+  desc: 'Uma gota caindo na água: um toque curto, a bolha que sobe um pouco de altura e uma segunda bolha menor logo depois.',
   finalidade: 'liquido-curto',
   estilo: 'realista',
   /* CALCULADA no load (não guardada): a duração implícita do grafo, um dono só —

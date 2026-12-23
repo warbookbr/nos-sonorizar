@@ -290,3 +290,5 @@ Oitava escuta: "antes tava melhor, a minha descrição não foi a correta". As g
 Nona escuta: "gota-3-um-pouco-maior.wav, eu acho, mas preciso ver na biblioteca para ver os sons que ela tem". A gota 3 entrou no acervo como `gota-de-agua`, ainda sem veredito, com as camadas toque, bolha e segunda bolha, para a pessoa ouvir cada uma sozinha. O silêncio de 50 ms antes do som saiu. A auditoria avisa que a altura sobe 22 semitons, contra até 7 no perfil, e que a entrada leva 22 ms, contra até 5; fica como estava, porque é a versão que a pessoa preferiu. O `criar` recusava receita com recurso novo por validar sem declarar a revisão, e isso foi corrigido em `tools/som.mjs`.
 
 Décima escuta, já por camada na biblioteca: "a camada bolha esta muito aguda". O toque e a segunda bolha não foram criticados e ficam iguais. Como "aguda" pode ser a altura em que ela começa ou o quanto ela sobe, há duas variantes (`gota_bolha.py`): na 5 a bolha começa igual e sobe menos da metade; na 6 ela sobe menos e também começa mais grave.
+
+A pessoa pediu para ver a gota 5 na biblioteca, no lugar da anterior. A `gota-de-agua` passa a ser ela (`gota-5.json`), ainda sem veredito.
