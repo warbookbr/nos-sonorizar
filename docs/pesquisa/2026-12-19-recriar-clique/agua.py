@@ -14,17 +14,17 @@ def bolha(id, cam, t, f0, sobe, ataque, tau, g):
             ['envelope', {'id': id + 'e', 'de': id + 'o', 'ataque': r6(ataque), 'pico': 1, 'decaimento': dec, 'duracao': dur, 'inicio': r6(t), 'camada': cam}],
             ['ganho', {'id': id, 'de': id + 'e', 'valor': r6(g), 'camada': cam}]]
 
-def gotas(semente=1, alto=1.9, poca=0.0):
+def gotas(semente=1, alto=1.9, poca=0.0, so_uma=False, manso=0.0):
     """seis gotas numa poça, sem pressa: cada uma com o seu tamanho; algumas prendem uma segunda bolha menor"""
     rng = np.random.default_rng(41); P = []; S = []; t = .05
     for k, (f, w) in enumerate(((560, .9), (690, .75), (505, 1), (820, .6), (610, .85), (540, .95))):
         i = f'g{k}'; f *= rng.uniform(.97, 1.03) * alto                                                                    # de 500 Hz a pessoa ouviu "muito grosso"
-        P += bolha(i + 'toque', 'toque', t, f * 1.5, .9, .0015, .0022, .10 * w); S.append(i + 'toque')           # a gota encosta na água: quase nada
-        P += bolha(i + 'b', 'bolha', t + .016, f, rng.uniform(1.7, 2.0), .011 / alto ** .5, .0125 * (560 / f) ** .6, .8 * w); S.append(i + 'b')
-        if k % 2 == 0 or rng.random() < .3:
+        if not so_uma: P += bolha(i + 'toque', 'toque', t, f * 1.5, .9, .0015, .0022, .10 * w); S.append(i + 'toque')           # a gota encosta na água: quase nada
+        P += bolha(i + 'b', 'bolha', t + .016, f, 1 + (rng.uniform(1.7, 2.0) - 1) * (1 - .6 * manso), .011 / alto ** .5 * (1 + .6 * manso), .0125 * (560 / f) ** .6 * (1 + 1.2 * manso), .8 * w); S.append(i + 'b')
+        if (k % 2 == 0 or rng.random() < .3) and not so_uma:
             P += bolha(i + 'c', 'segunda bolha', t + .016 + rng.uniform(.055, .11), f * rng.uniform(1.5, 2.1), rng.uniform(1.25, 1.5), .005, .008, .22 * w); S.append(i + 'c')
         if poca: P += bolha(i + 'p', 'poça', t + .012, 175 * rng.uniform(.9, 1.1), 1.1, .012, .016, poca * w); S.append(i + 'p')  # a água da poça cede
-        t += rng.uniform(.52, .95)
+        t += rng.uniform(.52, .95) + (.35 if so_uma else 0)
     P.append(['soma', {'id': 'saida', 'de': S}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
@@ -91,7 +91,7 @@ def juntar(a, b, ganho):
     return dict(a, PASSOS=a['PASSOS'][:-1] + [[t, tr(o)] for t, o in b['PASSOS']] + [['ganho', {'id': 'zG', 'de': 'zsaida', 'valor': ganho}], ['soma', {'id': 'saida', 'de': a['PASSOS'][-1][1]['de'] + ['zG']}]])
 
 miuda = lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=300, dur=9.0)
-SONS = {'gotas': gotas, 'rio-1-liso': rio_manso, 'rio-2-um-pouco-de-agua-miuda': lambda: juntar(rio_manso(), miuda(), .4), 'rio-3-mais-agua-miuda': lambda: juntar(rio_manso(), miuda(), 1.0),
+SONS = {'gotas': gotas, 'gota-A-uma-so': lambda: gotas(so_uma=True), 'gota-B-uma-so-e-mansa': lambda: gotas(so_uma=True, manso=1.0), 'rio-1-liso': rio_manso, 'rio-2-um-pouco-de-agua-miuda': lambda: juntar(rio_manso(), miuda(), .4), 'rio-3-mais-agua-miuda': lambda: juntar(rio_manso(), miuda(), 1.0),
         'riacho-corrente': lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=900),
         'riacho-corrente-solto': lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=300),
         'riacho-borbulhante': lambda: riacho(porS=40, leito=6., miudas=2.),
