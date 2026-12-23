@@ -28,7 +28,7 @@ def gotas(semente=1, alto=1.9, poca=0.0):
     P.append(['soma', {'id': 'saida', 'de': S}])
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
-def riacho(semente=1, dur=10.0, porS=60, leito=20.0, miudas=5.0, bolhas=1.0, corrente=0.0, abafa=2600, juntas=700):
+def riacho(semente=1, dur=10.0, porS=60, leito=20.0, miudas=5.0, bolhas=1.0, corrente=0.0, abafa=2600, juntas=700, chiado=1.0):
     """riacho: bolhas compostas uma a uma, de 350 Hz a 2,6 kHz, em golfadas; bolhas miúdas ao fundo; e um leito de
     água passando, liso, de médios, que é o que faz ser contínuo"""
     rng = np.random.default_rng(42); P = []; S = []; B = []; t = .02; ent = dict(ataque=.6, pico=1, decaimento=1.6, duracao=dur)
@@ -54,9 +54,11 @@ def riacho(semente=1, dur=10.0, porS=60, leito=20.0, miudas=5.0, bolhas=1.0, cor
     if C:
         P += [['soma', {'id': 'cSoma', 'de': C}], ['filtro', {'id': 'cL1', 'de': 'cSoma', 'tipo': 'passa-baixa', 'freq': abafa, 'q': .5, 'camada': 'corrente'}], ['filtro', {'id': 'cL2', 'de': 'cL1', 'tipo': 'passa-alta', 'freq': 180, 'q': .5, 'camada': 'corrente'}]]; C = ['cL2']
     F = [f'l{j}' for j in range(4)] if leito else []
-    for j, (f, q, g) in enumerate(() if not leito else ((330, .7, .030), (800, .7, .030), (1700, .7, .017), (3600, .8, .0055))):
+    for j, (f, q, g) in enumerate(() if not leito else ((330, .7, .030), (800, .7, .030), (1700, .7, .017 * chiado), (3600, .8, .0055 * chiado))):
         P += [['filtro', {'id': f'l{j}f', 'de': 'agua', 'tipo': 'passa-banda', 'freq': f, 'q': q, 'camada': 'leito'}], ['ganho', {'id': f'l{j}', 'de': f'l{j}f', 'valor': r6(g * leito), 'camada': 'leito'}],
               ['lfo', {'id': f'l{j}v', 'tipo': 'acaso', 'freq': .9, 'oitavas': 3, 'detalhe': .6, 'profundidade': r6(g * leito * .35), 'canal': j + 1, 'alvo': {'no': f'l{j}', 'param': 'ganho'}}]]
+    if F and chiado < 1:                                                 # o chiado mora acima de 1 kHz: as faixas de cima baixam, e o que vaza das de baixo é cortado
+        P += [['soma', {'id': 'lSoma', 'de': F}], ['filtro', {'id': 'lA', 'de': 'lSoma', 'tipo': 'passa-baixa', 'freq': 1100, 'q': .5, 'camada': 'leito'}], ['filtro', {'id': 'lB', 'de': 'lA', 'tipo': 'passa-baixa', 'freq': 2200, 'q': .5, 'camada': 'leito'}]]; F = ['lB']
     P += [['soma', {'id': 'tudo', 'de': (B if bolhas else []) + (['mi'] if miudas else []) + C + F}], ['envelope', {'id': 'entra', 'de': 'tudo', **ent}], ['soma', {'id': 'saida', 'de': ['entra']}]]
     return {'FORMATO': RUNTIME, 'semente': semente, 'PARAMS': {}, 'PASSOS': P}
 
@@ -90,7 +92,9 @@ miuda = lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=300, dur
 SONS = {'gotas': gotas, 'rio-1-liso': rio_manso, 'rio-2-um-pouco-de-agua-miuda': lambda: juntar(rio_manso(), miuda(), .4), 'rio-3-mais-agua-miuda': lambda: juntar(rio_manso(), miuda(), 1.0),
         'riacho-corrente': lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=900),
         'riacho-corrente-solto': lambda: riacho(leito=0, miudas=0, bolhas=0, corrente=.5, juntas=300),
-        'riacho-borbulhante': lambda: riacho(porS=40, leito=0, miudas=0, corrente=.25, juntas=900)}
+        'riacho-borbulhante': lambda: riacho(porS=40, leito=6., miudas=2.),
+        'riacho-borbulhante-A': lambda: riacho(porS=40, leito=6., miudas=2., chiado=.3),
+        'riacho-borbulhante-B': lambda: riacho(porS=40, leito=3., miudas=2., chiado=.3)}
 if __name__ == '__main__':
     dest = sys.argv[1]; nomes = sys.argv[2:] or list(SONS); os.makedirs(dest, exist_ok=True); R = [(n, SONS[n]()) for n in nomes]
     for (n, r), y in zip(R, renderizar(R)):
