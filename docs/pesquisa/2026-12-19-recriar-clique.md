@@ -294,3 +294,5 @@ Décima escuta, já por camada na biblioteca: "a camada bolha esta muito aguda".
 A pessoa pediu para ver a gota 5 na biblioteca, no lugar da anterior. A `gota-de-agua` passa a ser ela (`gota-5.json`), ainda sem veredito.
 
 Décima primeira escuta, com a gota 5 na biblioteca: "a segunda bolha ta muito fininha, fraquinha, não sei se é impressão minha e como seria na vida real". A altura de uma bolha cai com o tamanho (perto de 3,26 dividido pelo raio em metros), então a segunda, menor, deve mesmo soar mais aguda e fraca que a primeira. A nossa exagerava, subindo de 1,6 a 5 kHz. Na gota 7 ela começa em 1130 Hz (raio de uns 2,9 mm, contra 4 mm da primeira), sobe pouco, dura mais e fica 4 dB mais forte. O toque e a primeira bolha não mudam.
+
+Décima segunda escuta: "a segunda bolha precisa ficar um poquinho mais perto da primeira". Na gota 8 ela começa 46 ms depois da primeira, em vez de 62 ms, e nada mais muda.
