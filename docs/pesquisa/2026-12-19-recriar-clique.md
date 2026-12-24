@@ -310,3 +310,9 @@ A pessoa pediu os aprovados na biblioteca. As 17 receitas de `aprovadas/` entrar
 A página mede os sons em fila, e com 57 ela leva uns 50 s para o acervo inteiro; o som em que se clica passa a furar a fila (um do fim da lista fica pronto em 2,4 s).
 
 Sobre a viga do acervo a pessoa disse: "o corpo dela esta meio estranho, bem abafado". Havia dois defeitos do transporte. O corte em 25 Hz levantava os picos, e no mesmo teto ela saía uns 3 dB mais fraca que a aprovada (e não 2, como está acima); agora uma saturação leve entre dois cortes em 20 Hz tira o deslocamento, com 0,2 dB de diferença no volume e até 0,8 dB por oitava. E as etiquetas das fontes davam seis camadas enganosas (`golpe` sozinho era silêncio); passam a três, as que chegam à mistura: `corpo` (70 a 150 Hz, abafado por natureza quando ouvido só), `madeira` e `estalo`. Falta a pessoa dizer se falava da camada ou do som inteiro.
+
+## Cachoeira e rio (2026-12-24)
+
+No controle de volume a pessoa levou o riacho borbulhante a bolhas 20% e leito 200%, e disse que "parece melhor para cachoeira o som dele, não sei como seria bom rio". A mistura entrou no acervo como `cachoeira`, amostra a amostra a que ela ouviu fora o ganho final, sem veredito ainda; o `riacho-borbulhante` aprovado não muda. A medida concorda com ela: a planicidade vai de 0,22 no riacho a 0,55, a de um chiado contínuo.
+
+O `rio` (`rio.py`) parte das mesmas bolhas, a 50%, e refaz o leito em três camadas, `fundo`, `corrente` e `chiado`, cada uma com o próprio corte de agudos e uma ondulação lenta. Fica no meio (planicidade perto de 0,42), com muito menos agudo que a cachoeira. Com quatro camadas, a pessoa pode acertar o rio pelos volumes em vez de descrever.
