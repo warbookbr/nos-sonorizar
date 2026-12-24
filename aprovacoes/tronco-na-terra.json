@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "tronco-na-terra",
+  "veredictos": [
+    {
+      "data": "2026-12-22",
+      "canonSha": "b20b6e8752d8087898708a41d8cf1852127e4829743ea1a934e365d2e613c101",
+      "veredito": "aprovado",
+      "nota": "esta bom"
+    }
+  ]
+}

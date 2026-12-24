@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "passos-gravetos",
+  "veredictos": [
+    {
+      "data": "2026-12-22",
+      "canonSha": "3b451844c9cacbf878b45088590586b4e96af8ac85c017fc516d517a3347b1e8",
+      "veredito": "aprovado",
+      "nota": "as duas parecem sim"
+    }
+  ]
+}

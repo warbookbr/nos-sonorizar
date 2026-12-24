@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "graveto-caindo",
+  "veredictos": [
+    {
+      "data": "2026-12-21",
+      "canonSha": "5c3ee8306fdd9f1070322437ccb818e510d5dcddf7011187cb7b68e282c3f15e",
+      "veredito": "aprovado",
+      "nota": "ta bom"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "madeira-batida",
+  "veredictos": [
+    {
+      "data": "2026-12-21",
+      "canonSha": "d39b35a2e46e18df0fe99a86a9d8a9273bb45fa38aeee8889f9f770289a18b0b",
+      "veredito": "aprovado",
+      "nota": "ficou bem original então esta boa"
+    }
+  ]
+}

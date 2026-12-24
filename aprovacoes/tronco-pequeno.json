@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "tronco-pequeno",
+  "veredictos": [
+    {
+      "data": "2026-12-22",
+      "canonSha": "3a9581b378c34555dccd015a4c21dda55d941ebe7390f57b3c2fa5bd63a70d40",
+      "veredito": "aprovado",
+      "nota": "As quatro ficaram boas"
+    }
+  ]
+}

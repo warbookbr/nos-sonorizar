@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "passos-terra",
+  "veredictos": [
+    {
+      "data": "2026-12-22",
+      "canonSha": "4e9bb6419dd2662f65168bc8e6342d1768bade07450c632286e57d1834a040d2",
+      "veredito": "aprovado",
+      "nota": "Parece terra"
+    }
+  ]
+}

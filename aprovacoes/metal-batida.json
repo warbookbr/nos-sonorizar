@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "metal-batida",
+  "veredictos": [
+    {
+      "data": "2026-12-21",
+      "canonSha": "811c5fd18fa91f141511f425fe53aa9f170869d7ace37737b99185f38135501a",
+      "veredito": "aprovado",
+      "nota": "ficaram melhor ainda"
+    }
+  ]
+}

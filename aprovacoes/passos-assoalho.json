@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "passos-assoalho",
+  "veredictos": [
+    {
+      "data": "2026-12-22",
+      "canonSha": "f5dd89ce6cfeb2e522dc4949b180ed8963adc4a4d4e4a553b4482a5ce250ee33",
+      "veredito": "aprovado",
+      "nota": "ficou perfeito"
+    }
+  ]
+}

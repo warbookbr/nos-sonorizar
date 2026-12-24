@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "metal-tubo",
+  "veredictos": [
+    {
+      "data": "2026-12-21",
+      "canonSha": "124942f70b6b188877c58e709235d9a2afe8e3e0cee237661209d3880c5a8e9f",
+      "veredito": "aprovado",
+      "nota": "ficaram melhor ainda"
+    }
+  ]
+}

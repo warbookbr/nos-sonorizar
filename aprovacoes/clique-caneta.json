@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "clique-caneta",
+  "veredictos": [
+    {
+      "data": "2026-12-20",
+      "canonSha": "7f61579f6bf3ae6585f94e90224c667f0020eb3117b49d32553da1c77d9f22fb",
+      "veredito": "aprovado",
+      "nota": "estão perfeitas"
+    }
+  ]
+}

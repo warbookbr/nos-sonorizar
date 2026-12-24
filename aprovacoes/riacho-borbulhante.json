@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "riacho-borbulhante",
+  "veredictos": [
+    {
+      "data": "2026-12-23",
+      "canonSha": "e2329cf32768f05caee516652aef19b39e1a3ad10067e6df43910d56ebba1acc",
+      "veredito": "aprovado",
+      "nota": "C ficou melhor; ele é riacho borbulhante!"
+    }
+  ]
+}

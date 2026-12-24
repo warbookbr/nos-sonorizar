@@ -565,7 +565,7 @@ try {
   page.on('pageerror', (e) => erros.push(String(e)));
   await page.goto(pathToFileURL(join(REPO, 'dist/biblioteca.html')).href);
   /* 29 sons, seis deles trovões estéreo de 14 a 20 s com várias nuvens: a página leva uns 22 s para renderizar, medir e auditar tudo */
-  await page.waitForSelector('body[data-pronto="1"]', { timeout: 60000 });
+  await page.waitForSelector('body[data-pronto="1"]', { timeout: 2500 * nSons });   // a página mede o acervo inteiro
 
   const linhas = await page.$$eval('.linha-som', (ls) => ls.map((l) => ({ pronto: l.dataset.pronto, v: l.querySelector('.veredito').dataset.v })));
   ok(linhas.length === nSons, `uma linha por som do índice (${linhas.length} de ${nSons})`);

@@ -1,0 +1,5822 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "som",
+    "runtime": 21
+  },
+  "meta": {
+    "nome": "passos-assoalho",
+    "desc": "Sete passos andando em assoalho de madeira.",
+    "finalidade": "passo",
+    "estilo": "realista"
+  },
+  "PARAMS": {},
+  "PASSOS": [
+    [
+      "ruido",
+      {
+        "id": "p0t0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.000003497,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t0m0",
+        "de": "p0t0x",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t0m1",
+        "de": "p0t0m0",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t0m2",
+        "de": "p0t0m1",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p0t0r",
+        "de": "p0t0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 96.3816,
+            "ganho": 0.97844,
+            "decaimento": 0.315417
+          },
+          {
+            "freq": 136.287,
+            "ganho": 0.448969,
+            "decaimento": 0.233804
+          },
+          {
+            "freq": 183.652,
+            "ganho": 0.371418,
+            "decaimento": 0.234853
+          },
+          {
+            "freq": 222.72,
+            "ganho": 0.288716,
+            "decaimento": 0.182479
+          },
+          {
+            "freq": 272.728,
+            "ganho": 0.123049,
+            "decaimento": 0.153663
+          },
+          {
+            "freq": 352.768,
+            "ganho": 0.237495,
+            "decaimento": 0.0664289
+          },
+          {
+            "freq": 436.627,
+            "ganho": 0.176881,
+            "decaimento": 0.0786956
+          },
+          {
+            "freq": 555.009,
+            "ganho": 0.061005,
+            "decaimento": 0.0539353
+          },
+          {
+            "freq": 699.608,
+            "ganho": 0.0718359,
+            "decaimento": 0.0546759
+          },
+          {
+            "freq": 899.929,
+            "ganho": 0.0884648,
+            "decaimento": 0.0483852
+          },
+          {
+            "freq": 1189.21,
+            "ganho": 0.0699258,
+            "decaimento": 0.0390592
+          },
+          {
+            "freq": 1511.38,
+            "ganho": 0.0455296,
+            "decaimento": 0.038048
+          }
+        ],
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p0t0",
+        "de": "p0t0r",
+        "valor": 0.0597098,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p0t1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.100089397,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t1m0",
+        "de": "p0t1x",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t1m1",
+        "de": "p0t1m0",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t1m2",
+        "de": "p0t1m1",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p0t1r",
+        "de": "p0t1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 95.6542,
+            "ganho": 0.91241,
+            "decaimento": 0.265725
+          },
+          {
+            "freq": 136.695,
+            "ganho": 0.364602,
+            "decaimento": 0.256413
+          },
+          {
+            "freq": 182.075,
+            "ganho": 0.344606,
+            "decaimento": 0.236591
+          },
+          {
+            "freq": 222.256,
+            "ganho": 0.405344,
+            "decaimento": 0.187383
+          },
+          {
+            "freq": 279.16,
+            "ganho": 0.219508,
+            "decaimento": 0.161224
+          },
+          {
+            "freq": 354.957,
+            "ganho": 0.135618,
+            "decaimento": 0.0851587
+          },
+          {
+            "freq": 434.32,
+            "ganho": 0.119297,
+            "decaimento": 0.0744137
+          },
+          {
+            "freq": 558.716,
+            "ganho": 0.12993,
+            "decaimento": 0.0542862
+          },
+          {
+            "freq": 696.674,
+            "ganho": 0.0517696,
+            "decaimento": 0.058857
+          },
+          {
+            "freq": 920.972,
+            "ganho": 0.0807685,
+            "decaimento": 0.0517831
+          },
+          {
+            "freq": 1170.21,
+            "ganho": 0.0610695,
+            "decaimento": 0.0341997
+          },
+          {
+            "freq": 1505.34,
+            "ganho": 0.0204619,
+            "decaimento": 0.0310108
+          }
+        ],
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p0t1",
+        "de": "p0t1r",
+        "valor": 0.0880567,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p0t2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.130089397,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t2m0",
+        "de": "p0t2x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t2m1",
+        "de": "p0t2m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t2m2",
+        "de": "p0t2m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p0t2r",
+        "de": "p0t2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 93.6781,
+            "ganho": 0.926922,
+            "decaimento": 0.276134
+          },
+          {
+            "freq": 135.114,
+            "ganho": 0.531874,
+            "decaimento": 0.236221
+          },
+          {
+            "freq": 183.417,
+            "ganho": 0.38735,
+            "decaimento": 0.235612
+          },
+          {
+            "freq": 223.151,
+            "ganho": 0.224826,
+            "decaimento": 0.208177
+          },
+          {
+            "freq": 276.127,
+            "ganho": 0.234235,
+            "decaimento": 0.185151
+          },
+          {
+            "freq": 355.57,
+            "ganho": 0.182409,
+            "decaimento": 0.0789018
+          },
+          {
+            "freq": 443.042,
+            "ganho": 0.179832,
+            "decaimento": 0.0622143
+          },
+          {
+            "freq": 565.757,
+            "ganho": 0.0864717,
+            "decaimento": 0.0569645
+          },
+          {
+            "freq": 709.274,
+            "ganho": 0.104586,
+            "decaimento": 0.0609362
+          },
+          {
+            "freq": 917.456,
+            "ganho": 0.0456707,
+            "decaimento": 0.0401467
+          },
+          {
+            "freq": 1176.02,
+            "ganho": 0.0284608,
+            "decaimento": 0.0375168
+          },
+          {
+            "freq": 1525.01,
+            "ganho": 0.0439984,
+            "decaimento": 0.0322474
+          }
+        ],
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p0t2",
+        "de": "p0t2r",
+        "valor": 0.141437,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p0t3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.043530497,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t3m0",
+        "de": "p0t3x",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t3m1",
+        "de": "p0t3m0",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0t3m2",
+        "de": "p0t3m1",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p0t3r",
+        "de": "p0t3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 94.903,
+            "ganho": 0.808672,
+            "decaimento": 0.28248
+          },
+          {
+            "freq": 133.502,
+            "ganho": 0.289796,
+            "decaimento": 0.213403
+          },
+          {
+            "freq": 181.906,
+            "ganho": 0.44538,
+            "decaimento": 0.213223
+          },
+          {
+            "freq": 220.413,
+            "ganho": 0.234429,
+            "decaimento": 0.186595
+          },
+          {
+            "freq": 274.858,
+            "ganho": 0.118748,
+            "decaimento": 0.152165
+          },
+          {
+            "freq": 349.018,
+            "ganho": 0.143893,
+            "decaimento": 0.0774667
+          },
+          {
+            "freq": 432.49,
+            "ganho": 0.123387,
+            "decaimento": 0.0674706
+          },
+          {
+            "freq": 568.738,
+            "ganho": 0.0693312,
+            "decaimento": 0.0646243
+          },
+          {
+            "freq": 705.322,
+            "ganho": 0.121334,
+            "decaimento": 0.0599679
+          },
+          {
+            "freq": 900.469,
+            "ganho": 0.0373544,
+            "decaimento": 0.0479676
+          },
+          {
+            "freq": 1179.27,
+            "ganho": 0.040148,
+            "decaimento": 0.0389227
+          },
+          {
+            "freq": 1526.48,
+            "ganho": 0.0347979,
+            "decaimento": 0.0310236
+          }
+        ],
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p0t3",
+        "de": "p0t3r",
+        "valor": 0.015934,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p0l0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.000003497,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l0m0",
+        "de": "p0l0x",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l0m1",
+        "de": "p0l0m0",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l0m2",
+        "de": "p0l0m1",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p0l0r",
+        "de": "p0l0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 154.429,
+            "ganho": 0.887888,
+            "decaimento": 0.0519036
+          },
+          {
+            "freq": 195.622,
+            "ganho": 0.714853,
+            "decaimento": 0.0475482
+          },
+          {
+            "freq": 256.987,
+            "ganho": 0.996469,
+            "decaimento": 0.0563027
+          },
+          {
+            "freq": 317.74,
+            "ganho": 0.98687,
+            "decaimento": 0.0478512
+          }
+        ],
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p0l0",
+        "de": "p0l0r",
+        "valor": 0.0485207,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p0l1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.100089397,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l1m0",
+        "de": "p0l1x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l1m1",
+        "de": "p0l1m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l1m2",
+        "de": "p0l1m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p0l1r",
+        "de": "p0l1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 155.904,
+            "ganho": 0.807742,
+            "decaimento": 0.0551048
+          },
+          {
+            "freq": 224.189,
+            "ganho": 0.637279,
+            "decaimento": 0.0655901
+          },
+          {
+            "freq": 299.586,
+            "ganho": 0.786093,
+            "decaimento": 0.0597636
+          },
+          {
+            "freq": 359.81,
+            "ganho": 0.961332,
+            "decaimento": 0.0524798
+          }
+        ],
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p0l1",
+        "de": "p0l1r",
+        "valor": 0.0361224,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p0l2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.000003497,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l2m0",
+        "de": "p0l2x",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l2m1",
+        "de": "p0l2m0",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l2m2",
+        "de": "p0l2m1",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p0l2r",
+        "de": "p0l2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 781.13,
+            "ganho": 0.826881,
+            "decaimento": 0.0168101
+          },
+          {
+            "freq": 1151.71,
+            "ganho": 0.927954,
+            "decaimento": 0.0143216
+          },
+          {
+            "freq": 1500.27,
+            "ganho": 0.751762,
+            "decaimento": 0.0143022
+          },
+          {
+            "freq": 2155.03,
+            "ganho": 0.992847,
+            "decaimento": 0.0150814
+          }
+        ],
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p0l2",
+        "de": "p0l2r",
+        "valor": 0.047908,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p0l3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.100089397,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l3m0",
+        "de": "p0l3x",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l3m1",
+        "de": "p0l3m0",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p0l3m2",
+        "de": "p0l3m1",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p0l3r",
+        "de": "p0l3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 783.717,
+            "ganho": 0.98321,
+            "decaimento": 0.0165512
+          },
+          {
+            "freq": 1164.56,
+            "ganho": 0.613849,
+            "decaimento": 0.0158096
+          },
+          {
+            "freq": 1764.35,
+            "ganho": 0.83194,
+            "decaimento": 0.01782
+          }
+        ],
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p0l3",
+        "de": "p0l3r",
+        "valor": 0.0262464,
+        "camada": "passo 1"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p1t0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.571165397,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t0m0",
+        "de": "p1t0x",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t0m1",
+        "de": "p1t0m0",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t0m2",
+        "de": "p1t0m1",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p1t0r",
+        "de": "p1t0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 88.9708,
+            "ganho": 0.671969,
+            "decaimento": 0.334331
+          },
+          {
+            "freq": 123.704,
+            "ganho": 0.550991,
+            "decaimento": 0.258469
+          },
+          {
+            "freq": 169.239,
+            "ganho": 0.256874,
+            "decaimento": 0.213199
+          },
+          {
+            "freq": 205.515,
+            "ganho": 0.269464,
+            "decaimento": 0.175877
+          },
+          {
+            "freq": 257.437,
+            "ganho": 0.125144,
+            "decaimento": 0.150364
+          },
+          {
+            "freq": 326.459,
+            "ganho": 0.119437,
+            "decaimento": 0.0819274
+          },
+          {
+            "freq": 403.508,
+            "ganho": 0.174677,
+            "decaimento": 0.064129
+          },
+          {
+            "freq": 524.629,
+            "ganho": 0.0665293,
+            "decaimento": 0.0632548
+          },
+          {
+            "freq": 645.146,
+            "ganho": 0.115989,
+            "decaimento": 0.0565612
+          },
+          {
+            "freq": 857.477,
+            "ganho": 0.0337772,
+            "decaimento": 0.0417236
+          },
+          {
+            "freq": 1097.43,
+            "ganho": 0.0311996,
+            "decaimento": 0.0387898
+          },
+          {
+            "freq": 1409.68,
+            "ganho": 0.0299057,
+            "decaimento": 0.03192
+          }
+        ],
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p1t0",
+        "de": "p1t0r",
+        "valor": 0.42346,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p1t1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.657307397,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t1m0",
+        "de": "p1t1x",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t1m1",
+        "de": "p1t1m0",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t1m2",
+        "de": "p1t1m1",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p1t1r",
+        "de": "p1t1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 87.7863,
+            "ganho": 0.474931,
+            "decaimento": 0.337885
+          },
+          {
+            "freq": 125.75,
+            "ganho": 0.513847,
+            "decaimento": 0.211294
+          },
+          {
+            "freq": 169.636,
+            "ganho": 0.386424,
+            "decaimento": 0.180054
+          },
+          {
+            "freq": 204.693,
+            "ganho": 0.201623,
+            "decaimento": 0.202094
+          },
+          {
+            "freq": 258.067,
+            "ganho": 0.170291,
+            "decaimento": 0.177825
+          },
+          {
+            "freq": 329.599,
+            "ganho": 0.230443,
+            "decaimento": 0.0854129
+          },
+          {
+            "freq": 407.357,
+            "ganho": 0.184697,
+            "decaimento": 0.0606623
+          },
+          {
+            "freq": 515.709,
+            "ganho": 0.0801109,
+            "decaimento": 0.0578375
+          },
+          {
+            "freq": 649.879,
+            "ganho": 0.0448146,
+            "decaimento": 0.0496545
+          },
+          {
+            "freq": 838.17,
+            "ganho": 0.0442925,
+            "decaimento": 0.039938
+          },
+          {
+            "freq": 1098.89,
+            "ganho": 0.0683895,
+            "decaimento": 0.0342721
+          },
+          {
+            "freq": 1412.8,
+            "ganho": 0.0506255,
+            "decaimento": 0.0375435
+          }
+        ],
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p1t1",
+        "de": "p1t1r",
+        "valor": 0.213204,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p1t2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.687307397,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t2m0",
+        "de": "p1t2x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t2m1",
+        "de": "p1t2m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t2m2",
+        "de": "p1t2m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p1t2r",
+        "de": "p1t2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 89.5817,
+            "ganho": 0.609359,
+            "decaimento": 0.256372
+          },
+          {
+            "freq": 123.897,
+            "ganho": 0.687129,
+            "decaimento": 0.256195
+          },
+          {
+            "freq": 170.504,
+            "ganho": 0.228163,
+            "decaimento": 0.187021
+          },
+          {
+            "freq": 210.547,
+            "ganho": 0.333453,
+            "decaimento": 0.182492
+          },
+          {
+            "freq": 254.086,
+            "ganho": 0.282262,
+            "decaimento": 0.18434
+          },
+          {
+            "freq": 323.12,
+            "ganho": 0.136534,
+            "decaimento": 0.0702601
+          },
+          {
+            "freq": 405.284,
+            "ganho": 0.100704,
+            "decaimento": 0.0681576
+          },
+          {
+            "freq": 516.461,
+            "ganho": 0.14932,
+            "decaimento": 0.0548089
+          },
+          {
+            "freq": 663.624,
+            "ganho": 0.106293,
+            "decaimento": 0.0582974
+          },
+          {
+            "freq": 857.849,
+            "ganho": 0.079281,
+            "decaimento": 0.0412484
+          },
+          {
+            "freq": 1100.94,
+            "ganho": 0.0358731,
+            "decaimento": 0.0417985
+          },
+          {
+            "freq": 1404.79,
+            "ganho": 0.0367937,
+            "decaimento": 0.0319066
+          }
+        ],
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p1t2",
+        "de": "p1t2r",
+        "valor": 0.0214691,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p1t3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.609767397,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t3m0",
+        "de": "p1t3x",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t3m1",
+        "de": "p1t3m0",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1t3m2",
+        "de": "p1t3m1",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p1t3r",
+        "de": "p1t3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 87.0939,
+            "ganho": 0.804113,
+            "decaimento": 0.306703
+          },
+          {
+            "freq": 126.787,
+            "ganho": 0.553163,
+            "decaimento": 0.258389
+          },
+          {
+            "freq": 171.642,
+            "ganho": 0.292405,
+            "decaimento": 0.221965
+          },
+          {
+            "freq": 208.954,
+            "ganho": 0.24769,
+            "decaimento": 0.178094
+          },
+          {
+            "freq": 256.721,
+            "ganho": 0.235797,
+            "decaimento": 0.172366
+          },
+          {
+            "freq": 329.372,
+            "ganho": 0.246522,
+            "decaimento": 0.082021
+          },
+          {
+            "freq": 411.799,
+            "ganho": 0.103761,
+            "decaimento": 0.074563
+          },
+          {
+            "freq": 523.207,
+            "ganho": 0.0749016,
+            "decaimento": 0.0539333
+          },
+          {
+            "freq": 645.519,
+            "ganho": 0.121968,
+            "decaimento": 0.0546856
+          },
+          {
+            "freq": 851.906,
+            "ganho": 0.0419969,
+            "decaimento": 0.0468877
+          },
+          {
+            "freq": 1114.98,
+            "ganho": 0.0411388,
+            "decaimento": 0.0411043
+          },
+          {
+            "freq": 1423.76,
+            "ganho": 0.045306,
+            "decaimento": 0.0385564
+          }
+        ],
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p1t3",
+        "de": "p1t3r",
+        "valor": 0.0144952,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p1l0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.571165397,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l0m0",
+        "de": "p1l0x",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l0m1",
+        "de": "p1l0m0",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l0m2",
+        "de": "p1l0m1",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p1l0r",
+        "de": "p1l0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 155.819,
+            "ganho": 0.997978,
+            "decaimento": 0.05994
+          },
+          {
+            "freq": 207.951,
+            "ganho": 0.790717,
+            "decaimento": 0.0631988
+          },
+          {
+            "freq": 276.798,
+            "ganho": 0.669093,
+            "decaimento": 0.0585438
+          },
+          {
+            "freq": 325.916,
+            "ganho": 0.86871,
+            "decaimento": 0.0469873
+          }
+        ],
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p1l0",
+        "de": "p1l0r",
+        "valor": 0.169551,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p1l1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.657307397,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l1m0",
+        "de": "p1l1x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l1m1",
+        "de": "p1l1m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l1m2",
+        "de": "p1l1m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p1l1r",
+        "de": "p1l1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 166.007,
+            "ganho": 0.788482,
+            "decaimento": 0.0612106
+          },
+          {
+            "freq": 213.686,
+            "ganho": 0.795737,
+            "decaimento": 0.0547105
+          },
+          {
+            "freq": 300.454,
+            "ganho": 0.796107,
+            "decaimento": 0.0637787
+          },
+          {
+            "freq": 355.532,
+            "ganho": 0.996424,
+            "decaimento": 0.0549712
+          }
+        ],
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p1l1",
+        "de": "p1l1r",
+        "valor": 0.153592,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p1l2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.571165397,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l2m0",
+        "de": "p1l2x",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l2m1",
+        "de": "p1l2m0",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l2m2",
+        "de": "p1l2m1",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p1l2r",
+        "de": "p1l2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 740.901,
+            "ganho": 0.694984,
+            "decaimento": 0.017386
+          },
+          {
+            "freq": 1110.69,
+            "ganho": 0.756415,
+            "decaimento": 0.0167419
+          },
+          {
+            "freq": 1599.61,
+            "ganho": 0.900663,
+            "decaimento": 0.0174869
+          },
+          {
+            "freq": 2029.49,
+            "ganho": 0.797265,
+            "decaimento": 0.0179228
+          }
+        ],
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p1l2",
+        "de": "p1l2r",
+        "valor": 0.12256,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p1l3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 0.657307397,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l3m0",
+        "de": "p1l3x",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l3m1",
+        "de": "p1l3m0",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p1l3m2",
+        "de": "p1l3m1",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p1l3r",
+        "de": "p1l3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 789.957,
+            "ganho": 0.963724,
+            "decaimento": 0.0187405
+          },
+          {
+            "freq": 1164.99,
+            "ganho": 0.750403,
+            "decaimento": 0.0197139
+          },
+          {
+            "freq": 1780.74,
+            "ganho": 0.68712,
+            "decaimento": 0.0168745
+          }
+        ],
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p1l3",
+        "de": "p1l3r",
+        "valor": 0.0487187,
+        "camada": "passo 2"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p2t0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.159395397,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t0m0",
+        "de": "p2t0x",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t0m1",
+        "de": "p2t0m0",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t0m2",
+        "de": "p2t0m1",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p2t0r",
+        "de": "p2t0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 94.3285,
+            "ganho": 0.908415,
+            "decaimento": 0.27167
+          },
+          {
+            "freq": 131.131,
+            "ganho": 0.443227,
+            "decaimento": 0.265152
+          },
+          {
+            "freq": 177.926,
+            "ganho": 0.323264,
+            "decaimento": 0.233327
+          },
+          {
+            "freq": 221.921,
+            "ganho": 0.407243,
+            "decaimento": 0.186855
+          },
+          {
+            "freq": 271.844,
+            "ganho": 0.223954,
+            "decaimento": 0.161318
+          },
+          {
+            "freq": 348.345,
+            "ganho": 0.161564,
+            "decaimento": 0.0839241
+          },
+          {
+            "freq": 425.307,
+            "ganho": 0.0764883,
+            "decaimento": 0.0741723
+          },
+          {
+            "freq": 551.423,
+            "ganho": 0.0996427,
+            "decaimento": 0.0523016
+          },
+          {
+            "freq": 699.722,
+            "ganho": 0.0510847,
+            "decaimento": 0.0483388
+          },
+          {
+            "freq": 887.105,
+            "ganho": 0.0661728,
+            "decaimento": 0.0422218
+          },
+          {
+            "freq": 1175.47,
+            "ganho": 0.0288858,
+            "decaimento": 0.0373823
+          },
+          {
+            "freq": 1502.62,
+            "ganho": 0.0368976,
+            "decaimento": 0.0357202
+          }
+        ],
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p2t0",
+        "de": "p2t0r",
+        "valor": 0.0770479,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p2t1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.256985397,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t1m0",
+        "de": "p2t1x",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t1m1",
+        "de": "p2t1m0",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t1m2",
+        "de": "p2t1m1",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p2t1r",
+        "de": "p2t1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 94.2351,
+            "ganho": 0.702343,
+            "decaimento": 0.328731
+          },
+          {
+            "freq": 132.03,
+            "ganho": 0.689612,
+            "decaimento": 0.271215
+          },
+          {
+            "freq": 178.52,
+            "ganho": 0.433873,
+            "decaimento": 0.233974
+          },
+          {
+            "freq": 218.695,
+            "ganho": 0.219706,
+            "decaimento": 0.178154
+          },
+          {
+            "freq": 271.001,
+            "ganho": 0.218167,
+            "decaimento": 0.152655
+          },
+          {
+            "freq": 349.188,
+            "ganho": 0.0950304,
+            "decaimento": 0.071778
+          },
+          {
+            "freq": 423.391,
+            "ganho": 0.117631,
+            "decaimento": 0.058899
+          },
+          {
+            "freq": 557.973,
+            "ganho": 0.139331,
+            "decaimento": 0.0634042
+          },
+          {
+            "freq": 694.537,
+            "ganho": 0.0853024,
+            "decaimento": 0.048263
+          },
+          {
+            "freq": 890.693,
+            "ganho": 0.0644954,
+            "decaimento": 0.0501635
+          },
+          {
+            "freq": 1179.35,
+            "ganho": 0.0552825,
+            "decaimento": 0.0414046
+          },
+          {
+            "freq": 1481.46,
+            "ganho": 0.0493179,
+            "decaimento": 0.036773
+          }
+        ],
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p2t1",
+        "de": "p2t1r",
+        "valor": 0.0592025,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p2t2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.286985397,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t2m0",
+        "de": "p2t2x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t2m1",
+        "de": "p2t2m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t2m2",
+        "de": "p2t2m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p2t2r",
+        "de": "p2t2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 92.6408,
+            "ganho": 0.364046,
+            "decaimento": 0.338562
+          },
+          {
+            "freq": 130.735,
+            "ganho": 0.426095,
+            "decaimento": 0.246492
+          },
+          {
+            "freq": 179.722,
+            "ganho": 0.236279,
+            "decaimento": 0.202196
+          },
+          {
+            "freq": 222.161,
+            "ganho": 0.232956,
+            "decaimento": 0.214544
+          },
+          {
+            "freq": 270.86,
+            "ganho": 0.242032,
+            "decaimento": 0.188339
+          },
+          {
+            "freq": 342.365,
+            "ganho": 0.134371,
+            "decaimento": 0.0771028
+          },
+          {
+            "freq": 429.296,
+            "ganho": 0.168545,
+            "decaimento": 0.0631974
+          },
+          {
+            "freq": 547.885,
+            "ganho": 0.0979422,
+            "decaimento": 0.0623524
+          },
+          {
+            "freq": 682.402,
+            "ganho": 0.082602,
+            "decaimento": 0.0538431
+          },
+          {
+            "freq": 895.616,
+            "ganho": 0.0788535,
+            "decaimento": 0.0484312
+          },
+          {
+            "freq": 1177.43,
+            "ganho": 0.0541935,
+            "decaimento": 0.0394392
+          },
+          {
+            "freq": 1502.85,
+            "ganho": 0.0415681,
+            "decaimento": 0.0327702
+          }
+        ],
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p2t2",
+        "de": "p2t2r",
+        "valor": 0.0413306,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p2t3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.203155397,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t3m0",
+        "de": "p2t3x",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t3m1",
+        "de": "p2t3m0",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2t3m2",
+        "de": "p2t3m1",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p2t3r",
+        "de": "p2t3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 94.2538,
+            "ganho": 0.86717,
+            "decaimento": 0.330055
+          },
+          {
+            "freq": 133.258,
+            "ganho": 0.566609,
+            "decaimento": 0.252798
+          },
+          {
+            "freq": 177.43,
+            "ganho": 0.441547,
+            "decaimento": 0.183321
+          },
+          {
+            "freq": 217.907,
+            "ganho": 0.201381,
+            "decaimento": 0.190264
+          },
+          {
+            "freq": 272.523,
+            "ganho": 0.229104,
+            "decaimento": 0.176332
+          },
+          {
+            "freq": 345.431,
+            "ganho": 0.0998065,
+            "decaimento": 0.0704822
+          },
+          {
+            "freq": 432.508,
+            "ganho": 0.138914,
+            "decaimento": 0.064704
+          },
+          {
+            "freq": 549.637,
+            "ganho": 0.11318,
+            "decaimento": 0.0628713
+          },
+          {
+            "freq": 698.765,
+            "ganho": 0.0795733,
+            "decaimento": 0.0593903
+          },
+          {
+            "freq": 905.822,
+            "ganho": 0.0748376,
+            "decaimento": 0.0514272
+          },
+          {
+            "freq": 1179.6,
+            "ganho": 0.0554795,
+            "decaimento": 0.045167
+          },
+          {
+            "freq": 1492.95,
+            "ganho": 0.0499513,
+            "decaimento": 0.0351117
+          }
+        ],
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p2t3",
+        "de": "p2t3r",
+        "valor": 0.0101842,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p2l0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.159395397,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l0m0",
+        "de": "p2l0x",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l0m1",
+        "de": "p2l0m0",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l0m2",
+        "de": "p2l0m1",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p2l0r",
+        "de": "p2l0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 144.47,
+            "ganho": 0.754641,
+            "decaimento": 0.0584939
+          },
+          {
+            "freq": 202.418,
+            "ganho": 0.679366,
+            "decaimento": 0.0610468
+          },
+          {
+            "freq": 253.622,
+            "ganho": 0.91284,
+            "decaimento": 0.0596545
+          },
+          {
+            "freq": 346.066,
+            "ganho": 0.700557,
+            "decaimento": 0.0595974
+          }
+        ],
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p2l0",
+        "de": "p2l0r",
+        "valor": 0.0541275,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p2l1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.256985397,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l1m0",
+        "de": "p2l1x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l1m1",
+        "de": "p2l1m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l1m2",
+        "de": "p2l1m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p2l1r",
+        "de": "p2l1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 157.545,
+            "ganho": 0.743832,
+            "decaimento": 0.0517294
+          },
+          {
+            "freq": 235.257,
+            "ganho": 0.924602,
+            "decaimento": 0.0600932
+          },
+          {
+            "freq": 303.604,
+            "ganho": 0.725356,
+            "decaimento": 0.0689402
+          },
+          {
+            "freq": 374.246,
+            "ganho": 0.952952,
+            "decaimento": 0.0621601
+          }
+        ],
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p2l1",
+        "de": "p2l1r",
+        "valor": 0.0565208,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p2l2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.159395397,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l2m0",
+        "de": "p2l2x",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l2m1",
+        "de": "p2l2m0",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l2m2",
+        "de": "p2l2m1",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p2l2r",
+        "de": "p2l2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 760.605,
+            "ganho": 0.95204,
+            "decaimento": 0.0172013
+          },
+          {
+            "freq": 1063.22,
+            "ganho": 0.964347,
+            "decaimento": 0.015286
+          },
+          {
+            "freq": 1627.08,
+            "ganho": 0.843797,
+            "decaimento": 0.0154804
+          },
+          {
+            "freq": 2159.99,
+            "ganho": 0.838189,
+            "decaimento": 0.013999
+          }
+        ],
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p2l2",
+        "de": "p2l2r",
+        "valor": 0.0702759,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p2l3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.256985397,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l3m0",
+        "de": "p2l3x",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l3m1",
+        "de": "p2l3m0",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p2l3m2",
+        "de": "p2l3m1",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p2l3r",
+        "de": "p2l3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 851.179,
+            "ganho": 0.67352,
+            "decaimento": 0.0165619
+          },
+          {
+            "freq": 1187.01,
+            "ganho": 0.974589,
+            "decaimento": 0.0179006
+          },
+          {
+            "freq": 1762.25,
+            "ganho": 0.695531,
+            "decaimento": 0.0174448
+          }
+        ],
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p2l3",
+        "de": "p2l3r",
+        "valor": 0.0121018,
+        "camada": "passo 3"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p3t0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.757695397,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t0m0",
+        "de": "p3t0x",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t0m1",
+        "de": "p3t0m0",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t0m2",
+        "de": "p3t0m1",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p3t0r",
+        "de": "p3t0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 90.414,
+            "ganho": 0.952374,
+            "decaimento": 0.278473
+          },
+          {
+            "freq": 129.2,
+            "ganho": 0.369404,
+            "decaimento": 0.229096
+          },
+          {
+            "freq": 174.202,
+            "ganho": 0.283024,
+            "decaimento": 0.220683
+          },
+          {
+            "freq": 215.163,
+            "ganho": 0.167442,
+            "decaimento": 0.180408
+          },
+          {
+            "freq": 264.706,
+            "ganho": 0.27458,
+            "decaimento": 0.188299
+          },
+          {
+            "freq": 334.865,
+            "ganho": 0.114147,
+            "decaimento": 0.0682344
+          },
+          {
+            "freq": 419.419,
+            "ganho": 0.0906428,
+            "decaimento": 0.0654074
+          },
+          {
+            "freq": 531.592,
+            "ganho": 0.0875636,
+            "decaimento": 0.0556199
+          },
+          {
+            "freq": 685.429,
+            "ganho": 0.0654338,
+            "decaimento": 0.0571908
+          },
+          {
+            "freq": 876.152,
+            "ganho": 0.0711082,
+            "decaimento": 0.0434968
+          },
+          {
+            "freq": 1147.4,
+            "ganho": 0.0569462,
+            "decaimento": 0.0392704
+          },
+          {
+            "freq": 1459.21,
+            "ganho": 0.0277144,
+            "decaimento": 0.0396775
+          }
+        ],
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p3t0",
+        "de": "p3t0r",
+        "valor": 0.113237,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p3t1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.858435397,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t1m0",
+        "de": "p3t1x",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t1m1",
+        "de": "p3t1m0",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t1m2",
+        "de": "p3t1m1",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p3t1r",
+        "de": "p3t1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 91.1127,
+            "ganho": 0.935041,
+            "decaimento": 0.342962
+          },
+          {
+            "freq": 128.004,
+            "ganho": 0.601005,
+            "decaimento": 0.22417
+          },
+          {
+            "freq": 175.772,
+            "ganho": 0.404053,
+            "decaimento": 0.19406
+          },
+          {
+            "freq": 215.415,
+            "ganho": 0.224924,
+            "decaimento": 0.171212
+          },
+          {
+            "freq": 265.042,
+            "ganho": 0.207887,
+            "decaimento": 0.178315
+          },
+          {
+            "freq": 336.553,
+            "ganho": 0.145269,
+            "decaimento": 0.0782504
+          },
+          {
+            "freq": 415.372,
+            "ganho": 0.168731,
+            "decaimento": 0.0647601
+          },
+          {
+            "freq": 535.352,
+            "ganho": 0.0796149,
+            "decaimento": 0.0514119
+          },
+          {
+            "freq": 679.097,
+            "ganho": 0.10605,
+            "decaimento": 0.055869
+          },
+          {
+            "freq": 877.004,
+            "ganho": 0.0484846,
+            "decaimento": 0.0449759
+          },
+          {
+            "freq": 1139.32,
+            "ganho": 0.068125,
+            "decaimento": 0.0446289
+          },
+          {
+            "freq": 1455.02,
+            "ganho": 0.0287447,
+            "decaimento": 0.034121
+          }
+        ],
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p3t1",
+        "de": "p3t1r",
+        "valor": 0.0347341,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p3t2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.888435397,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t2m0",
+        "de": "p3t2x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t2m1",
+        "de": "p3t2m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t2m2",
+        "de": "p3t2m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p3t2r",
+        "de": "p3t2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 90.7875,
+            "ganho": 0.356154,
+            "decaimento": 0.286101
+          },
+          {
+            "freq": 129.455,
+            "ganho": 0.507819,
+            "decaimento": 0.210748
+          },
+          {
+            "freq": 174.85,
+            "ganho": 0.190428,
+            "decaimento": 0.181901
+          },
+          {
+            "freq": 214.746,
+            "ganho": 0.276573,
+            "decaimento": 0.161611
+          },
+          {
+            "freq": 266.743,
+            "ganho": 0.243149,
+            "decaimento": 0.143098
+          },
+          {
+            "freq": 341.87,
+            "ganho": 0.177395,
+            "decaimento": 0.0666154
+          },
+          {
+            "freq": 426.605,
+            "ganho": 0.0985813,
+            "decaimento": 0.074546
+          },
+          {
+            "freq": 542.546,
+            "ganho": 0.115962,
+            "decaimento": 0.062
+          },
+          {
+            "freq": 676.765,
+            "ganho": 0.113891,
+            "decaimento": 0.0503621
+          },
+          {
+            "freq": 874.073,
+            "ganho": 0.0543766,
+            "decaimento": 0.0497241
+          },
+          {
+            "freq": 1143.72,
+            "ganho": 0.0360596,
+            "decaimento": 0.043402
+          },
+          {
+            "freq": 1448.63,
+            "ganho": 0.0503085,
+            "decaimento": 0.0339852
+          }
+        ],
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p3t2",
+        "de": "p3t2r",
+        "valor": 0.0480227,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p3t3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.801845397,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t3m0",
+        "de": "p3t3x",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t3m1",
+        "de": "p3t3m0",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3t3m2",
+        "de": "p3t3m1",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p3t3r",
+        "de": "p3t3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 90.2026,
+            "ganho": 0.811411,
+            "decaimento": 0.333225
+          },
+          {
+            "freq": 129.061,
+            "ganho": 0.374527,
+            "decaimento": 0.243861
+          },
+          {
+            "freq": 174.822,
+            "ganho": 0.392647,
+            "decaimento": 0.217918
+          },
+          {
+            "freq": 211.9,
+            "ganho": 0.173266,
+            "decaimento": 0.192445
+          },
+          {
+            "freq": 263.235,
+            "ganho": 0.160601,
+            "decaimento": 0.189672
+          },
+          {
+            "freq": 337.433,
+            "ganho": 0.147235,
+            "decaimento": 0.0852836
+          },
+          {
+            "freq": 425.284,
+            "ganho": 0.191816,
+            "decaimento": 0.0707051
+          },
+          {
+            "freq": 541.307,
+            "ganho": 0.0903647,
+            "decaimento": 0.0626689
+          },
+          {
+            "freq": 671.901,
+            "ganho": 0.0449032,
+            "decaimento": 0.0609761
+          },
+          {
+            "freq": 881.993,
+            "ganho": 0.0786414,
+            "decaimento": 0.0503635
+          },
+          {
+            "freq": 1131.34,
+            "ganho": 0.0517161,
+            "decaimento": 0.0454558
+          },
+          {
+            "freq": 1441.65,
+            "ganho": 0.0491672,
+            "decaimento": 0.0311664
+          }
+        ],
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p3t3",
+        "de": "p3t3r",
+        "valor": 0.16769,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p3l0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.757695397,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l0m0",
+        "de": "p3l0x",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l0m1",
+        "de": "p3l0m0",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l0m2",
+        "de": "p3l0m1",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p3l0r",
+        "de": "p3l0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 147.175,
+            "ganho": 0.620092,
+            "decaimento": 0.0594407
+          },
+          {
+            "freq": 210.763,
+            "ganho": 0.653628,
+            "decaimento": 0.0567717
+          },
+          {
+            "freq": 265.801,
+            "ganho": 0.793242,
+            "decaimento": 0.0604043
+          },
+          {
+            "freq": 345.53,
+            "ganho": 0.852354,
+            "decaimento": 0.0623696
+          }
+        ],
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p3l0",
+        "de": "p3l0r",
+        "valor": 0.242047,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p3l1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.858435397,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l1m0",
+        "de": "p3l1x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l1m1",
+        "de": "p3l1m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l1m2",
+        "de": "p3l1m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p3l1r",
+        "de": "p3l1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 165.497,
+            "ganho": 0.611014,
+            "decaimento": 0.0608902
+          },
+          {
+            "freq": 217.918,
+            "ganho": 0.808251,
+            "decaimento": 0.061351
+          },
+          {
+            "freq": 274.421,
+            "ganho": 0.918207,
+            "decaimento": 0.0679722
+          },
+          {
+            "freq": 366.201,
+            "ganho": 0.633795,
+            "decaimento": 0.0685605
+          }
+        ],
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p3l1",
+        "de": "p3l1r",
+        "valor": 0.0233997,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p3l2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.757695397,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l2m0",
+        "de": "p3l2x",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l2m1",
+        "de": "p3l2m0",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l2m2",
+        "de": "p3l2m1",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p3l2r",
+        "de": "p3l2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 751.576,
+            "ganho": 0.730545,
+            "decaimento": 0.0149959
+          },
+          {
+            "freq": 1128.62,
+            "ganho": 0.964457,
+            "decaimento": 0.0167275
+          },
+          {
+            "freq": 1566.2,
+            "ganho": 0.995609,
+            "decaimento": 0.0138251
+          },
+          {
+            "freq": 2189.8,
+            "ganho": 0.941384,
+            "decaimento": 0.0158875
+          }
+        ],
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p3l2",
+        "de": "p3l2r",
+        "valor": 0.330746,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p3l3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 1.858435397,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l3m0",
+        "de": "p3l3x",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l3m1",
+        "de": "p3l3m0",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p3l3m2",
+        "de": "p3l3m1",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p3l3r",
+        "de": "p3l3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 847.977,
+            "ganho": 0.698683,
+            "decaimento": 0.017335
+          },
+          {
+            "freq": 1137.42,
+            "ganho": 0.983093,
+            "decaimento": 0.0181669
+          },
+          {
+            "freq": 1763.34,
+            "ganho": 0.799855,
+            "decaimento": 0.0171309
+          }
+        ],
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p3l3",
+        "de": "p3l3r",
+        "valor": 0.0181896,
+        "camada": "passo 4"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p4t0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.338455397,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t0m0",
+        "de": "p4t0x",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t0m1",
+        "de": "p4t0m0",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t0m2",
+        "de": "p4t0m1",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p4t0r",
+        "de": "p4t0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 99.3565,
+            "ganho": 0.899078,
+            "decaimento": 0.297267
+          },
+          {
+            "freq": 140.031,
+            "ganho": 0.475072,
+            "decaimento": 0.238031
+          },
+          {
+            "freq": 192.955,
+            "ganho": 0.193127,
+            "decaimento": 0.212795
+          },
+          {
+            "freq": 233.506,
+            "ganho": 0.189197,
+            "decaimento": 0.166502
+          },
+          {
+            "freq": 285.271,
+            "ganho": 0.18153,
+            "decaimento": 0.14737
+          },
+          {
+            "freq": 371.322,
+            "ganho": 0.232288,
+            "decaimento": 0.0867901
+          },
+          {
+            "freq": 451.551,
+            "ganho": 0.15927,
+            "decaimento": 0.0598627
+          },
+          {
+            "freq": 589.147,
+            "ganho": 0.149402,
+            "decaimento": 0.0610716
+          },
+          {
+            "freq": 739.571,
+            "ganho": 0.108047,
+            "decaimento": 0.0602705
+          },
+          {
+            "freq": 944.024,
+            "ganho": 0.0544205,
+            "decaimento": 0.0433705
+          },
+          {
+            "freq": 1249.72,
+            "ganho": 0.0456599,
+            "decaimento": 0.0358219
+          },
+          {
+            "freq": 1597.73,
+            "ganho": 0.049276,
+            "decaimento": 0.0358302
+          }
+        ],
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p4t0",
+        "de": "p4t0r",
+        "valor": 0.439017,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p4t1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.438955397,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t1m0",
+        "de": "p4t1x",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t1m1",
+        "de": "p4t1m0",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t1m2",
+        "de": "p4t1m1",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p4t1r",
+        "de": "p4t1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 98.5352,
+            "ganho": 0.405788,
+            "decaimento": 0.303073
+          },
+          {
+            "freq": 142.338,
+            "ganho": 0.62425,
+            "decaimento": 0.284168
+          },
+          {
+            "freq": 192.782,
+            "ganho": 0.310999,
+            "decaimento": 0.196249
+          },
+          {
+            "freq": 236.07,
+            "ganho": 0.214826,
+            "decaimento": 0.211218
+          },
+          {
+            "freq": 286.471,
+            "ganho": 0.311973,
+            "decaimento": 0.165825
+          },
+          {
+            "freq": 366.552,
+            "ganho": 0.102935,
+            "decaimento": 0.067119
+          },
+          {
+            "freq": 460.528,
+            "ganho": 0.156527,
+            "decaimento": 0.0598605
+          },
+          {
+            "freq": 588.84,
+            "ganho": 0.0775234,
+            "decaimento": 0.0535144
+          },
+          {
+            "freq": 738.677,
+            "ganho": 0.0861413,
+            "decaimento": 0.0455065
+          },
+          {
+            "freq": 948.542,
+            "ganho": 0.0740448,
+            "decaimento": 0.0466354
+          },
+          {
+            "freq": 1233.45,
+            "ganho": 0.0627634,
+            "decaimento": 0.0406908
+          },
+          {
+            "freq": 1563.51,
+            "ganho": 0.0306803,
+            "decaimento": 0.0393839
+          }
+        ],
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p4t1",
+        "de": "p4t1r",
+        "valor": 0.0694324,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p4t2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.468955397,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t2m0",
+        "de": "p4t2x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t2m1",
+        "de": "p4t2m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t2m2",
+        "de": "p4t2m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p4t2r",
+        "de": "p4t2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 99.8143,
+            "ganho": 0.909967,
+            "decaimento": 0.325326
+          },
+          {
+            "freq": 139.918,
+            "ganho": 0.347848,
+            "decaimento": 0.253601
+          },
+          {
+            "freq": 190.815,
+            "ganho": 0.485972,
+            "decaimento": 0.221223
+          },
+          {
+            "freq": 231.277,
+            "ganho": 0.294674,
+            "decaimento": 0.161544
+          },
+          {
+            "freq": 291.578,
+            "ganho": 0.271823,
+            "decaimento": 0.177169
+          },
+          {
+            "freq": 368.25,
+            "ganho": 0.165725,
+            "decaimento": 0.0861211
+          },
+          {
+            "freq": 462.865,
+            "ganho": 0.172232,
+            "decaimento": 0.064913
+          },
+          {
+            "freq": 593.735,
+            "ganho": 0.141261,
+            "decaimento": 0.0585289
+          },
+          {
+            "freq": 735.139,
+            "ganho": 0.074292,
+            "decaimento": 0.046836
+          },
+          {
+            "freq": 958.282,
+            "ganho": 0.0541512,
+            "decaimento": 0.0516022
+          },
+          {
+            "freq": 1245.18,
+            "ganho": 0.0548682,
+            "decaimento": 0.0360366
+          },
+          {
+            "freq": 1588.53,
+            "ganho": 0.0223542,
+            "decaimento": 0.0326473
+          }
+        ],
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p4t2",
+        "de": "p4t2r",
+        "valor": 0.0151346,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p4t3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.376925397,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t3m0",
+        "de": "p4t3x",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t3m1",
+        "de": "p4t3m0",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4t3m2",
+        "de": "p4t3m1",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p4t3r",
+        "de": "p4t3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 100.391,
+            "ganho": 0.908777,
+            "decaimento": 0.30922
+          },
+          {
+            "freq": 142.619,
+            "ganho": 0.448731,
+            "decaimento": 0.265929
+          },
+          {
+            "freq": 194.024,
+            "ganho": 0.470246,
+            "decaimento": 0.218177
+          },
+          {
+            "freq": 234.669,
+            "ganho": 0.288255,
+            "decaimento": 0.19265
+          },
+          {
+            "freq": 288.089,
+            "ganho": 0.281503,
+            "decaimento": 0.150323
+          },
+          {
+            "freq": 369.317,
+            "ganho": 0.202177,
+            "decaimento": 0.0847811
+          },
+          {
+            "freq": 458.714,
+            "ganho": 0.139893,
+            "decaimento": 0.0596464
+          },
+          {
+            "freq": 582.356,
+            "ganho": 0.144649,
+            "decaimento": 0.0668182
+          },
+          {
+            "freq": 726.638,
+            "ganho": 0.0945263,
+            "decaimento": 0.059551
+          },
+          {
+            "freq": 940.755,
+            "ganho": 0.0538734,
+            "decaimento": 0.0407596
+          },
+          {
+            "freq": 1256.63,
+            "ganho": 0.0305067,
+            "decaimento": 0.0345178
+          },
+          {
+            "freq": 1592.09,
+            "ganho": 0.0361421,
+            "decaimento": 0.037986
+          }
+        ],
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p4t3",
+        "de": "p4t3r",
+        "valor": 0.0217563,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p4l0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.338455397,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l0m0",
+        "de": "p4l0x",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l0m1",
+        "de": "p4l0m0",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l0m2",
+        "de": "p4l0m1",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p4l0r",
+        "de": "p4l0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 142.215,
+            "ganho": 0.696449,
+            "decaimento": 0.0599968
+          },
+          {
+            "freq": 200.969,
+            "ganho": 0.907267,
+            "decaimento": 0.0485624
+          },
+          {
+            "freq": 255.407,
+            "ganho": 0.859826,
+            "decaimento": 0.052811
+          },
+          {
+            "freq": 316.759,
+            "ganho": 0.640993,
+            "decaimento": 0.0552344
+          }
+        ],
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p4l0",
+        "de": "p4l0r",
+        "valor": 0.231346,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p4l1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.438955397,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l1m0",
+        "de": "p4l1x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l1m1",
+        "de": "p4l1m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l1m2",
+        "de": "p4l1m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p4l1r",
+        "de": "p4l1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 165.963,
+            "ganho": 0.886493,
+            "decaimento": 0.0621302
+          },
+          {
+            "freq": 234.256,
+            "ganho": 0.905717,
+            "decaimento": 0.0645884
+          },
+          {
+            "freq": 282.302,
+            "ganho": 0.934095,
+            "decaimento": 0.0685568
+          },
+          {
+            "freq": 377.941,
+            "ganho": 0.695621,
+            "decaimento": 0.0668372
+          }
+        ],
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p4l1",
+        "de": "p4l1r",
+        "valor": 0.208267,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p4l2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.338455397,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l2m0",
+        "de": "p4l2x",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l2m1",
+        "de": "p4l2m0",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l2m2",
+        "de": "p4l2m1",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p4l2r",
+        "de": "p4l2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 784.837,
+            "ganho": 0.879783,
+            "decaimento": 0.0163793
+          },
+          {
+            "freq": 1174.4,
+            "ganho": 0.642107,
+            "decaimento": 0.0150094
+          },
+          {
+            "freq": 1652.4,
+            "ganho": 0.691696,
+            "decaimento": 0.0146124
+          },
+          {
+            "freq": 2053.16,
+            "ganho": 0.764724,
+            "decaimento": 0.0150577
+          }
+        ],
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p4l2",
+        "de": "p4l2r",
+        "valor": 0.121402,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p4l3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.438955397,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l3m0",
+        "de": "p4l3x",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l3m1",
+        "de": "p4l3m0",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p4l3m2",
+        "de": "p4l3m1",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p4l3r",
+        "de": "p4l3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 835.963,
+            "ganho": 0.833789,
+            "decaimento": 0.0157511
+          },
+          {
+            "freq": 1248.35,
+            "ganho": 0.666421,
+            "decaimento": 0.0158473
+          },
+          {
+            "freq": 1757.64,
+            "ganho": 0.780458,
+            "decaimento": 0.0166156
+          }
+        ],
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p4l3",
+        "de": "p4l3r",
+        "valor": 0.0313219,
+        "camada": "passo 5"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p5t0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.915505397,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t0m0",
+        "de": "p5t0x",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t0m1",
+        "de": "p5t0m0",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t0m2",
+        "de": "p5t0m1",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p5t0r",
+        "de": "p5t0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 98.031,
+            "ganho": 0.477484,
+            "decaimento": 0.301698
+          },
+          {
+            "freq": 139.006,
+            "ganho": 0.452896,
+            "decaimento": 0.247055
+          },
+          {
+            "freq": 188.214,
+            "ganho": 0.178302,
+            "decaimento": 0.219684
+          },
+          {
+            "freq": 228.805,
+            "ganho": 0.339753,
+            "decaimento": 0.211063
+          },
+          {
+            "freq": 281.464,
+            "ganho": 0.232572,
+            "decaimento": 0.152366
+          },
+          {
+            "freq": 362.12,
+            "ganho": 0.162366,
+            "decaimento": 0.0830836
+          },
+          {
+            "freq": 452.724,
+            "ganho": 0.0868155,
+            "decaimento": 0.0601527
+          },
+          {
+            "freq": 585.837,
+            "ganho": 0.124967,
+            "decaimento": 0.0676067
+          },
+          {
+            "freq": 719.07,
+            "ganho": 0.0758869,
+            "decaimento": 0.0595203
+          },
+          {
+            "freq": 931.339,
+            "ganho": 0.0929928,
+            "decaimento": 0.0471077
+          },
+          {
+            "freq": 1240.44,
+            "ganho": 0.0600393,
+            "decaimento": 0.0384699
+          },
+          {
+            "freq": 1592.63,
+            "ganho": 0.0344656,
+            "decaimento": 0.0376943
+          }
+        ],
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p5t0",
+        "de": "p5t0r",
+        "valor": 0.574634,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p5t1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.009935397,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t1m0",
+        "de": "p5t1x",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t1m1",
+        "de": "p5t1m0",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t1m2",
+        "de": "p5t1m1",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p5t1r",
+        "de": "p5t1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 99.5737,
+            "ganho": 0.879141,
+            "decaimento": 0.272202
+          },
+          {
+            "freq": 140.569,
+            "ganho": 0.606088,
+            "decaimento": 0.240991
+          },
+          {
+            "freq": 187.334,
+            "ganho": 0.199207,
+            "decaimento": 0.20879
+          },
+          {
+            "freq": 232.256,
+            "ganho": 0.278861,
+            "decaimento": 0.214273
+          },
+          {
+            "freq": 288.38,
+            "ganho": 0.242494,
+            "decaimento": 0.147666
+          },
+          {
+            "freq": 366.98,
+            "ganho": 0.153744,
+            "decaimento": 0.0817182
+          },
+          {
+            "freq": 455.387,
+            "ganho": 0.164354,
+            "decaimento": 0.0765842
+          },
+          {
+            "freq": 584.717,
+            "ganho": 0.121602,
+            "decaimento": 0.0663364
+          },
+          {
+            "freq": 717.554,
+            "ganho": 0.0779397,
+            "decaimento": 0.0480394
+          },
+          {
+            "freq": 932.768,
+            "ganho": 0.0698561,
+            "decaimento": 0.0415325
+          },
+          {
+            "freq": 1222.74,
+            "ganho": 0.0492258,
+            "decaimento": 0.0423909
+          },
+          {
+            "freq": 1572.86,
+            "ganho": 0.0388828,
+            "decaimento": 0.0357533
+          }
+        ],
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p5t1",
+        "de": "p5t1r",
+        "valor": 0.0789252,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p5t2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.039935397,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t2m0",
+        "de": "p5t2x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t2m1",
+        "de": "p5t2m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t2m2",
+        "de": "p5t2m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p5t2r",
+        "de": "p5t2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 99.0716,
+            "ganho": 0.90673,
+            "decaimento": 0.339387
+          },
+          {
+            "freq": 139.678,
+            "ganho": 0.607915,
+            "decaimento": 0.284107
+          },
+          {
+            "freq": 189.309,
+            "ganho": 0.474719,
+            "decaimento": 0.204619
+          },
+          {
+            "freq": 232.605,
+            "ganho": 0.161711,
+            "decaimento": 0.16106
+          },
+          {
+            "freq": 287.872,
+            "ganho": 0.179607,
+            "decaimento": 0.156606
+          },
+          {
+            "freq": 359.173,
+            "ganho": 0.175247,
+            "decaimento": 0.0855574
+          },
+          {
+            "freq": 452.938,
+            "ganho": 0.0816555,
+            "decaimento": 0.0694398
+          },
+          {
+            "freq": 573.117,
+            "ganho": 0.0653055,
+            "decaimento": 0.0589266
+          },
+          {
+            "freq": 719.273,
+            "ganho": 0.0914581,
+            "decaimento": 0.0563906
+          },
+          {
+            "freq": 945.562,
+            "ganho": 0.0351851,
+            "decaimento": 0.0396263
+          },
+          {
+            "freq": 1218.05,
+            "ganho": 0.0676716,
+            "decaimento": 0.0421775
+          },
+          {
+            "freq": 1571.44,
+            "ganho": 0.0500153,
+            "decaimento": 0.0314339
+          }
+        ],
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p5t2",
+        "de": "p5t2r",
+        "valor": 0.0298462,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p5t3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.953385397,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t3m0",
+        "de": "p5t3x",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t3m1",
+        "de": "p5t3m0",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5t3m2",
+        "de": "p5t3m1",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p5t3r",
+        "de": "p5t3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 97.6023,
+            "ganho": 0.867355,
+            "decaimento": 0.265625
+          },
+          {
+            "freq": 141.13,
+            "ganho": 0.270268,
+            "decaimento": 0.253145
+          },
+          {
+            "freq": 191.845,
+            "ganho": 0.188649,
+            "decaimento": 0.19179
+          },
+          {
+            "freq": 228.341,
+            "ganho": 0.144482,
+            "decaimento": 0.178275
+          },
+          {
+            "freq": 282.336,
+            "ganho": 0.282531,
+            "decaimento": 0.153564
+          },
+          {
+            "freq": 366.233,
+            "ganho": 0.234,
+            "decaimento": 0.0743468
+          },
+          {
+            "freq": 457.515,
+            "ganho": 0.145313,
+            "decaimento": 0.0781353
+          },
+          {
+            "freq": 580.601,
+            "ganho": 0.142233,
+            "decaimento": 0.0627464
+          },
+          {
+            "freq": 733.021,
+            "ganho": 0.0534231,
+            "decaimento": 0.0516899
+          },
+          {
+            "freq": 949.013,
+            "ganho": 0.0858911,
+            "decaimento": 0.0489669
+          },
+          {
+            "freq": 1226.1,
+            "ganho": 0.0423992,
+            "decaimento": 0.0413443
+          },
+          {
+            "freq": 1591.33,
+            "ganho": 0.0510905,
+            "decaimento": 0.0344449
+          }
+        ],
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p5t3",
+        "de": "p5t3r",
+        "valor": 0.018887,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p5l0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.915505397,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l0m0",
+        "de": "p5l0x",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l0m1",
+        "de": "p5l0m0",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l0m2",
+        "de": "p5l0m1",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p5l0r",
+        "de": "p5l0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 152.878,
+            "ganho": 0.949403,
+            "decaimento": 0.0587845
+          },
+          {
+            "freq": 214.951,
+            "ganho": 0.819769,
+            "decaimento": 0.0591766
+          },
+          {
+            "freq": 258.276,
+            "ganho": 0.98105,
+            "decaimento": 0.0543932
+          },
+          {
+            "freq": 344.929,
+            "ganho": 0.842162,
+            "decaimento": 0.0596641
+          }
+        ],
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p5l0",
+        "de": "p5l0r",
+        "valor": 0.0895331,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p5l1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.009935397,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l1m0",
+        "de": "p5l1x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l1m1",
+        "de": "p5l1m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l1m2",
+        "de": "p5l1m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p5l1r",
+        "de": "p5l1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 170.804,
+            "ganho": 0.976817,
+            "decaimento": 0.0641946
+          },
+          {
+            "freq": 219.624,
+            "ganho": 0.955639,
+            "decaimento": 0.0593191
+          },
+          {
+            "freq": 283.649,
+            "ganho": 0.762406,
+            "decaimento": 0.059508
+          },
+          {
+            "freq": 376.843,
+            "ganho": 0.730297,
+            "decaimento": 0.0585735
+          }
+        ],
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p5l1",
+        "de": "p5l1r",
+        "valor": 0.0613243,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p5l2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 2.915505397,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l2m0",
+        "de": "p5l2x",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l2m1",
+        "de": "p5l2m0",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l2m2",
+        "de": "p5l2m1",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p5l2r",
+        "de": "p5l2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 787.464,
+            "ganho": 0.777643,
+            "decaimento": 0.0139097
+          },
+          {
+            "freq": 1111.68,
+            "ganho": 0.712144,
+            "decaimento": 0.0177062
+          },
+          {
+            "freq": 1573.27,
+            "ganho": 0.85399,
+            "decaimento": 0.0173786
+          },
+          {
+            "freq": 2160.82,
+            "ganho": 0.656662,
+            "decaimento": 0.0178284
+          }
+        ],
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p5l2",
+        "de": "p5l2r",
+        "valor": 0.0644115,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p5l3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.009935397,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l3m0",
+        "de": "p5l3x",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l3m1",
+        "de": "p5l3m0",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p5l3m2",
+        "de": "p5l3m1",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p5l3r",
+        "de": "p5l3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 816.384,
+            "ganho": 0.702572,
+            "decaimento": 0.0163797
+          },
+          {
+            "freq": 1167.18,
+            "ganho": 0.869033,
+            "decaimento": 0.01951
+          },
+          {
+            "freq": 1653.66,
+            "ganho": 0.999753,
+            "decaimento": 0.0194659
+          }
+        ],
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p5l3",
+        "de": "p5l3r",
+        "valor": 0.0328919,
+        "camada": "passo 6"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p6t0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.492805397,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t0m0",
+        "de": "p6t0x",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t0m1",
+        "de": "p6t0m0",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t0m2",
+        "de": "p6t0m1",
+        "tipo": "passa-baixa",
+        "freq": 1040,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p6t0r",
+        "de": "p6t0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 93.8284,
+            "ganho": 0.725648,
+            "decaimento": 0.280215
+          },
+          {
+            "freq": 135.278,
+            "ganho": 0.369219,
+            "decaimento": 0.247822
+          },
+          {
+            "freq": 182.1,
+            "ganho": 0.304657,
+            "decaimento": 0.211224
+          },
+          {
+            "freq": 223.972,
+            "ganho": 0.253568,
+            "decaimento": 0.168688
+          },
+          {
+            "freq": 274.742,
+            "ganho": 0.168549,
+            "decaimento": 0.18355
+          },
+          {
+            "freq": 349.958,
+            "ganho": 0.107344,
+            "decaimento": 0.0840142
+          },
+          {
+            "freq": 435.21,
+            "ganho": 0.175346,
+            "decaimento": 0.0720335
+          },
+          {
+            "freq": 549.334,
+            "ganho": 0.0712211,
+            "decaimento": 0.0591932
+          },
+          {
+            "freq": 691.642,
+            "ganho": 0.0530028,
+            "decaimento": 0.0487153
+          },
+          {
+            "freq": 920.735,
+            "ganho": 0.0371955,
+            "decaimento": 0.0416363
+          },
+          {
+            "freq": 1184.07,
+            "ganho": 0.0462197,
+            "decaimento": 0.0424296
+          },
+          {
+            "freq": 1517.95,
+            "ganho": 0.0306009,
+            "decaimento": 0.0357041
+          }
+        ],
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p6t0",
+        "de": "p6t0r",
+        "valor": 0.203919,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p6t1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.606485397,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t1m0",
+        "de": "p6t1x",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t1m1",
+        "de": "p6t1m0",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t1m2",
+        "de": "p6t1m1",
+        "tipo": "passa-baixa",
+        "freq": 577.778,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p6t1r",
+        "de": "p6t1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 93.1203,
+            "ganho": 0.654385,
+            "decaimento": 0.317299
+          },
+          {
+            "freq": 133.885,
+            "ganho": 0.423434,
+            "decaimento": 0.231301
+          },
+          {
+            "freq": 180.711,
+            "ganho": 0.178663,
+            "decaimento": 0.193931
+          },
+          {
+            "freq": 220.582,
+            "ganho": 0.31314,
+            "decaimento": 0.211403
+          },
+          {
+            "freq": 270.417,
+            "ganho": 0.25894,
+            "decaimento": 0.145896
+          },
+          {
+            "freq": 346.882,
+            "ganho": 0.185556,
+            "decaimento": 0.0719773
+          },
+          {
+            "freq": 433.819,
+            "ganho": 0.183126,
+            "decaimento": 0.0594093
+          },
+          {
+            "freq": 563.575,
+            "ganho": 0.0630075,
+            "decaimento": 0.0524003
+          },
+          {
+            "freq": 698.695,
+            "ganho": 0.107452,
+            "decaimento": 0.051338
+          },
+          {
+            "freq": 903.341,
+            "ganho": 0.0789039,
+            "decaimento": 0.050742
+          },
+          {
+            "freq": 1181.01,
+            "ganho": 0.0394648,
+            "decaimento": 0.0396554
+          },
+          {
+            "freq": 1495.01,
+            "ganho": 0.0349811,
+            "decaimento": 0.0384742
+          }
+        ],
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p6t1",
+        "de": "p6t1r",
+        "valor": 0.0615733,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p6t2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.636485397,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t2m0",
+        "de": "p6t2x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t2m1",
+        "de": "p6t2m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t2m2",
+        "de": "p6t2m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p6t2r",
+        "de": "p6t2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 95.3944,
+            "ganho": 0.663133,
+            "decaimento": 0.28813
+          },
+          {
+            "freq": 134.148,
+            "ganho": 0.465807,
+            "decaimento": 0.26007
+          },
+          {
+            "freq": 181.969,
+            "ganho": 0.316922,
+            "decaimento": 0.185223
+          },
+          {
+            "freq": 221.222,
+            "ganho": 0.152904,
+            "decaimento": 0.161045
+          },
+          {
+            "freq": 273.263,
+            "ganho": 0.158834,
+            "decaimento": 0.188519
+          },
+          {
+            "freq": 345.58,
+            "ganho": 0.138689,
+            "decaimento": 0.0839273
+          },
+          {
+            "freq": 441.104,
+            "ganho": 0.173983,
+            "decaimento": 0.0773511
+          },
+          {
+            "freq": 560.119,
+            "ganho": 0.0846473,
+            "decaimento": 0.0661121
+          },
+          {
+            "freq": 702.081,
+            "ganho": 0.0984516,
+            "decaimento": 0.0515243
+          },
+          {
+            "freq": 904.24,
+            "ganho": 0.0814176,
+            "decaimento": 0.0442747
+          },
+          {
+            "freq": 1190.94,
+            "ganho": 0.0393105,
+            "decaimento": 0.0371584
+          },
+          {
+            "freq": 1504.77,
+            "ganho": 0.0307354,
+            "decaimento": 0.0378868
+          }
+        ],
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p6t2",
+        "de": "p6t2r",
+        "valor": 0.071409,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p6t3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.551955397,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t3m0",
+        "de": "p6t3x",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t3m1",
+        "de": "p6t3m0",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6t3m2",
+        "de": "p6t3m1",
+        "tipo": "passa-baixa",
+        "freq": 371.429,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p6t3r",
+        "de": "p6t3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 94.2499,
+            "ganho": 0.611986,
+            "decaimento": 0.336371
+          },
+          {
+            "freq": 134.321,
+            "ganho": 0.685877,
+            "decaimento": 0.264279
+          },
+          {
+            "freq": 184.85,
+            "ganho": 0.20872,
+            "decaimento": 0.215822
+          },
+          {
+            "freq": 220.179,
+            "ganho": 0.340663,
+            "decaimento": 0.203027
+          },
+          {
+            "freq": 273.21,
+            "ganho": 0.117471,
+            "decaimento": 0.18638
+          },
+          {
+            "freq": 354.805,
+            "ganho": 0.135697,
+            "decaimento": 0.0685023
+          },
+          {
+            "freq": 429.368,
+            "ganho": 0.112168,
+            "decaimento": 0.0706966
+          },
+          {
+            "freq": 554.673,
+            "ganho": 0.0929672,
+            "decaimento": 0.0626727
+          },
+          {
+            "freq": 698.385,
+            "ganho": 0.0579639,
+            "decaimento": 0.0532855
+          },
+          {
+            "freq": 901.378,
+            "ganho": 0.0737791,
+            "decaimento": 0.0446653
+          },
+          {
+            "freq": 1193.15,
+            "ganho": 0.0336422,
+            "decaimento": 0.0414988
+          },
+          {
+            "freq": 1500.89,
+            "ganho": 0.0213462,
+            "decaimento": 0.0372905
+          }
+        ],
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p6t3",
+        "de": "p6t3r",
+        "valor": 0.0101945,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p6l0x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.492805397,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l0m0",
+        "de": "p6l0x",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l0m1",
+        "de": "p6l0m0",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l0m2",
+        "de": "p6l0m1",
+        "tipo": "passa-baixa",
+        "freq": 1300,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p6l0r",
+        "de": "p6l0m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 149.185,
+            "ganho": 0.795977,
+            "decaimento": 0.0612632
+          },
+          {
+            "freq": 193.954,
+            "ganho": 0.729638,
+            "decaimento": 0.0541624
+          },
+          {
+            "freq": 273.472,
+            "ganho": 0.821807,
+            "decaimento": 0.0472196
+          },
+          {
+            "freq": 346.175,
+            "ganho": 0.915513,
+            "decaimento": 0.0483617
+          }
+        ],
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p6l0",
+        "de": "p6l0r",
+        "valor": 0.082416,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p6l1x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.606485397,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l1m0",
+        "de": "p6l1x",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l1m1",
+        "de": "p6l1m0",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l1m2",
+        "de": "p6l1m1",
+        "tipo": "passa-baixa",
+        "freq": 742.857,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p6l1r",
+        "de": "p6l1m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 160.273,
+            "ganho": 0.751596,
+            "decaimento": 0.0549884
+          },
+          {
+            "freq": 226.159,
+            "ganho": 0.648466,
+            "decaimento": 0.0589853
+          },
+          {
+            "freq": 281.573,
+            "ganho": 0.983777,
+            "decaimento": 0.0595479
+          },
+          {
+            "freq": 340.049,
+            "ganho": 0.856354,
+            "decaimento": 0.0562975
+          }
+        ],
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p6l1",
+        "de": "p6l1r",
+        "valor": 0.0313413,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p6l2x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.492805397,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l2m0",
+        "de": "p6l2x",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l2m1",
+        "de": "p6l2m0",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l2m2",
+        "de": "p6l2m1",
+        "tipo": "passa-baixa",
+        "freq": 5777.78,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p6l2r",
+        "de": "p6l2m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 802.366,
+            "ganho": 0.913657,
+            "decaimento": 0.01704
+          },
+          {
+            "freq": 1169.39,
+            "ganho": 0.924494,
+            "decaimento": 0.015243
+          },
+          {
+            "freq": 1512.19,
+            "ganho": 0.645482,
+            "decaimento": 0.0146515
+          },
+          {
+            "freq": 2272.21,
+            "ganho": 0.629845,
+            "decaimento": 0.0155255
+          }
+        ],
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p6l2",
+        "de": "p6l2r",
+        "valor": 0.133923,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "p6l3x",
+        "cor": "branco",
+        "dur": 0.0001,
+        "inicio": 3.606485397,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l3m0",
+        "de": "p6l3x",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l3m1",
+        "de": "p6l3m0",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "p6l3m2",
+        "de": "p6l3m1",
+        "tipo": "passa-baixa",
+        "freq": 3250,
+        "q": 0.5,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ressonador",
+      {
+        "id": "p6l3r",
+        "de": "p6l3m2",
+        "ganho": 1,
+        "modos": [
+          {
+            "freq": 868.452,
+            "ganho": 0.953546,
+            "decaimento": 0.0203246
+          },
+          {
+            "freq": 1222.23,
+            "ganho": 0.999811,
+            "decaimento": 0.0169114
+          },
+          {
+            "freq": 1689.23,
+            "ganho": 0.76934,
+            "decaimento": 0.02017
+          }
+        ],
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "p6l3",
+        "de": "p6l3r",
+        "valor": 0.0210728,
+        "camada": "passo 7"
+      }
+    ],
+    [
+      "soma",
+      {
+        "id": "antesDoVolume",
+        "de": [
+          "p0t0",
+          "p0t1",
+          "p0t2",
+          "p0t3",
+          "p0l0",
+          "p0l1",
+          "p0l2",
+          "p0l3",
+          "p1t0",
+          "p1t1",
+          "p1t2",
+          "p1t3",
+          "p1l0",
+          "p1l1",
+          "p1l2",
+          "p1l3",
+          "p2t0",
+          "p2t1",
+          "p2t2",
+          "p2t3",
+          "p2l0",
+          "p2l1",
+          "p2l2",
+          "p2l3",
+          "p3t0",
+          "p3t1",
+          "p3t2",
+          "p3t3",
+          "p3l0",
+          "p3l1",
+          "p3l2",
+          "p3l3",
+          "p4t0",
+          "p4t1",
+          "p4t2",
+          "p4t3",
+          "p4l0",
+          "p4l1",
+          "p4l2",
+          "p4l3",
+          "p5t0",
+          "p5t1",
+          "p5t2",
+          "p5t3",
+          "p5l0",
+          "p5l1",
+          "p5l2",
+          "p5l3",
+          "p6t0",
+          "p6t1",
+          "p6t2",
+          "p6t3",
+          "p6l0",
+          "p6l1",
+          "p6l2",
+          "p6l3"
+        ]
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "saida",
+        "de": "antesDoVolume",
+        "valor": 2.006303
+      }
+    ]
+  ],
+  "semente": 1
+}

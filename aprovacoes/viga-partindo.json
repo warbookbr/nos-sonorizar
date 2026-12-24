@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "viga-partindo",
+  "veredictos": [
+    {
+      "data": "2026-12-22",
+      "canonSha": "a097ef6724c648ba910f7f07f7cea9706bf7926a4a2073f37b6d79c81b301e04",
+      "veredito": "aprovado",
+      "nota": "ta bom"
+    }
+  ]
+}

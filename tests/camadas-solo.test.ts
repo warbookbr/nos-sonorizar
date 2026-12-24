@@ -107,7 +107,7 @@ describe('solo e silêncio de uma camada', () => {
         for (const no of x.nos) if (ant.has(no.id)) expect(JSON.stringify(no.params)).toBe(ant.get(no.id));
       }
     }
-  });
+  }, 30000);   // o tempo cresce com o acervo e com o número de camadas
   it('o envio para a sala de dentro de uma camada calada vai a 0', () => {
     const P = [['ruido', { id: 'r', dur: 0.2, camada: 'chiado' }], ['espaco', { de: 'r', sala: 'sala', envio: 0.5 }], ['oscilador', { id: 'o', camada: 'tom' }], ['envelope', { id: 'e', de: 'o' }], ['soma', { id: 'm', de: ['r', 'e'] }]];
     const so = receitaDaCamada({ PASSOS: P, PARAMS: {}, semente: 1 }, 'tom', 'so');
@@ -136,5 +136,5 @@ describe('volume de cada camada', () => {
       expect(g.saida, n).not.toBeNull();
       expect(nomesDasCamadas(v), n).toEqual(nomes);
     }
-  }, 20000);
+  }, 30000);
 });
