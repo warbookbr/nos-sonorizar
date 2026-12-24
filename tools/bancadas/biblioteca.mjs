@@ -204,6 +204,21 @@ async function bancadaCamadas(page) {
   ok(volta.escuta === '' && (!volta.tocando || volta.tocadoIgualEscuta), 'clicar de novo no botão ativo volta ao som inteiro');
   ok(Math.abs(volta.vista.vd - volta.dur) < 1e-6 && await page.$eval('#trecho-camada', (b) => b.hidden), 'e a linha do tempo volta a mostrar o som inteiro, sem a marca do trecho');
   await page.click('#parar');
+  /* o volume de uma camada: a melodia a 50% tira metade dela do som, amostra a amostra, e "voltar ao original" desfaz */
+  {
+    const mexer = (nome, v) => page.$eval(`#camadas input[data-volume="${nome}"]`, (x, v) => { x.value = v; x.dispatchEvent(new Event('input', { bubbles: true })); x.dispatchEvent(new Event('change', { bubbles: true })); }, String(v));
+    const orig = await page.evaluate(() => { const t = globalThis.__BIBLIOTECA_TESTE__.amostrasCamadas(); globalThis.__ORIG__ = t; return { n: t.inteiro.length }; });
+    await mexer('melodia', 50);
+    await page.waitForSelector('#volumes', { timeout: 20000 });
+    await page.waitForSelector('#camadas[data-faixas="prontas"]', { timeout: 20000 });
+    const m = await page.evaluate(() => { const o = globalThis.__ORIG__, t = globalThis.__BIBLIOTECA_TESTE__.amostrasCamadas(); let d = 0, p = 0; for (let i = 0; i < o.inteiro.length; i++) { d = Math.max(d, Math.abs(t.inteiro[i] - (o.inteiro[i] - 0.5 * o.solos.melodia[i]))); p = Math.max(p, Math.abs(o.inteiro[i])); } return { d: d / p, texto: document.getElementById('texto-volumes').textContent, tocando: document.getElementById('tocar').getAttribute('aria-pressed') }; });
+    ok(orig.n > 0 && m.d < 1e-3, `a melodia a 50% tira metade dela do som (maior desvio ${m.d.toExponential(2)} do pico)`);
+    ok(/melodia 50%, acorde 100%/.test(m.texto) && m.tocando === 'true', `soltar o volume toca o som e escreve os volumes (${m.texto})`);
+    await page.click('#volumes-originais');
+    await page.waitForFunction(() => !document.getElementById('volumes') && document.querySelector('#camadas')?.dataset.faixas === 'prontas', null, { timeout: 20000 });
+    ok(await page.evaluate(() => { const o = globalThis.__ORIG__.inteiro, t = globalThis.__BIBLIOTECA_TESTE__.amostrasCamadas().inteiro; return o.length === t.length && o.every((x, i) => x === t[i]); }), '"voltar ao original" devolve o som idêntico');
+    await page.click('#parar');
+  }
   await page.evaluate(() => document.getElementById('camadas').scrollIntoView({ block: 'center' }));
   await page.screenshot({ path: join(OUT, 'camadas.png') });
   await page.emulateMedia({ colorScheme: 'dark' });

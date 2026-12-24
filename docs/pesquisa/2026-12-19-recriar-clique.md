@@ -296,3 +296,5 @@ A pessoa pediu para ver a gota 5 na biblioteca, no lugar da anterior. A `gota-de
 Décima primeira escuta, com a gota 5 na biblioteca: "a segunda bolha ta muito fininha, fraquinha, não sei se é impressão minha e como seria na vida real". A altura de uma bolha cai com o tamanho (perto de 3,26 dividido pelo raio em metros), então a segunda, menor, deve mesmo soar mais aguda e fraca que a primeira. A nossa exagerava, subindo de 1,6 a 5 kHz. Na gota 7 ela começa em 1130 Hz (raio de uns 2,9 mm, contra 4 mm da primeira), sobe pouco, dura mais e fica 4 dB mais forte. O toque e a primeira bolha não mudam.
 
 Décima segunda escuta: "a segunda bolha precisa ficar um poquinho mais perto da primeira". Na gota 8 ela começa 46 ms depois da primeira, em vez de 62 ms, e nada mais muda.
+
+Com a gota 8 na biblioteca, a pessoa pediu "um controlador de volume para cada camada". A aba Ouvir ganhou um deslizante por camada, de 0 a 300 por cento, que refaz a receita com os volumes (`receitaComVolumes`) e escreve os números para ela copiar e mandar.

@@ -39,7 +39,7 @@ import { rotuloDe, formatar, formatarRegra } from '../nucleo/rotulos.js';
 import { cobertura } from '../nucleo/cobertura.js';
 import { situacaoAprovacao } from '../nucleo/aprovacoes.js';
 import { ETIQUETAS, rotuloEtiqueta, medidasDoVeredito, regrasDaPessoa } from '../nucleo/etiquetas.js';
-import { camadasDaReceita, receitaDaCamada, trechoAudivel } from '../nucleo/camadas.js';
+import { camadasDaReceita, receitaDaCamada, receitaComVolumes, trechoAudivel } from '../nucleo/camadas.js';
 import { receitaDaVersao } from '../nucleo/escolhas.js';
 import { proximaGrade, receitaDoPonto, refazerHistorico, textoDoPonto, N_GRADE, MEIO } from '../nucleo/galeria.js';
 
@@ -139,7 +139,7 @@ async function tocar(som) {
     if (!estado.variar) { bufs.push(a); continue; }
     s = proxSemente(s);
     const qual = som.variacao ? { disparo: i } : { semente: s };
-    const cru = await renderarOffline(som.receita, { sampleRate: som.res.sr, ...qual, ...valoresDe(som), ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    const cru = await renderarOffline(receitaOuvida(som), { sampleRate: som.res.sr, ...qual, ...valoresDe(som), ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
     bufs.push(Array.isArray(cru) ? cru.map((c) => quantizar(c, som.res.bits)) : quantizar(cru, som.res.bits));
   }
   bufs.forEach((b, i) => tocarBuffer(b, sr, 0.03 + i * estado.intervaloMs / 1000));
@@ -158,13 +158,16 @@ function vistaDe(res, som) {
   const v = comEspaco(som) && res.espaco ? res.espaco : res.seco;
   return { ...res, a: v.a, canais: v.canais ?? null, espectrograma: v.espectrograma, descritores: v.descritores, buf: null, espImg: null, urlWav: null };
 }
+/* a receita com os volumes de camada que a pessoa escolheu no painel Camadas (em por cento; sem escolha, a do som) */
+const volumesMexidos = (som) => Object.keys(som.volumes ?? {}).length > 0;
+const receitaOuvida = (som) => (volumesMexidos(som) ? receitaComVolumes(som.receita, Object.fromEntries(Object.entries(som.volumes).map(([n, v]) => [n, v / 100]))) : som.receita);
 async function processar(som) {
   const semente = som.semente === (som.receita.semente ?? 0) ? undefined : som.semente;
   const { sr, bits } = renderDe(som);
   /* um som estéreo (revisão 9) é renderizado em dois canais: toca e desenha os dois, e mede a média mono
      como todo som, mais a largura e a posição */
   const medir = async (espaco) => {
-    const cru = await renderarOffline(som.receita, { sampleRate: sr, ...(semente != null ? { semente } : {}), ...valoresDe(som), ...(espaco ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    const cru = await renderarOffline(receitaOuvida(som), { sampleRate: sr, ...(semente != null ? { semente } : {}), ...valoresDe(som), ...(espaco ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
     /* num laço (revisão 10) o render é um ciclo em regime, e a medida traz a costura dele */
     const laco = som.laco ? { laco: true } : {};
     if (!Array.isArray(cru)) {
@@ -655,7 +658,7 @@ function montarEditor(som, e) {
    play com a camada escolhida também toca só ele. Voltar ao som inteiro devolve a vista de antes. */
 const monoDe = (canais) => { const m = new Float32Array(canais[0].length); for (let i = 0; i < m.length; i++) m[i] = (canais[0][i] + canais[1][i]) / 2; return m; };
 const rmsDe = (a) => { let s = 0; for (let i = 0; i < a.length; i++) s += a[i] * a[i]; return Math.sqrt(s / Math.max(1, a.length)); };
-const chaveCamadas = (som) => `${som.res.sr}|${som.res.bits}|${som.semente}|${JSON.stringify(som.valores)}|${comEspaco(som)}`;
+const chaveCamadas = (som) => `${som.res.sr}|${som.res.bits}|${som.semente}|${JSON.stringify(som.valores)}|${JSON.stringify(som.volumes ?? {})}|${comEspaco(som)}`;
 function cacheCamadas(som) {
   const k = chaveCamadas(som);
   if (som.cacheCamadas?.chave !== k) som.cacheCamadas = { chave: k, renders: new Map(), pendentes: new Map() };
@@ -669,7 +672,7 @@ function renderCamada(som, nome, modo) {
   if (!c.pendentes.has(k)) c.pendentes.set(k, (async () => {
     const semente = som.semente === (som.receita.semente ?? 0) ? undefined : som.semente;
     const { sr, bits } = som.res;
-    const cru = await renderarOffline(receitaDaCamada(som.receita, nome, modo), { sampleRate: sr, ...(semente != null ? { semente } : {}), ...valoresDe(som), ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
+    const cru = await renderarOffline(receitaDaCamada(receitaOuvida(som), nome, modo), { sampleRate: sr, ...(semente != null ? { semente } : {}), ...valoresDe(som), ...(comEspaco(som) ? { espaco: true } : {}), ...(som.estereo ? { estereo: true } : {}) });
     const canais = Array.isArray(cru) ? cru.map((x) => quantizar(x, bits)) : null;
     const r = { a: canais ? quantizar(monoDe(cru), bits) : quantizar(cru, bits), canais, sr, bits, buf: null, urlWav: null };
     if (modo === 'so') r.trecho = trechoAudivel(canais ?? r.a, sr);
@@ -774,6 +777,43 @@ async function prepararFaixas(som) {
   }
   if (ed === meu && ed.dom) document.getElementById('camadas')?.setAttribute('data-faixas', 'prontas');
 }
+/* VOLUME DA CAMADA. Cada camada tem um deslizante de 0 a 300 por cento (100 é como está). Soltar refaz o som com
+   os volumes, na própria receita, e toca o que se estava ouvindo; a onda, as medidas e as faixas acompanham. Os
+   volumes ficam até a página recarregar e não mudam o som guardado: a linha embaixo os escreve por extenso, com um
+   botão de copiar, para a pessoa mandar. O veredito espera, porque ele é do som como está guardado. */
+const VOLUME_MAX = 300;
+const volumeDe = (som, nome) => som.volumes?.[nome] ?? 100;
+const textoVolumes = (som) => `${nomeDoSom(som)}: ${som.camadas.camadas.map((c) => `${c.nome} ${volumeDe(som, c.nome)}%`).join(', ')}`;
+async function mudarVolumes(som, volumes, foco = null) {
+  som.volumes = Object.fromEntries(Object.entries(volumes).filter(([, v]) => v !== 100));
+  const vez = som.vezVolume = (som.vezVolume ?? 0) + 1;
+  await processar(som);
+  if (som.vezVolume !== vez) return;   // outro volume já foi pedido
+  atualizarLinha(som);
+  if (som.arquivo !== estado.selecionado) return;
+  const antes = ed?.som === som ? { escuta: ed.escuta, vista: ed.vistaAntes ?? { vi: ed.vi, vd: ed.vd }, sel: ed.sel } : null;
+  desenharDetalhe(som);
+  if (antes && ed?.som === som) { ed.vi = antes.vista.vi; ed.vd = antes.vista.vd; ed.sel = antes.sel; redesenharEditor(); posicionarSelecao(); }
+  if (foco) [...document.querySelectorAll('#camadas input[data-volume]')].find((x) => x.dataset.volume === foco)?.focus({ preventScroll: true });
+  if (antes?.escuta) escutarCamada(som, antes.escuta.nome, antes.escuta.modo); else if (editorDe(som)) iniciarEd(0);
+}
+function controleVolume(som, nome) {
+  const v = volumeDe(som, nome), saida = el('output', { class: 'num' }, `${v}%`);
+  return el('label', { class: 'camada-volume', title: `volume da camada ${nome}: 100% é como está` }, 'volume ',
+    el('input', { type: 'range', min: 0, max: VOLUME_MAX, step: 5, value: v, 'data-volume': nome, 'aria-label': `volume da camada ${nome}`,
+      oninput: (ev) => { saida.textContent = `${ev.target.value}%`; },
+      onchange: (ev) => mudarVolumes(som, { ...som.volumes, [nome]: Number(ev.target.value) }, nome) }), saida);
+}
+function linhaVolumes(som, e) {
+  if (!volumesMexidos(som)) return null;
+  const texto = textoVolumes(som);
+  const copiar = el('button', { type: 'button', class: 'botao pequeno', id: 'copiar-volumes', onclick: async (ev) => {
+    const b = ev.currentTarget;
+    try { await navigator.clipboard.writeText(texto); b.textContent = 'copiado'; } catch { getSelection().selectAllChildren(document.getElementById('texto-volumes')); b.textContent = 'selecionado: copie com Ctrl+C'; } } }, 'copiar volumes');
+  return el('div', { class: 'volumes', id: 'volumes' }, el('span', { id: 'texto-volumes' }, texto), copiar,
+    el('button', { type: 'button', class: 'botao pequeno', id: 'volumes-originais', onclick: () => mudarVolumes(som, {}) }, 'voltar ao original'),
+    e.pico >= 0.999 ? el('span', { class: 'volumes-aviso' }, 'O som passou do máximo e está distorcendo: abaixe alguma camada.') : null);
+}
 function painelCamadas(som, e) {
   const info = som.camadas;
   if (!info?.camadas.length) return null;
@@ -794,14 +834,14 @@ function painelCamadas(som, e) {
           botao('sem', 'sem esta', `tocar o som sem a camada ${c.nome}`),
           BANCO ? el('button', { type: 'button', class: 'botao pequeno', 'data-julgar': c.nome, title: `dar o veredito sobre a camada ${c.nome} (e o trecho selecionado, se houver)`,
             onclick: (ev) => { ev.currentTarget.blur(); julgarCamada(som, c.nome); } }, 'julgar') : null)),
-      wrap);
+      wrap, controleVolume(som, c.nome));
   });
   const notas = info.origem === 'padrao' ? ['Este som não tem camadas etiquetadas: cada linha é uma entrada da mistura final, com o nome da operação que a produz.'] : [];
   const inteiro = el('button', { type: 'button', class: 'botao pequeno', id: 'som-inteiro', hidden: true, title: 'voltar a ouvir o som inteiro', onclick: (ev) => { ev.currentTarget.blur(); escutarCamada(som, null); } }, 'som inteiro');
   const det = el('details', { class: 'camadas', id: 'camadas', open: estado.camadasAbertas || null, 'data-origem': info.origem, 'data-linear': String(info.linear),
     ontoggle: (ev) => { estado.camadasAbertas = ev.currentTarget.open; if (estado.camadasAbertas) { redesenharEditor(); prepararFaixas(som); } } },
     el('summary', {}, el('span', { class: 'rotulo-sec' }, `Camadas (${info.camadas.length})`), el('span', { class: 'escuta-atual num' }, 'ouvindo: som inteiro'), inteiro),
-    el('div', { class: 'camadas-corpo' }, linhasCam, notas.map((n) => el('p', { class: 'nota-camadas' }, n))));
+    el('div', { class: 'camadas-corpo' }, linhasCam, linhaVolumes(som, e), notas.map((n) => el('p', { class: 'nota-camadas' }, n))));
   e.dom = { ...(e.dom ?? {}), faixas };
   if (estado.camadasAbertas) queueMicrotask(() => prepararFaixas(som));
   return det;
@@ -903,7 +943,7 @@ function textoUltimo(som) {
 
 async function gravarVeredito(som, veredito) {
   const r = rascunhoDe(som);
-  if (r.gravando || !BANCO) return;
+  if (r.gravando || !BANCO || volumesMexidos(som)) return;
   const nota = r.nota.trim();
   if (veredito === 'reprovado' && !r.etiquetas.size && !nota) { r.msg = 'Para reprovar, marque o que ouviu de errado ou escreva uma nota.'; r.aberto = true; atualizarPainel(som); return; }
   r.gravando = true; r.msg = ''; atualizarPainel(som);
@@ -939,7 +979,7 @@ function atualizarPainel(som) {
 
 function painelVeredito(som) {
   if (!BANCO) return null;
-  const r = rascunhoDe(som), pronto = !!som.res;
+  const r = rascunhoDe(som), mexido = volumesMexidos(som), pronto = !!som.res && !mexido;
   const chip = (e) => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(r.etiquetas.has(e.id)), 'data-etiqueta': e.id, disabled: r.gravando,
     onclick: () => { if (r.etiquetas.has(e.id)) r.etiquetas.delete(e.id); else r.etiquetas.add(e.id); atualizarPainel(som); } }, e.rotulo);
   const nota = el('textarea', { rows: 2, maxlength: 2000, 'aria-label': 'Nota sobre o som (opcional)', placeholder: 'O que você ouviu? (opcional)', disabled: r.gravando });
@@ -960,6 +1000,7 @@ function painelVeredito(som) {
       parteDoVeredito(som, r),
       el('div', { class: 'chips', role: 'group', 'aria-label': 'Etiquetas' }, ETIQUETAS.map(chip)),
       nota),
+    mexido ? el('div', { class: 'aviso-vp', role: 'status' }, 'Os volumes estão mudados, e o veredito é do som como está guardado. Copie os volumes e mande na conversa, ou volte ao original para julgar.') : null,
     r.msg ? el('div', { class: 'aviso-vp', role: 'status' }, r.msg) : null);
 }
 
@@ -1626,6 +1667,10 @@ globalThis.__BIBLIOTECA_TESTE__ = {
     const rmsComGanho = (lado) => P.rms[lado] * P.ganho[lado];
     return { rodada: esc.rodada.id, par: P.par.id, lado: esc.lado, tocando: !!esc.pb, de: esc.pb ? { a: esc.pb.a, b: esc.pb.b, ini: esc.pb.ini } : null, trecho: { a: P.a, b: P.b },
       dur: P.A.canais[0].length / P.A.sr, ganho: esc.pb ? esc.pb.ganho.gain.value : null, rmsIgual: Math.abs(rmsComGanho('a') - rmsComGanho('b')) / Math.max(1e-12, rmsComGanho('a')), tocadoIgualVersao: igual, ouvidos: [...esc.ouvidos].sort().join('') };
+  },
+  amostrasCamadas() {
+    const c = ed.som.cacheCamadas?.chave === chaveCamadas(ed.som) ? ed.som.cacheCamadas.renders : new Map();
+    return { inteiro: ed.res.a.slice(), solos: Object.fromEntries([...c].filter(([k]) => k.startsWith('so|')).map(([k, r]) => [k.slice(3), r.a.slice()])) };
   },
   camadas() {
     if (!ed?.som?.camadas) return null;

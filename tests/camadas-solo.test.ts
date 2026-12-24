@@ -7,7 +7,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 // @ts-expect-error — módulo .js do motor (sem tipos)
 import { somNucleo, somCanonico, grafoDaReceita, revisaoExigida, REVISAO_RUNTIME, duracaoComEspaco } from '../motor/somnucleo.js';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
-import { camadasDaReceita, receitaDaCamada, etiquetar, etiquetarPorId, validarCamadas, semEtiquetas, nomesDasCamadas } from '../nucleo/camadas.js';
+import { camadasDaReceita, receitaDaCamada, receitaComVolumes, etiquetar, etiquetarPorId, validarCamadas, semEtiquetas, nomesDasCamadas } from '../nucleo/camadas.js';
 // @ts-expect-error — módulo .js do núcleo de autoria (sem tipos)
 import { GERADORES } from '../nucleo/geradores.js';
 
@@ -113,4 +113,28 @@ describe('solo e silêncio de uma camada', () => {
     const so = receitaDaCamada({ PASSOS: P, PARAMS: {}, semente: 1 }, 'tom', 'so');
     expect(so.PASSOS.find(([op]: any) => op === 'espaco')[1].envio).toBe(0);
   });
+});
+
+describe('volume de cada camada', () => {
+  it('sem mudança devolve a própria receita, e com mudança põe um ganho só na camada pedida', () => {
+    const r = receita('gota-de-agua');
+    expect(receitaComVolumes(r, {})).toBe(r);
+    expect(receitaComVolumes(r, { bolha: 1 })).toBe(r);
+    const v = receitaComVolumes(r, { 'segunda bolha': 1.5 });
+    expect(v.PASSOS.length).toBe(r.PASSOS.length + 1);
+    expect(v.PASSOS.find(([, a]: any) => a.id === 'g0c~volume')).toEqual(['ganho', { id: 'g0c~volume', de: 'g0c', valor: 1.5 }]);
+    expect(v.PASSOS.at(-1)[1].de).toEqual(['g0toque', 'g0b', 'g0c~volume']);
+    expect(() => receitaComVolumes(r, { nada: 1 })).toThrow(/não existe/);
+    expect(() => receitaComVolumes(r, { bolha: 9 })).toThrow(/fora de 0 a 4/);
+  });
+  it('em todas as receitas o grafo continua inteiro e as camadas são as mesmas', () => {
+    for (const n of TODAS) {
+      const r = receita(n), nomes = nomesDasCamadas(r);
+      const v = receitaComVolumes(r, Object.fromEntries(nomes.map((x: string) => [x, 0.5])));
+      const g = somNucleo(v.PASSOS, v.PARAMS, v.semente, {});
+      expect(g.orfaos, n).toEqual([]);
+      expect(g.saida, n).not.toBeNull();
+      expect(nomesDasCamadas(v), n).toEqual(nomes);
+    }
+  }, 20000);
 });

@@ -268,6 +268,53 @@ export function receitaDaCamada(receita, nome, modo = 'so') {
   return { ...receita, PASSOS: novos };
 }
 
+/* a receita com o volume de cada camada multiplicado: `volumes` é { nome: fator }, 1 é como está e 0 cala. Cada
+   camada de fator diferente de 1 passa por um `ganho` inserido logo depois do nó que a leva à mistura e às salas,
+   então o equilíbrio que a pessoa acerta ouvindo é uma receita comum, que se pode salvar. Lança Error se a camada
+   não existe ou o fator não é um número de 0 a 4. */
+export function receitaComVolumes(receita, volumes = {}) {
+  const { camadas } = camadasDaReceita(receita);
+  for (const [nome, v] of Object.entries(volumes)) {
+    if (!camadas.some((c) => c.nome === nome)) throw new Error(`camada: "${nome}" não existe (use ${camadas.map((c) => c.nome).join(', ')})`);
+    if (!(typeof v === 'number' && v >= 0 && v <= 4)) throw new Error(`camada: volume ${v} de "${nome}" fora de 0 a 4`);
+  }
+  const PASSOS = receita.PASSOS.map(([op, a]) => [op, a && typeof a === 'object' ? { ...a, ...(Array.isArray(a.de) ? { de: [...a.de] } : {}) } : a]);
+  const ids = new Set(PASSOS.map(([, a]) => a?.id).filter((x) => x != null));
+  const indice = new Map(PASSOS.map(([, a], i) => [a?.id, i]));
+  const ganhos = new Map();   // id de origem -> { id do ganho, valor }
+  const idGanho = (de, valor) => {
+    if (ganhos.has(de)) return ganhos.get(de).id;
+    let id = `${de}~volume`;
+    for (let k = 2; ids.has(id); k++) id = `${de}~volume${k}`;
+    ids.add(id); ganhos.set(de, { id, valor });
+    return id;
+  };
+  let saida = null;
+  for (const c of camadas) {
+    const v = volumes[c.nome] ?? 1;
+    if (v === 1) continue;
+    for (const [de, para] of c.cortes) {
+      const g = idGanho(de, v), p = PASSOS[indice.get(para)][1];
+      p.de = Array.isArray(p.de) ? p.de.map((x) => (x === de ? g : x)) : p.de === de ? g : p.de;
+    }
+    for (const i of c.envios) PASSOS[i][1].de = idGanho(PASSOS[i][1].de, v);
+    if (c.saida) saida = idGanho(grafoDaReceita(receita).saida, v);
+  }
+  if (!ganhos.size) return receita;
+  const novos = [];
+  for (const passo of PASSOS) {
+    novos.push(passo);
+    const g = ganhos.get(passo[1]?.id);
+    if (g && !MARCADORES.has(passo[0])) novos.push(['ganho', { id: g.id, de: passo[1].id, valor: g.valor }]);
+  }
+  if (saida != null) {
+    const s = novos.findIndex(([op]) => op === 'saida');
+    if (s >= 0) novos[s] = ['saida', { de: saida }];
+    else novos.push(['saida', { de: saida }]);
+  }
+  return { ...receita, PASSOS: novos };
+}
+
 /* o trecho em que uma camada tem som, para tocar só ele: da primeira à última amostra a menos de `limiarDb` do
    pico (de qualquer canal), com `margemS` antes e depois, preso à duração. `a` é um canal ou a lista dos canais.
    Devolve { a, b } em segundos, ou null quando a camada é silêncio. A camada sozinha costuma ocupar só parte do

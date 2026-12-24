@@ -92,6 +92,8 @@ Para trazer os vereditos ao repositório, baixe a coleção com a ferramenta Art
 
 Quando a pessoa der o veredito na conversa em vez da biblioteca, registre-o à mão em `aprovacoes/<som>.json` com o `canonSha` do golden e a nota nas palavras dela (formato em `nucleo/aprovacoes.js`).
 
+Cada camada do painel Camadas tem um controle de volume, de 0 a 300 por cento, em que 100 é como está. A pessoa acerta o equilíbrio ouvindo, copia a linha dos volumes e a manda na conversa. Para levar os números ao som, multiplique na receita (ou no gerador) o ganho de cada camada pelo fator, ou use `receitaComVolumes` de `nucleo/camadas.js`, que é a conta que a página faz. Com volume mexido, a página não deixa gravar veredito, porque ele é do som guardado.
+
 ## 13. Escolher entre dois: convergir pela escolha da pessoa
 
 Quando a pessoa reprova uma camada mas não sabe dizer o que mudar ("parece sacola", "ruído qualquer"), não gire parâmetros às cegas: pergunte por pares. Uma rodada de escolha mostra, na aba Escolher da biblioteca, duas versões (A e B) da mesma camada ou do som inteiro, com uma pergunta em linguagem comum, e a pessoa só diz qual está mais perto do que o som deveria ser, ou "nenhum dos dois". Ela não vê nomes de parâmetro, as duas tocam só o trecho com som e no mesmo volume, e as respostas só se ligam depois de ouvir as duas.
