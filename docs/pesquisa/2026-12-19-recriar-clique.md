@@ -298,3 +298,5 @@ Décima primeira escuta, com a gota 5 na biblioteca: "a segunda bolha ta muito f
 Décima segunda escuta: "a segunda bolha precisa ficar um poquinho mais perto da primeira". Na gota 8 ela começa 46 ms depois da primeira, em vez de 62 ms, e nada mais muda.
 
 Com a gota 8 na biblioteca, a pessoa pediu "um controlador de volume para cada camada". A aba Ouvir ganhou um deslizante por camada, de 0 a 300 por cento, que refaz a receita com os volumes (`receitaComVolumes`) e escreve os números para ela copiar e mandar.
+
+A pessoa mexeu nos volumes e pediu "umas 3 variações", com a segunda bolha a 0, 15 e 30%, para a gota não ficar repetitiva. A `gota-de-agua` deu lugar a `gota-de-agua-1` (sem a segunda bolha), `-2` (15%) e `-3` (30%), na escala do controle da biblioteca sobre a gota 8. O marcador `variacao` só sorteia dentro de uma faixa contínua, e por isso são três sons; quem toca alterna entre eles.

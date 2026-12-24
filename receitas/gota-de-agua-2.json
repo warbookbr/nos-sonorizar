@@ -5,8 +5,8 @@
     "runtime": 21
   },
   "meta": {
-    "nome": "gota-de-agua",
-    "desc": "Uma gota caindo na água: um toque curto, a bolha que sobe um pouco de altura e uma segunda bolha menor, mais perto da primeira que antes.",
+    "nome": "gota-de-agua-2",
+    "desc": "Uma gota caindo na água, variação 2 de 3: com a segunda bolha bem baixa, a 15%.",
     "finalidade": "liquido-curto",
     "estilo": "realista"
   },
@@ -137,7 +137,7 @@
       {
         "id": "g0c",
         "de": "g0ce",
-        "valor": 0.32,
+        "valor": 0.048,
         "camada": "segunda bolha"
       }
     ],

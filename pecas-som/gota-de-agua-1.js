@@ -1,8 +1,8 @@
-/* gota-de-agua — peça-som gerada pela ABA SOM (exportar, S5a). Descrita 100% como
+/* gota-de-agua-1 — peça-som gerada pela ABA SOM (exportar, S5a). Descrita 100% como
    PASSOS + PARAMS/semente e reconstruída pelo núcleo (somNucleo) -> adaptador Web Audio
    (construirGrafo); a aba relê este mesmo arquivo pra reabrir o som (por isso
    PARAMS/PASSOS/semente são exportados). `meta.duracao` é CALCULADA no load por
-   duracaoDoGrafo, não guardada. Reabrir: som.html?som=gota-de-agua */
+   duracaoDoGrafo, não guardada. Reabrir: som.html?som=gota-de-agua-1 */
 import { somNucleo, duracaoDoGrafo } from '../motor/somnucleo.js';
 import { construirGrafo } from '../motor/somweb.js';
 
@@ -29,17 +29,13 @@ export const PASSOS = [
   ['alturaEnv', { id: 'g0ba', de: 'g0bo', freq0: 808.813, freq1: 1780.819, tempo: 0.081684, inicio: 0.016 }],
   ['envelope', { id: 'g0be', de: 'g0bo', ataque: 0.00798024, pico: 1, decaimento: 0.0770747, duracao: 0.0850549, inicio: 0.016, camada: 'bolha' }],
   ['ganho', { id: 'g0b', de: 'g0be', valor: 0.72, camada: 'bolha' }],
-  ['oscilador', { id: 'g0co', tipo: 'seno', freq: 1130, inicio: 0.061928, camada: 'segunda bolha' }],
-  ['alturaEnv', { id: 'g0ca', de: 'g0co', freq0: 1130, freq1: 1782.833, tempo: 0.0702, inicio: 0.061928 }],
-  ['envelope', { id: 'g0ce', de: 'g0co', ataque: 0.005, pico: 1, decaimento: 0.095, duracao: 0.1, inicio: 0.061928, camada: 'segunda bolha' }],
-  ['ganho', { id: 'g0c', de: 'g0ce', valor: 0.32, camada: 'segunda bolha' }],
-  ['soma', { id: 'saida', de: ['g0toque', 'g0b', 'g0c'] }],
+  ['soma', { id: 'saida', de: ['g0toque', 'g0b'] }],
 ];
 
 export const meta = {
-  nome: 'gota-de-agua',
+  nome: 'gota-de-agua-1',
   tipo: 'som',
-  desc: 'Uma gota caindo na água: um toque curto, a bolha que sobe um pouco de altura e uma segunda bolha menor, mais perto da primeira que antes.',
+  desc: 'Uma gota caindo na água, variação 1 de 3: o toque e a bolha, sem segunda bolha.',
   finalidade: 'liquido-curto',
   estilo: 'realista',
   /* CALCULADA no load (não guardada): a duração implícita do grafo, um dono só —

@@ -117,7 +117,7 @@ describe('solo e silêncio de uma camada', () => {
 
 describe('volume de cada camada', () => {
   it('sem mudança devolve a própria receita, e com mudança põe um ganho só na camada pedida', () => {
-    const r = receita('gota-de-agua');
+    const r = receita('gota-de-agua-3');
     expect(receitaComVolumes(r, {})).toBe(r);
     expect(receitaComVolumes(r, { bolha: 1 })).toBe(r);
     const v = receitaComVolumes(r, { 'segunda bolha': 1.5 });
