@@ -24,8 +24,7 @@
         "duracao": 0.01,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.004,
-        "camada": "golpe"
+        "inicio": 0.004
       }
     ],
     [
@@ -37,8 +36,7 @@
         "pico": 1,
         "decaimento": 0.016,
         "duracao": 0.0165,
-        "inicio": 0.004,
-        "camada": "golpe"
+        "inicio": 0.004
       }
     ],
     [
@@ -46,8 +44,7 @@
       {
         "id": "choque0",
         "de": "choque0E",
-        "valor": 0.22,
-        "camada": "golpe"
+        "valor": 0.22
       }
     ],
     [
@@ -62,8 +59,7 @@
         "duracao": 0.014,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.004,
-        "camada": "estouro"
+        "inicio": 0.004
       }
     ],
     [
@@ -75,8 +71,7 @@
         "pico": 1,
         "decaimento": 0.0224,
         "duracao": 0.0229,
-        "inicio": 0.004,
-        "camada": "estouro"
+        "inicio": 0.004
       }
     ],
     [
@@ -84,8 +79,7 @@
       {
         "id": "estouro0",
         "de": "estouro0E",
-        "valor": 0.22,
-        "camada": "estouro"
+        "valor": 0.22
       }
     ],
     [
@@ -100,8 +94,7 @@
         "duracao": 0.01,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.03,
-        "camada": "golpe"
+        "inicio": 0.03
       }
     ],
     [
@@ -113,8 +106,7 @@
         "pico": 1,
         "decaimento": 0.016,
         "duracao": 0.0165,
-        "inicio": 0.03,
-        "camada": "golpe"
+        "inicio": 0.03
       }
     ],
     [
@@ -122,8 +114,7 @@
       {
         "id": "choque1",
         "de": "choque1E",
-        "valor": 0.35,
-        "camada": "golpe"
+        "valor": 0.35
       }
     ],
     [
@@ -138,8 +129,7 @@
         "duracao": 0.014,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.03,
-        "camada": "estouro"
+        "inicio": 0.03
       }
     ],
     [
@@ -151,8 +141,7 @@
         "pico": 1,
         "decaimento": 0.0224,
         "duracao": 0.0229,
-        "inicio": 0.03,
-        "camada": "estouro"
+        "inicio": 0.03
       }
     ],
     [
@@ -160,8 +149,7 @@
       {
         "id": "estouro1",
         "de": "estouro1E",
-        "valor": 0.35,
-        "camada": "estouro"
+        "valor": 0.35
       }
     ],
     [
@@ -176,8 +164,7 @@
         "duracao": 0.01,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.045,
-        "camada": "golpe"
+        "inicio": 0.045
       }
     ],
     [
@@ -189,8 +176,7 @@
         "pico": 1,
         "decaimento": 0.016,
         "duracao": 0.0165,
-        "inicio": 0.045,
-        "camada": "golpe"
+        "inicio": 0.045
       }
     ],
     [
@@ -198,8 +184,7 @@
       {
         "id": "choque2",
         "de": "choque2E",
-        "valor": 0.3,
-        "camada": "golpe"
+        "valor": 0.3
       }
     ],
     [
@@ -214,8 +199,7 @@
         "duracao": 0.014,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.045,
-        "camada": "estouro"
+        "inicio": 0.045
       }
     ],
     [
@@ -227,8 +211,7 @@
         "pico": 1,
         "decaimento": 0.0224,
         "duracao": 0.0229,
-        "inicio": 0.045,
-        "camada": "estouro"
+        "inicio": 0.045
       }
     ],
     [
@@ -236,8 +219,7 @@
       {
         "id": "estouro2",
         "de": "estouro2E",
-        "valor": 0.3,
-        "camada": "estouro"
+        "valor": 0.3
       }
     ],
     [
@@ -252,8 +234,7 @@
         "duracao": 0.01,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.087,
-        "camada": "golpe"
+        "inicio": 0.087
       }
     ],
     [
@@ -265,8 +246,7 @@
         "pico": 1,
         "decaimento": 0.016,
         "duracao": 0.0165,
-        "inicio": 0.087,
-        "camada": "golpe"
+        "inicio": 0.087
       }
     ],
     [
@@ -274,8 +254,7 @@
       {
         "id": "choque3",
         "de": "choque3E",
-        "valor": 1,
-        "camada": "golpe"
+        "valor": 1
       }
     ],
     [
@@ -290,8 +269,7 @@
         "duracao": 0.014,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.087,
-        "camada": "estouro"
+        "inicio": 0.087
       }
     ],
     [
@@ -303,8 +281,7 @@
         "pico": 1,
         "decaimento": 0.0224,
         "duracao": 0.0229,
-        "inicio": 0.087,
-        "camada": "estouro"
+        "inicio": 0.087
       }
     ],
     [
@@ -312,8 +289,7 @@
       {
         "id": "estouro3",
         "de": "estouro3E",
-        "valor": 1,
-        "camada": "estouro"
+        "valor": 1
       }
     ],
     [
@@ -328,8 +304,7 @@
         "duracao": 0.01,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.0915,
-        "camada": "golpe"
+        "inicio": 0.0915
       }
     ],
     [
@@ -341,8 +316,7 @@
         "pico": 1,
         "decaimento": 0.016,
         "duracao": 0.0165,
-        "inicio": 0.0915,
-        "camada": "golpe"
+        "inicio": 0.0915
       }
     ],
     [
@@ -350,8 +324,7 @@
       {
         "id": "choque4",
         "de": "choque4E",
-        "valor": 0.95,
-        "camada": "golpe"
+        "valor": 0.95
       }
     ],
     [
@@ -366,8 +339,7 @@
         "duracao": 0.014,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.0915,
-        "camada": "estouro"
+        "inicio": 0.0915
       }
     ],
     [
@@ -379,8 +351,7 @@
         "pico": 1,
         "decaimento": 0.0224,
         "duracao": 0.0229,
-        "inicio": 0.0915,
-        "camada": "estouro"
+        "inicio": 0.0915
       }
     ],
     [
@@ -388,8 +359,7 @@
       {
         "id": "estouro4",
         "de": "estouro4E",
-        "valor": 0.95,
-        "camada": "estouro"
+        "valor": 0.95
       }
     ],
     [
@@ -404,8 +374,7 @@
         "duracao": 0.01,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.098,
-        "camada": "golpe"
+        "inicio": 0.098
       }
     ],
     [
@@ -417,8 +386,7 @@
         "pico": 1,
         "decaimento": 0.016,
         "duracao": 0.0165,
-        "inicio": 0.098,
-        "camada": "golpe"
+        "inicio": 0.098
       }
     ],
     [
@@ -426,8 +394,7 @@
       {
         "id": "choque5",
         "de": "choque5E",
-        "valor": 0.9,
-        "camada": "golpe"
+        "valor": 0.9
       }
     ],
     [
@@ -442,8 +409,7 @@
         "duracao": 0.014,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.098,
-        "camada": "estouro"
+        "inicio": 0.098
       }
     ],
     [
@@ -455,8 +421,7 @@
         "pico": 1,
         "decaimento": 0.0224,
         "duracao": 0.0229,
-        "inicio": 0.098,
-        "camada": "estouro"
+        "inicio": 0.098
       }
     ],
     [
@@ -464,8 +429,7 @@
       {
         "id": "estouro5",
         "de": "estouro5E",
-        "valor": 0.9,
-        "camada": "estouro"
+        "valor": 0.9
       }
     ],
     [
@@ -480,8 +444,7 @@
         "duracao": 0.01,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.107,
-        "camada": "golpe"
+        "inicio": 0.107
       }
     ],
     [
@@ -493,8 +456,7 @@
         "pico": 1,
         "decaimento": 0.016,
         "duracao": 0.0165,
-        "inicio": 0.107,
-        "camada": "golpe"
+        "inicio": 0.107
       }
     ],
     [
@@ -502,8 +464,7 @@
       {
         "id": "choque6",
         "de": "choque6E",
-        "valor": 0.7,
-        "camada": "golpe"
+        "valor": 0.7
       }
     ],
     [
@@ -518,8 +479,7 @@
         "duracao": 0.014,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.107,
-        "camada": "estouro"
+        "inicio": 0.107
       }
     ],
     [
@@ -531,8 +491,7 @@
         "pico": 1,
         "decaimento": 0.0224,
         "duracao": 0.0229,
-        "inicio": 0.107,
-        "camada": "estouro"
+        "inicio": 0.107
       }
     ],
     [
@@ -540,8 +499,7 @@
       {
         "id": "estouro6",
         "de": "estouro6E",
-        "valor": 0.7,
-        "camada": "estouro"
+        "valor": 0.7
       }
     ],
     [
@@ -556,8 +514,7 @@
         "duracao": 0.01,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.125,
-        "camada": "golpe"
+        "inicio": 0.125
       }
     ],
     [
@@ -569,8 +526,7 @@
         "pico": 1,
         "decaimento": 0.016,
         "duracao": 0.0165,
-        "inicio": 0.125,
-        "camada": "golpe"
+        "inicio": 0.125
       }
     ],
     [
@@ -578,8 +534,7 @@
       {
         "id": "choque7",
         "de": "choque7E",
-        "valor": 0.45,
-        "camada": "golpe"
+        "valor": 0.45
       }
     ],
     [
@@ -594,8 +549,7 @@
         "duracao": 0.014,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.125,
-        "camada": "estouro"
+        "inicio": 0.125
       }
     ],
     [
@@ -607,8 +561,7 @@
         "pico": 1,
         "decaimento": 0.0224,
         "duracao": 0.0229,
-        "inicio": 0.125,
-        "camada": "estouro"
+        "inicio": 0.125
       }
     ],
     [
@@ -616,8 +569,7 @@
       {
         "id": "estouro7",
         "de": "estouro7E",
-        "valor": 0.45,
-        "camada": "estouro"
+        "valor": 0.45
       }
     ],
     [
@@ -632,8 +584,7 @@
         "duracao": 0.221,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.004,
-        "camada": "rasgo"
+        "inicio": 0.004
       }
     ],
     [
@@ -645,8 +596,7 @@
         "pico": 1,
         "decaimento": 0.3536,
         "duracao": 0.3541,
-        "inicio": 0.004,
-        "camada": "rasgo"
+        "inicio": 0.004
       }
     ],
     [
@@ -654,8 +604,7 @@
       {
         "id": "rasgo",
         "de": "rasgoE",
-        "valor": 0.12,
-        "camada": "rasgo"
+        "valor": 0.12
       }
     ],
     [
@@ -670,8 +619,7 @@
         "duracao": 0.2,
         "variacao": 0.8,
         "ganho": 1,
-        "inicio": 0.137,
-        "camada": "lascas"
+        "inicio": 0.137
       }
     ],
     [
@@ -683,8 +631,7 @@
         "pico": 1,
         "decaimento": 0.32,
         "duracao": 0.3205,
-        "inicio": 0.137,
-        "camada": "lascas"
+        "inicio": 0.137
       }
     ],
     [
@@ -692,8 +639,7 @@
       {
         "id": "lascas",
         "de": "lascasE",
-        "valor": 0.35,
-        "camada": "lascas"
+        "valor": 0.35
       }
     ],
     [
@@ -828,7 +774,7 @@
             "decaimento": 0.0128858
           }
         ],
-        "camada": "peça"
+        "camada": "madeira"
       }
     ],
     [
@@ -920,7 +866,7 @@
         "tipo": "passa-alta",
         "freq": 900,
         "q": 0.6,
-        "camada": "estouro"
+        "camada": "estalo"
       }
     ],
     [
@@ -929,7 +875,7 @@
         "id": "secoG",
         "de": "agudo",
         "valor": 30,
-        "camada": "estouro"
+        "camada": "estalo"
       }
     ],
     [
@@ -975,17 +921,37 @@
       {
         "id": "semDesvio",
         "de": "mistura",
+        "tipo": "prateleira-grave",
+        "freq": 20,
+        "ganho": -24
+      }
+    ],
+    [
+      "saturacao",
+      {
+        "id": "segura",
+        "de": "semDesvio",
+        "tipo": "tanh",
+        "drive": 2,
+        "nivel": 1
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "semDesvio2",
+        "de": "segura",
         "tipo": "passa-alta",
-        "freq": 25,
-        "q": 0.7
+        "freq": 20,
+        "q": 0.1
       }
     ],
     [
       "ganho",
       {
         "id": "saida",
-        "de": "semDesvio",
-        "valor": 0.634434
+        "de": "semDesvio2",
+        "valor": 0.72249
       }
     ]
   ],

@@ -53,12 +53,21 @@ def no_pico(r, pico):
     return r
 
 def ajuste_tecnico(nome, r):
-    """dois reparos que a auditoria pediu e que não se ouvem: na viga, um corte em 25 Hz tira o deslocamento que a
-    saturação deixa; no riacho, a entrada gradual vai de 0,6 para 0,2 s, para o som não começar 11 ms atrasado"""
+    """dois reparos que a auditoria pediu. Na viga, a saturação deixa um deslocamento contínuo; tirá-lo só com um corte
+    grave levanta os picos e enfraquece o som uns 3 dB, então uma saturação leve segura os picos entre dois cortes em
+    20 Hz, e a força volta. As camadas dela passam a ser as três partes que chegam à mistura, porque as etiquetas das
+    fontes deixavam `golpe` sozinho em silêncio. No riacho, a entrada gradual vai de 0,6 para 0,2 s, para o som não
+    começar 11 ms atrasado"""
     P = r['PASSOS']
     if nome == 'viga-partindo':
-        P.insert(-1, ['filtro', {'id': 'semDesvio', 'de': P[-1][1]['de'], 'tipo': 'passa-alta', 'freq': 25, 'q': .7}])
-        P[-1][1]['de'] = 'semDesvio'
+        for t, o in P: o.pop('camada', None)
+        for t, o in P:
+            c = {'peca': 'madeira', 'grossa': 'corpo', 'agudo': 'estalo', 'secoG': 'estalo'}.get(o['id'])
+            if c: o['camada'] = c
+        P[-1:-1] = [['filtro', {'id': 'semDesvio', 'de': P[-1][1]['de'], 'tipo': 'prateleira-grave', 'freq': 20, 'ganho': -24}],
+                    ['saturacao', {'id': 'segura', 'de': 'semDesvio', 'tipo': 'tanh', 'drive': 2, 'nivel': 1}],
+                    ['filtro', {'id': 'semDesvio2', 'de': 'segura', 'tipo': 'passa-alta', 'freq': 20, 'q': .1}]]
+        P[-1][1]['de'] = 'semDesvio2'
     if nome == 'riacho-borbulhante':
         for t, o in P:
             if o['id'] == 'entra': o['ataque'] = .2
