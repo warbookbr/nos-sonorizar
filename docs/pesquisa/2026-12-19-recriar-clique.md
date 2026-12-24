@@ -300,3 +300,5 @@ Décima segunda escuta: "a segunda bolha precisa ficar um poquinho mais perto da
 Com a gota 8 na biblioteca, a pessoa pediu "um controlador de volume para cada camada". A aba Ouvir ganhou um deslizante por camada, de 0 a 300 por cento, que refaz a receita com os volumes (`receitaComVolumes`) e escreve os números para ela copiar e mandar.
 
 A pessoa mexeu nos volumes e pediu "umas 3 variações", com a segunda bolha a 0, 15 e 30%, para a gota não ficar repetitiva. A `gota-de-agua` deu lugar a `gota-de-agua-1` (sem a segunda bolha), `-2` (15%) e `-3` (30%), na escala do controle da biblioteca sobre a gota 8. O marcador `variacao` só sorteia dentro de uma faixa contínua, e por isso são três sons; quem toca alterna entre eles.
+
+"Aprovar as três gotas": `gota-de-agua-1`, `-2` e `-3` aprovadas em 2026-12-24 e registradas em `aprovacoes/`. Com o riacho borbulhante e os três ventos, resta da água só o riacho comum, sem bolhas, que está suspenso.

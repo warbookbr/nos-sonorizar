@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "gota-de-agua-1",
+  "veredictos": [
+    {
+      "data": "2026-12-24",
+      "canonSha": "cd621f778d011b524c1348a308a36703519b9d21cfee459b4c3725c16575ebbc",
+      "veredito": "aprovado",
+      "nota": "Aprovar as três gotas"
+    }
+  ]
+}
