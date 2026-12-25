@@ -316,3 +316,7 @@ Sobre a viga do acervo a pessoa disse: "o corpo dela esta meio estranho, bem aba
 No controle de volume a pessoa levou o riacho borbulhante a bolhas 20% e leito 200%, e disse que "parece melhor para cachoeira o som dele, não sei como seria bom rio". A mistura entrou no acervo como `cachoeira`, amostra a amostra a que ela ouviu fora o ganho final, sem veredito ainda; o `riacho-borbulhante` aprovado não muda. A medida concorda com ela: a planicidade vai de 0,22 no riacho a 0,55, a de um chiado contínuo.
 
 O `rio` (`rio.py`) parte das mesmas bolhas, a 50%, e refaz o leito em três camadas, `fundo`, `corrente` e `chiado`, cada uma com o próprio corte de agudos e uma ondulação lenta. Fica no meio (planicidade perto de 0,42), com muito menos agudo que a cachoeira. Com quatro camadas, a pessoa pode acertar o rio pelos volumes em vez de descrever.
+
+O primeiro rio "não ta bom para rio", mas com bolhas 10%, fundo 100%, corrente 25% e chiado 65% "fica um bom mar". A mistura é o som `mar`, aprovado em 2026-12-25 e igual à ouvida fora o ganho final. A causa se mede: o leito ondulava devagar (de um segundo para outro o nível varia 1,8 dB no mar e 0,8 dB no primeiro rio), e subir e descer devagar é onda. Regra: na água, ruído parado é cachoeira, ruído que ondula devagar é mar, e bolhas soltas sobre água fraca são riacho.
+
+O segundo `rio` tira a ondulação lenta: fundo constante, uma camada `marulho` de quatro faixas entre 420 e 1500 Hz que tremem de 3 a 7 vezes por segundo cada uma por si, e as bolhas do riacho 28% mais graves, a 40%. Aguarda a escuta.

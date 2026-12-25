@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "mar",
+  "veredictos": [
+    {
+      "data": "2026-12-25",
+      "canonSha": "17f3ec7d8419af3c28d517f453ab570389483a51d9b6cb3505cc323e4bb2321f",
+      "veredito": "aprovado",
+      "nota": "com essa configuração fica um bom mar"
+    }
+  ]
+}
