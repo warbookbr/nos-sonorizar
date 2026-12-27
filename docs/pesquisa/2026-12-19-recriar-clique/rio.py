@@ -41,7 +41,7 @@ def mar(volumes={'bolhas': .1, 'fundo': 1, 'corrente': .25, 'chiado': .65}):
         if t == 'lfo': o['profundidade'] = float('%.6g' % (o['profundidade'] * volumes[cam[o['alvo']['no']]]))
     return r
 
-def rio(bolhas=.06, grave=.72, fundo=.95, corrente=.6):
+def rio(bolhas=.06, grave=.72, fundo=.95, corrente=.6, abre=1.0):
     """rio calmo. Bolhas e fundo vêm dos volumes da pessoa (15% e 95% do rio anterior). A corrente é uma faixa média só:
     as quatro que tremiam cada uma por si soavam como se a água passasse de um ouvido ao outro, embora o som seja mono.
     Fundo e corrente variam juntos e pouco (o mesmo `canal` dá a mesma curva), e não há chiado"""
@@ -51,7 +51,7 @@ def rio(bolhas=.06, grave=.72, fundo=.95, corrente=.6):
         if t == 'oscilador': o['freq'] = round(o['freq'] * grave, 3)
         if t == 'alturaEnv': o['freq0'] = round(o['freq0'] * grave, 3); o['freq1'] = round(o['freq1'] * grave, 3)
         if t == 'envelope' and o.get('camada') == 'bolhas': o['ataque'] = round(o['ataque'] / grave, 6)
-    F = [(260, .8, .288 * fundo, 'fundo', 600), (620, .7, .34 * corrente, 'corrente', 1100)]
+    F = [(260, .8, .288 * fundo, 'fundo', 600), (620 * abre, .7, .34 * corrente, 'corrente', 1100 * abre)]
     L = [['ruido', {'id': 'agua', 'cor': 'branco', 'dur': 10}]]; S = []
     for k, (f, q, g, cam, corte) in enumerate(F):
         L += [['filtro', {'id': 'l%df' % k, 'de': 'agua', 'tipo': 'passa-banda', 'freq': f, 'q': q, 'camada': cam}],
@@ -63,3 +63,11 @@ def rio(bolhas=.06, grave=.72, fundo=.95, corrente=.6):
     i = [o['id'] for t, o in P].index('tudo'); P[i][1]['de'] = [x for x in P[i][1]['de'] if x != 'lP'] + S
     r['PASSOS'] = P[:i] + L + P[i:]
     return r
+
+def rio_distante():
+    """a mistura que a pessoa aprovou: "um rio meio distante, tipo a uns 20 metros" (bolhas a 65% do rio calmo)"""
+    return rio(bolhas=.039)
+
+def rio_perto(bolhas=.12, fundo=.35, corrente=.22, abre=1.5):
+    """de perto o som é mais limpo: o ruído contínuo baixa, a corrente fica menos abafada e as bolhas aparecem uma a uma"""
+    return rio(bolhas=bolhas, fundo=fundo, corrente=corrente, abre=abre)

@@ -1,0 +1,15 @@
+{
+  "FORMATO": {
+    "v": 1,
+    "tipo": "aprovacao"
+  },
+  "som": "rio-distante",
+  "veredictos": [
+    {
+      "data": "2026-12-27",
+      "canonSha": "694ef78e55088b7dcb0c0c73de0c6caed00aded7334a7c897bfd711927bab523",
+      "veredito": "aprovado",
+      "nota": "fica muito bom com bolhas em 65% e fundo e corrente em 100% para um rio meio distante, tipo a uns 20 metros de distancia"
+    }
+  ]
+}
