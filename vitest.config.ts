@@ -5,5 +5,7 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     watch: false,
+    /* o trovão calcula receitas longas, e com os gates em paralelo um teste dele passa dos 5 s do padrão */
+    testTimeout: 30000,
   },
 });

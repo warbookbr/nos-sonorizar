@@ -210,10 +210,12 @@ async function bancadaCamadas(page) {
     const orig = await page.evaluate(() => { const t = globalThis.__BIBLIOTECA_TESTE__.amostrasCamadas(); globalThis.__ORIG__ = t; return { n: t.inteiro.length }; });
     await mexer('melodia', 50);
     await page.waitForSelector('#volumes', { timeout: 20000 });
+    /* o som é curto e pode acabar antes de as faixas ficarem prontas, então o tocar se confere já */
+    const tocou = await page.waitForFunction(() => document.getElementById('tocar')?.getAttribute('aria-pressed') === 'true', null, { timeout: 5000, polling: 20 }).then(() => true, () => false);
     await page.waitForSelector('#camadas[data-faixas="prontas"]', { timeout: 20000 });
-    const m = await page.evaluate(() => { const o = globalThis.__ORIG__, t = globalThis.__BIBLIOTECA_TESTE__.amostrasCamadas(); let d = 0, p = 0; for (let i = 0; i < o.inteiro.length; i++) { d = Math.max(d, Math.abs(t.inteiro[i] - (o.inteiro[i] - 0.5 * o.solos.melodia[i]))); p = Math.max(p, Math.abs(o.inteiro[i])); } return { d: d / p, texto: document.getElementById('texto-volumes').textContent, tocando: document.getElementById('tocar').getAttribute('aria-pressed') }; });
+    const m = await page.evaluate(() => { const o = globalThis.__ORIG__, t = globalThis.__BIBLIOTECA_TESTE__.amostrasCamadas(); let d = 0, p = 0; for (let i = 0; i < o.inteiro.length; i++) { d = Math.max(d, Math.abs(t.inteiro[i] - (o.inteiro[i] - 0.5 * o.solos.melodia[i]))); p = Math.max(p, Math.abs(o.inteiro[i])); } return { d: d / p, texto: document.getElementById('texto-volumes').textContent }; });
     ok(orig.n > 0 && m.d < 1e-3, `a melodia a 50% tira metade dela do som (maior desvio ${m.d.toExponential(2)} do pico)`);
-    ok(/melodia 50%, acorde 100%/.test(m.texto) && m.tocando === 'true', `soltar o volume toca o som e escreve os volumes (${m.texto})`);
+    ok(/melodia 50%, acorde 100%/.test(m.texto) && tocou, `soltar o volume toca o som e escreve os volumes (${m.texto})`);
     await page.click('#volumes-originais');
     await page.waitForFunction(() => !document.getElementById('volumes') && document.querySelector('#camadas')?.dataset.faixas === 'prontas', null, { timeout: 20000 });
     ok(await page.evaluate(() => { const o = globalThis.__ORIG__.inteiro, t = globalThis.__BIBLIOTECA_TESTE__.amostrasCamadas().inteiro; return o.length === t.length && o.every((x, i) => x === t[i]); }), '"voltar ao original" devolve o som idêntico');
