@@ -6,7 +6,7 @@
   },
   "meta": {
     "nome": "rio-perto",
-    "desc": "Um rio calmo ouvido de perto: pouco ruído de fundo, corrente mais aberta e bolhas nítidas.",
+    "desc": "Um rio calmo ouvido de perto: bolhas, um fio de água corrente e a água na margem, com pouco ruído de fundo.",
     "finalidade": "ambiente",
     "estilo": "realista"
   },
@@ -14585,6 +14585,9117 @@
       }
     ],
     [
+      "oscilador",
+      {
+        "id": "f0o",
+        "tipo": "seno",
+        "freq": 734.638523,
+        "inicio": 0.05,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f0a",
+        "de": "f0o",
+        "freq0": 734.638523,
+        "freq1": 1067.950846,
+        "tempo": 0.147251,
+        "inicio": 0.05
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f0e",
+        "de": "f0o",
+        "ataque": 0.011443,
+        "pico": 1,
+        "decaimento": 0.150725,
+        "duracao": 0.162168,
+        "inicio": 0.05,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f0",
+        "de": "f0e",
+        "valor": 0.008752,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f1o",
+        "tipo": "seno",
+        "freq": 657.902656,
+        "inicio": 0.080056,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f1a",
+        "de": "f1o",
+        "freq0": 657.902656,
+        "freq1": 1210.928608,
+        "tempo": 0.188014,
+        "inicio": 0.080056
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f1e",
+        "de": "f1o",
+        "ataque": 0.007272,
+        "pico": 1,
+        "decaimento": 0.221839,
+        "duracao": 0.22911,
+        "inicio": 0.080056,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f1",
+        "de": "f1e",
+        "valor": 0.008233,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f2o",
+        "tipo": "seno",
+        "freq": 815.675907,
+        "inicio": 0.128539,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f2a",
+        "de": "f2o",
+        "freq0": 815.675907,
+        "freq1": 2137.832894,
+        "tempo": 0.156312,
+        "inicio": 0.128539
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f2e",
+        "de": "f2o",
+        "ataque": 0.008467,
+        "pico": 1,
+        "decaimento": 0.174739,
+        "duracao": 0.183205,
+        "inicio": 0.128539,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f2",
+        "de": "f2e",
+        "valor": 0.009274,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f3o",
+        "tipo": "seno",
+        "freq": 599.305086,
+        "inicio": 0.156924,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f3a",
+        "de": "f3o",
+        "freq0": 599.305086,
+        "freq1": 1126.304248,
+        "tempo": 0.189586,
+        "inicio": 0.156924
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f3e",
+        "de": "f3o",
+        "ataque": 0.008418,
+        "pico": 1,
+        "decaimento": 0.219349,
+        "duracao": 0.227766,
+        "inicio": 0.156924,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f3",
+        "de": "f3e",
+        "valor": 0.01623,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f4o",
+        "tipo": "seno",
+        "freq": 1010.93234,
+        "inicio": 0.200146,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f4a",
+        "de": "f4o",
+        "freq0": 1010.93234,
+        "freq1": 2029.432437,
+        "tempo": 0.180163,
+        "inicio": 0.200146
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f4e",
+        "de": "f4o",
+        "ataque": 0.012437,
+        "pico": 1,
+        "decaimento": 0.190678,
+        "duracao": 0.203115,
+        "inicio": 0.200146,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f4",
+        "de": "f4e",
+        "valor": 0.012715,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f5o",
+        "tipo": "seno",
+        "freq": 804.535075,
+        "inicio": 0.247292,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f5a",
+        "de": "f5o",
+        "freq0": 804.535075,
+        "freq1": 1919.222509,
+        "tempo": 0.137019,
+        "inicio": 0.247292
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f5e",
+        "de": "f5o",
+        "ataque": 0.011127,
+        "pico": 1,
+        "decaimento": 0.138335,
+        "duracao": 0.149462,
+        "inicio": 0.247292,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f5",
+        "de": "f5e",
+        "valor": 0.015782,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f6o",
+        "tipo": "seno",
+        "freq": 733.536158,
+        "inicio": 0.307283,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f6a",
+        "de": "f6o",
+        "freq0": 733.536158,
+        "freq1": 1168.108715,
+        "tempo": 0.193072,
+        "inicio": 0.307283
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f6e",
+        "de": "f6o",
+        "ataque": 0.008391,
+        "pico": 1,
+        "decaimento": 0.224108,
+        "duracao": 0.232499,
+        "inicio": 0.307283,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f6",
+        "de": "f6e",
+        "valor": 0.01732,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f7o",
+        "tipo": "seno",
+        "freq": 871.00676,
+        "inicio": 0.360593,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f7a",
+        "de": "f7o",
+        "freq0": 871.00676,
+        "freq1": 1436.741355,
+        "tempo": 0.167167,
+        "inicio": 0.360593
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f7e",
+        "de": "f7o",
+        "ataque": 0.013146,
+        "pico": 1,
+        "decaimento": 0.170492,
+        "duracao": 0.183638,
+        "inicio": 0.360593,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f7",
+        "de": "f7e",
+        "valor": 0.011108,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f8o",
+        "tipo": "seno",
+        "freq": 729.453578,
+        "inicio": 0.416237,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f8a",
+        "de": "f8o",
+        "freq0": 729.453578,
+        "freq1": 1658.782086,
+        "tempo": 0.166952,
+        "inicio": 0.416237
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f8e",
+        "de": "f8o",
+        "ataque": 0.01376,
+        "pico": 1,
+        "decaimento": 0.167743,
+        "duracao": 0.181503,
+        "inicio": 0.416237,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f8",
+        "de": "f8e",
+        "valor": 0.020317,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f9o",
+        "tipo": "seno",
+        "freq": 589.051423,
+        "inicio": 0.440811,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f9a",
+        "de": "f9o",
+        "freq0": 589.051423,
+        "freq1": 1277.081142,
+        "tempo": 0.167794,
+        "inicio": 0.440811
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f9e",
+        "de": "f9o",
+        "ataque": 0.012925,
+        "pico": 1,
+        "decaimento": 0.172211,
+        "duracao": 0.185136,
+        "inicio": 0.440811,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f9",
+        "de": "f9e",
+        "valor": 0.021181,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f10o",
+        "tipo": "seno",
+        "freq": 487.831803,
+        "inicio": 0.463681,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f10a",
+        "de": "f10o",
+        "freq0": 487.831803,
+        "freq1": 766.205336,
+        "tempo": 0.175235,
+        "inicio": 0.463681
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f10e",
+        "de": "f10o",
+        "ataque": 0.007016,
+        "pico": 1,
+        "decaimento": 0.205804,
+        "duracao": 0.212821,
+        "inicio": 0.463681,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f10",
+        "de": "f10e",
+        "valor": 0.021099,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f11o",
+        "tipo": "seno",
+        "freq": 641.331621,
+        "inicio": 0.486125,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f11a",
+        "de": "f11o",
+        "freq0": 641.331621,
+        "freq1": 1014.810853,
+        "tempo": 0.206392,
+        "inicio": 0.486125
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f11e",
+        "de": "f11o",
+        "ataque": 0.009063,
+        "pico": 1,
+        "decaimento": 0.239195,
+        "duracao": 0.248258,
+        "inicio": 0.486125,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f11",
+        "de": "f11e",
+        "valor": 0.014318,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f12o",
+        "tipo": "seno",
+        "freq": 612.236771,
+        "inicio": 0.511816,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f12a",
+        "de": "f12o",
+        "freq0": 612.236771,
+        "freq1": 1071.656133,
+        "tempo": 0.164303,
+        "inicio": 0.511816
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f12e",
+        "de": "f12o",
+        "ataque": 0.00722,
+        "pico": 1,
+        "decaimento": 0.190398,
+        "duracao": 0.197618,
+        "inicio": 0.511816,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f12",
+        "de": "f12e",
+        "valor": 0.025237,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f13o",
+        "tipo": "seno",
+        "freq": 1098.221369,
+        "inicio": 0.565378,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f13a",
+        "de": "f13o",
+        "freq0": 1098.221369,
+        "freq1": 2848.488305,
+        "tempo": 0.134464,
+        "inicio": 0.565378
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f13e",
+        "de": "f13o",
+        "ataque": 0.008972,
+        "pico": 1,
+        "decaimento": 0.143553,
+        "duracao": 0.152525,
+        "inicio": 0.565378,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f13",
+        "de": "f13e",
+        "valor": 0.013016,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f14o",
+        "tipo": "seno",
+        "freq": 767.127143,
+        "inicio": 0.614357,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f14a",
+        "de": "f14o",
+        "freq0": 767.127143,
+        "freq1": 1164.367368,
+        "tempo": 0.163078,
+        "inicio": 0.614357
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f14e",
+        "de": "f14o",
+        "ataque": 0.013246,
+        "pico": 1,
+        "decaimento": 0.164631,
+        "duracao": 0.177877,
+        "inicio": 0.614357,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f14",
+        "de": "f14e",
+        "valor": 0.012454,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f15o",
+        "tipo": "seno",
+        "freq": 992.565538,
+        "inicio": 0.642808,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f15a",
+        "de": "f15o",
+        "freq0": 992.565538,
+        "freq1": 2386.629277,
+        "tempo": 0.125609,
+        "inicio": 0.642808
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f15e",
+        "de": "f15o",
+        "ataque": 0.012779,
+        "pico": 1,
+        "decaimento": 0.11649,
+        "duracao": 0.129269,
+        "inicio": 0.642808,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f15",
+        "de": "f15e",
+        "valor": 0.012023,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f16o",
+        "tipo": "seno",
+        "freq": 620.114676,
+        "inicio": 0.675499,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f16a",
+        "de": "f16o",
+        "freq0": 620.114676,
+        "freq1": 1121.177221,
+        "tempo": 0.166377,
+        "inicio": 0.675499
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f16e",
+        "de": "f16o",
+        "ataque": 0.00751,
+        "pico": 1,
+        "decaimento": 0.192002,
+        "duracao": 0.199513,
+        "inicio": 0.675499,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f16",
+        "de": "f16e",
+        "valor": 0.012746,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f17o",
+        "tipo": "seno",
+        "freq": 778.781897,
+        "inicio": 0.71967,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f17a",
+        "de": "f17o",
+        "freq0": 778.781897,
+        "freq1": 1988.568222,
+        "tempo": 0.122005,
+        "inicio": 0.71967
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f17e",
+        "de": "f17o",
+        "ataque": 0.008563,
+        "pico": 1,
+        "decaimento": 0.128561,
+        "duracao": 0.137124,
+        "inicio": 0.71967,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f17",
+        "de": "f17e",
+        "valor": 0.011698,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f18o",
+        "tipo": "seno",
+        "freq": 866.089979,
+        "inicio": 0.763528,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f18a",
+        "de": "f18o",
+        "freq0": 866.089979,
+        "freq1": 1734.18807,
+        "tempo": 0.177611,
+        "inicio": 0.763528
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f18e",
+        "de": "f18o",
+        "ataque": 0.009262,
+        "pico": 1,
+        "decaimento": 0.199985,
+        "duracao": 0.209246,
+        "inicio": 0.763528,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f18",
+        "de": "f18e",
+        "valor": 0.017207,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f19o",
+        "tipo": "seno",
+        "freq": 665.153774,
+        "inicio": 0.823642,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f19a",
+        "de": "f19o",
+        "freq0": 665.153774,
+        "freq1": 1738.508495,
+        "tempo": 0.164616,
+        "inicio": 0.823642
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f19e",
+        "de": "f19o",
+        "ataque": 0.011866,
+        "pico": 1,
+        "decaimento": 0.172212,
+        "duracao": 0.184078,
+        "inicio": 0.823642,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f19",
+        "de": "f19e",
+        "valor": 0.01696,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f20o",
+        "tipo": "seno",
+        "freq": 700.258593,
+        "inicio": 0.852443,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f20a",
+        "de": "f20o",
+        "freq0": 700.258593,
+        "freq1": 1616.703841,
+        "tempo": 0.203546,
+        "inicio": 0.852443
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f20e",
+        "de": "f20o",
+        "ataque": 0.01005,
+        "pico": 1,
+        "decaimento": 0.231447,
+        "duracao": 0.241497,
+        "inicio": 0.852443,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f20",
+        "de": "f20e",
+        "valor": 0.017624,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f21o",
+        "tipo": "seno",
+        "freq": 739.303117,
+        "inicio": 0.881003,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f21a",
+        "de": "f21o",
+        "freq0": 739.303117,
+        "freq1": 1094.866354,
+        "tempo": 0.191178,
+        "inicio": 0.881003
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f21e",
+        "de": "f21o",
+        "ataque": 0.011124,
+        "pico": 1,
+        "decaimento": 0.210636,
+        "duracao": 0.22176,
+        "inicio": 0.881003,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f21",
+        "de": "f21e",
+        "valor": 0.01679,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f22o",
+        "tipo": "seno",
+        "freq": 696.848376,
+        "inicio": 0.929861,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f22a",
+        "de": "f22o",
+        "freq0": 696.848376,
+        "freq1": 1518.053972,
+        "tempo": 0.169166,
+        "inicio": 0.929861
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f22e",
+        "de": "f22o",
+        "ataque": 0.012985,
+        "pico": 1,
+        "decaimento": 0.173804,
+        "duracao": 0.186789,
+        "inicio": 0.929861,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f22",
+        "de": "f22e",
+        "valor": 0.018181,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f23o",
+        "tipo": "seno",
+        "freq": 809.892095,
+        "inicio": 0.975834,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f23a",
+        "de": "f23o",
+        "freq0": 809.892095,
+        "freq1": 1420.579554,
+        "tempo": 0.175817,
+        "inicio": 0.975834
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f23e",
+        "de": "f23o",
+        "ataque": 0.011892,
+        "pico": 1,
+        "decaimento": 0.187059,
+        "duracao": 0.198951,
+        "inicio": 0.975834,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f23",
+        "de": "f23e",
+        "valor": 0.00835,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f24o",
+        "tipo": "seno",
+        "freq": 618.458194,
+        "inicio": 1.032821,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f24a",
+        "de": "f24o",
+        "freq0": 618.458194,
+        "freq1": 1586.719318,
+        "tempo": 0.191857,
+        "inicio": 1.032821
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f24e",
+        "de": "f24o",
+        "ataque": 0.010164,
+        "pico": 1,
+        "decaimento": 0.215389,
+        "duracao": 0.225553,
+        "inicio": 1.032821,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f24",
+        "de": "f24e",
+        "valor": 0.011354,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f25o",
+        "tipo": "seno",
+        "freq": 748.258419,
+        "inicio": 1.152427,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f25a",
+        "de": "f25o",
+        "freq0": 748.258419,
+        "freq1": 1605.667116,
+        "tempo": 0.146572,
+        "inicio": 1.152427
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f25e",
+        "de": "f25o",
+        "ataque": 0.009727,
+        "pico": 1,
+        "decaimento": 0.156693,
+        "duracao": 0.16642,
+        "inicio": 1.152427,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f25",
+        "de": "f25e",
+        "valor": 0.006981,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f26o",
+        "tipo": "seno",
+        "freq": 671.923616,
+        "inicio": 1.18979,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f26a",
+        "de": "f26o",
+        "freq0": 671.923616,
+        "freq1": 952.187061,
+        "tempo": 0.167028,
+        "inicio": 1.18979
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f26e",
+        "de": "f26o",
+        "ataque": 0.008194,
+        "pico": 1,
+        "decaimento": 0.190136,
+        "duracao": 0.198329,
+        "inicio": 1.18979,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f26",
+        "de": "f26e",
+        "valor": 0.015161,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f27o",
+        "tipo": "seno",
+        "freq": 1029.067989,
+        "inicio": 1.24328,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f27a",
+        "de": "f27o",
+        "freq0": 1029.067989,
+        "freq1": 1660.548288,
+        "tempo": 0.129292,
+        "inicio": 1.24328
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f27e",
+        "de": "f27o",
+        "ataque": 0.009451,
+        "pico": 1,
+        "decaimento": 0.134732,
+        "duracao": 0.144183,
+        "inicio": 1.24328,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f27",
+        "de": "f27e",
+        "valor": 0.009819,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f28o",
+        "tipo": "seno",
+        "freq": 630.153654,
+        "inicio": 1.304671,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f28a",
+        "de": "f28o",
+        "freq0": 630.153654,
+        "freq1": 1310.593775,
+        "tempo": 0.155084,
+        "inicio": 1.304671
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f28e",
+        "de": "f28o",
+        "ataque": 0.012243,
+        "pico": 1,
+        "decaimento": 0.157977,
+        "duracao": 0.17022,
+        "inicio": 1.304671,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f28",
+        "de": "f28e",
+        "valor": 0.017914,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f29o",
+        "tipo": "seno",
+        "freq": 1381.635589,
+        "inicio": 1.346127,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f29a",
+        "de": "f29o",
+        "freq0": 1381.635589,
+        "freq1": 3207.722471,
+        "tempo": 0.105968,
+        "inicio": 1.346127
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f29e",
+        "de": "f29o",
+        "ataque": 0.00934,
+        "pico": 1,
+        "decaimento": 0.104044,
+        "duracao": 0.113384,
+        "inicio": 1.346127,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f29",
+        "de": "f29e",
+        "valor": 0.023129,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f30o",
+        "tipo": "seno",
+        "freq": 432.788132,
+        "inicio": 1.373448,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f30a",
+        "de": "f30o",
+        "freq0": 432.788132,
+        "freq1": 801.558633,
+        "tempo": 0.234933,
+        "inicio": 1.373448
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f30e",
+        "de": "f30o",
+        "ataque": 0.01132,
+        "pico": 1,
+        "decaimento": 0.268256,
+        "duracao": 0.279576,
+        "inicio": 1.373448,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f30",
+        "de": "f30e",
+        "valor": 0.014152,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f31o",
+        "tipo": "seno",
+        "freq": 656.391139,
+        "inicio": 1.406305,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f31a",
+        "de": "f31o",
+        "freq0": 656.391139,
+        "freq1": 1652.339164,
+        "tempo": 0.176641,
+        "inicio": 1.406305
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f31e",
+        "de": "f31o",
+        "ataque": 0.013439,
+        "pico": 1,
+        "decaimento": 0.181962,
+        "duracao": 0.195401,
+        "inicio": 1.406305,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f31",
+        "de": "f31e",
+        "valor": 0.02022,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f32o",
+        "tipo": "seno",
+        "freq": 602.323615,
+        "inicio": 1.44559,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f32a",
+        "de": "f32o",
+        "freq0": 602.323615,
+        "freq1": 1155.152577,
+        "tempo": 0.194904,
+        "inicio": 1.44559
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f32e",
+        "de": "f32o",
+        "ataque": 0.011758,
+        "pico": 1,
+        "decaimento": 0.213071,
+        "duracao": 0.224829,
+        "inicio": 1.44559,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f32",
+        "de": "f32e",
+        "valor": 0.015303,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f33o",
+        "tipo": "seno",
+        "freq": 918.838887,
+        "inicio": 1.507575,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f33a",
+        "de": "f33o",
+        "freq0": 918.838887,
+        "freq1": 1428.176354,
+        "tempo": 0.148911,
+        "inicio": 1.507575
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f33e",
+        "de": "f33o",
+        "ataque": 0.008907,
+        "pico": 1,
+        "decaimento": 0.163095,
+        "duracao": 0.172002,
+        "inicio": 1.507575,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f33",
+        "de": "f33e",
+        "valor": 0.013725,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f34o",
+        "tipo": "seno",
+        "freq": 972.974239,
+        "inicio": 1.560514,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f34a",
+        "de": "f34o",
+        "freq0": 972.974239,
+        "freq1": 1996.806388,
+        "tempo": 0.171729,
+        "inicio": 1.560514
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f34e",
+        "de": "f34o",
+        "ataque": 0.011553,
+        "pico": 1,
+        "decaimento": 0.182959,
+        "duracao": 0.194512,
+        "inicio": 1.560514,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f34",
+        "de": "f34e",
+        "valor": 0.011436,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f35o",
+        "tipo": "seno",
+        "freq": 760.352185,
+        "inicio": 1.609738,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f35a",
+        "de": "f35o",
+        "freq0": 760.352185,
+        "freq1": 1091.671555,
+        "tempo": 0.181764,
+        "inicio": 1.609738
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f35e",
+        "de": "f35o",
+        "ataque": 0.0077,
+        "pico": 1,
+        "decaimento": 0.211784,
+        "duracao": 0.219483,
+        "inicio": 1.609738,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f35",
+        "de": "f35e",
+        "valor": 0.011174,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f36o",
+        "tipo": "seno",
+        "freq": 838.560477,
+        "inicio": 1.663806,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f36a",
+        "de": "f36o",
+        "freq0": 838.560477,
+        "freq1": 1902.078674,
+        "tempo": 0.172525,
+        "inicio": 1.663806
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f36e",
+        "de": "f36o",
+        "ataque": 0.010701,
+        "pico": 1,
+        "decaimento": 0.187432,
+        "duracao": 0.198133,
+        "inicio": 1.663806,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f36",
+        "de": "f36e",
+        "valor": 0.015328,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f37o",
+        "tipo": "seno",
+        "freq": 619.529381,
+        "inicio": 1.699557,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f37a",
+        "de": "f37o",
+        "freq0": 619.529381,
+        "freq1": 1245.202038,
+        "tempo": 0.143458,
+        "inicio": 1.699557
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f37e",
+        "de": "f37o",
+        "ataque": 0.012104,
+        "pico": 1,
+        "decaimento": 0.143016,
+        "duracao": 0.15512,
+        "inicio": 1.699557,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f37",
+        "de": "f37e",
+        "valor": 0.010783,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f38o",
+        "tipo": "seno",
+        "freq": 816.179633,
+        "inicio": 1.730537,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f38a",
+        "de": "f38o",
+        "freq0": 816.179633,
+        "freq1": 1660.978725,
+        "tempo": 0.177078,
+        "inicio": 1.730537
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f38e",
+        "de": "f38o",
+        "ataque": 0.013367,
+        "pico": 1,
+        "decaimento": 0.182834,
+        "duracao": 0.196201,
+        "inicio": 1.730537,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f38",
+        "de": "f38e",
+        "valor": 0.010727,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f39o",
+        "tipo": "seno",
+        "freq": 562.994199,
+        "inicio": 1.776622,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f39a",
+        "de": "f39o",
+        "freq0": 562.994199,
+        "freq1": 1373.446318,
+        "tempo": 0.158765,
+        "inicio": 1.776622
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f39e",
+        "de": "f39o",
+        "ataque": 0.008018,
+        "pico": 1,
+        "decaimento": 0.179812,
+        "duracao": 0.187829,
+        "inicio": 1.776622,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f39",
+        "de": "f39e",
+        "valor": 0.009652,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f40o",
+        "tipo": "seno",
+        "freq": 676.412057,
+        "inicio": 2.121614,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f40a",
+        "de": "f40o",
+        "freq0": 676.412057,
+        "freq1": 1611.592427,
+        "tempo": 0.177459,
+        "inicio": 2.121614
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f40e",
+        "de": "f40o",
+        "ataque": 0.012511,
+        "pico": 1,
+        "decaimento": 0.186769,
+        "duracao": 0.19928,
+        "inicio": 2.121614,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f40",
+        "de": "f40e",
+        "valor": 0.005968,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f41o",
+        "tipo": "seno",
+        "freq": 558.643781,
+        "inicio": 2.15539,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f41a",
+        "de": "f41o",
+        "freq0": 558.643781,
+        "freq1": 1466.665209,
+        "tempo": 0.210998,
+        "inicio": 2.15539
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f41e",
+        "de": "f41o",
+        "ataque": 0.009833,
+        "pico": 1,
+        "decaimento": 0.242261,
+        "duracao": 0.252094,
+        "inicio": 2.15539,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f41",
+        "de": "f41e",
+        "valor": 0.014497,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f42o",
+        "tipo": "seno",
+        "freq": 799.635395,
+        "inicio": 2.216765,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f42a",
+        "de": "f42o",
+        "freq0": 799.635395,
+        "freq1": 1367.062005,
+        "tempo": 0.197971,
+        "inicio": 2.216765
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f42e",
+        "de": "f42o",
+        "ataque": 0.013667,
+        "pico": 1,
+        "decaimento": 0.209523,
+        "duracao": 0.22319,
+        "inicio": 2.216765,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f42",
+        "de": "f42e",
+        "valor": 0.015672,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f43o",
+        "tipo": "seno",
+        "freq": 496.738638,
+        "inicio": 2.261975,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f43a",
+        "de": "f43o",
+        "freq0": 496.738638,
+        "freq1": 1003.188503,
+        "tempo": 0.18113,
+        "inicio": 2.261975
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f43e",
+        "de": "f43o",
+        "ataque": 0.007135,
+        "pico": 1,
+        "decaimento": 0.213197,
+        "duracao": 0.220332,
+        "inicio": 2.261975,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f43",
+        "de": "f43e",
+        "valor": 0.013288,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f44o",
+        "tipo": "seno",
+        "freq": 534.174371,
+        "inicio": 2.301926,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f44a",
+        "de": "f44o",
+        "freq0": 534.174371,
+        "freq1": 1402.029318,
+        "tempo": 0.21599,
+        "inicio": 2.301926
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f44e",
+        "de": "f44o",
+        "ataque": 0.011509,
+        "pico": 1,
+        "decaimento": 0.242213,
+        "duracao": 0.253722,
+        "inicio": 2.301926,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f44",
+        "de": "f44e",
+        "valor": 0.012038,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f45o",
+        "tipo": "seno",
+        "freq": 529.798055,
+        "inicio": 2.336218,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f45a",
+        "de": "f45o",
+        "freq0": 529.798055,
+        "freq1": 1219.894518,
+        "tempo": 0.224247,
+        "inicio": 2.336218
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f45e",
+        "de": "f45o",
+        "ataque": 0.010708,
+        "pico": 1,
+        "decaimento": 0.256443,
+        "duracao": 0.267151,
+        "inicio": 2.336218,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f45",
+        "de": "f45e",
+        "valor": 0.012915,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f46o",
+        "tipo": "seno",
+        "freq": 616.967968,
+        "inicio": 2.386725,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f46a",
+        "de": "f46o",
+        "freq0": 616.967968,
+        "freq1": 1450.668379,
+        "tempo": 0.162222,
+        "inicio": 2.386725
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f46e",
+        "de": "f46o",
+        "ataque": 0.007623,
+        "pico": 1,
+        "decaimento": 0.186007,
+        "duracao": 0.193629,
+        "inicio": 2.386725,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f46",
+        "de": "f46e",
+        "valor": 0.014288,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f47o",
+        "tipo": "seno",
+        "freq": 950.081564,
+        "inicio": 2.418233,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f47a",
+        "de": "f47o",
+        "freq0": 950.081564,
+        "freq1": 1870.098142,
+        "tempo": 0.171343,
+        "inicio": 2.418233
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f47e",
+        "de": "f47o",
+        "ataque": 0.013134,
+        "pico": 1,
+        "decaimento": 0.176113,
+        "duracao": 0.189246,
+        "inicio": 2.418233,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f47",
+        "de": "f47e",
+        "valor": 0.013362,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f48o",
+        "tipo": "seno",
+        "freq": 472.407566,
+        "inicio": 2.445698,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f48a",
+        "de": "f48o",
+        "freq0": 472.407566,
+        "freq1": 1139.638329,
+        "tempo": 0.203289,
+        "inicio": 2.445698
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f48e",
+        "de": "f48o",
+        "ataque": 0.009101,
+        "pico": 1,
+        "decaimento": 0.234904,
+        "duracao": 0.244005,
+        "inicio": 2.445698,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f48",
+        "de": "f48e",
+        "valor": 0.015482,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f49o",
+        "tipo": "seno",
+        "freq": 618.575717,
+        "inicio": 2.486617,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f49a",
+        "de": "f49o",
+        "freq0": 618.575717,
+        "freq1": 1002.477454,
+        "tempo": 0.20225,
+        "inicio": 2.486617
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f49e",
+        "de": "f49o",
+        "ataque": 0.012425,
+        "pico": 1,
+        "decaimento": 0.220204,
+        "duracao": 0.232629,
+        "inicio": 2.486617,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f49",
+        "de": "f49e",
+        "valor": 0.017891,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f50o",
+        "tipo": "seno",
+        "freq": 971.694027,
+        "inicio": 2.537803,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f50a",
+        "de": "f50o",
+        "freq0": 971.694027,
+        "freq1": 1576.074441,
+        "tempo": 0.14944,
+        "inicio": 2.537803
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f50e",
+        "de": "f50o",
+        "ataque": 0.01092,
+        "pico": 1,
+        "decaimento": 0.155741,
+        "duracao": 0.166661,
+        "inicio": 2.537803,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f50",
+        "de": "f50e",
+        "valor": 0.016027,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f51o",
+        "tipo": "seno",
+        "freq": 738.736424,
+        "inicio": 2.562723,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f51a",
+        "de": "f51o",
+        "freq0": 738.736424,
+        "freq1": 1771.874208,
+        "tempo": 0.205972,
+        "inicio": 2.562723
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f51e",
+        "de": "f51o",
+        "ataque": 0.012306,
+        "pico": 1,
+        "decaimento": 0.225651,
+        "duracao": 0.237957,
+        "inicio": 2.562723,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f51",
+        "de": "f51e",
+        "valor": 0.024746,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f52o",
+        "tipo": "seno",
+        "freq": 523.565536,
+        "inicio": 2.608106,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f52a",
+        "de": "f52o",
+        "freq0": 523.565536,
+        "freq1": 1344.150713,
+        "tempo": 0.185439,
+        "inicio": 2.608106
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f52e",
+        "de": "f52o",
+        "ataque": 0.011607,
+        "pico": 1,
+        "decaimento": 0.201042,
+        "duracao": 0.212649,
+        "inicio": 2.608106,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f52",
+        "de": "f52e",
+        "valor": 0.014579,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f53o",
+        "tipo": "seno",
+        "freq": 619.186425,
+        "inicio": 2.636934,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f53a",
+        "de": "f53o",
+        "freq0": 619.186425,
+        "freq1": 1072.61094,
+        "tempo": 0.15407,
+        "inicio": 2.636934
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f53e",
+        "de": "f53o",
+        "ataque": 0.007678,
+        "pico": 1,
+        "decaimento": 0.174905,
+        "duracao": 0.182583,
+        "inicio": 2.636934,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f53",
+        "de": "f53e",
+        "valor": 0.0199,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f54o",
+        "tipo": "seno",
+        "freq": 560.983464,
+        "inicio": 2.669673,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f54a",
+        "de": "f54o",
+        "freq0": 560.983464,
+        "freq1": 835.762068,
+        "tempo": 0.215072,
+        "inicio": 2.669673
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f54e",
+        "de": "f54o",
+        "ataque": 0.010795,
+        "pico": 1,
+        "decaimento": 0.243846,
+        "duracao": 0.254641,
+        "inicio": 2.669673,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f54",
+        "de": "f54e",
+        "valor": 0.013564,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f55o",
+        "tipo": "seno",
+        "freq": 679.100608,
+        "inicio": 2.718062,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f55a",
+        "de": "f55o",
+        "freq0": 679.100608,
+        "freq1": 1586.968802,
+        "tempo": 0.176062,
+        "inicio": 2.718062
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f55e",
+        "de": "f55o",
+        "ataque": 0.010468,
+        "pico": 1,
+        "decaimento": 0.193087,
+        "duracao": 0.203555,
+        "inicio": 2.718062,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f55",
+        "de": "f55e",
+        "valor": 0.016501,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f56o",
+        "tipo": "seno",
+        "freq": 670.826231,
+        "inicio": 2.740761,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f56a",
+        "de": "f56o",
+        "freq0": 670.826231,
+        "freq1": 1715.176165,
+        "tempo": 0.178832,
+        "inicio": 2.740761
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f56e",
+        "de": "f56o",
+        "ataque": 0.010936,
+        "pico": 1,
+        "decaimento": 0.194912,
+        "duracao": 0.205848,
+        "inicio": 2.740761,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f56",
+        "de": "f56e",
+        "valor": 0.013083,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f57o",
+        "tipo": "seno",
+        "freq": 809.355457,
+        "inicio": 2.780146,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f57a",
+        "de": "f57o",
+        "freq0": 809.355457,
+        "freq1": 1815.9038,
+        "tempo": 0.145075,
+        "inicio": 2.780146
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f57e",
+        "de": "f57o",
+        "ataque": 0.00832,
+        "pico": 1,
+        "decaimento": 0.160328,
+        "duracao": 0.168648,
+        "inicio": 2.780146,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f57",
+        "de": "f57e",
+        "valor": 0.016709,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f58o",
+        "tipo": "seno",
+        "freq": 596.498829,
+        "inicio": 2.823375,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f58a",
+        "de": "f58o",
+        "freq0": 596.498829,
+        "freq1": 845.760673,
+        "tempo": 0.207424,
+        "inicio": 2.823375
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f58e",
+        "de": "f58o",
+        "ataque": 0.013008,
+        "pico": 1,
+        "decaimento": 0.224778,
+        "duracao": 0.237786,
+        "inicio": 2.823375,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f58",
+        "de": "f58e",
+        "valor": 0.010926,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f59o",
+        "tipo": "seno",
+        "freq": 819.699928,
+        "inicio": 2.857317,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f59a",
+        "de": "f59o",
+        "freq0": 819.699928,
+        "freq1": 1701.47105,
+        "tempo": 0.167685,
+        "inicio": 2.857317
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f59e",
+        "de": "f59o",
+        "ataque": 0.007936,
+        "pico": 1,
+        "decaimento": 0.192043,
+        "duracao": 0.199979,
+        "inicio": 2.857317,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f59",
+        "de": "f59e",
+        "valor": 0.00676,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f60o",
+        "tipo": "seno",
+        "freq": 1123.266444,
+        "inicio": 3.086921,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f60a",
+        "de": "f60o",
+        "freq0": 1123.266444,
+        "freq1": 2247.432636,
+        "tempo": 0.11871,
+        "inicio": 3.086921
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f60e",
+        "de": "f60o",
+        "ataque": 0.010075,
+        "pico": 1,
+        "decaimento": 0.118108,
+        "duracao": 0.128183,
+        "inicio": 3.086921,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f60",
+        "de": "f60e",
+        "valor": 0.007472,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f61o",
+        "tipo": "seno",
+        "freq": 1098.85291,
+        "inicio": 3.146366,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f61a",
+        "de": "f61o",
+        "freq0": 1098.85291,
+        "freq1": 2771.202385,
+        "tempo": 0.160325,
+        "inicio": 3.146366
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f61e",
+        "de": "f61o",
+        "ataque": 0.012829,
+        "pico": 1,
+        "decaimento": 0.162628,
+        "duracao": 0.175457,
+        "inicio": 3.146366,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f61",
+        "de": "f61e",
+        "valor": 0.00998,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f62o",
+        "tipo": "seno",
+        "freq": 1077.463141,
+        "inicio": 3.184258,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f62a",
+        "de": "f62o",
+        "freq0": 1077.463141,
+        "freq1": 2178.634943,
+        "tempo": 0.141038,
+        "inicio": 3.184258
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f62e",
+        "de": "f62o",
+        "ataque": 0.007028,
+        "pico": 1,
+        "decaimento": 0.160114,
+        "duracao": 0.167141,
+        "inicio": 3.184258,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f62",
+        "de": "f62e",
+        "valor": 0.0076,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f63o",
+        "tipo": "seno",
+        "freq": 779.150651,
+        "inicio": 3.238843,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f63a",
+        "de": "f63o",
+        "freq0": 779.150651,
+        "freq1": 1886.887964,
+        "tempo": 0.148363,
+        "inicio": 3.238843
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f63e",
+        "de": "f63o",
+        "ataque": 0.01189,
+        "pico": 1,
+        "decaimento": 0.150422,
+        "duracao": 0.162312,
+        "inicio": 3.238843,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f63",
+        "de": "f63e",
+        "valor": 0.009426,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f64o",
+        "tipo": "seno",
+        "freq": 1091.925616,
+        "inicio": 3.285469,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f64a",
+        "de": "f64o",
+        "freq0": 1091.925616,
+        "freq1": 2545.503915,
+        "tempo": 0.143148,
+        "inicio": 3.285469
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f64e",
+        "de": "f64o",
+        "ataque": 0.008811,
+        "pico": 1,
+        "decaimento": 0.155789,
+        "duracao": 0.1646,
+        "inicio": 3.285469,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f64",
+        "de": "f64e",
+        "valor": 0.011133,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f65o",
+        "tipo": "seno",
+        "freq": 1150.778986,
+        "inicio": 3.346965,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f65a",
+        "de": "f65o",
+        "freq0": 1150.778986,
+        "freq1": 2174.936614,
+        "tempo": 0.152516,
+        "inicio": 3.346965
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f65e",
+        "de": "f65o",
+        "ataque": 0.013217,
+        "pico": 1,
+        "decaimento": 0.15065,
+        "duracao": 0.163867,
+        "inicio": 3.346965,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f65",
+        "de": "f65e",
+        "valor": 0.01683,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f66o",
+        "tipo": "seno",
+        "freq": 1271.591855,
+        "inicio": 3.388393,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f66a",
+        "de": "f66o",
+        "freq0": 1271.591855,
+        "freq1": 2464.182974,
+        "tempo": 0.167638,
+        "inicio": 3.388393
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f66e",
+        "de": "f66o",
+        "ataque": 0.013768,
+        "pico": 1,
+        "decaimento": 0.168627,
+        "duracao": 0.182395,
+        "inicio": 3.388393,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f66",
+        "de": "f66e",
+        "valor": 0.012448,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f67o",
+        "tipo": "seno",
+        "freq": 999.556653,
+        "inicio": 3.428019,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f67a",
+        "de": "f67o",
+        "freq0": 999.556653,
+        "freq1": 1892.645758,
+        "tempo": 0.115784,
+        "inicio": 3.428019
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f67e",
+        "de": "f67o",
+        "ataque": 0.009542,
+        "pico": 1,
+        "decaimento": 0.116337,
+        "duracao": 0.125879,
+        "inicio": 3.428019,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f67",
+        "de": "f67e",
+        "valor": 0.01851,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f68o",
+        "tipo": "seno",
+        "freq": 819.883585,
+        "inicio": 3.463447,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f68a",
+        "de": "f68o",
+        "freq0": 819.883585,
+        "freq1": 2115.719409,
+        "tempo": 0.146174,
+        "inicio": 3.463447
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f68e",
+        "de": "f68o",
+        "ataque": 0.009431,
+        "pico": 1,
+        "decaimento": 0.157344,
+        "duracao": 0.166776,
+        "inicio": 3.463447,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f68",
+        "de": "f68e",
+        "valor": 0.01765,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f69o",
+        "tipo": "seno",
+        "freq": 968.773325,
+        "inicio": 3.500774,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f69a",
+        "de": "f69o",
+        "freq0": 968.773325,
+        "freq1": 2606.398036,
+        "tempo": 0.118096,
+        "inicio": 3.500774
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f69e",
+        "de": "f69o",
+        "ataque": 0.008236,
+        "pico": 1,
+        "decaimento": 0.124653,
+        "duracao": 0.132889,
+        "inicio": 3.500774,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f69",
+        "de": "f69e",
+        "valor": 0.021796,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f70o",
+        "tipo": "seno",
+        "freq": 980.894557,
+        "inicio": 3.528479,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f70a",
+        "de": "f70o",
+        "freq0": 980.894557,
+        "freq1": 2288.203459,
+        "tempo": 0.146351,
+        "inicio": 3.528479
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f70e",
+        "de": "f70o",
+        "ataque": 0.007921,
+        "pico": 1,
+        "decaimento": 0.16363,
+        "duracao": 0.17155,
+        "inicio": 3.528479,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f70",
+        "de": "f70e",
+        "valor": 0.019438,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f71o",
+        "tipo": "seno",
+        "freq": 1153.079998,
+        "inicio": 3.573316,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f71a",
+        "de": "f71o",
+        "freq0": 1153.079998,
+        "freq1": 2577.617934,
+        "tempo": 0.134047,
+        "inicio": 3.573316
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f71e",
+        "de": "f71o",
+        "ataque": 0.010722,
+        "pico": 1,
+        "decaimento": 0.135988,
+        "duracao": 0.14671,
+        "inicio": 3.573316,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f71",
+        "de": "f71e",
+        "valor": 0.022337,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f72o",
+        "tipo": "seno",
+        "freq": 840.81339,
+        "inicio": 3.622549,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f72a",
+        "de": "f72o",
+        "freq0": 840.81339,
+        "freq1": 1787.544615,
+        "tempo": 0.146862,
+        "inicio": 3.622549
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f72e",
+        "de": "f72o",
+        "ataque": 0.008074,
+        "pico": 1,
+        "decaimento": 0.163698,
+        "duracao": 0.171772,
+        "inicio": 3.622549,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f72",
+        "de": "f72e",
+        "valor": 0.020921,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f73o",
+        "tipo": "seno",
+        "freq": 735.000179,
+        "inicio": 3.669705,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f73a",
+        "de": "f73o",
+        "freq0": 735.000179,
+        "freq1": 1965.535161,
+        "tempo": 0.200379,
+        "inicio": 3.669705
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f73e",
+        "de": "f73o",
+        "ataque": 0.011863,
+        "pico": 1,
+        "decaimento": 0.219959,
+        "duracao": 0.231821,
+        "inicio": 3.669705,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f73",
+        "de": "f73e",
+        "valor": 0.016132,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f74o",
+        "tipo": "seno",
+        "freq": 1470.615505,
+        "inicio": 3.702425,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f74a",
+        "de": "f74o",
+        "freq0": 1470.615505,
+        "freq1": 3059.900816,
+        "tempo": 0.121964,
+        "inicio": 3.702425
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f74e",
+        "de": "f74o",
+        "ataque": 0.01047,
+        "pico": 1,
+        "decaimento": 0.120872,
+        "duracao": 0.131342,
+        "inicio": 3.702425,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f74",
+        "de": "f74e",
+        "valor": 0.015054,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f75o",
+        "tipo": "seno",
+        "freq": 1016.45542,
+        "inicio": 3.740824,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f75a",
+        "de": "f75o",
+        "freq0": 1016.45542,
+        "freq1": 2350.668303,
+        "tempo": 0.152427,
+        "inicio": 3.740824
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f75e",
+        "de": "f75o",
+        "ataque": 0.00792,
+        "pico": 1,
+        "decaimento": 0.171742,
+        "duracao": 0.179662,
+        "inicio": 3.740824,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f75",
+        "de": "f75e",
+        "valor": 0.022392,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f76o",
+        "tipo": "seno",
+        "freq": 905.883742,
+        "inicio": 3.771729,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f76a",
+        "de": "f76o",
+        "freq0": 905.883742,
+        "freq1": 1277.878393,
+        "tempo": 0.187998,
+        "inicio": 3.771729
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f76e",
+        "de": "f76o",
+        "ataque": 0.011602,
+        "pico": 1,
+        "decaimento": 0.20448,
+        "duracao": 0.216082,
+        "inicio": 3.771729,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f76",
+        "de": "f76e",
+        "valor": 0.012092,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f77o",
+        "tipo": "seno",
+        "freq": 1276.806827,
+        "inicio": 3.801424,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f77a",
+        "de": "f77o",
+        "freq0": 1276.806827,
+        "freq1": 3326.46062,
+        "tempo": 0.151796,
+        "inicio": 3.801424
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f77e",
+        "de": "f77o",
+        "ataque": 0.007769,
+        "pico": 1,
+        "decaimento": 0.171507,
+        "duracao": 0.179275,
+        "inicio": 3.801424,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f77",
+        "de": "f77e",
+        "valor": 0.022915,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f78o",
+        "tipo": "seno",
+        "freq": 1043.199411,
+        "inicio": 3.829394,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f78a",
+        "de": "f78o",
+        "freq0": 1043.199411,
+        "freq1": 2528.92339,
+        "tempo": 0.158513,
+        "inicio": 3.829394
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f78e",
+        "de": "f78o",
+        "ataque": 0.011694,
+        "pico": 1,
+        "decaimento": 0.164756,
+        "duracao": 0.176449,
+        "inicio": 3.829394,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f78",
+        "de": "f78e",
+        "valor": 0.021353,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f79o",
+        "tipo": "seno",
+        "freq": 709.895919,
+        "inicio": 3.859033,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f79a",
+        "de": "f79o",
+        "freq0": 709.895919,
+        "freq1": 1584.832087,
+        "tempo": 0.20328,
+        "inicio": 3.859033
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f79e",
+        "de": "f79o",
+        "ataque": 0.011275,
+        "pico": 1,
+        "decaimento": 0.226186,
+        "duracao": 0.237461,
+        "inicio": 3.859033,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f79",
+        "de": "f79e",
+        "valor": 0.017897,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f80o",
+        "tipo": "seno",
+        "freq": 1244.831043,
+        "inicio": 3.909647,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f80a",
+        "de": "f80o",
+        "freq0": 1244.831043,
+        "freq1": 3090.395615,
+        "tempo": 0.124976,
+        "inicio": 3.909647
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f80e",
+        "de": "f80o",
+        "ataque": 0.013239,
+        "pico": 1,
+        "decaimento": 0.113802,
+        "duracao": 0.127041,
+        "inicio": 3.909647,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f80",
+        "de": "f80e",
+        "valor": 0.013024,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f81o",
+        "tipo": "seno",
+        "freq": 1192.697365,
+        "inicio": 3.959952,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f81a",
+        "de": "f81o",
+        "freq0": 1192.697365,
+        "freq1": 2227.299021,
+        "tempo": 0.121376,
+        "inicio": 3.959952
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f81e",
+        "de": "f81o",
+        "ataque": 0.011127,
+        "pico": 1,
+        "decaimento": 0.117454,
+        "duracao": 0.128581,
+        "inicio": 3.959952,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f81",
+        "de": "f81e",
+        "valor": 0.020909,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f82o",
+        "tipo": "seno",
+        "freq": 872.631448,
+        "inicio": 3.994936,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f82a",
+        "de": "f82o",
+        "freq0": 872.631448,
+        "freq1": 2062.586722,
+        "tempo": 0.160695,
+        "inicio": 3.994936
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f82e",
+        "de": "f82o",
+        "ataque": 0.00942,
+        "pico": 1,
+        "decaimento": 0.176773,
+        "duracao": 0.186193,
+        "inicio": 3.994936,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f82",
+        "de": "f82e",
+        "valor": 0.012828,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f83o",
+        "tipo": "seno",
+        "freq": 1109.285461,
+        "inicio": 4.055069,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f83a",
+        "de": "f83o",
+        "freq0": 1109.285461,
+        "freq1": 2884.198959,
+        "tempo": 0.137212,
+        "inicio": 4.055069
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f83e",
+        "de": "f83o",
+        "ataque": 0.008848,
+        "pico": 1,
+        "decaimento": 0.147717,
+        "duracao": 0.156565,
+        "inicio": 4.055069,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f83",
+        "de": "f83e",
+        "valor": 0.014015,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f84o",
+        "tipo": "seno",
+        "freq": 971.714354,
+        "inicio": 4.11369,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f84a",
+        "de": "f84o",
+        "freq0": 971.714354,
+        "freq1": 1608.070532,
+        "tempo": 0.158452,
+        "inicio": 4.11369
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f84e",
+        "de": "f84o",
+        "ataque": 0.00733,
+        "pico": 1,
+        "decaimento": 0.182146,
+        "duracao": 0.189477,
+        "inicio": 4.11369,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f84",
+        "de": "f84e",
+        "valor": 0.018328,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f85o",
+        "tipo": "seno",
+        "freq": 1228.947393,
+        "inicio": 4.153083,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f85a",
+        "de": "f85o",
+        "freq0": 1228.947393,
+        "freq1": 2190.072392,
+        "tempo": 0.155871,
+        "inicio": 4.153083
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f85e",
+        "de": "f85o",
+        "ataque": 0.012499,
+        "pico": 1,
+        "decaimento": 0.158003,
+        "duracao": 0.170503,
+        "inicio": 4.153083,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f85",
+        "de": "f85e",
+        "valor": 0.013615,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f86o",
+        "tipo": "seno",
+        "freq": 1032.883488,
+        "inicio": 4.2081,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f86a",
+        "de": "f86o",
+        "freq0": 1032.883488,
+        "freq1": 1795.550125,
+        "tempo": 0.126851,
+        "inicio": 4.2081
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f86e",
+        "de": "f86o",
+        "ataque": 0.013003,
+        "pico": 1,
+        "decaimento": 0.117249,
+        "duracao": 0.130252,
+        "inicio": 4.2081,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f86",
+        "de": "f86e",
+        "valor": 0.010411,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f87o",
+        "tipo": "seno",
+        "freq": 1332.287306,
+        "inicio": 4.260064,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f87a",
+        "de": "f87o",
+        "freq0": 1332.287306,
+        "freq1": 2153.071581,
+        "tempo": 0.106928,
+        "inicio": 4.260064
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f87e",
+        "de": "f87o",
+        "ataque": 0.01062,
+        "pico": 1,
+        "decaimento": 0.100197,
+        "duracao": 0.110818,
+        "inicio": 4.260064,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f87",
+        "de": "f87e",
+        "valor": 0.017898,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f88o",
+        "tipo": "seno",
+        "freq": 998.460052,
+        "inicio": 4.286289,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f88a",
+        "de": "f88o",
+        "freq0": 998.460052,
+        "freq1": 2739.359363,
+        "tempo": 0.160273,
+        "inicio": 4.286289
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f88e",
+        "de": "f88o",
+        "ataque": 0.00977,
+        "pico": 1,
+        "decaimento": 0.174807,
+        "duracao": 0.184577,
+        "inicio": 4.286289,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f88",
+        "de": "f88e",
+        "valor": 0.012122,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f89o",
+        "tipo": "seno",
+        "freq": 1280.726176,
+        "inicio": 4.334932,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f89a",
+        "de": "f89o",
+        "freq0": 1280.726176,
+        "freq1": 2077.616671,
+        "tempo": 0.12994,
+        "inicio": 4.334932
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f89e",
+        "de": "f89o",
+        "ataque": 0.013495,
+        "pico": 1,
+        "decaimento": 0.119404,
+        "duracao": 0.132899,
+        "inicio": 4.334932,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f89",
+        "de": "f89e",
+        "valor": 0.018573,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f90o",
+        "tipo": "seno",
+        "freq": 1506.48355,
+        "inicio": 4.387012,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f90a",
+        "de": "f90o",
+        "freq0": 1506.48355,
+        "freq1": 2233.065596,
+        "tempo": 0.121093,
+        "inicio": 4.387012
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f90e",
+        "de": "f90o",
+        "ataque": 0.007631,
+        "pico": 1,
+        "decaimento": 0.131076,
+        "duracao": 0.138707,
+        "inicio": 4.387012,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f90",
+        "de": "f90e",
+        "valor": 0.014238,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f91o",
+        "tipo": "seno",
+        "freq": 1093.424693,
+        "inicio": 4.437622,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f91a",
+        "de": "f91o",
+        "freq0": 1093.424693,
+        "freq1": 1578.943039,
+        "tempo": 0.111251,
+        "inicio": 4.437622
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f91e",
+        "de": "f91o",
+        "ataque": 0.00736,
+        "pico": 1,
+        "decaimento": 0.119025,
+        "duracao": 0.126385,
+        "inicio": 4.437622,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f91",
+        "de": "f91e",
+        "valor": 0.015096,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f92o",
+        "tipo": "seno",
+        "freq": 792.726656,
+        "inicio": 4.459652,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f92a",
+        "de": "f92o",
+        "freq0": 792.726656,
+        "freq1": 1283.740451,
+        "tempo": 0.135314,
+        "inicio": 4.459652
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f92e",
+        "de": "f92o",
+        "ataque": 0.00857,
+        "pico": 1,
+        "decaimento": 0.146296,
+        "duracao": 0.154867,
+        "inicio": 4.459652,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f92",
+        "de": "f92e",
+        "valor": 0.007133,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f93o",
+        "tipo": "seno",
+        "freq": 1063.331079,
+        "inicio": 4.483859,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f93a",
+        "de": "f93o",
+        "freq0": 1063.331079,
+        "freq1": 2057.100697,
+        "tempo": 0.12516,
+        "inicio": 4.483859
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f93e",
+        "de": "f93o",
+        "ataque": 0.008526,
+        "pico": 1,
+        "decaimento": 0.132922,
+        "duracao": 0.141448,
+        "inicio": 4.483859,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f93",
+        "de": "f93e",
+        "valor": 0.011045,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f94o",
+        "tipo": "seno",
+        "freq": 1212.860406,
+        "inicio": 4.534574,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f94a",
+        "de": "f94o",
+        "freq0": 1212.860406,
+        "freq1": 2098.789883,
+        "tempo": 0.104684,
+        "inicio": 4.534574
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f94e",
+        "de": "f94o",
+        "ataque": 0.007936,
+        "pico": 1,
+        "decaimento": 0.107953,
+        "duracao": 0.115889,
+        "inicio": 4.534574,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f94",
+        "de": "f94e",
+        "valor": 0.00753,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f95o",
+        "tipo": "seno",
+        "freq": 768.661705,
+        "inicio": 4.586294,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f95a",
+        "de": "f95o",
+        "freq0": 768.661705,
+        "freq1": 1191.720261,
+        "tempo": 0.148725,
+        "inicio": 4.586294
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f95e",
+        "de": "f95o",
+        "ataque": 0.013685,
+        "pico": 1,
+        "decaimento": 0.143717,
+        "duracao": 0.157402,
+        "inicio": 4.586294,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f95",
+        "de": "f95e",
+        "valor": 0.008192,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f96o",
+        "tipo": "seno",
+        "freq": 722.958042,
+        "inicio": 4.929069,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f96a",
+        "de": "f96o",
+        "freq0": 722.958042,
+        "freq1": 1079.201033,
+        "tempo": 0.184333,
+        "inicio": 4.929069
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f96e",
+        "de": "f96o",
+        "ataque": 0.010673,
+        "pico": 1,
+        "decaimento": 0.203307,
+        "duracao": 0.213979,
+        "inicio": 4.929069,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f96",
+        "de": "f96e",
+        "valor": 0.012111,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f97o",
+        "tipo": "seno",
+        "freq": 726.577203,
+        "inicio": 4.962741,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f97a",
+        "de": "f97o",
+        "freq0": 726.577203,
+        "freq1": 1470.613338,
+        "tempo": 0.180258,
+        "inicio": 4.962741
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f97e",
+        "de": "f97o",
+        "ataque": 0.008913,
+        "pico": 1,
+        "decaimento": 0.204914,
+        "duracao": 0.213827,
+        "inicio": 4.962741,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f97",
+        "de": "f97e",
+        "valor": 0.007661,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f98o",
+        "tipo": "seno",
+        "freq": 682.167581,
+        "inicio": 4.993987,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f98a",
+        "de": "f98o",
+        "freq0": 682.167581,
+        "freq1": 1349.528754,
+        "tempo": 0.142023,
+        "inicio": 4.993987
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f98e",
+        "de": "f98o",
+        "ataque": 0.007874,
+        "pico": 1,
+        "decaimento": 0.158041,
+        "duracao": 0.165915,
+        "inicio": 4.993987,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f98",
+        "de": "f98e",
+        "valor": 0.012345,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f99o",
+        "tipo": "seno",
+        "freq": 928.370198,
+        "inicio": 5.018338,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f99a",
+        "de": "f99o",
+        "freq0": 928.370198,
+        "freq1": 1494.831417,
+        "tempo": 0.136128,
+        "inicio": 5.018338
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f99e",
+        "de": "f99o",
+        "ataque": 0.008211,
+        "pico": 1,
+        "decaimento": 0.148823,
+        "duracao": 0.157034,
+        "inicio": 5.018338,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f99",
+        "de": "f99e",
+        "valor": 0.014962,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f100o",
+        "tipo": "seno",
+        "freq": 596.726743,
+        "inicio": 5.042415,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f100a",
+        "de": "f100o",
+        "freq0": 596.726743,
+        "freq1": 850.892305,
+        "tempo": 0.175544,
+        "inicio": 5.042415
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f100e",
+        "de": "f100o",
+        "ataque": 0.009897,
+        "pico": 1,
+        "decaimento": 0.194682,
+        "duracao": 0.204579,
+        "inicio": 5.042415,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f100",
+        "de": "f100e",
+        "valor": 0.016847,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f101o",
+        "tipo": "seno",
+        "freq": 746.59636,
+        "inicio": 5.072933,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f101a",
+        "de": "f101o",
+        "freq0": 746.59636,
+        "freq1": 1281.191158,
+        "tempo": 0.175683,
+        "inicio": 5.072933
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f101e",
+        "de": "f101o",
+        "ataque": 0.008588,
+        "pico": 1,
+        "decaimento": 0.20011,
+        "duracao": 0.208698,
+        "inicio": 5.072933,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f101",
+        "de": "f101e",
+        "valor": 0.014594,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f102o",
+        "tipo": "seno",
+        "freq": 674.847628,
+        "inicio": 5.130345,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f102a",
+        "de": "f102o",
+        "freq0": 674.847628,
+        "freq1": 1026.101683,
+        "tempo": 0.138374,
+        "inicio": 5.130345
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f102e",
+        "de": "f102o",
+        "ataque": 0.010385,
+        "pico": 1,
+        "decaimento": 0.143115,
+        "duracao": 0.1535,
+        "inicio": 5.130345,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f102",
+        "de": "f102e",
+        "valor": 0.014564,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f103o",
+        "tipo": "seno",
+        "freq": 880.916743,
+        "inicio": 5.177206,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f103a",
+        "de": "f103o",
+        "freq0": 880.916743,
+        "freq1": 1834.122296,
+        "tempo": 0.183341,
+        "inicio": 5.177206
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f103e",
+        "de": "f103o",
+        "ataque": 0.010757,
+        "pico": 1,
+        "decaimento": 0.201646,
+        "duracao": 0.212403,
+        "inicio": 5.177206,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f103",
+        "de": "f103e",
+        "valor": 0.019882,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f104o",
+        "tipo": "seno",
+        "freq": 729.472499,
+        "inicio": 5.214985,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f104a",
+        "de": "f104o",
+        "freq0": 729.472499,
+        "freq1": 1082.793879,
+        "tempo": 0.174149,
+        "inicio": 5.214985
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f104e",
+        "de": "f104o",
+        "ataque": 0.009229,
+        "pico": 1,
+        "decaimento": 0.195496,
+        "duracao": 0.204725,
+        "inicio": 5.214985,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f104",
+        "de": "f104e",
+        "valor": 0.02373,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f105o",
+        "tipo": "seno",
+        "freq": 578.045906,
+        "inicio": 5.266217,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f105a",
+        "de": "f105o",
+        "freq0": 578.045906,
+        "freq1": 1367.930484,
+        "tempo": 0.168242,
+        "inicio": 5.266217
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f105e",
+        "de": "f105o",
+        "ataque": 0.010346,
+        "pico": 1,
+        "decaimento": 0.183137,
+        "duracao": 0.193483,
+        "inicio": 5.266217,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f105",
+        "de": "f105e",
+        "valor": 0.02387,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f106o",
+        "tipo": "seno",
+        "freq": 845.192876,
+        "inicio": 5.321638,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f106a",
+        "de": "f106o",
+        "freq0": 845.192876,
+        "freq1": 2040.169377,
+        "tempo": 0.167825,
+        "inicio": 5.321638
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f106e",
+        "de": "f106o",
+        "ataque": 0.010342,
+        "pico": 1,
+        "decaimento": 0.182598,
+        "duracao": 0.19294,
+        "inicio": 5.321638,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f106",
+        "de": "f106e",
+        "valor": 0.023568,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f107o",
+        "tipo": "seno",
+        "freq": 612.716206,
+        "inicio": 5.363973,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f107a",
+        "de": "f107o",
+        "freq0": 612.716206,
+        "freq1": 1590.361143,
+        "tempo": 0.214604,
+        "inicio": 5.363973
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f107e",
+        "de": "f107o",
+        "ataque": 0.012968,
+        "pico": 1,
+        "decaimento": 0.234522,
+        "duracao": 0.24749,
+        "inicio": 5.363973,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f107",
+        "de": "f107e",
+        "valor": 0.022532,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f108o",
+        "tipo": "seno",
+        "freq": 550.135367,
+        "inicio": 5.399565,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f108a",
+        "de": "f108o",
+        "freq0": 550.135367,
+        "freq1": 1081.085351,
+        "tempo": 0.200084,
+        "inicio": 5.399565
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f108e",
+        "de": "f108o",
+        "ataque": 0.009808,
+        "pico": 1,
+        "decaimento": 0.227795,
+        "duracao": 0.237603,
+        "inicio": 5.399565,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f108",
+        "de": "f108e",
+        "valor": 0.020482,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f109o",
+        "tipo": "seno",
+        "freq": 679.551915,
+        "inicio": 5.460178,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f109a",
+        "de": "f109o",
+        "freq0": 679.551915,
+        "freq1": 1279.585022,
+        "tempo": 0.159178,
+        "inicio": 5.460178
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f109e",
+        "de": "f109o",
+        "ataque": 0.007712,
+        "pico": 1,
+        "decaimento": 0.181588,
+        "duracao": 0.1893,
+        "inicio": 5.460178,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f109",
+        "de": "f109e",
+        "valor": 0.015645,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f110o",
+        "tipo": "seno",
+        "freq": 763.834411,
+        "inicio": 5.499453,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f110a",
+        "de": "f110o",
+        "freq0": 763.834411,
+        "freq1": 1769.392077,
+        "tempo": 0.159018,
+        "inicio": 5.499453
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f110e",
+        "de": "f110o",
+        "ataque": 0.010667,
+        "pico": 1,
+        "decaimento": 0.169539,
+        "duracao": 0.180206,
+        "inicio": 5.499453,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f110",
+        "de": "f110e",
+        "valor": 0.017442,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f111o",
+        "tipo": "seno",
+        "freq": 933.533833,
+        "inicio": 5.527046,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f111a",
+        "de": "f111o",
+        "freq0": 933.533833,
+        "freq1": 2042.68015,
+        "tempo": 0.138569,
+        "inicio": 5.527046
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f111e",
+        "de": "f111o",
+        "ataque": 0.007973,
+        "pico": 1,
+        "decaimento": 0.153032,
+        "duracao": 0.161006,
+        "inicio": 5.527046,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f111",
+        "de": "f111e",
+        "valor": 0.015745,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f112o",
+        "tipo": "seno",
+        "freq": 917.508599,
+        "inicio": 5.563884,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f112a",
+        "de": "f112o",
+        "freq0": 917.508599,
+        "freq1": 1485.506374,
+        "tempo": 0.178278,
+        "inicio": 5.563884
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f112e",
+        "de": "f112o",
+        "ataque": 0.011181,
+        "pico": 1,
+        "decaimento": 0.193189,
+        "duracao": 0.20437,
+        "inicio": 5.563884,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f112",
+        "de": "f112e",
+        "valor": 0.006673,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f113o",
+        "tipo": "seno",
+        "freq": 978.806671,
+        "inicio": 5.766763,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f113a",
+        "de": "f113o",
+        "freq0": 978.806671,
+        "freq1": 2180.945165,
+        "tempo": 0.153256,
+        "inicio": 5.766763
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f113e",
+        "de": "f113o",
+        "ataque": 0.013647,
+        "pico": 1,
+        "decaimento": 0.149916,
+        "duracao": 0.163563,
+        "inicio": 5.766763,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f113",
+        "de": "f113e",
+        "valor": 0.006718,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f114o",
+        "tipo": "seno",
+        "freq": 1044.613891,
+        "inicio": 5.805454,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f114a",
+        "de": "f114o",
+        "freq0": 1044.613891,
+        "freq1": 1786.427731,
+        "tempo": 0.118773,
+        "inicio": 5.805454
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f114e",
+        "de": "f114o",
+        "ataque": 0.01022,
+        "pico": 1,
+        "decaimento": 0.117613,
+        "duracao": 0.127832,
+        "inicio": 5.805454,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f114",
+        "de": "f114e",
+        "valor": 0.006118,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f115o",
+        "tipo": "seno",
+        "freq": 1237.0505,
+        "inicio": 5.83056,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f115a",
+        "de": "f115o",
+        "freq0": 1237.0505,
+        "freq1": 2323.992232,
+        "tempo": 0.120169,
+        "inicio": 5.83056
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f115e",
+        "de": "f115o",
+        "ataque": 0.007244,
+        "pico": 1,
+        "decaimento": 0.131392,
+        "duracao": 0.138636,
+        "inicio": 5.83056,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f115",
+        "de": "f115e",
+        "valor": 0.006555,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f116o",
+        "tipo": "seno",
+        "freq": 1235.919449,
+        "inicio": 5.888012,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f116a",
+        "de": "f116o",
+        "freq0": 1235.919449,
+        "freq1": 1964.822668,
+        "tempo": 0.134724,
+        "inicio": 5.888012
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f116e",
+        "de": "f116o",
+        "ataque": 0.012926,
+        "pico": 1,
+        "decaimento": 0.128067,
+        "duracao": 0.140993,
+        "inicio": 5.888012,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f116",
+        "de": "f116e",
+        "valor": 0.007893,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f117o",
+        "tipo": "seno",
+        "freq": 1071.393312,
+        "inicio": 5.945368,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f117a",
+        "de": "f117o",
+        "freq0": 1071.393312,
+        "freq1": 2814.082374,
+        "tempo": 0.176691,
+        "inicio": 5.945368
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f117e",
+        "de": "f117o",
+        "ataque": 0.011756,
+        "pico": 1,
+        "decaimento": 0.18877,
+        "duracao": 0.200526,
+        "inicio": 5.945368,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f117",
+        "de": "f117e",
+        "valor": 0.016086,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f118o",
+        "tipo": "seno",
+        "freq": 1433.4696,
+        "inicio": 5.98128,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f118a",
+        "de": "f118o",
+        "freq0": 1433.4696,
+        "freq1": 2318.961564,
+        "tempo": 0.134086,
+        "inicio": 5.98128
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f118e",
+        "de": "f118o",
+        "ataque": 0.011901,
+        "pico": 1,
+        "decaimento": 0.131322,
+        "duracao": 0.143223,
+        "inicio": 5.98128,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f118",
+        "de": "f118e",
+        "valor": 0.017461,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f119o",
+        "tipo": "seno",
+        "freq": 982.776819,
+        "inicio": 6.014601,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f119a",
+        "de": "f119o",
+        "freq0": 982.776819,
+        "freq1": 1967.805109,
+        "tempo": 0.125795,
+        "inicio": 6.014601
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f119e",
+        "de": "f119o",
+        "ataque": 0.009277,
+        "pico": 1,
+        "decaimento": 0.13076,
+        "duracao": 0.140037,
+        "inicio": 6.014601,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f119",
+        "de": "f119e",
+        "valor": 0.015897,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f120o",
+        "tipo": "seno",
+        "freq": 1178.496456,
+        "inicio": 6.043503,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f120a",
+        "de": "f120o",
+        "freq0": 1178.496456,
+        "freq1": 2779.573065,
+        "tempo": 0.131974,
+        "inicio": 6.043503
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f120e",
+        "de": "f120o",
+        "ataque": 0.007138,
+        "pico": 1,
+        "decaimento": 0.147574,
+        "duracao": 0.154711,
+        "inicio": 6.043503,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f120",
+        "de": "f120e",
+        "valor": 0.017762,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f121o",
+        "tipo": "seno",
+        "freq": 1211.424126,
+        "inicio": 6.073649,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f121a",
+        "de": "f121o",
+        "freq0": 1211.424126,
+        "freq1": 1793.431795,
+        "tempo": 0.11199,
+        "inicio": 6.073649
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f121e",
+        "de": "f121o",
+        "ataque": 0.007475,
+        "pico": 1,
+        "decaimento": 0.119548,
+        "duracao": 0.127024,
+        "inicio": 6.073649,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f121",
+        "de": "f121e",
+        "valor": 0.018772,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f122o",
+        "tipo": "seno",
+        "freq": 699.765365,
+        "inicio": 6.108497,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f122a",
+        "de": "f122o",
+        "freq0": 699.765365,
+        "freq1": 1521.951955,
+        "tempo": 0.191946,
+        "inicio": 6.108497
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f122e",
+        "de": "f122o",
+        "ataque": 0.012114,
+        "pico": 1,
+        "decaimento": 0.207696,
+        "duracao": 0.219811,
+        "inicio": 6.108497,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f122",
+        "de": "f122e",
+        "valor": 0.016958,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f123o",
+        "tipo": "seno",
+        "freq": 733.729778,
+        "inicio": 6.1687,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f123a",
+        "de": "f123o",
+        "freq0": 733.729778,
+        "freq1": 1756.550248,
+        "tempo": 0.19247,
+        "inicio": 6.1687
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f123e",
+        "de": "f123o",
+        "ataque": 0.011858,
+        "pico": 1,
+        "decaimento": 0.209423,
+        "duracao": 0.221281,
+        "inicio": 6.1687,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f123",
+        "de": "f123e",
+        "valor": 0.018243,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f124o",
+        "tipo": "seno",
+        "freq": 1134.434607,
+        "inicio": 6.218737,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f124a",
+        "de": "f124o",
+        "freq0": 1134.434607,
+        "freq1": 1785.483769,
+        "tempo": 0.140293,
+        "inicio": 6.218737
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f124e",
+        "de": "f124o",
+        "ataque": 0.009244,
+        "pico": 1,
+        "decaimento": 0.150244,
+        "duracao": 0.159488,
+        "inicio": 6.218737,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f124",
+        "de": "f124e",
+        "valor": 0.019425,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f125o",
+        "tipo": "seno",
+        "freq": 1354.395292,
+        "inicio": 6.260976,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f125a",
+        "de": "f125o",
+        "freq0": 1354.395292,
+        "freq1": 3353.981409,
+        "tempo": 0.117378,
+        "inicio": 6.260976
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f125e",
+        "de": "f125o",
+        "ataque": 0.012957,
+        "pico": 1,
+        "decaimento": 0.10479,
+        "duracao": 0.117747,
+        "inicio": 6.260976,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f125",
+        "de": "f125e",
+        "valor": 0.018654,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f126o",
+        "tipo": "seno",
+        "freq": 1536.936067,
+        "inicio": 6.310709,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f126a",
+        "de": "f126o",
+        "freq0": 1536.936067,
+        "freq1": 3017.083372,
+        "tempo": 0.114158,
+        "inicio": 6.310709
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f126e",
+        "de": "f126o",
+        "ataque": 0.011942,
+        "pico": 1,
+        "decaimento": 0.104558,
+        "duracao": 0.116499,
+        "inicio": 6.310709,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f126",
+        "de": "f126e",
+        "valor": 0.025043,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f127o",
+        "tipo": "seno",
+        "freq": 681.854346,
+        "inicio": 6.345373,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f127a",
+        "de": "f127o",
+        "freq0": 681.854346,
+        "freq1": 977.867002,
+        "tempo": 0.183706,
+        "inicio": 6.345373
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f127e",
+        "de": "f127o",
+        "ataque": 0.01272,
+        "pico": 1,
+        "decaimento": 0.194272,
+        "duracao": 0.206992,
+        "inicio": 6.345373,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f127",
+        "de": "f127e",
+        "valor": 0.02509,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f128o",
+        "tipo": "seno",
+        "freq": 926.581978,
+        "inicio": 6.368015,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f128a",
+        "de": "f128o",
+        "freq0": 926.581978,
+        "freq1": 2320.754338,
+        "tempo": 0.145096,
+        "inicio": 6.368015
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f128e",
+        "de": "f128o",
+        "ataque": 0.013509,
+        "pico": 1,
+        "decaimento": 0.139576,
+        "duracao": 0.153086,
+        "inicio": 6.368015,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f128",
+        "de": "f128e",
+        "valor": 0.019376,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f129o",
+        "tipo": "seno",
+        "freq": 812.785543,
+        "inicio": 6.395143,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f129a",
+        "de": "f129o",
+        "freq0": 812.785543,
+        "freq1": 1917.74644,
+        "tempo": 0.175491,
+        "inicio": 6.395143
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f129e",
+        "de": "f129o",
+        "ataque": 0.011387,
+        "pico": 1,
+        "decaimento": 0.188644,
+        "duracao": 0.200031,
+        "inicio": 6.395143,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f129",
+        "de": "f129e",
+        "valor": 0.012516,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f130o",
+        "tipo": "seno",
+        "freq": 868.561624,
+        "inicio": 6.423755,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f130a",
+        "de": "f130o",
+        "freq0": 868.561624,
+        "freq1": 2335.411256,
+        "tempo": 0.164523,
+        "inicio": 6.423755
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f130e",
+        "de": "f130o",
+        "ataque": 0.013417,
+        "pico": 1,
+        "decaimento": 0.165876,
+        "duracao": 0.179293,
+        "inicio": 6.423755,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f130",
+        "de": "f130e",
+        "valor": 0.021712,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f131o",
+        "tipo": "seno",
+        "freq": 1173.189933,
+        "inicio": 6.454374,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f131a",
+        "de": "f131o",
+        "freq0": 1173.189933,
+        "freq1": 1719.82767,
+        "tempo": 0.127115,
+        "inicio": 6.454374
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f131e",
+        "de": "f131o",
+        "ataque": 0.011154,
+        "pico": 1,
+        "decaimento": 0.125005,
+        "duracao": 0.13616,
+        "inicio": 6.454374,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f131",
+        "de": "f131e",
+        "valor": 0.01692,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f132o",
+        "tipo": "seno",
+        "freq": 1259.380718,
+        "inicio": 6.489901,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f132a",
+        "de": "f132o",
+        "freq0": 1259.380718,
+        "freq1": 3135.874385,
+        "tempo": 0.145302,
+        "inicio": 6.489901
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f132e",
+        "de": "f132o",
+        "ataque": 0.012691,
+        "pico": 1,
+        "decaimento": 0.143126,
+        "duracao": 0.155818,
+        "inicio": 6.489901,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f132",
+        "de": "f132e",
+        "valor": 0.018071,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f133o",
+        "tipo": "seno",
+        "freq": 878.612253,
+        "inicio": 6.529373,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f133a",
+        "de": "f133o",
+        "freq0": 878.612253,
+        "freq1": 1882.67365,
+        "tempo": 0.130933,
+        "inicio": 6.529373
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f133e",
+        "de": "f133o",
+        "ataque": 0.013078,
+        "pico": 1,
+        "decaimento": 0.122398,
+        "duracao": 0.135476,
+        "inicio": 6.529373,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f133",
+        "de": "f133e",
+        "valor": 0.01842,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f134o",
+        "tipo": "seno",
+        "freq": 1144.130826,
+        "inicio": 6.589952,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f134a",
+        "de": "f134o",
+        "freq0": 1144.130826,
+        "freq1": 1766.437524,
+        "tempo": 0.166898,
+        "inicio": 6.589952
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f134e",
+        "de": "f134o",
+        "ataque": 0.01219,
+        "pico": 1,
+        "decaimento": 0.173959,
+        "duracao": 0.186149,
+        "inicio": 6.589952,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f134",
+        "de": "f134e",
+        "valor": 0.016264,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f135o",
+        "tipo": "seno",
+        "freq": 995.264692,
+        "inicio": 6.645359,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f135a",
+        "de": "f135o",
+        "freq0": 995.264692,
+        "freq1": 2025.258809,
+        "tempo": 0.166347,
+        "inicio": 6.645359
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f135e",
+        "de": "f135o",
+        "ataque": 0.010847,
+        "pico": 1,
+        "decaimento": 0.178603,
+        "duracao": 0.18945,
+        "inicio": 6.645359,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f135",
+        "de": "f135e",
+        "valor": 0.022479,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f136o",
+        "tipo": "seno",
+        "freq": 855.471018,
+        "inicio": 6.686514,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f136a",
+        "de": "f136o",
+        "freq0": 855.471018,
+        "freq1": 2169.70643,
+        "tempo": 0.13907,
+        "inicio": 6.686514
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f136e",
+        "de": "f136o",
+        "ataque": 0.009074,
+        "pico": 1,
+        "decaimento": 0.14929,
+        "duracao": 0.158365,
+        "inicio": 6.686514,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f136",
+        "de": "f136e",
+        "valor": 0.017381,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f137o",
+        "tipo": "seno",
+        "freq": 1162.575482,
+        "inicio": 6.741075,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f137a",
+        "de": "f137o",
+        "freq0": 1162.575482,
+        "freq1": 2388.68481,
+        "tempo": 0.155238,
+        "inicio": 6.741075
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f137e",
+        "de": "f137o",
+        "ataque": 0.012834,
+        "pico": 1,
+        "decaimento": 0.155818,
+        "duracao": 0.168652,
+        "inicio": 6.741075,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f137",
+        "de": "f137e",
+        "valor": 0.013711,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f138o",
+        "tipo": "seno",
+        "freq": 1724.276803,
+        "inicio": 6.777152,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f138a",
+        "de": "f138o",
+        "freq0": 1724.276803,
+        "freq1": 3165.832344,
+        "tempo": 0.105794,
+        "inicio": 6.777152
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f138e",
+        "de": "f138o",
+        "ataque": 0.010677,
+        "pico": 1,
+        "decaimento": 0.098458,
+        "duracao": 0.109135,
+        "inicio": 6.777152,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f138",
+        "de": "f138e",
+        "valor": 0.01338,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f139o",
+        "tipo": "seno",
+        "freq": 870.525451,
+        "inicio": 6.802989,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f139a",
+        "de": "f139o",
+        "freq0": 870.525451,
+        "freq1": 1456.90349,
+        "tempo": 0.125639,
+        "inicio": 6.802989
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f139e",
+        "de": "f139o",
+        "ataque": 0.009586,
+        "pico": 1,
+        "decaimento": 0.129316,
+        "duracao": 0.138902,
+        "inicio": 6.802989,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f139",
+        "de": "f139e",
+        "valor": 0.015039,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f140o",
+        "tipo": "seno",
+        "freq": 1269.114324,
+        "inicio": 6.85705,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f140a",
+        "de": "f140o",
+        "freq0": 1269.114324,
+        "freq1": 3360.853776,
+        "tempo": 0.121247,
+        "inicio": 6.85705
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f140e",
+        "de": "f140o",
+        "ataque": 0.007668,
+        "pico": 1,
+        "decaimento": 0.131133,
+        "duracao": 0.138801,
+        "inicio": 6.85705,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f140",
+        "de": "f140e",
+        "valor": 0.014821,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f141o",
+        "tipo": "seno",
+        "freq": 883.16813,
+        "inicio": 6.880213,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f141a",
+        "de": "f141o",
+        "freq0": 883.16813,
+        "freq1": 1904.878708,
+        "tempo": 0.174434,
+        "inicio": 6.880213
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f141e",
+        "de": "f141o",
+        "ataque": 0.013828,
+        "pico": 1,
+        "decaimento": 0.177461,
+        "duracao": 0.191288,
+        "inicio": 6.880213,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f141",
+        "de": "f141e",
+        "valor": 0.012338,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f142o",
+        "tipo": "seno",
+        "freq": 1057.288264,
+        "inicio": 6.925393,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f142a",
+        "de": "f142o",
+        "freq0": 1057.288264,
+        "freq1": 1988.58566,
+        "tempo": 0.147855,
+        "inicio": 6.925393
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f142e",
+        "de": "f142o",
+        "ataque": 0.008171,
+        "pico": 1,
+        "decaimento": 0.164635,
+        "duracao": 0.172806,
+        "inicio": 6.925393,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f142",
+        "de": "f142e",
+        "valor": 0.010968,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f143o",
+        "tipo": "seno",
+        "freq": 922.473052,
+        "inicio": 6.971254,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f143a",
+        "de": "f143o",
+        "freq0": 922.473052,
+        "freq1": 1460.721674,
+        "tempo": 0.14161,
+        "inicio": 6.971254
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f143e",
+        "de": "f143o",
+        "ataque": 0.008415,
+        "pico": 1,
+        "decaimento": 0.155324,
+        "duracao": 0.163738,
+        "inicio": 6.971254,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f143",
+        "de": "f143e",
+        "valor": 0.010374,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f144o",
+        "tipo": "seno",
+        "freq": 1203.49967,
+        "inicio": 7.008689,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f144a",
+        "de": "f144o",
+        "freq0": 1203.49967,
+        "freq1": 2707.326015,
+        "tempo": 0.116277,
+        "inicio": 7.008689
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f144e",
+        "de": "f144o",
+        "ataque": 0.009485,
+        "pico": 1,
+        "decaimento": 0.117224,
+        "duracao": 0.126709,
+        "inicio": 7.008689,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f144",
+        "de": "f144e",
+        "valor": 0.014209,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f145o",
+        "tipo": "seno",
+        "freq": 1394.472452,
+        "inicio": 7.057284,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f145a",
+        "de": "f145o",
+        "freq0": 1394.472452,
+        "freq1": 3445.735314,
+        "tempo": 0.107781,
+        "inicio": 7.057284
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f145e",
+        "de": "f145o",
+        "ataque": 0.011034,
+        "pico": 1,
+        "decaimento": 0.09968,
+        "duracao": 0.110714,
+        "inicio": 7.057284,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f145",
+        "de": "f145e",
+        "valor": 0.010667,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f146o",
+        "tipo": "seno",
+        "freq": 1470.839134,
+        "inicio": 7.081344,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f146a",
+        "de": "f146o",
+        "freq0": 1470.839134,
+        "freq1": 2403.948729,
+        "tempo": 0.120646,
+        "inicio": 7.081344
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f146e",
+        "de": "f146o",
+        "ataque": 0.012615,
+        "pico": 1,
+        "decaimento": 0.110522,
+        "duracao": 0.123137,
+        "inicio": 7.081344,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f146",
+        "de": "f146e",
+        "valor": 0.009222,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f147o",
+        "tipo": "seno",
+        "freq": 1009.462973,
+        "inicio": 7.11594,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f147a",
+        "de": "f147o",
+        "freq0": 1009.462973,
+        "freq1": 1750.700093,
+        "tempo": 0.126654,
+        "inicio": 7.11594
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f147e",
+        "de": "f147o",
+        "ataque": 0.010232,
+        "pico": 1,
+        "decaimento": 0.128081,
+        "duracao": 0.138313,
+        "inicio": 7.11594,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f147",
+        "de": "f147e",
+        "valor": 0.010743,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f148o",
+        "tipo": "seno",
+        "freq": 952.360143,
+        "inicio": 7.149291,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f148a",
+        "de": "f148o",
+        "freq0": 952.360143,
+        "freq1": 1526.666511,
+        "tempo": 0.160977,
+        "inicio": 7.149291
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f148e",
+        "de": "f148o",
+        "ataque": 0.012188,
+        "pico": 1,
+        "decaimento": 0.166066,
+        "duracao": 0.178253,
+        "inicio": 7.149291,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f148",
+        "de": "f148e",
+        "valor": 0.007991,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f149o",
+        "tipo": "seno",
+        "freq": 1676.670867,
+        "inicio": 7.501267,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f149a",
+        "de": "f149o",
+        "freq0": 1676.670867,
+        "freq1": 3426.61907,
+        "tempo": 0.137305,
+        "inicio": 7.501267
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f149e",
+        "de": "f149o",
+        "ataque": 0.011146,
+        "pico": 1,
+        "decaimento": 0.138641,
+        "duracao": 0.149787,
+        "inicio": 7.501267,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f149",
+        "de": "f149e",
+        "valor": 0.006898,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f150o",
+        "tipo": "seno",
+        "freq": 1343.828153,
+        "inicio": 7.550713,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f150a",
+        "de": "f150o",
+        "freq0": 1343.828153,
+        "freq1": 2103.502415,
+        "tempo": 0.151024,
+        "inicio": 7.550713
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f150e",
+        "de": "f150o",
+        "ataque": 0.012601,
+        "pico": 1,
+        "decaimento": 0.151126,
+        "duracao": 0.163727,
+        "inicio": 7.550713,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f150",
+        "de": "f150e",
+        "valor": 0.009785,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f151o",
+        "tipo": "seno",
+        "freq": 1273.712761,
+        "inicio": 7.601216,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f151a",
+        "de": "f151o",
+        "freq0": 1273.712761,
+        "freq1": 3004.547225,
+        "tempo": 0.140851,
+        "inicio": 7.601216
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f151e",
+        "de": "f151o",
+        "ataque": 0.012462,
+        "pico": 1,
+        "decaimento": 0.138103,
+        "duracao": 0.150565,
+        "inicio": 7.601216,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f151",
+        "de": "f151e",
+        "valor": 0.007684,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f152o",
+        "tipo": "seno",
+        "freq": 1113.283379,
+        "inicio": 7.643753,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f152a",
+        "de": "f152o",
+        "freq0": 1113.283379,
+        "freq1": 2641.686185,
+        "tempo": 0.160099,
+        "inicio": 7.643753
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f152e",
+        "de": "f152o",
+        "ataque": 0.013427,
+        "pico": 1,
+        "decaimento": 0.159933,
+        "duracao": 0.17336,
+        "inicio": 7.643753,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f152",
+        "de": "f152e",
+        "valor": 0.014919,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f153o",
+        "tipo": "seno",
+        "freq": 1360.068343,
+        "inicio": 7.69543,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f153a",
+        "de": "f153o",
+        "freq0": 1360.068343,
+        "freq1": 1959.755156,
+        "tempo": 0.107237,
+        "inicio": 7.69543
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f153e",
+        "de": "f153o",
+        "ataque": 0.007534,
+        "pico": 1,
+        "decaimento": 0.112969,
+        "duracao": 0.120503,
+        "inicio": 7.69543,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f153",
+        "de": "f153e",
+        "valor": 0.017809,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f154o",
+        "tipo": "seno",
+        "freq": 1779.17095,
+        "inicio": 7.74754,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f154a",
+        "de": "f154o",
+        "freq0": 1779.17095,
+        "freq1": 2824.77241,
+        "tempo": 0.106409,
+        "inicio": 7.74754
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f154e",
+        "de": "f154o",
+        "ataque": 0.013708,
+        "pico": 1,
+        "decaimento": 0.087143,
+        "duracao": 0.10085,
+        "inicio": 7.74754,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f154",
+        "de": "f154e",
+        "valor": 0.013123,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f155o",
+        "tipo": "seno",
+        "freq": 875.650595,
+        "inicio": 7.808603,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f155a",
+        "de": "f155o",
+        "freq0": 875.650595,
+        "freq1": 1530.157174,
+        "tempo": 0.122077,
+        "inicio": 7.808603
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f155e",
+        "de": "f155o",
+        "ataque": 0.009832,
+        "pico": 1,
+        "decaimento": 0.123576,
+        "duracao": 0.133408,
+        "inicio": 7.808603,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f155",
+        "de": "f155e",
+        "valor": 0.015774,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f156o",
+        "tipo": "seno",
+        "freq": 1063.841749,
+        "inicio": 7.833682,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f156a",
+        "de": "f156o",
+        "freq0": 1063.841749,
+        "freq1": 2532.736623,
+        "tempo": 0.147831,
+        "inicio": 7.833682
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f156e",
+        "de": "f156o",
+        "ataque": 0.013498,
+        "pico": 1,
+        "decaimento": 0.143271,
+        "duracao": 0.156769,
+        "inicio": 7.833682,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f156",
+        "de": "f156e",
+        "valor": 0.021373,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f157o",
+        "tipo": "seno",
+        "freq": 1184.321564,
+        "inicio": 7.869087,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f157a",
+        "de": "f157o",
+        "freq0": 1184.321564,
+        "freq1": 1786.480093,
+        "tempo": 0.108816,
+        "inicio": 7.869087
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f157e",
+        "de": "f157o",
+        "ataque": 0.010443,
+        "pico": 1,
+        "decaimento": 0.103429,
+        "duracao": 0.113872,
+        "inicio": 7.869087,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f157",
+        "de": "f157e",
+        "valor": 0.022932,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f158o",
+        "tipo": "seno",
+        "freq": 762.626916,
+        "inicio": 7.893043,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f158a",
+        "de": "f158o",
+        "freq0": 762.626916,
+        "freq1": 1339.972687,
+        "tempo": 0.149557,
+        "inicio": 7.893043
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f158e",
+        "de": "f158o",
+        "ataque": 0.009674,
+        "pico": 1,
+        "decaimento": 0.160887,
+        "duracao": 0.170561,
+        "inicio": 7.893043,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f158",
+        "de": "f158e",
+        "valor": 0.017871,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f159o",
+        "tipo": "seno",
+        "freq": 1037.402521,
+        "inicio": 7.943647,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f159a",
+        "de": "f159o",
+        "freq0": 1037.402521,
+        "freq1": 1986.536679,
+        "tempo": 0.178845,
+        "inicio": 7.943647
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f159e",
+        "de": "f159o",
+        "ataque": 0.011607,
+        "pico": 1,
+        "decaimento": 0.192241,
+        "duracao": 0.203848,
+        "inicio": 7.943647,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f159",
+        "de": "f159e",
+        "valor": 0.018142,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f160o",
+        "tipo": "seno",
+        "freq": 1073.562181,
+        "inicio": 7.966344,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f160a",
+        "de": "f160o",
+        "freq0": 1073.562181,
+        "freq1": 2366.085283,
+        "tempo": 0.12639,
+        "inicio": 7.966344
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f160e",
+        "de": "f160o",
+        "ataque": 0.008715,
+        "pico": 1,
+        "decaimento": 0.133805,
+        "duracao": 0.14252,
+        "inicio": 7.966344,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f160",
+        "de": "f160e",
+        "valor": 0.012957,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f161o",
+        "tipo": "seno",
+        "freq": 784.260163,
+        "inicio": 8.000146,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f161a",
+        "de": "f161o",
+        "freq0": 784.260163,
+        "freq1": 1486.226492,
+        "tempo": 0.145819,
+        "inicio": 8.000146
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f161e",
+        "de": "f161o",
+        "ataque": 0.01323,
+        "pico": 1,
+        "decaimento": 0.141658,
+        "duracao": 0.154888,
+        "inicio": 8.000146,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f161",
+        "de": "f161e",
+        "valor": 0.013548,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f162o",
+        "tipo": "seno",
+        "freq": 951.276402,
+        "inicio": 8.047889,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f162a",
+        "de": "f162o",
+        "freq0": 951.276402,
+        "freq1": 2491.962409,
+        "tempo": 0.157923,
+        "inicio": 8.047889
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f162e",
+        "de": "f162o",
+        "ataque": 0.009824,
+        "pico": 1,
+        "decaimento": 0.171453,
+        "duracao": 0.181277,
+        "inicio": 8.047889,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f162",
+        "de": "f162e",
+        "valor": 0.012511,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f163o",
+        "tipo": "seno",
+        "freq": 450.282849,
+        "inicio": 8.077954,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f163a",
+        "de": "f163o",
+        "freq0": 450.282849,
+        "freq1": 1128.759286,
+        "tempo": 0.181996,
+        "inicio": 8.077954
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f163e",
+        "de": "f163o",
+        "ataque": 0.011099,
+        "pico": 1,
+        "decaimento": 0.198482,
+        "duracao": 0.209581,
+        "inicio": 8.077954,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f163",
+        "de": "f163e",
+        "valor": 0.01506,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f164o",
+        "tipo": "seno",
+        "freq": 1402.620652,
+        "inicio": 8.119473,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f164a",
+        "de": "f164o",
+        "freq0": 1402.620652,
+        "freq1": 2096.79904,
+        "tempo": 0.131539,
+        "inicio": 8.119473
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f164e",
+        "de": "f164o",
+        "ataque": 0.012728,
+        "pico": 1,
+        "decaimento": 0.124609,
+        "duracao": 0.137337,
+        "inicio": 8.119473,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f164",
+        "de": "f164e",
+        "valor": 0.012662,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f165o",
+        "tipo": "seno",
+        "freq": 744.095254,
+        "inicio": 8.177947,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f165a",
+        "de": "f165o",
+        "freq0": 744.095254,
+        "freq1": 1730.163249,
+        "tempo": 0.140538,
+        "inicio": 8.177947
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f165e",
+        "de": "f165o",
+        "ataque": 0.013464,
+        "pico": 1,
+        "decaimento": 0.133671,
+        "duracao": 0.147136,
+        "inicio": 8.177947,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f165",
+        "de": "f165e",
+        "valor": 0.013653,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f166o",
+        "tipo": "seno",
+        "freq": 800.197991,
+        "inicio": 8.238715,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f166a",
+        "de": "f166o",
+        "freq0": 800.197991,
+        "freq1": 1850.896611,
+        "tempo": 0.175226,
+        "inicio": 8.238715
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f166e",
+        "de": "f166o",
+        "ataque": 0.012603,
+        "pico": 1,
+        "decaimento": 0.183421,
+        "duracao": 0.196024,
+        "inicio": 8.238715,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f166",
+        "de": "f166e",
+        "valor": 0.020268,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f167o",
+        "tipo": "seno",
+        "freq": 1058.844117,
+        "inicio": 8.282476,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f167a",
+        "de": "f167o",
+        "freq0": 1058.844117,
+        "freq1": 2014.539585,
+        "tempo": 0.152573,
+        "inicio": 8.282476
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f167e",
+        "de": "f167o",
+        "ataque": 0.009584,
+        "pico": 1,
+        "decaimento": 0.165272,
+        "duracao": 0.174857,
+        "inicio": 8.282476,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f167",
+        "de": "f167e",
+        "valor": 0.019459,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f168o",
+        "tipo": "seno",
+        "freq": 1284.55123,
+        "inicio": 8.336847,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f168a",
+        "de": "f168o",
+        "freq0": 1284.55123,
+        "freq1": 2506.06765,
+        "tempo": 0.125333,
+        "inicio": 8.336847
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f168e",
+        "de": "f168o",
+        "ataque": 0.010948,
+        "pico": 1,
+        "decaimento": 0.123452,
+        "duracao": 0.1344,
+        "inicio": 8.336847,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f168",
+        "de": "f168e",
+        "valor": 0.019358,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f169o",
+        "tipo": "seno",
+        "freq": 1077.112729,
+        "inicio": 8.36246,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f169a",
+        "de": "f169o",
+        "freq0": 1077.112729,
+        "freq1": 2240.21391,
+        "tempo": 0.125309,
+        "inicio": 8.36246
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f169e",
+        "de": "f169o",
+        "ataque": 0.012633,
+        "pico": 1,
+        "decaimento": 0.116673,
+        "duracao": 0.129306,
+        "inicio": 8.36246,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f169",
+        "de": "f169e",
+        "valor": 0.02038,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f170o",
+        "tipo": "seno",
+        "freq": 822.524509,
+        "inicio": 8.400646,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f170a",
+        "de": "f170o",
+        "freq0": 822.524509,
+        "freq1": 1879.82708,
+        "tempo": 0.150965,
+        "inicio": 8.400646
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f170e",
+        "de": "f170o",
+        "ataque": 0.007873,
+        "pico": 1,
+        "decaimento": 0.16998,
+        "duracao": 0.177853,
+        "inicio": 8.400646,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f170",
+        "de": "f170e",
+        "valor": 0.012622,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f171o",
+        "tipo": "seno",
+        "freq": 1241.422306,
+        "inicio": 8.442789,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f171a",
+        "de": "f171o",
+        "freq0": 1241.422306,
+        "freq1": 2671.850207,
+        "tempo": 0.15356,
+        "inicio": 8.442789
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f171e",
+        "de": "f171o",
+        "ataque": 0.008903,
+        "pico": 1,
+        "decaimento": 0.169317,
+        "duracao": 0.178221,
+        "inicio": 8.442789,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f171",
+        "de": "f171e",
+        "valor": 0.016789,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f172o",
+        "tipo": "seno",
+        "freq": 971.051533,
+        "inicio": 8.475384,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f172a",
+        "de": "f172o",
+        "freq0": 971.051533,
+        "freq1": 1753.224126,
+        "tempo": 0.155179,
+        "inicio": 8.475384
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f172e",
+        "de": "f172o",
+        "ataque": 0.011962,
+        "pico": 1,
+        "decaimento": 0.159229,
+        "duracao": 0.171191,
+        "inicio": 8.475384,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f172",
+        "de": "f172e",
+        "valor": 0.018678,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f173o",
+        "tipo": "seno",
+        "freq": 810.001321,
+        "inicio": 8.524058,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f173a",
+        "de": "f173o",
+        "freq0": 810.001321,
+        "freq1": 1767.764783,
+        "tempo": 0.128083,
+        "inicio": 8.524058
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f173e",
+        "de": "f173o",
+        "ataque": 0.008646,
+        "pico": 1,
+        "decaimento": 0.136342,
+        "duracao": 0.144988,
+        "inicio": 8.524058,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f173",
+        "de": "f173e",
+        "valor": 0.019031,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f174o",
+        "tipo": "seno",
+        "freq": 872.755624,
+        "inicio": 8.555422,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f174a",
+        "de": "f174o",
+        "freq0": 872.755624,
+        "freq1": 1801.081172,
+        "tempo": 0.177679,
+        "inicio": 8.555422
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f174e",
+        "de": "f174o",
+        "ataque": 0.012606,
+        "pico": 1,
+        "decaimento": 0.186683,
+        "duracao": 0.199289,
+        "inicio": 8.555422,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f174",
+        "de": "f174e",
+        "valor": 0.013006,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f175o",
+        "tipo": "seno",
+        "freq": 609.037636,
+        "inicio": 8.59638,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f175a",
+        "de": "f175o",
+        "freq0": 609.037636,
+        "freq1": 1069.55416,
+        "tempo": 0.195043,
+        "inicio": 8.59638
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f175e",
+        "de": "f175o",
+        "ataque": 0.007198,
+        "pico": 1,
+        "decaimento": 0.231517,
+        "duracao": 0.238715,
+        "inicio": 8.59638,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f175",
+        "de": "f175e",
+        "valor": 0.014515,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f176o",
+        "tipo": "seno",
+        "freq": 1163.53944,
+        "inicio": 8.648982,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f176a",
+        "de": "f176o",
+        "freq0": 1163.53944,
+        "freq1": 1757.33747,
+        "tempo": 0.165663,
+        "inicio": 8.648982
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f176e",
+        "de": "f176o",
+        "ataque": 0.011008,
+        "pico": 1,
+        "decaimento": 0.177044,
+        "duracao": 0.188052,
+        "inicio": 8.648982,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f176",
+        "de": "f176e",
+        "valor": 0.014611,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f177o",
+        "tipo": "seno",
+        "freq": 948.401167,
+        "inicio": 8.6804,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f177a",
+        "de": "f177o",
+        "freq0": 948.401167,
+        "freq1": 2182.816959,
+        "tempo": 0.174688,
+        "inicio": 8.6804
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f177e",
+        "de": "f177o",
+        "ataque": 0.01224,
+        "pico": 1,
+        "decaimento": 0.184156,
+        "duracao": 0.196396,
+        "inicio": 8.6804,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f177",
+        "de": "f177e",
+        "valor": 0.01066,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f178o",
+        "tipo": "seno",
+        "freq": 529.6799,
+        "inicio": 8.709907,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f178a",
+        "de": "f178o",
+        "freq0": 529.6799,
+        "freq1": 1010.400627,
+        "tempo": 0.148895,
+        "inicio": 8.709907
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f178e",
+        "de": "f178o",
+        "ataque": 0.009291,
+        "pico": 1,
+        "decaimento": 0.161537,
+        "duracao": 0.170829,
+        "inicio": 8.709907,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f178",
+        "de": "f178e",
+        "valor": 0.011826,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f179o",
+        "tipo": "seno",
+        "freq": 672.05821,
+        "inicio": 8.753296,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f179a",
+        "de": "f179o",
+        "freq0": 672.05821,
+        "freq1": 1496.687068,
+        "tempo": 0.163267,
+        "inicio": 8.753296
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f179e",
+        "de": "f179o",
+        "ataque": 0.007188,
+        "pico": 1,
+        "decaimento": 0.189144,
+        "duracao": 0.196331,
+        "inicio": 8.753296,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f179",
+        "de": "f179e",
+        "valor": 0.011115,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f180o",
+        "tipo": "seno",
+        "freq": 755.297274,
+        "inicio": 9.154967,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f180a",
+        "de": "f180o",
+        "freq0": 755.297274,
+        "freq1": 1845.688728,
+        "tempo": 0.13867,
+        "inicio": 9.154967
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f180e",
+        "de": "f180o",
+        "ataque": 0.00838,
+        "pico": 1,
+        "decaimento": 0.151537,
+        "duracao": 0.159917,
+        "inicio": 9.154967,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f180",
+        "de": "f180e",
+        "valor": 0.010692,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f181o",
+        "tipo": "seno",
+        "freq": 1103.971595,
+        "inicio": 9.196599,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f181a",
+        "de": "f181o",
+        "freq0": 1103.971595,
+        "freq1": 1690.833757,
+        "tempo": 0.125435,
+        "inicio": 9.196599
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f181e",
+        "de": "f181o",
+        "ataque": 0.012288,
+        "pico": 1,
+        "decaimento": 0.118222,
+        "duracao": 0.13051,
+        "inicio": 9.196599,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f181",
+        "de": "f181e",
+        "valor": 0.010041,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f182o",
+        "tipo": "seno",
+        "freq": 843.064249,
+        "inicio": 9.243382,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f182a",
+        "de": "f182o",
+        "freq0": 843.064249,
+        "freq1": 1370.905158,
+        "tempo": 0.139392,
+        "inicio": 9.243382
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f182e",
+        "de": "f182o",
+        "ataque": 0.013769,
+        "pico": 1,
+        "decaimento": 0.130921,
+        "duracao": 0.14469,
+        "inicio": 9.243382,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f182",
+        "de": "f182e",
+        "valor": 0.017098,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f183o",
+        "tipo": "seno",
+        "freq": 1161.530903,
+        "inicio": 9.301765,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f183a",
+        "de": "f183o",
+        "freq0": 1161.530903,
+        "freq1": 3154.786985,
+        "tempo": 0.115362,
+        "inicio": 9.301765
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f183e",
+        "de": "f183o",
+        "ataque": 0.007123,
+        "pico": 1,
+        "decaimento": 0.125461,
+        "duracao": 0.132584,
+        "inicio": 9.301765,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f183",
+        "de": "f183e",
+        "valor": 0.011147,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f184o",
+        "tipo": "seno",
+        "freq": 802.178227,
+        "inicio": 9.363501,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f184a",
+        "de": "f184o",
+        "freq0": 802.178227,
+        "freq1": 1268.478837,
+        "tempo": 0.192443,
+        "inicio": 9.363501
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f184e",
+        "de": "f184o",
+        "ataque": 0.011984,
+        "pico": 1,
+        "decaimento": 0.208882,
+        "duracao": 0.220866,
+        "inicio": 9.363501,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f184",
+        "de": "f184e",
+        "valor": 0.012293,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f185o",
+        "tipo": "seno",
+        "freq": 804.219584,
+        "inicio": 9.412637,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f185a",
+        "de": "f185o",
+        "freq0": 804.219584,
+        "freq1": 1591.757949,
+        "tempo": 0.157982,
+        "inicio": 9.412637
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f185e",
+        "de": "f185o",
+        "ataque": 0.012274,
+        "pico": 1,
+        "decaimento": 0.161722,
+        "duracao": 0.173996,
+        "inicio": 9.412637,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f185",
+        "de": "f185e",
+        "valor": 0.023547,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f186o",
+        "tipo": "seno",
+        "freq": 937.965719,
+        "inicio": 9.471173,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f186a",
+        "de": "f186o",
+        "freq0": 937.965719,
+        "freq1": 1606.95383,
+        "tempo": 0.146928,
+        "inicio": 9.471173
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f186e",
+        "de": "f186o",
+        "ataque": 0.012033,
+        "pico": 1,
+        "decaimento": 0.147933,
+        "duracao": 0.159966,
+        "inicio": 9.471173,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f186",
+        "de": "f186e",
+        "valor": 0.017637,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f187o",
+        "tipo": "seno",
+        "freq": 791.844426,
+        "inicio": 9.523702,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f187a",
+        "de": "f187o",
+        "freq0": 791.844426,
+        "freq1": 2026.305822,
+        "tempo": 0.125555,
+        "inicio": 9.523702
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f187e",
+        "de": "f187o",
+        "ataque": 0.007711,
+        "pico": 1,
+        "decaimento": 0.13671,
+        "duracao": 0.144421,
+        "inicio": 9.523702,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f187",
+        "de": "f187e",
+        "valor": 0.018597,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f188o",
+        "tipo": "seno",
+        "freq": 1456.716144,
+        "inicio": 9.546345,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f188a",
+        "de": "f188o",
+        "freq0": 1456.716144,
+        "freq1": 2122.70223,
+        "tempo": 0.099624,
+        "inicio": 9.546345
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f188e",
+        "de": "f188o",
+        "ataque": 0.009479,
+        "pico": 1,
+        "decaimento": 0.095017,
+        "duracao": 0.104497,
+        "inicio": 9.546345,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f188",
+        "de": "f188e",
+        "valor": 0.020664,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f189o",
+        "tipo": "seno",
+        "freq": 699.887167,
+        "inicio": 9.571922,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f189a",
+        "de": "f189o",
+        "freq0": 699.887167,
+        "freq1": 1204.987053,
+        "tempo": 0.191655,
+        "inicio": 9.571922
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f189e",
+        "de": "f189o",
+        "ataque": 0.011717,
+        "pico": 1,
+        "decaimento": 0.208901,
+        "duracao": 0.220618,
+        "inicio": 9.571922,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f189",
+        "de": "f189e",
+        "valor": 0.015263,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f190o",
+        "tipo": "seno",
+        "freq": 567.765315,
+        "inicio": 9.608133,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f190a",
+        "de": "f190o",
+        "freq0": 567.765315,
+        "freq1": 1096.969681,
+        "tempo": 0.149836,
+        "inicio": 9.608133
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f190e",
+        "de": "f190o",
+        "ataque": 0.012149,
+        "pico": 1,
+        "decaimento": 0.151349,
+        "duracao": 0.163498,
+        "inicio": 9.608133,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f190",
+        "de": "f190e",
+        "valor": 0.013505,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f191o",
+        "tipo": "seno",
+        "freq": 801.305626,
+        "inicio": 9.647244,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f191a",
+        "de": "f191o",
+        "freq0": 801.305626,
+        "freq1": 1452.062034,
+        "tempo": 0.166867,
+        "inicio": 9.647244
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f191e",
+        "de": "f191o",
+        "ataque": 0.007477,
+        "pico": 1,
+        "decaimento": 0.19279,
+        "duracao": 0.200267,
+        "inicio": 9.647244,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f191",
+        "de": "f191e",
+        "valor": 0.017382,
+        "camada": "filete"
+      }
+    ],
+    [
+      "oscilador",
+      {
+        "id": "f192o",
+        "tipo": "seno",
+        "freq": 1011.275701,
+        "inicio": 9.695097,
+        "camada": "filete"
+      }
+    ],
+    [
+      "alturaEnv",
+      {
+        "id": "f192a",
+        "de": "f192o",
+        "freq0": 1011.275701,
+        "freq1": 1747.720353,
+        "tempo": 0.119301,
+        "inicio": 9.695097
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "f192e",
+        "de": "f192o",
+        "ataque": 0.007414,
+        "pico": 1,
+        "decaimento": 0.129554,
+        "duracao": 0.136968,
+        "inicio": 9.695097,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "f192",
+        "de": "f192e",
+        "valor": 0.007963,
+        "camada": "filete"
+      }
+    ],
+    [
+      "ruido",
+      {
+        "id": "mgR",
+        "cor": "branco",
+        "dur": 10,
+        "camada": "margem"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "mgA",
+        "de": "mgR",
+        "tipo": "passa-banda",
+        "freq": 820,
+        "q": 1.1,
+        "camada": "margem"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "mgB",
+        "de": "mgA",
+        "tipo": "passa-baixa",
+        "freq": 1500,
+        "q": 0.1,
+        "camada": "margem"
+      }
+    ],
+    [
+      "filtro",
+      {
+        "id": "mgC",
+        "de": "mgB",
+        "tipo": "passa-baixa",
+        "freq": 2600,
+        "q": 0.1,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg0e",
+        "de": "mgC",
+        "ataque": 0.117027,
+        "pico": 1,
+        "decaimento": 0.835663,
+        "duracao": 0.95269,
+        "inicio": 0.1,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg0",
+        "de": "mg0e",
+        "valor": 0.09895,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg1e",
+        "de": "mgC",
+        "ataque": 0.107247,
+        "pico": 1,
+        "decaimento": 1.143422,
+        "duracao": 1.250669,
+        "inicio": 0.254271,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg1",
+        "de": "mg1e",
+        "valor": 0.170236,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg2e",
+        "de": "mgC",
+        "ataque": 0.073305,
+        "pico": 1,
+        "decaimento": 1.794983,
+        "duracao": 1.868288,
+        "inicio": 0.389838,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg2",
+        "de": "mg2e",
+        "valor": 0.247514,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg3e",
+        "de": "mgC",
+        "ataque": 0.104677,
+        "pico": 1,
+        "decaimento": 1.287593,
+        "duracao": 1.39227,
+        "inicio": 0.614317,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg3",
+        "de": "mg3e",
+        "valor": 0.156088,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg4e",
+        "de": "mgC",
+        "ataque": 0.11178,
+        "pico": 1,
+        "decaimento": 1.35438,
+        "duracao": 1.46616,
+        "inicio": 0.903285,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg4",
+        "de": "mg4e",
+        "valor": 0.218915,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg5e",
+        "de": "mgC",
+        "ataque": 0.127126,
+        "pico": 1,
+        "decaimento": 0.946282,
+        "duracao": 1.073408,
+        "inicio": 1.074073,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg5",
+        "de": "mg5e",
+        "valor": 0.213255,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg6e",
+        "de": "mgC",
+        "ataque": 0.054813,
+        "pico": 1,
+        "decaimento": 1.307282,
+        "duracao": 1.362095,
+        "inicio": 1.361263,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg6",
+        "de": "mg6e",
+        "valor": 0.151641,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg7e",
+        "de": "mgC",
+        "ataque": 0.081434,
+        "pico": 1,
+        "decaimento": 1.018043,
+        "duracao": 1.099477,
+        "inicio": 1.770191,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg7",
+        "de": "mg7e",
+        "valor": 0.13927,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg8e",
+        "de": "mgC",
+        "ataque": 0.08582,
+        "pico": 1,
+        "decaimento": 1.720363,
+        "duracao": 1.806183,
+        "inicio": 1.985497,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg8",
+        "de": "mg8e",
+        "valor": 0.067614,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg9e",
+        "de": "mgC",
+        "ataque": 0.101413,
+        "pico": 1,
+        "decaimento": 1.801212,
+        "duracao": 1.902624,
+        "inicio": 2.114522,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg9",
+        "de": "mg9e",
+        "valor": 0.079794,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg10e",
+        "de": "mgC",
+        "ataque": 0.052533,
+        "pico": 1,
+        "decaimento": 1.323368,
+        "duracao": 1.375901,
+        "inicio": 2.44348,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg10",
+        "de": "mg10e",
+        "valor": 0.14278,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg11e",
+        "de": "mgC",
+        "ataque": 0.07823,
+        "pico": 1,
+        "decaimento": 1.103959,
+        "duracao": 1.182189,
+        "inicio": 2.727748,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg11",
+        "de": "mg11e",
+        "valor": 0.228263,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg12e",
+        "de": "mgC",
+        "ataque": 0.061192,
+        "pico": 1,
+        "decaimento": 1.169699,
+        "duracao": 1.230891,
+        "inicio": 3.089721,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg12",
+        "de": "mg12e",
+        "valor": 0.160612,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg13e",
+        "de": "mgC",
+        "ataque": 0.109588,
+        "pico": 1,
+        "decaimento": 0.910793,
+        "duracao": 1.02038,
+        "inicio": 3.39066,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg13",
+        "de": "mg13e",
+        "valor": 0.233603,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg14e",
+        "de": "mgC",
+        "ataque": 0.129339,
+        "pico": 1,
+        "decaimento": 1.710888,
+        "duracao": 1.840227,
+        "inicio": 3.772113,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg14",
+        "de": "mg14e",
+        "valor": 0.226667,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg15e",
+        "de": "mgC",
+        "ataque": 0.116889,
+        "pico": 1,
+        "decaimento": 1.005711,
+        "duracao": 1.122599,
+        "inicio": 3.927554,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg15",
+        "de": "mg15e",
+        "valor": 0.131819,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg16e",
+        "de": "mgC",
+        "ataque": 0.09434,
+        "pico": 1,
+        "decaimento": 1.788947,
+        "duracao": 1.883287,
+        "inicio": 4.273024,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg16",
+        "de": "mg16e",
+        "valor": 0.058813,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg17e",
+        "de": "mgC",
+        "ataque": 0.067999,
+        "pico": 1,
+        "decaimento": 1.735464,
+        "duracao": 1.803463,
+        "inicio": 4.625805,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg17",
+        "de": "mg17e",
+        "valor": 0.242211,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg18e",
+        "de": "mgC",
+        "ataque": 0.058425,
+        "pico": 1,
+        "decaimento": 1.342322,
+        "duracao": 1.400747,
+        "inicio": 4.935679,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg18",
+        "de": "mg18e",
+        "valor": 0.076642,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg19e",
+        "de": "mgC",
+        "ataque": 0.075275,
+        "pico": 1,
+        "decaimento": 1.233413,
+        "duracao": 1.308688,
+        "inicio": 5.111409,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg19",
+        "de": "mg19e",
+        "valor": 0.159435,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg20e",
+        "de": "mgC",
+        "ataque": 0.103471,
+        "pico": 1,
+        "decaimento": 1.124781,
+        "duracao": 1.228252,
+        "inicio": 5.354625,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg20",
+        "de": "mg20e",
+        "valor": 0.065697,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg21e",
+        "de": "mgC",
+        "ataque": 0.121587,
+        "pico": 1,
+        "decaimento": 1.578304,
+        "duracao": 1.699891,
+        "inicio": 5.728521,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg21",
+        "de": "mg21e",
+        "valor": 0.131376,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg22e",
+        "de": "mgC",
+        "ataque": 0.127403,
+        "pico": 1,
+        "decaimento": 1.375649,
+        "duracao": 1.503052,
+        "inicio": 5.874399,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg22",
+        "de": "mg22e",
+        "valor": 0.23076,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg23e",
+        "de": "mgC",
+        "ataque": 0.072801,
+        "pico": 1,
+        "decaimento": 1.004576,
+        "duracao": 1.077377,
+        "inicio": 6.125966,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg23",
+        "de": "mg23e",
+        "valor": 0.180298,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg24e",
+        "de": "mgC",
+        "ataque": 0.064248,
+        "pico": 1,
+        "decaimento": 1.746996,
+        "duracao": 1.811244,
+        "inicio": 6.420697,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg24",
+        "de": "mg24e",
+        "valor": 0.20447,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg25e",
+        "de": "mgC",
+        "ataque": 0.079548,
+        "pico": 1,
+        "decaimento": 1.314967,
+        "duracao": 1.394515,
+        "inicio": 6.737595,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg25",
+        "de": "mg25e",
+        "valor": 0.212325,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg26e",
+        "de": "mgC",
+        "ataque": 0.066407,
+        "pico": 1,
+        "decaimento": 1.184607,
+        "duracao": 1.251014,
+        "inicio": 7.042537,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg26",
+        "de": "mg26e",
+        "valor": 0.186614,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg27e",
+        "de": "mgC",
+        "ataque": 0.082911,
+        "pico": 1,
+        "decaimento": 0.938383,
+        "duracao": 1.021294,
+        "inicio": 7.388703,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg27",
+        "de": "mg27e",
+        "valor": 0.087968,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg28e",
+        "de": "mgC",
+        "ataque": 0.095086,
+        "pico": 1,
+        "decaimento": 1.593113,
+        "duracao": 1.688199,
+        "inicio": 7.556711,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg28",
+        "de": "mg28e",
+        "valor": 0.108237,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg29e",
+        "de": "mgC",
+        "ataque": 0.093934,
+        "pico": 1,
+        "decaimento": 1.037124,
+        "duracao": 1.131058,
+        "inicio": 7.789546,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg29",
+        "de": "mg29e",
+        "valor": 0.147235,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg30e",
+        "de": "mgC",
+        "ataque": 0.090982,
+        "pico": 1,
+        "decaimento": 1.214359,
+        "duracao": 1.305342,
+        "inicio": 8.057233,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg30",
+        "de": "mg30e",
+        "valor": 0.077822,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg31e",
+        "de": "mgC",
+        "ataque": 0.097629,
+        "pico": 1,
+        "decaimento": 1.104885,
+        "duracao": 1.202515,
+        "inicio": 8.196455,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg31",
+        "de": "mg31e",
+        "valor": 0.072313,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg32e",
+        "de": "mgC",
+        "ataque": 0.088748,
+        "pico": 1,
+        "decaimento": 1.212302,
+        "duracao": 1.30105,
+        "inicio": 8.588262,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg32",
+        "de": "mg32e",
+        "valor": 0.230123,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg33e",
+        "de": "mgC",
+        "ataque": 0.083429,
+        "pico": 1,
+        "decaimento": 1.056298,
+        "duracao": 1.139728,
+        "inicio": 8.860272,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg33",
+        "de": "mg33e",
+        "valor": 0.245491,
+        "camada": "margem"
+      }
+    ],
+    [
+      "envelope",
+      {
+        "id": "mg34e",
+        "de": "mgC",
+        "ataque": 0.103345,
+        "pico": 1,
+        "decaimento": 0.65,
+        "duracao": 0.753345,
+        "inicio": 9.246655,
+        "camada": "margem"
+      }
+    ],
+    [
+      "ganho",
+      {
+        "id": "mg34",
+        "de": "mg34e",
+        "valor": 0.168116,
+        "camada": "margem"
+      }
+    ],
+    [
       "soma",
       {
         "id": "tudo",
@@ -14926,7 +24037,235 @@
           "b334",
           "b335",
           "l0",
-          "l1"
+          "l1",
+          "f0",
+          "f1",
+          "f2",
+          "f3",
+          "f4",
+          "f5",
+          "f6",
+          "f7",
+          "f8",
+          "f9",
+          "f10",
+          "f11",
+          "f12",
+          "f13",
+          "f14",
+          "f15",
+          "f16",
+          "f17",
+          "f18",
+          "f19",
+          "f20",
+          "f21",
+          "f22",
+          "f23",
+          "f24",
+          "f25",
+          "f26",
+          "f27",
+          "f28",
+          "f29",
+          "f30",
+          "f31",
+          "f32",
+          "f33",
+          "f34",
+          "f35",
+          "f36",
+          "f37",
+          "f38",
+          "f39",
+          "f40",
+          "f41",
+          "f42",
+          "f43",
+          "f44",
+          "f45",
+          "f46",
+          "f47",
+          "f48",
+          "f49",
+          "f50",
+          "f51",
+          "f52",
+          "f53",
+          "f54",
+          "f55",
+          "f56",
+          "f57",
+          "f58",
+          "f59",
+          "f60",
+          "f61",
+          "f62",
+          "f63",
+          "f64",
+          "f65",
+          "f66",
+          "f67",
+          "f68",
+          "f69",
+          "f70",
+          "f71",
+          "f72",
+          "f73",
+          "f74",
+          "f75",
+          "f76",
+          "f77",
+          "f78",
+          "f79",
+          "f80",
+          "f81",
+          "f82",
+          "f83",
+          "f84",
+          "f85",
+          "f86",
+          "f87",
+          "f88",
+          "f89",
+          "f90",
+          "f91",
+          "f92",
+          "f93",
+          "f94",
+          "f95",
+          "f96",
+          "f97",
+          "f98",
+          "f99",
+          "f100",
+          "f101",
+          "f102",
+          "f103",
+          "f104",
+          "f105",
+          "f106",
+          "f107",
+          "f108",
+          "f109",
+          "f110",
+          "f111",
+          "f112",
+          "f113",
+          "f114",
+          "f115",
+          "f116",
+          "f117",
+          "f118",
+          "f119",
+          "f120",
+          "f121",
+          "f122",
+          "f123",
+          "f124",
+          "f125",
+          "f126",
+          "f127",
+          "f128",
+          "f129",
+          "f130",
+          "f131",
+          "f132",
+          "f133",
+          "f134",
+          "f135",
+          "f136",
+          "f137",
+          "f138",
+          "f139",
+          "f140",
+          "f141",
+          "f142",
+          "f143",
+          "f144",
+          "f145",
+          "f146",
+          "f147",
+          "f148",
+          "f149",
+          "f150",
+          "f151",
+          "f152",
+          "f153",
+          "f154",
+          "f155",
+          "f156",
+          "f157",
+          "f158",
+          "f159",
+          "f160",
+          "f161",
+          "f162",
+          "f163",
+          "f164",
+          "f165",
+          "f166",
+          "f167",
+          "f168",
+          "f169",
+          "f170",
+          "f171",
+          "f172",
+          "f173",
+          "f174",
+          "f175",
+          "f176",
+          "f177",
+          "f178",
+          "f179",
+          "f180",
+          "f181",
+          "f182",
+          "f183",
+          "f184",
+          "f185",
+          "f186",
+          "f187",
+          "f188",
+          "f189",
+          "f190",
+          "f191",
+          "f192",
+          "mg0",
+          "mg1",
+          "mg2",
+          "mg3",
+          "mg4",
+          "mg5",
+          "mg6",
+          "mg7",
+          "mg8",
+          "mg9",
+          "mg10",
+          "mg11",
+          "mg12",
+          "mg13",
+          "mg14",
+          "mg15",
+          "mg16",
+          "mg17",
+          "mg18",
+          "mg19",
+          "mg20",
+          "mg21",
+          "mg22",
+          "mg23",
+          "mg24",
+          "mg25",
+          "mg26",
+          "mg27",
+          "mg28",
+          "mg29",
+          "mg30",
+          "mg31",
+          "mg32",
+          "mg33",
+          "mg34"
         ]
       }
     ],
